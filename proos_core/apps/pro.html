@@ -4585,7 +4585,7 @@ html.pnx.duo-rail #app.v3 .scroll{padding-bottom:calc(env(safe-area-inset-bottom
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112902';
+const PROOS_BUILD='2026112903';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25811,6 +25811,30 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     };
     show();
   };
+  // REGISTER 1569 (Dave 29 Nov 2026 10:29, the closed iPhone Duo: "nav from the navbar icons there is no way to get to any of the
+  // submenus for areas, Devices, Scenes"). 1472 gave More's three sections their page lists; the bar's own three opened their
+  // FIRST page and stopped — the other pages are drawn only in the side menu, which a phone does not have. A tap on Areas,
+  // Devices or Scenes still opens the section (its own tap, untouched) and then lists that section's pages the same way: the
+  // side menu's own rows, each run by its own click. One page (Home) — no list. Mac and iPad: nothing changes.
+  PX.secPages=function(k){
+    var tries=0;
+    var show=function(){
+      var acc=document.querySelector('#v2rail .v3acc[data-sec="'+k+'"]');
+      var items=acc?PX.all(acc,'.v3si'):[];
+      if(items.length<2){ if(tries++<12) setTimeout(show,60); return; }
+      PX.moreClose();
+      var ov=document.createElement('div'); ov.id='px-more'; ov.onclick=function(e){ if(e.target===ov) PX.moreClose(); };
+      setHTML(ov,'<div class="px-msh"><div class="px-grab"></div><h2>'+PX.E(label(k))+'</h2><div class="px-rows px-secl">'+items.map(function(it,i){
+        var nm=it.querySelector('.v3nm'), ct=it.querySelector('.v3ct');
+        return '<div class="px-row'+(it.classList.contains('on')?' on':'')+'" data-i="'+i+'"><div class="px-g"><b>'+PX.E(PX.t(nm||it))+'</b></div>'+(ct?'<span class="px-ct">'+PX.E(PX.t(ct))+'</span>':'')+PX.cv()+'</div>'; }).join('')+'</div></div>');
+      ov.querySelector('.px-secl').addEventListener('click',function(e){ var r=e.target.closest('.px-row'); if(!r) return; var it=items[+r.getAttribute('data-i')]; PX.moreClose(); if(it) it.click(); });
+      (document.getElementById('app')||document.body).appendChild(ov);
+    };
+    show();
+  };
+  document.addEventListener('click',function(e){ var t=e.target&&e.target.closest&&e.target.closest('#v2tabs .v2t[data-sec]'); if(!t||window.innerWidth>700) return;
+    var k=t.dataset.sec; if(MORE.indexOf(k)>=0) return;
+    setTimeout(function(){ PX.secPages(k); },0); },true);
   var add=function(){ var tabs=document.getElementById('v2tabs'); if(!tabs||tabs.querySelector('.px-more')||!held().length) return;
     var m=document.createElement('div'); m.className='v2t px-more'; m.setAttribute('onclick','PX.moreOpen()'); setHTML(m,DOTS+'<span>More</span>'); tabs.appendChild(m); mark(); };
   if(typeof v2Render==='function'&&!v2Render._pxm){ var _r=v2Render; v2Render=function(){ var x=_r.apply(this,arguments); try{ add(); }catch(e){} return x; }; v2Render._pxm=1; }

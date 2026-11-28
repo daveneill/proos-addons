@@ -5081,7 +5081,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112902';
+const PROOS_BUILD='2026112903';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25167,7 +25167,8 @@ body.nx-on #nx-page.open{display:block}
 .nxr-live.warn{background:linear-gradient(180deg,rgba(255,181,71,.10),rgba(255,181,71,.03)),#1b1c20}
 /* 1561 (Dave 28 Nov 19:16 "Yes" to: small labels to small spaced capitals, as the old look's .mwc-room / .klabel): the room on the
    player card and on a tile, a widget's label, a Devices card's room. A label NAMES the thing; the line under a title stays a line. */
-.nxr-pill{display:inline-flex;gap:6px;align-items:center;padding:7px 11px;border-radius:999px;background:rgba(0,0,0,.4);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;width:max-content}
+.nxr-pill{display:inline-flex;gap:6px;align-items:center;padding:7px 11px;border-radius:999px;background:rgba(0,0,0,.4);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;width:max-content;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden}
+@media (max-width:640px){.nxr-pill{font-size:10px;letter-spacing:.06em;padding:6px 9px}}   /* 1569: on a phone the capitals ran off the tile (his closed Duo, 29 Nov) */
 .nxr-pill b{color:#8A98FF;font-weight:600;letter-spacing:.04em}
 .nxr-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .nxr-pw{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:#2c2d33;cursor:pointer;flex:none}
