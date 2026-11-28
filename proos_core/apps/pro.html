@@ -7,6 +7,28 @@
      same devices. viewport-fit=cover once boxed the standalone window (before the
      pages padded their top surfaces by env(); register 349 does, on both pages). -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<script>
+/* REGISTER 1571 (Dave 29 Nov 2026 10:29: the open iPhone Duo — "the font sizing seems large on a lot of the fully open screens";
+   10:43 "sure"). Measured from his pictures: open, the Duo gives the page 765 x 538 where an iPad mini gives 1133 x 744, so every
+   word and button was drawn about 1.4x the size. On the OPEN Duo only, the whole page is drawn at three quarters (it then lays
+   out 1020 wide, as a small iPad). Told apart by what the page itself can read: an iPhone whose page is 500 or more on its SHORT
+   side. The closed Duo, every other iPhone (the largest is 440 on its short side), every iPad and every Mac: nothing changes.
+   The figure can be set on the device while it is being judged: localStorage proos_duo_scale = 0.6 … 1 (1 = off). */
+(function(){
+  var M=document.querySelector('meta[name="viewport"]'); if(!M) return;
+  var BASE=M.getAttribute('content'), K=0.75, on=false;
+  try{ var s=parseFloat(window.localStorage.getItem('proos_duo_scale')); if(s>=0.6&&s<=1) K=s; }catch(e){}
+  var open=function(ua,w,h){ return /iPhone/.test(String(ua||''))&&Math.min(w,h)>=500; };
+  var go=function(){ try{
+    var k=on?K:1, want=K<1&&open(window.navigator.userAgent, window.innerWidth*k, window.innerHeight*k);   // the page's REAL size, whatever scale is on
+    if(want===on) return; on=want;
+    M.setAttribute('content', on?('width=device-width, initial-scale='+K+', minimum-scale='+K+', maximum-scale='+K+', user-scalable=no, viewport-fit=cover'):BASE);
+    document.documentElement.classList.toggle('duo-open',on);
+  }catch(e){} };
+  go(); window.addEventListener('resize',go); window.addEventListener('orientationchange',function(){ window.setTimeout(go,80); });
+  document.addEventListener('DOMContentLoaded',go);
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -4585,7 +4607,7 @@ html.pnx.duo-rail #app.v3 .scroll{padding-bottom:calc(env(safe-area-inset-bottom
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112903';
+const PROOS_BUILD='2026112904';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
