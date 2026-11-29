@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112924';
+const PROOS_BUILD='2026112925';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27069,17 +27069,9 @@ body.nx-on #device-chooser{z-index:9380}
    can these always be same as pic 1 on all pages so they are the same"). ONE place for the way back: the room page's own — 18 from
    the left, 12 below the top (.nxr-top) — a left chevron on a dark circle.
    · the music player: its close stood at its column's left as a down-arrow; it stands at the screen's top left now, the same mark.
-   · the New Look's pages: their back stands at their COLUMN's left, which on a screen wider than the column (1180) is set in from
-     the screen's edge (93 in on a 1366 iPad — his On Now pictures). There it steps out to 18. It stays on the page's own content
-     (1457: so it does not jump as the page slides in). */
+   · the New Look's pages: 1596 also stepped their back out to the screen's corner on a wide screen. WITHDRAWN by 1598 (below). */
 #nxp [data-pback]{position:fixed;top:calc(12px + var(--proos-sat,0px));left:18px;z-index:3;background:rgba(0,0,0,.38)}
 #nxp .hd::before{content:'';width:42px;flex:none}
-@media (min-width:1217px){
-  #nx-page .nx-in>.nx-back{left:calc((1216px - 100vw) / 2)!important}
-}
-@media (min-width:1340px){
-  #nx-page .nx-in>.nx-back~.nx-hd{padding-left:0!important}   /* outranks the two rules that keep 54 beside the button */
-}
 /* END 1596 */
 /* REGISTER 1597 (Dave 29 Nov 2026 16:43, Devices and On Now: "all these pages need a better padding at the top as they are to close
    the back arrow needs to be same as all other pages for uniformity and the On Now should be in line with the Browse music pic 2
@@ -27091,6 +27083,12 @@ body.nx-on #device-chooser{z-index:9380}
 #nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-hd h1{margin-top:35px}
 #nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-hd>:not(:first-child){align-self:flex-start;margin-top:53px;transform:translateY(-50%)}
 /* END 1597 */
+/* REGISTER 1598 (Dave 29 Nov 2026 16:51, Devices / Scenes / Rooms on the Mac after 1596 + 1597: "These pages are out now want
+   standard across all devices"). Mine: 1596 put the arrow at the window's corner on a wide screen and 1597 lowered the title without
+   it — so the arrow and the title parted, differently on each width. ONE HEAD ON EVERY DEVICE, no width named: the arrow at the
+   page's column, the title beside it, the head's button at the right — all three on one line, 53 below the column's top. */
+#nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-in>.nx-back{top:32px!important}
+/* END 1598 */
 #nxp .rnd svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nxp .room{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(0,0,0,.3);color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nxp .room svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;flex:none}
