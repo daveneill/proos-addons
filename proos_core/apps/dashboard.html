@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112915';
+const PROOS_BUILD='2026112916';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26484,13 +26484,15 @@ body.nx-on #pa-detail{z-index:9070}
     // 1565 (Dave 29 Nov 06:18: "The TV's are missing the volume that needs to be linked to control and show what is the TV's audio
     // endpoint for the room"): a TV's card carries the ROOM's one volume — the committed endpoint every other surface shows (556,
     // _zoneVolForEntity, the same answer the control page uses) — and names it: "Volume · Family Room". A speaker's card is its own.
-    var ve=x.e, vn='';
+    // REGISTER 1587 (Dave 29 Nov 2026 15:06, of the bar's "Volume · Family Room": "Yeah get rid of them on the on now also please"):
+    // the bar carries its speaker mark and its level, no words. It is still the room's volume on a TV's card (1565's link stands).
+    var ve=x.e;
     if(x.tv){ var z=null; try{ z=(typeof _zoneVolForEntity==='function')?_zoneVolForEntity(x.e):null; }catch(q){}
-      if(z&&z!==x.e){ ve=z; var zo=all.filter(function(o){ return o.e===z; })[0]; vn=zo?(zo.name||zo.room||zo.label):String(((states[z]||{}).attributes||{}).friendly_name||''); } }
+      if(z&&z!==x.e) ve=z; }
     var RV=ve===x.e?R:_nxmRead(ve,states[ve],pend);
     return '<div class="nxm-card'+(R.playing?' play':'')+(art?' has-art':'')+'">'+bgart+'<div class="nxm-top" data-mopen="'+nxmEsc(x.e)+'"><div class="nxm-art" style="'+(art?"background-image:url('"+String(art).replace(/'/g,'%27')+"')":'')+'">'+(art?'':(x.tv?TVI:NOTE))+'</div>'+
       '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+(leader?' · join '+nxmEsc(leader.room||leader.name):'')+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
-      (RV.canVol&&!RV.gone?'<div class="nxm-vol" data-mvol="'+nxmEsc(ve)+'"><i style="width:'+RV.vol+'%"></i><span class="l">'+VOL+'Volume'+(vn?' · '+nxmEsc(vn):'')+'</span><span class="r">'+RV.vol+'</span></div>':'')+'</div>';
+      (RV.canVol&&!RV.gone?'<div class="nxm-vol" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume"><i style="width:'+RV.vol+'%"></i><span class="l">'+VOL+'</span><span class="r">'+RV.vol+'</span></div>':'')+'</div>';
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
