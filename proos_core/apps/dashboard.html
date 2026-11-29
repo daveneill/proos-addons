@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112912';
+const PROOS_BUILD='2026112913';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25023,14 +25023,24 @@ body.nx-on #nx-page.open{display:block}
     return on.length?on.length+' on':L.length+(L.length===1?' device':' devices');
   }
   window._nxCatLine=catLine;
+  // REGISTER 1584 (Dave 29 Nov 2026 14:13/14:15: the media page "is supposed to only show same as on now … Maybe we can call the page
+  // On Now also and it should disappear from the devices menu if nothing is on and appear as soon as something is on"). Devices'
+  // TVs & Media tile is the On Now tile: drawn only while a TV, player or speaker is on now, saying how many, opening that page.
+  function _nxOnNowTile(devs){
+    var n=0; try{ if(typeof window._nxmOnNow==='function') n=window._nxmOnNow().length;
+      else n=(devs||[]).filter(function(d){ return (d.cat==='Music'||d.cat==='TVs & Media')&&d.r&&d.r.now; }).length; }catch(e){ n=0; }
+    if(!n) return '';
+    return '<button type="button" class="nx-cat blue" data-cat="TVs & Media" data-onnow="'+n+'"><div class="nx-ic">'+svgOf(CAT_IC['TVs & Media']||'other')+'</div><div><b>On Now</b><span>'+nxEsc(n+' on')+'</span></div></button>';
+  }
+  var _nxDevT=null;
   function drawDevices(){
     var devs=nxAll().filter(function(d){ return d.cat!=='Readings'; }), cats={};
     devs.forEach(function(d){ (cats[d.cat]=cats[d.cat]||[]).push(d); });
     var order=['Lights','Climate','Shades','Cameras','Security','Garage & Gates','Locks & Access','Music','TVs & Media','Irrigation','Fans','Switches & Plugs','Appliances','Security & Sensors','Voice','Other'];
-    var keys=Object.keys(cats).sort(function(a,b){ return (order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)); });
+    var keys=Object.keys(cats).filter(function(k){ return k!=='TVs & Media'; }).sort(function(a,b){ return (order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)); });   // 1584: TVs & Media is the On Now tile, first
     var html=_nxBackBtn()+'<div class="nx-hd"><div><h1>Devices</h1><div class="nx-sub"></div></div></div>';
-    if(!keys.length) html+='<div class="nx-card" style="text-align:center;padding:26px"><h3>Nothing yet</h3><div class="nx-sub"></div></div>';
-    html+='<div class="nx-cats">'+keys.map(function(c){ var L=cats[c], x=catLine(c,L), w=typeof x==='object'?x.w:x, warn=typeof x==='object'&&x.warn;
+    if(!keys.length&&!devs.length) html+='<div class="nx-card" style="text-align:center;padding:26px"><h3>Nothing yet</h3><div class="nx-sub"></div></div>';
+    html+='<div class="nx-cats">'+_nxOnNowTile(devs)+keys.map(function(c){ var L=cats[c], x=catLine(c,L), w=typeof x==='object'?x.w:x, warn=typeof x==='object'&&x.warn;
       var cls=warn?'warn':(c==='Lights'&&L.some(function(d){ return d.r.now; }))?'lit':((c==='Music'||c==='TVs & Media'||c==='Climate')&&L.some(function(d){ return d.r.now; }))?'blue':'';
       return '<button type="button" class="nx-cat '+cls+'" data-cat="'+nxEsc(c)+'"><div class="nx-ic">'+svgOf(CAT_IC[c]||'other')+'</div><div><b>'+nxEsc(c)+'</b><span>'+nxEsc(w)+'</span></div></button>'; }).join('')+'</div>';
     // 1399: Energy — only when the home has the platform's Energy set up (620); the tile reads what the house uses now
@@ -25039,6 +25049,16 @@ body.nx-on #nx-page.open{display:block}
       html=html.replace(/<\/div>$/, '<button type="button" class="nx-cat" data-energy><div class="nx-ic">'+'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'+'</div><div><b>Energy</b><span>'+nxEsc(eline)+'</span></div></button></div>'); }
     var p=_nxPage(html);
     p.querySelectorAll('[data-cat]').forEach(function(b){ b.onclick=function(){ drawCategory(b.dataset.cat); }; });
+    // 1584: while Devices is open the tile comes and goes with what is on — only that tile is touched, the page is not redrawn
+    clearInterval(_nxDevT); _nxDevT=setInterval(function(){ try{
+      var pg=document.getElementById('nx-page'), host=pg&&pg.classList.contains('open')?pg.querySelector('.nx-cats'):null;
+      if(!host||cur!=='devices'){ clearInterval(_nxDevT); _nxDevT=null; return; }
+      var want=_nxOnNowTile(nxAll().filter(function(d){ return d.cat!=='Readings'; })), have=host.querySelector('[data-onnow]');
+      var wn=(want.match(/data-onnow="(\d+)"/)||[])[1]||'', hn=have?have.getAttribute('data-onnow'):'';
+      if(wn===hn) return;
+      if(have) have.parentNode.removeChild(have);
+      if(want){ host.insertAdjacentHTML('afterbegin', want); var nb=host.querySelector('[data-onnow]'); if(nb) nb.onclick=function(){ drawCategory('TVs & Media'); }; }
+    }catch(e){} }, 2000);
     var en=p.querySelector('[data-energy]'); if(en) en.onclick=function(){ _nxEnergy(function(){ _nxGo('devices'); }); };
   }
   // a category: its devices by room (read-only for now — each kind's controls come with stage 5); the full page where one exists
@@ -26446,7 +26466,7 @@ body.nx-on #pa-detail{z-index:9070}
   function _nxmAll(){ var seen={}, spk={}; return (window._nxAll?_nxAll():[]).filter(function(d){ return d.cat==='Music'||d.cat==='TVs & Media'; })
     .sort(function(a,b){ return (a.cat==='Music'?0:1)-(b.cat==='Music'?0:1); }).map(function(d){
     var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0]; var room=r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||'';
-    var nm=(window._pxShown?_pxShown(d):((d)||{}).name||''); return {e:d.lead, name:nm||room||d.name, room:room, label:room&&nm&&room!==nm?room+' · '+nm:(room||d.name), tv:d.cat!=='Music', area:d.area||''}; })
+    var nm=(window._pxShown?_pxShown(d):((d)||{}).name||''); return {e:d.lead, name:nm||room||d.name, room:room, label:room&&nm&&room!==nm?room+' · '+nm:(room||d.name), tv:d.cat!=='Music', area:d.area||'', now:!!(d.r&&d.r.now)}; })   /* 1584: now — On Now's own reading of this device */
     .filter(function(x){ if(seen[x.e]||(x.tv&&spk[x.label])) return false; seen[x.e]=1; if(!x.tv) spk[x.label]=1; return true; }); }
   function _nxmCard(x, all){
     var S=states[x.e], R=_nxmRead(x.e,S,pend), A=(S&&S.attributes)||{};
@@ -26474,11 +26494,16 @@ body.nx-on #pa-detail{z-index:9070}
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
-    var all=_nxmAll(), playing=all.filter(function(x){ return _nxmRead(x.e,states[x.e],pend).playing; });
+    // REGISTER 1584 (Dave 29 Nov 2026 14:13, this page with 18 cards, most Off: "This media page is supposed to only show same as on
+    // now meaning should only see what is currently playing copy the on now as if shows in On now then show on this page"). The page
+    // holds what On Now holds: a device's own r.now — the ONE reading On Now asks (a paused speaker until its auto-clear, a TV that
+    // is on, never the room's TV-audio speaker on its TV input). `every` stays whole: a card still names the speakers it is grouped
+    // with and the room endpoint its volume belongs to, on the page or not.
+    var every=_nxmAll(), all=every.filter(function(x){ return x.now; });
     all.sort(function(a,b){ var ra=_nxmRead(a.e,states[a.e],pend), rb=_nxmRead(b.e,states[b.e],pend); return ((rb.playing?2:rb.paused?1:0)-(ra.playing?2:ra.paused?1:0))||a.label.localeCompare(b.label); });
-    var h='<div class="nx-in"><button type="button" class="nx-back" data-mb>'+BACK+'</button><div class="nx-hd"><div><h1>TVs &amp; Media</h1><div class="nx-sub">'+(all.length?(playing.length?playing.length+' playing · ':'')+all.length+(all.length===1?' device':' devices'):'')+'</div></div>'+
+    var h='<div class="nx-in"><button type="button" class="nx-back" data-mb>'+BACK+'</button><div class="nx-hd"><div><h1>On Now</h1><div class="nx-sub">'+(all.length?all.length+' on now':'')+'</div></div>'+
       '<button type="button" class="nx-chip" data-mbrowse>Browse Music</button></div>'+
-      (all.length?'<div class="nxm-list">'+all.map(function(x){ return _nxmCard(x,all); }).join('')+'</div>':'<div class="nxr-quiet">No TVs or speakers yet</div>')+'</div>';
+      (all.length?'<div class="nxm-list">'+all.map(function(x){ return _nxmCard(x,every); }).join('')+'</div>':'<div class="nxr-quiet">'+(every.length?'Nothing is on':'No TVs or speakers yet')+'</div>')+'</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
     p.querySelector('[data-mb]').onclick=function(){ var f=from; _nxmStop(); if(f) f(); else _nxGo('devices'); };
     p.querySelector('[data-mbrowse]').onclick=function(){ var f=from; _nxmStop(); p.classList.remove('open'); window._nxRet=function(){ _nxMusic(f); }; try{ showPage('music'); }catch(z){} };   // 1508
@@ -26490,6 +26515,7 @@ body.nx-on #pa-detail{z-index:9070}
     p.querySelectorAll('[data-mjoin]').forEach(function(b){ b.onclick=function(){ svc('media_player','join',{entity_id:b.dataset.mlead, group_members:[b.dataset.mjoin]}); }; });
     p.querySelectorAll('[data-mleave]').forEach(function(b){ b.onclick=function(){ svc('media_player','unjoin',{entity_id:b.dataset.mleave}); }; });
   }
+  window._nxmOnNow=function(){ return _nxmAll().filter(function(x){ return x.now; }); };   // 1584: what the page holds — Devices' tile asks this, never decides it a second way
   function _nxmStop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-mus-pg'); }
   window._nxMusic=function(back){
     var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
