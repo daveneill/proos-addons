@@ -13,10 +13,12 @@
    word and button was drawn about 1.4x the size. On the OPEN Duo only, the whole page is drawn at three quarters (it then lays
    out 1020 wide, as a small iPad). Told apart by what the page itself can read: an iPhone whose page is 500 or more on its SHORT
    side. The closed Duo, every other iPhone (the largest is 440 on its short side), every iPad and every Mac: nothing changes.
-   The figure can be set on the device while it is being judged: localStorage proos_duo_scale = 0.6 … 1 (1 = off). */
+   The figure can be set on the device while it is being judged: localStorage proos_duo_scale = 0.6 … 1 (1 = off).
+   REGISTER 1577 (Dave 29 Nov 12:31): the open Duo measures about 952 x 669 real, not 765 x 538 — the figure is now 0.84, which
+   lays the page out 1133 wide, an iPad mini's page. */
 (function(){
   var M=document.querySelector('meta[name="viewport"]'); if(!M) return;
-  var BASE=M.getAttribute('content'), K=0.75, on=false;
+  var BASE=M.getAttribute('content'), K=0.84, on=false;
   try{ var s=parseFloat(window.localStorage.getItem('proos_duo_scale')); if(s>=0.6&&s<=1) K=s; }catch(e){}
   var open=function(ua,w,h){ return /iPhone/.test(String(ua||''))&&Math.min(w,h)>=500; };
   var go=function(){ try{
@@ -4617,7 +4619,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112905';
+const PROOS_BUILD='2026112906';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the

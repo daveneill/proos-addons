@@ -10,10 +10,13 @@
    word and button was drawn about 1.4x the size. On the OPEN Duo only, the whole page is drawn at three quarters (it then lays
    out 1020 wide, as a small iPad). Told apart by what the page itself can read: an iPhone whose page is 500 or more on its SHORT
    side. The closed Duo, every other iPhone (the largest is 440 on its short side), every iPad and every Mac: nothing changes.
-   The figure can be set on the device while it is being judged: localStorage proos_duo_scale = 0.6 … 1 (1 = off). */
+   The figure can be set on the device while it is being judged: localStorage proos_duo_scale = 0.6 … 1 (1 = off).
+   REGISTER 1577 (Dave 29 Nov 12:31 "And yes go to the 75% you advised you got wrong"): his later pictures measure the open Duo at
+   about 952 x 669 real, not 765 x 538 — so three quarters laid the page out 1268 wide, smaller than meant. The figure is now 0.84,
+   which lays the page out 1133 wide: an iPad mini's page, which is what was meant. */
 (function(){
   var M=document.querySelector('meta[name="viewport"]'); if(!M) return;
-  var BASE=M.getAttribute('content'), K=0.75, on=false;
+  var BASE=M.getAttribute('content'), K=0.84, on=false;
   try{ var s=parseFloat(window.localStorage.getItem('proos_duo_scale')); if(s>=0.6&&s<=1) K=s; }catch(e){}
   var open=function(ua,w,h){ return /iPhone/.test(String(ua||''))&&Math.min(w,h)>=500; };
   var go=function(){ try{
@@ -5103,7 +5106,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112908';
+const PROOS_BUILD='2026112909';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27134,6 +27137,8 @@ body.nx-on #device-chooser{z-index:9380}
   function _nxpClose(keepOld){ _nxpSheetClose(); clearInterval(timer); timer=null; var p=document.getElementById('nxp'); if(p) p.classList.remove('open'); document.body.classList.remove('nxp-on');
     if(!keepOld){ try{ closePlayer(); }catch(x){} } }
   window._nxpClose=_nxpClose;
+  // 1576: beside the player (the closed Duo) a tap on a bar tab closes the player first, then goes where it was sent — as the remote does (1385)
+  document.addEventListener('click',function(ev){ if(!document.body.classList.contains('nxp-on')) return; var b=ev.target&&ev.target.closest&&ev.target.closest('#nx-bar .nb'); if(b){ try{ _nxpClose(); }catch(x){} } },true);
   function _nxpBuild(){
     var p=document.getElementById('nxp'); if(p) return p;
     p=document.createElement('div'); p.id='nxp';
@@ -28462,6 +28467,11 @@ html.duo-rail body.nx-on #app-toast{max-width:calc(var(--duo-vw) * .8)}
 html.duo-rail.duo-dim body.nx-on #nx-bar{opacity:.3;pointer-events:none}
 html.duo-rail body.nx-on #app-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 html.duo-rail body.nx-on #nx-page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+/* 1576 (Dave 29 Nov 2026 12:30: "With the duo closed on the audio control page the navbar on the right does not work but on every
+   other page it does"). The player stands above the bar's level, so 1506h dimmed the bar as it does for a sheet. The remote
+   already lifts the bar above itself (9105); the player now does the same on the closed Duo. A sheet opened from the player is
+   still above the bar, so the bar still dims for that. */
+html.duo-rail body.nx-on.nxp-on #nx-bar{z-index:9115}
 /* 1575 (Dave 29 Nov 2026 12:18, the open Duo upright: "all pages in open portrait are to close to the edge of screen can you confirm
    same padding across all pages"). Read: every New Look page shares one edge (18), and on its side the page is 1180 wide in the
    middle of the glass, so there its edge is 44 — upright it was the bare 18. On the open Duo every page now stands 44 from the
