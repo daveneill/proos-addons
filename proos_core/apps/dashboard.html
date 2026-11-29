@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112931';
+const PROOS_BUILD='2026112932';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25177,7 +25177,7 @@ body.nx-on #nx-page.open{display:block}
 .nxr-hero{position:relative;height:340px;margin-bottom:-120px;background:#1b1c20 center/cover;transition:filter var(--m-hold) var(--e-standard)}
 .nxr-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,.15),rgba(14,14,16,.45) 45%,#0e0e10 96%)}
 .nxr-body{position:relative;padding:0 18px;max-width:1180px;margin:0 auto}
-.nxr-top{position:absolute;top:calc(12px + var(--proos-sat,0px));left:18px;right:18px;z-index:2;display:flex;justify-content:space-between}
+.nxr-top{position:absolute;top:calc(24px + var(--proos-sat,0px));left:24px;right:24px;z-index:2;display:flex;justify-content:space-between}
 .nxr-top button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.38);display:grid;place-items:center;cursor:pointer}
 .nxr-top svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* 1557 (Dave 28 Nov 18:46, to "name, divider and summary to the sample's exact figures": "yeah i want to see it and be happy with it
@@ -27066,7 +27066,7 @@ body.nx-on #device-chooser{z-index:9380}
 #nxp.open{display:block;animation:nxlFade var(--m-page) var(--e-standard)}
 #nxp .bg{position:absolute;inset:-60px;background:#1b1c20 center/cover;filter:blur(60px) brightness(.45) saturate(1.3);transform:scale(1.2);transition:background-image var(--m-page) var(--e-standard)}
 #nxp .bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))}
-#nxp .in{position:relative;height:100%;overflow-y:auto;padding:14px 22px calc(env(safe-area-inset-bottom,0px) + 28px);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+#nxp .in{position:relative;height:100%;overflow-y:auto;padding:24px 22px calc(env(safe-area-inset-bottom,0px) + 28px);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
 #nxp .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #nxp .rnd{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer;flex:none}
 /* REGISTER 1596 (Dave 29 Nov 2026 16:39, a room's page and the music player: "pic 1 page close is at the top left pic 2 page close
@@ -27074,7 +27074,7 @@ body.nx-on #device-chooser{z-index:9380}
    the left, 12 below the top (.nxr-top) — a left chevron on a dark circle.
    · the music player: its close stood at its column's left as a down-arrow; it stands at the screen's top left now, the same mark.
    · the New Look's pages: 1596 also stepped their back out to the screen's corner on a wide screen. WITHDRAWN by 1598 (below). */
-#nxp [data-pback]{position:fixed;top:calc(12px + var(--proos-sat,0px));left:18px;z-index:3;background:rgba(0,0,0,.38)}
+#nxp [data-pback]{position:fixed;top:calc(24px + var(--proos-sat,0px));left:24px;z-index:3;background:rgba(0,0,0,.38)}
 #nxp .hd::before{content:'';width:42px;flex:none}
 /* END 1596 */
 /* REGISTER 1597 (Dave 29 Nov 2026 16:43, Devices and On Now: "all these pages need a better padding at the top as they are to close
@@ -27093,6 +27093,7 @@ body.nx-on #device-chooser{z-index:9380}
    page's column, the title beside it, the head's button at the right — all three on one line, 53 below the column's top. */
 #nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-in>.nx-back{top:32px!important}
 /* END 1598 */
+/* 1606 (Dave 29 Nov 2026 18:32 "2. yes"): a room's back arrow and the player's close stand 24 from the top and 24 from the left (were 12 / 18) — the profile picture's distance from its own corner (1602). The player's head row moves down the same 10 so its close stays on the row's line. */
 /* 1603 (the head audit, 29 Nov 2026): Settings had an arrow and no title, 20 above every other page's. It wears the pages' head. */
 #nx-page .nx-hd+.nx-set{margin-top:0}
 #nxp .rnd svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
