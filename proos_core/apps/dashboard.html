@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112923';
+const PROOS_BUILD='2026112924';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27081,6 +27081,16 @@ body.nx-on #device-chooser{z-index:9380}
   #nx-page .nx-in>.nx-back~.nx-hd{padding-left:0!important}   /* outranks the two rules that keep 54 beside the button */
 }
 /* END 1596 */
+/* REGISTER 1597 (Dave 29 Nov 2026 16:43, Devices and On Now: "all these pages need a better padding at the top as they are to close
+   the back arrow needs to be same as all other pages for uniformity and the On Now should be in line with the Browse music pic 2
+   seems like a good standard padding across the board"). The head's button (Browse Music) stood on a line 53 below the top of the
+   page's column while the title stood 21 above it. ONE line now: the title is centred on that line and so is whatever stands at the
+   head's right, whatever its height. The back arrow is not moved — it keeps the one place every page has (1596). Home and a room's
+   page have their own heads. */
+#nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-hd{align-items:flex-start}
+#nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-hd h1{margin-top:35px}
+#nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-hd>:not(:first-child){align-self:flex-start;margin-top:53px;transform:translateY(-50%)}
+/* END 1597 */
 #nxp .rnd svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nxp .room{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(0,0,0,.3);color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nxp .room svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;flex:none}
