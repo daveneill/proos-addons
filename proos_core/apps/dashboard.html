@@ -5103,7 +5103,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112907';
+const PROOS_BUILD='2026112908';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26940,7 +26940,7 @@ body.nx-on #device-chooser{z-index:9380}
 /* 1574 (Dave 29 Nov 2026 11:29 "Duo full open portrait seems to need this centred vertically"; 11:44 "nope still the same" — 1573 had
    centred the old look's player, not this one). On the open Duo the artwork and everything under it stand in the middle of the
    height; the header stays at the top. Read in a 717 × 1020 frame: 78–738 before, 194–854 after. Phones and iPads: unchanged. */
-@media (orientation:portrait){ html.duo-open #nxp .in>.art{margin-top:auto} html.duo-open #nxp .in>:last-child{margin-bottom:auto} }   /* upright only: on its side the player is a two-column page and these would push its halves apart */
+@media (orientation:portrait){ html.duo-open #nxp .in{max-width:534px} html.duo-open #nxp .art{width:min(440px,74vw)} html.duo-open #nxp .in>.art{margin-top:auto} html.duo-open #nxp .in>:last-child{margin-bottom:auto} }   /* upright only: on its side the player is a two-column page and these would push its halves apart */
 #nxp .art svg{width:56px;height:56px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:1.4}
 #nxp .tt{margin-top:26px;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #nxp .wh{font-size:15px;color:rgba(255,255,255,.7);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -28462,6 +28462,15 @@ html.duo-rail body.nx-on #app-toast{max-width:calc(var(--duo-vw) * .8)}
 html.duo-rail.duo-dim body.nx-on #nx-bar{opacity:.3;pointer-events:none}
 html.duo-rail body.nx-on #app-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 html.duo-rail body.nx-on #nx-page{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 28px)}
+/* 1575 (Dave 29 Nov 2026 12:18, the open Duo upright: "all pages in open portrait are to close to the edge of screen can you confirm
+   same padding across all pages"). Read: every New Look page shares one edge (18), and on its side the page is 1180 wide in the
+   middle of the glass, so there its edge is 44 — upright it was the bare 18. On the open Duo every page now stands 44 from the
+   glass both ways up: the shared rule, a room's page (its body states its own), a device's page (22) and the remote (28). */
+html.duo-open #nx-page{padding-left:44px;padding-right:44px}
+html.duo-open #nx-page.nx-room-pg{padding-left:0;padding-right:0}
+html.duo-open .nxr-body{padding:0 44px}
+html.duo-open #px-page{padding-left:44px;padding-right:44px}
+html.duo-open body.nx-on #atv-page{padding-left:44px;padding-right:44px}
 html.duo-rail body.nx-on #nx-bar .nmic{top:0;margin:0;width:58px;height:58px;box-shadow:0 10px 26px rgba(33,57,240,.5)}
 </style>
 <style id="proos-refresh">
