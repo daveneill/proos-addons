@@ -2684,6 +2684,9 @@ html.pnx .px-me{display:flex;align-items:center;gap:10px;margin:0 8px 18px;curso
 html.pnx #app.v3 .px-me .who-avw{order:-1;margin:0}
 html.pnx .px-me .who-av{width:34px!important;height:34px!important;font-size:13px!important;background:var(--px-blue)!important;border:0!important}
 html.pnx .px-me .px-mt{min-width:0}
+/* 1607: on a phone-sized screen the picture stands in the page's head (shell.js _me) */
+html.pnx #px-head>.who-avw{flex:none;order:9;margin:2px 0 0 auto}
+html.pnx #px-head .who-av{width:38px!important;height:38px!important;font-size:15px!important;background-color:var(--px-blue)!important;border:0!important}
 html.pnx .px-me b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.pnx .px-me small{display:block;font-size:13px;color:var(--px-t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.pnx body.railmin .px-me .px-mt{display:none}
@@ -4631,7 +4634,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112909';
+const PROOS_BUILD='2026112910';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25197,8 +25200,12 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     var rail=document.getElementById('v2rail'), w=document.querySelector('#app .topbar .who-avw')||document.querySelector('#v2rail .who-avw')||_avw; if(!rail) return; if(w) _avw=w;
     var me=rail.querySelector('.px-me'); if(!me){ me=document.createElement('div'); me.className='px-me'; rail.insertBefore(me,rail.firstChild);
       setHTML(me,'<div class="px-mt"><b id="px-who">ProOS Pro</b><small id="px-home"></small></div>'); me.addEventListener('click',function(e){ if(e.target.closest('.who-avw')) return; try{ toggleWhoMenu(e); }catch(x){} }); }
-    if(w&&w.parentNode!==me) me.insertBefore(w,me.firstChild);
+    // REGISTER 1607 (Dave 29 Nov 2026 17:10: "closed duo no profile pic"; 18:32 "1. yes"). A phone-sized screen draws no side menu, so
+    // there the picture — the same button, the same menu — stands in the page's head, opposite the title.
+    var hd=_ph()?document.getElementById('px-head'):null;
+    if(w){ if(hd){ if(w.parentNode!==hd) hd.appendChild(w); } else if(w.parentNode!==me) me.insertBefore(w,me.firstChild); }
   }
+  function _ph(){ try{ return !!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches); }catch(e){ return false; } }
   async function _meFill(){
     try{ var m=await snd({type:'auth/current_user'}); var u=m&&m.result; if(u&&u.name){ var b=document.getElementById('px-who'); if(b) b.textContent=u.name; } }catch(e){}
     try{ var c=await snd({type:'get_config'}); var h=c&&c.result&&c.result.location_name; if(h){ var s=document.getElementById('px-home'); if(s) s.textContent=h; } }catch(e){}
@@ -25219,10 +25226,12 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     var old=document.querySelector('#app .topbar #px-act'); if(old) old.remove();
     setHTML(h,'<div class="px-hl">'+(k?'<div class="px-k">'+k+'</div>':'')+'<h1>'+E(title)+'</h1>'+(sub?'<div class="px-sub">'+E(sub)+'</div>':'')+'</div>'
       +'<div class="px-act" id="px-act">'+((p&&p._pxAct)||'')+'</div>');
+    if(_avw&&_ph()) h.appendChild(_avw);   // 1607: the head was just redrawn — the picture is put back
   }
   window._pxHead=_head;
   var _hq=null; var _hRun=function(){ if(_hq) return; _hq=setTimeout(function(){ _hq=null; try{ PX._me(); PX._head(); }catch(e){} },40); };
   PX._me=_me; PX._head=_head; PX._hRun=function(){ _hRun(); };
+  window.addEventListener('resize',function(){ try{ PX._hRun(); }catch(e){} });   // 1607
   // a page drawn by the redraw: its own .px-page inside today's panel; the line under the title; a hero instead of a head
   window.PX.paint=function(panel,html,o){ if(!panel) return; o=o||{}; var pg=panel.querySelector(':scope>.px-page'); if(!pg){ pg=document.createElement('div'); pg.className='px-page'; panel.appendChild(pg); }
     panel._pxAct=o.act||''; if(o.act) html='<div class="px-actph">'+o.act+'</div>'+html;
