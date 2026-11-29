@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112920';
+const PROOS_BUILD='2026112921';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26410,7 +26410,7 @@ body.nx-on #pa-detail{z-index:9070}
      machinery is rebuilt; the player's own new look is the next build. -->
 <style>
 #nx-page.nx-mus-pg .nx-in{animation:none}
-.nxm-list{display:grid;gap:12px}
+.nxm-list{display:grid;gap:12px;align-items:start}   /* 1594 (Dave 29 Nov 2026 16:27: "when the group tile expands for the volume the one next to it does also"): a card is as tall as its own content, never its neighbour's */
 @media (min-width:820px){.nxm-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nxm-card{position:relative;background:#1b1c20;border-radius:24px;padding:14px;overflow:hidden}
 .nxm-card.play{background:linear-gradient(135deg,rgba(77,99,255,.16),rgba(138,152,255,.04)),#1b1c20}
@@ -26506,8 +26506,12 @@ body.nx-on #pa-detail{z-index:9070}
   function _nxmGroupVol(e, g, every, stp){ if(g.volume==null) return '';
     var bar=function(ent, v, mu, attrs, step){ return '<div class="nxm-vol'+(step?' step':'')+'" data-mvol="'+nxmEsc(ent)+'"'+attrs+' aria-label="Volume">'+(step?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(mu?' m':'')+'" data-mmute="'+nxmEsc(ent)+'"'+attrs+' aria-label="'+(mu?'Unmute':'Mute')+'">'+(mu?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+v+'%"></i></span><span class="r">'+v+'</span>'+(step?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>'; };
     if(!stp) return bar(e, g.volume, g.muted, ' data-mgrp="1"', false);
-    return g.members.map(function(m){ var v=_nxmRead(m,states[m],pend); return v.vol==null?'':'<div class="nxm-own"><b>'+nxmEsc(_nxmNameOf(m,every))+'</b>'+bar(m, v.vol, v.muted, ' data-mof="'+nxmEsc(e)+'"', false)+'</div>'; }).join('')+
-      '<div class="nxm-own grp"><b>Group</b>'+bar(e, g.volume, g.muted, ' data-mgrp="1"', true)+'</div>'; }
+    // REGISTER 1594 (Dave 29 Nov 2026 16:27, seeing 1593 on his iPad: "group volume needs to lokk and operate the same as the room
+    // volumes meaning default slide and tap -/+"): opened, the Group row is the same plain slider as each room's. − / + appear on
+    // whichever of them is then tapped (stepUntil: a room by its own name, the group as 'g:'+leader) — and only on that one.
+    var now=Date.now(), on=function(k){ return (stepUntil[k]||0)>now; };
+    return g.members.map(function(m){ var v=_nxmRead(m,states[m],pend); return v.vol==null?'':'<div class="nxm-own"><b>'+nxmEsc(_nxmNameOf(m,every))+'</b>'+bar(m, v.vol, v.muted, ' data-mof="'+nxmEsc(e)+'"', m!==e&&on(m)||m===e&&on('o:'+m))+'</div>'; }).join('')+
+      '<div class="nxm-own grp"><b>Group</b>'+bar(e, g.volume, g.muted, ' data-mgrp="1"', on('g:'+e))+'</div>'; }
   var GROUPING=524288, PAUSE_F=1, VOLUME_SET=4, PLAY_F=16384;
   // a speaker's reading: playing / paused with what it reports; anything else is not playing — never a stale title (31 Oct)
   function _nxmRead(e, S, P, now){
@@ -26606,8 +26610,11 @@ body.nx-on #pa-detail{z-index:9070}
       else { pend[g.e]={v:g.v, t:Date.now()}; svc('media_player','volume_set',{entity_id:g.e, volume_level:g.v/100}); } }
     // REGISTER 1590 (stage 2 of 1588): a TAP — no slide — sets nothing; it opens − / + on that slider for 5 seconds
     // 1593: a room's own slider inside an open group keeps the GROUP open; it never opens steps of its own
-    if(ds.mof) stepUntil[ds.mof]=Date.now()+5000; else if(g.axis==null) stepUntil[g.e]=Date.now()+5000;
-    else if(ds.mgrp&&(stepUntil[g.e]||0)>Date.now()) stepUntil[g.e]=Date.now()+5000;
+    // 1594: in an open group a tap on any of its sliders — a room's or the group's — puts − / + on THAT slider
+    var t5=Date.now()+5000, wasOpen=(stepUntil[ds.mof||g.e]||0)>Date.now();
+    if(ds.mof){ stepUntil[ds.mof]=t5; if(g.axis==null) stepUntil[g.e===ds.mof?'o:'+g.e:g.e]=t5; }
+    else if(ds.mgrp){ if(g.axis==null){ if(wasOpen) stepUntil['g:'+g.e]=t5; stepUntil[g.e]=t5; } else if(wasOpen) stepUntil[g.e]=t5; }
+    else if(g.axis==null) stepUntil[g.e]=Date.now()+5000;
     var p=document.getElementById('nx-page'); if(p) p._sig=''; setTimeout(_nxmDraw,30); }, true);
   document.addEventListener('pointercancel', function(ev){ if(G&&ev.pointerId===G.id){ G.el.classList.remove('drag'); G=null; held=false; } }, true);
   // 1591: the mark at the slider's left mutes / unmutes that volume
@@ -26620,10 +26627,10 @@ body.nx-on #pa-detail{z-index:9070}
   // 1590: − / + — one point a press, never past the ends; each press keeps them open another 5 seconds
   document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-mstep]'); if(!b) return; var bar=b.closest('[data-mvol]'); if(!bar) return;
     try{ ev.stopPropagation(); }catch(x){} var e=bar.dataset.mvol;
-    if(bar.dataset.mgrp){ gSet(e, null, +b.dataset.mstep); stepUntil[e]=Date.now()+5000; var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; _nxmDraw(); return; }   // 1593: one step of the GROUP
+    if(bar.dataset.mgrp){ gSet(e, null, +b.dataset.mstep); stepUntil[e]=Date.now()+5000; stepUntil['g:'+e]=Date.now()+5000; var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; _nxmDraw(); return; }   // 1593: one step of the GROUP
     var R=_nxmRead(e,states[e],pend); if(!R||R.vol==null) return;
     // counted on from this page's own last press while the speaker has not answered yet (the reading above ignores a 1-point difference)
-    var cur=(pend[e]&&Date.now()-pend[e].t<6000)?pend[e].v:R.vol, n=Math.max(0,Math.min(100,cur+(+b.dataset.mstep))); stepUntil[e]=Date.now()+5000;
+    var cur=(pend[e]&&Date.now()-pend[e].t<6000)?pend[e].v:R.vol, n=Math.max(0,Math.min(100,cur+(+b.dataset.mstep))); stepUntil[bar.dataset.mof===e?'o:'+e:e]=Date.now()+5000; if(bar.dataset.mof) stepUntil[bar.dataset.mof]=Date.now()+5000;   /* 1594: a room's − / + inside an open group keep the group open */
     if(n!==cur){ pend[e]={v:n, t:Date.now()}; svc('media_player','volume_set',{entity_id:e, volume_level:n/100}); }
     var p=document.getElementById('nx-page'); if(p) p._sig=''; _nxmDraw(); }, true);
 })();
@@ -27110,6 +27117,10 @@ body.nx-on #device-chooser{z-index:9380}
 #nxp .vrooms .rw span{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 #nxp .vrooms .vg{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600}
 #nxp .vrooms:not(:empty)+.vol{margin-top:4px}
+/* REGISTER 1594: a room's own slider, tapped — the same − / + and the same small growth as any other slider */
+#nxp .vrooms .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nxp .vrooms .vr.st .vs{display:block}
+#nxp .vrooms .vr.st .bar .tr{top:8px;height:14px;border-radius:7px}
 #nxp .row4{display:flex;justify-content:space-around;margin-top:24px}
 #nxp .row4 button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:500 11.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:64px}
 #nxp .row4 button svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -27223,10 +27234,11 @@ body.nx-on #device-chooser{z-index:9380}
     if(drag!=='vol'){ p.querySelector('.vol .tr i').style.width=vl+'%'; p.querySelector('.vol b').textContent=vl; }
     var mq=grp?!!GQ.muted:!!att(v,'is_volume_muted'), mu=p.querySelector('.vol .mu'); if(mu){ mu.classList.toggle('m', mq); mu.setAttribute('aria-label', mq?'Unmute':'Mute'); }   // 1591; 1593: the group's own mute when grouped
     var vr=p.querySelector('.vrooms'), vo=p.querySelector('.vol');
-    if(vr&&vo){ var open=grp&&vo.classList.contains('step');
+    if(vr&&vo){ var open=grp&&(vo.classList.contains('open')||vo.classList.contains('step'));
       if(!open){ if(vr._sig){ vr._sig=''; vr.innerHTML=''; } }
       else if(drag!=='room'){ var hs=GQ.members.map(function(m){ var o=window._nxg.own(m); if(o==null) return ''; if(roomPend[m]&&Date.now()-roomPend[m].t<3000) o=roomPend[m].v;
-          return '<div class="vr"><b>'+pe(roomLabel(m))+'</b><div class="rw"><div class="bar" data-vroom="'+pe(m)+'"><div class="tr"><i style="width:'+o+'%"></i></div></div><span>'+o+'</span></div></div>'; }).join('')+'<div class="vg">Group</div>';
+          var st=(rowStep[m]||0)>Date.now();   // 1594: this room's slider was tapped — its own − / +
+          return '<div class="vr'+(st?' st':'')+'"><b>'+pe(roomLabel(m))+'</b><div class="rw"><button type="button" class="vs" data-vrs="-1" data-m="'+pe(m)+'" aria-label="Volume down">−</button><div class="bar" data-vroom="'+pe(m)+'"><div class="tr"><i style="width:'+o+'%"></i></div></div><span>'+o+'</span><button type="button" class="vs" data-vrs="1" data-m="'+pe(m)+'" aria-label="Volume up">+</button></div></div>'; }).join('')+'<div class="vg">Group</div>';
         if(vr._sig!==hs){ vr._sig=hs; vr.innerHTML=hs; } } }
     if(sheet) _nxpSheetDraw();
   }
@@ -27255,18 +27267,24 @@ body.nx-on #device-chooser{z-index:9380}
       vb.onpointermove=function(e2){ if(!moved){ if(Math.abs(e2.clientX-x0)<8) return; moved=true; drag='vol'; } set(e2); };
       vb.onpointerup=function(){ vb.onpointermove=vb.onpointerup=null; if(!moved){ _nxpStepOpen(p); return; }
         drag=null; clearTimeout(vt); if(isG) window._nxg.set(v, volPend); else svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100});
-        var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); if(p.querySelector('.vol').classList.contains('step')) _nxpStepOpen(p); }; };
+        var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); _nxpKeep(p); }; };
     p.querySelectorAll('[data-vstep]').forEach(function(b){ b.onclick=function(){ _nxpStep(p,+b.dataset.vstep); }; });
     var mu=p.querySelector('[data-pmute]'); if(mu) mu.onclick=function(){ var v=volEnt(); if(!v) return; if(_nxpGrouped(v)){ window._nxg.mute(v); return; }   // 1593: the group's own mute
       svc('media_player','volume_mute',{entity_id:v, is_volume_muted:!att(v,'is_volume_muted')}); };   // 1591
     // 1593: a room's own slider, shown above the group's while it is open — it moves THAT room only, and keeps the group open
     var vr=p.querySelector('.vrooms');
     if(vr) vr.onpointerdown=function(ev){ var b=ev.target.closest&&ev.target.closest('[data-vroom]'); if(!b) return; var m=b.dataset.vroom, x0=ev.clientX, moved=false, val=null; try{ b.setPointerCapture(ev.pointerId); }catch(x){}
-      _nxpStepOpen(p);
-      b.onpointermove=function(e2){ if(!moved){ if(Math.abs(e2.clientX-x0)<8) return; moved=true; drag='room'; } val=Math.round(at(b,e2)*100); var f=b.querySelector('i'); if(f) f.style.width=val+'%'; var n=b.parentNode.querySelector('span'); if(n) n.textContent=val; _nxpStepOpen(p); };
-      b.onpointerup=function(){ b.onpointermove=b.onpointerup=null; if(moved&&val!=null){ roomPend[m]={v:val, t:Date.now()}; svc('media_player','volume_set',{entity_id:m, volume_level:val/100}); } drag=null; _nxpStepOpen(p); }; };
+      _nxpKeep(p);
+      b.onpointermove=function(e2){ if(!moved){ if(Math.abs(e2.clientX-x0)<8) return; moved=true; drag='room'; } val=Math.round(at(b,e2)*100); var f=b.querySelector('i'); if(f) f.style.width=val+'%'; var n=b.parentNode.querySelector('span'); if(n) n.textContent=val; _nxpKeep(p); };
+      b.onpointerup=function(){ b.onpointermove=b.onpointerup=null; if(moved&&val!=null){ roomPend[m]={v:val, t:Date.now()}; svc('media_player','volume_set',{entity_id:m, volume_level:val/100}); }
+        else if(!moved){ rowStep[m]=Date.now()+5000; vr._sig=''; }   // 1594: a tap on a room's slider — its own − / +
+        drag=null; _nxpKeep(p); }; };
+    // 1594: a room's own − / + — one point of that room, counted on from this page's last press
+    if(vr) vr.onclick=function(ev){ var b=ev.target.closest&&ev.target.closest('[data-vrs]'); if(!b) return; var m=b.dataset.m, o=window._nxg?window._nxg.own(m):null; if(o==null) return;
+      var cur=(roomPend[m]&&Date.now()-roomPend[m].t<3000)?roomPend[m].v:o, n=Math.max(0,Math.min(100,cur+(+b.dataset.vrs))); rowStep[m]=Date.now()+5000; _nxpKeep(p);
+      if(n!==cur){ roomPend[m]={v:n, t:Date.now()}; svc('media_player','volume_set',{entity_id:m, volume_level:n/100}); } vr._sig=''; };
   }
-  var roomPend={};
+  var roomPend={}, rowStep={};
   function _nxpGrouped(v){ try{ return !!(window._nxg&&v&&window._nxg.members(v).length>1); }catch(x){ return false; } }
   // 1593 (Dave 29 Nov 2026 16:12: "the on now page is not asking me what room to group"): the Rooms page, opened for a speaker from
   // an On Now card — the same page the player's own Rooms button opens, standing on its own.
@@ -27274,7 +27292,13 @@ body.nx-on #device-chooser{z-index:9380}
   window._nxpRoomsFor=function(e){ if(!e||!states[e]) return; _playerEntity=e; _nxpBuild(); _nxpSheet('rooms');
     clearInterval(roomsT); roomsT=setInterval(function(){ if(sheet!=='rooms'){ clearInterval(roomsT); roomsT=null; return; } try{ _nxpSheetDraw(); }catch(x){} },700); };
   var stepT=null;
-  function _nxpStepOpen(p){ var vo=p.querySelector('.vol'); if(!vo) return; vo.classList.add('step'); clearTimeout(stepT); stepT=setTimeout(function(){ vo.classList.remove('step'); },5000); }
+  // REGISTER 1594 (Dave 29 Nov 2026 16:27: "group volume needs to lokk and operate the same as the room volumes meaning default slide
+  // and tap -/+"): in a group the FIRST tap opens the rooms' own sliders above (class open) with the group's still a plain slider;
+  // a tap on any of them then puts − / + on that one. A speaker on its own: a tap is − / + at once, as 1590.
+  function _nxpKeep(p){ var vo=p.querySelector('.vol'); if(!vo) return; clearTimeout(stepT); stepT=setTimeout(function(){ vo.classList.remove('step','open'); },5000); }
+  function _nxpStepOpen(p){ var vo=p.querySelector('.vol'); if(!vo) return;
+    if(_nxpGrouped(volEnt())&&!vo.classList.contains('open')) vo.classList.add('open'); else vo.classList.add('step');
+    _nxpKeep(p); }
   function _nxpStep(p,dir){ var v=volEnt(); if(!v) return; var isG=_nxpGrouped(v), gq=isG?window._nxg.read(v):null;
     var l=att(v,'volume_level'), cur=volPend!=null?volPend:(isG?gq.volume:(l==null?null:Math.round(l*100))); if(cur==null) return;
     var n=Math.max(0,Math.min(100,cur+dir)); _nxpStepOpen(p); if(n===cur) return;
