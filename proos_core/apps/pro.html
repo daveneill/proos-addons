@@ -3501,6 +3501,16 @@ html.pnx.duo-rail.duo-ls #app.v2 .v2tabs{padding:env(safe-area-inset-top,0px) 0 
 html.pnx.duo-rail.duo-ls #app.v2 .v2tabs .v2t{padding:7px 0}
 html.pnx.duo-rail #app.v3 .v3cmd{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important}
 html.pnx.duo-rail #app.v3 .scroll{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important}
+/* REGISTER 1572 (Dave 29 Nov 2026 11:07, Pro on the OPEN Duo at three quarters — "Its a lot better the menu on the left on full open
+   could be a bit larger they seem smaller then the main body in the center and the profile and words in top left and top bottom of
+   the menu seem to close to edge"). The open Duo alone (html.duo-open, 1571): the menu's rows, icons and room pictures a size up,
+   and the menu held clear of the glass at its top, left and foot. Mac and iPad keep their own figures. */
+html.pnx.duo-open #app.v3 .v2rail{padding:max(30px,calc(env(safe-area-inset-top,0px) + 14px)) 16px max(40px,calc(env(safe-area-inset-bottom,0px) + 22px)) max(18px,calc(env(safe-area-inset-left,0px) + 8px))}
+html.pnx.duo-open #app.v3 .v2item{height:44px;font-size:17px}
+html.pnx.duo-open #app.v3 .v2item svg{width:22px;height:22px}
+html.pnx.duo-open #app.v3 .v3acc .v3si{font-size:15px;padding:9px 10px}
+html.pnx.duo-open #app.v3 .v3acc .v3th,html.pnx.duo-open #app.v3 .v3acc .v3ic{width:28px;height:28px}
+html.pnx.duo-open .px-me b{font-size:17px}
 </style>
 </head>
 <body>
@@ -4607,7 +4617,7 @@ html.pnx.duo-rail #app.v3 .scroll{padding-bottom:calc(env(safe-area-inset-bottom
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112904';
+const PROOS_BUILD='2026112905';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the

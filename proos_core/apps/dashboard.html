@@ -5103,7 +5103,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112904';
+const PROOS_BUILD='2026112905';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25154,7 +25154,7 @@ body.nx-on #nx-page.open{display:block}
 /* 1550 (Dave 28 Nov 17:46: "a faint white line dividing the Home Name and the word summary on the Home and Room pages that just
    stretchs maybe two thirds across the screen so not full width and the words summary if stretches to 2 lines needs to also stop
    at same point"): the line and the words are ONE box, two thirds of the page wide — so they end together. No words, no line. */
-.nxr-line{font-size:15px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.84);margin:20px 0 12px;min-height:20px;box-sizing:border-box;max-width:66.667%;border-top:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(0,0,0,.14);padding-top:18px}
+.nxr-line{font-size:15px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.84);margin:20px 0 12px;min-height:20px;box-sizing:border-box;max-width:66.667%;border-top:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(0,0,0,.14);padding-top:18px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* 1572: two lines at most — Home and a room's page, every screen */
 .nxr-line:empty{border-top:0;padding-top:0}
 @media (max-width:640px){.nxr-line{max-width:100%}}
 /* 1547 (Dave 28 Nov 17:31: "when a lot on on. the home you dont want lines of summary"): Home's line is two lines at most, whatever arrives */
@@ -25162,7 +25162,7 @@ body.nx-on #nx-page.open{display:block}
 /* 1563 (Dave 28 Nov 19:24, the closed iPhone Duo — Home's line cut off at "…in the Fami..."): on a phone the summary is the old
    look's own phone size (14px, .ra-line) and Home's may run to three lines — the AI's line is held under 140 characters, which
    is three lines of a phone. Wider screens keep two. */
-@media (max-width:640px){.nxr-line{font-size:14px}.nxh-sum{-webkit-line-clamp:3}}
+@media (max-width:640px){.nxr-line{font-size:14px}}   /* 1572 (Dave 29 Nov 11:07: "max 2 lines like everywhere else"): the three lines 1563 gave a phone are taken back */
 .nxr-sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 12px}
 .nxr-sec b{font-size:20px;font-weight:600;letter-spacing:-.01em}
 .nxr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

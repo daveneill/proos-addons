@@ -21,7 +21,11 @@ import time
 
 ASK = None            # callable(prompt) -> the AI's text; set by Core when an AI is configured
 MIN_GAP_S = 15        # never two questions closer than this — a run of changes is one question, of the last facts
-MAX_CHARS = 170       # the line is one line under the word Home
+MAX_CHARS = 170       # the plain words: past this they drop the titles, then count (1547)
+# REGISTER 1572 (Dave 29 Nov 2026 11:07, the closed Duo's Home on three lines: "the words summary on the closed home and area
+# pages if we could keep it to max 2 lines like everywhere else"). Two lines of a phone hold about 95 characters, so that is what
+# the AI is asked for; a little over still shows (the page holds every summary to two lines), well over does not.
+AI_MAX_CHARS = 110
 KEPT = 24             # readings remembered
 GROUP_OVER = 3        # 1547: with more rooms on than this, the AI may group them instead of naming each
 _PLAIN_MUSIC = ("music is playing", "music", "off", "")
@@ -97,7 +101,8 @@ def rule_words(rooms):
 def prompt(items, part=None):
     return ("Write the one-line summary shown at the top of a home's control screen.\n"
             "These are the only facts — everything that is on in the home right now:\n%s\n%s"
-            "Write ONE natural sentence (two short ones at most), under 140 characters, that says what is going on in the home. "
+            "Write ONE natural sentence, under 95 characters, that says what is going on in the home — shorten or drop a title or "
+            "an artist rather than run over. "
             "%s Use only these facts: add no room, device, person, reason, "
             "mood or advice that is not written here, and do not say what is off. No greeting, no quotes, no emoji.\n"
             "Reply with the sentence alone."
@@ -110,7 +115,7 @@ def prompt(items, part=None):
 def accept(text, items, all_rooms=()):
     """The AI's words, cleaned, if they are fit to show — else None."""
     t = " ".join(str(text or "").split()).strip().strip('"“”\'').strip()
-    if not t or len(t) > MAX_CHARS or _NOT_SAID.search(t):
+    if not t or len(t) > AI_MAX_CHARS or _NOT_SAID.search(t):
         return None
     on = {r.lower() for _, _, r, _ in items}
     low = t.lower()
