@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112928';
+const PROOS_BUILD='2026112929';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24806,7 +24806,7 @@ body.nx-on #nx-bar{display:flex}
   #nx-bar .nb{padding-bottom:0}
   #nx-bar .nmic{top:-16px;box-shadow:0 0 0 7px rgba(21,21,24,.88),0 12px 30px rgba(33,57,240,.55)}
 }
-#nx-avatar{position:fixed;top:calc(12px + var(--proos-sat,0px));right:16px;z-index:9001;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:none;place-items:center;
+#nx-avatar{position:fixed;top:calc(24px + var(--proos-sat,0px));right:24px;z-index:9001;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:none;place-items:center;
   font:600 17px Inter,-apple-system,sans-serif;color:#fff;background:linear-gradient(135deg,#6f86ff,#2139F0) center/cover;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
 body.nx-on.nx-av #nx-avatar{display:grid}
 /* 1444 (Dave, 22 Nov: "profile pic only needs to appear on Home or area pages not on all pages"): only Home and a room's page */
@@ -28784,6 +28784,7 @@ html.duo-open #nx-page{padding-left:44px;padding-right:44px}
 html.duo-open #nx-page.nx-room-pg{padding-left:0;padding-right:0}
 html.duo-open .nxr-body{padding:0 44px}
 html.duo-open #px-page{padding-left:44px;padding-right:44px}
+html.duo-open #nx-avatar{right:44px}   /* 1602 (Dave 29 Nov 2026 17:04: "Profile needs padding also from right hand corner across all devices"): 24 / 24 everywhere (was 16 / 12); here the pages' own edge */
 html.duo-open body.nx-on #atv-page{padding-left:44px;padding-right:44px}
 html.duo-rail body.nx-on #nx-bar .nmic{top:0;margin:0;width:58px;height:58px;box-shadow:0 10px 26px rgba(33,57,240,.5)}
 </style>
