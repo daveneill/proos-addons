@@ -3511,6 +3511,10 @@ html.pnx.duo-rail.duo-ls #app.v2 .v2tabs{padding:env(safe-area-inset-top,0px) 0 
 html.pnx.duo-rail.duo-ls #app.v2 .v2tabs .v2t{padding:7px 0}
 html.pnx.duo-rail #app.v3 .v3cmd{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)!important}
 html.pnx.duo-rail #app.v3 .scroll{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important}
+/* REGISTER 1583 (Dave 29 Nov 2026 13:51: "can it be used on the Pro for the assist as can see stuff behind when scrolling").
+   The page showed through around the Ask Assist bar. A fade at the page's foot, behind that bar, as its top has (#app.v2::before):
+   the page's own colour, solid for the bar's place (14 + 48) and fading out over the 44 above it. Takes no taps. */
+html.pnx.duo-rail #app.v3::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 14px + 48px + 44px);z-index:15;pointer-events:none;background:linear-gradient(0deg,rgba(14,14,16,.97) 0%,rgba(14,14,16,.92) 58%,rgba(14,14,16,0) 100%);-webkit-mask:linear-gradient(0deg,#000 62%,transparent);mask:linear-gradient(0deg,#000 62%,transparent)}
 /* REGISTER 1572 (Dave 29 Nov 2026 11:07, Pro on the OPEN Duo at three quarters — "Its a lot better the menu on the left on full open
    could be a bit larger they seem smaller then the main body in the center and the profile and words in top left and top bottom of
    the menu seem to close to edge"). The open Duo alone (html.duo-open, 1571): the menu's rows, icons and room pictures a size up,
@@ -4627,7 +4631,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112908';
+const PROOS_BUILD='2026112909';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the

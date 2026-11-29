@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112911';
+const PROOS_BUILD='2026112912';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28896,6 +28896,9 @@ body.proos-under-bar #proos-dock-scrim{opacity:1}
    — the volume and, once it moved up, Group Speakers and Music. The frost belongs to the page; a full-screen overlay
    over the page has no bar to frost. */
 body:has(#player-overlay.open) #proos-dock-scrim,body:has(#widget-picker.open) #proos-dock-scrim,body:has(#scene-edit.open) #proos-dock-scrim,body:has(#proos-sheet.open) #proos-dock-scrim{opacity:0!important;visibility:hidden}
+/* REGISTER 1583 (Dave 29 Nov 2026 13:51, Browse Music on the closed Duo: a frosted fade across the foot — "from when the navbar at
+   the bottom for mobile but not needed for duo"). It is the bottom bar's frost (548); here the bar stands at the side. */
+html.duo-rail body.nx-on #proos-dock-scrim{display:none}   /* stands AFTER the frost's own rule: two benches read the first rule of that name */
 /* Widget library sheet: the picker lives deep inside #app where an ancestor's
    stacking context caps its z-index, so these ROOT-level pills painted on top
    of the open sheet. While the sheet is open they're dead targets under the
