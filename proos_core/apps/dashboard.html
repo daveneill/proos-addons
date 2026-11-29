@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112925';
+const PROOS_BUILD='2026112926';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28689,6 +28689,20 @@ body.nx-on .nxw-grid>.widget-cell.nxw-face .nxw-busy{position:absolute;left:50%;
 #nx-oldback{display:none;position:fixed;top:calc(14px + var(--proos-sat,0px));left:16px;z-index:8980}
 body.nx-on[data-page]:not([data-page="home"]):not(:has(#nx-page.open)) #nx-oldback{display:grid}
 body.nx-on[data-page]:not([data-page="home"]) .page.active .page-header{padding-left:64px}
+/* REGISTER 1599 (Dave 29 Nov 2026 16:58, Cameras beside Browse Music on the Mac: "Brouse music seems to be the only one now that
+   is not the same as the rest"). Browse Music is the one page still drawn on the old frame: its arrow at the window's corner, its
+   title bold and higher, its rows each at an inset of their own and the whole of it edge to edge. It takes the pages' column (1180,
+   centred, 18 at the sides), the pages' head (arrow at the column's left 32 down, the title 54 beside it on the same line, 34
+   light) and its rows start at the column's edge. Its machinery is not touched. */
+body.nx-on #page-music{padding-left:max(18px,calc((100vw - 1180px) / 2));padding-right:max(18px,calc((100vw - 1180px) / 2))}
+body.nx-on[data-page="music"] #nx-oldback{top:calc(32px + var(--proos-sat,0px));left:max(18px,calc((100vw - 1180px) / 2));background:rgba(0,0,0,.38)}
+body.nx-on #page-music .page-header{padding:calc(var(--proos-sat,0px) + 35px) 0 18px 54px!important}
+body.nx-on #page-music .page-heading{font-weight:300;letter-spacing:-.025em;line-height:1.05}
+body.nx-on #page-music #nxm-pick{padding:0 0 10px}
+body.nx-on #page-music #music-search-row,body.nx-on #page-music #music-grid,body.nx-on #page-music #music-discover{padding-left:0!important;padding-right:0!important}
+body.nx-on #page-music .mus-shelf-h,body.nx-on #page-music .mus-scroller{padding-left:0;padding-right:0}
+body.nx-on #page-music .mus-hero{margin-left:0;margin-right:0}
+/* END 1599 */
 </style>
 <style>
 /* REGISTER 1509 — ONE STANDARD LAYOUT FOR HOME AND EVERY AREA PAGE (Dave, 27 Nov 2026 17:14: "the whole pages and widgets need to
