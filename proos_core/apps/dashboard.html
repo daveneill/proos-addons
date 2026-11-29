@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112926';
+const PROOS_BUILD='2026112927';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28695,7 +28695,7 @@ body.nx-on[data-page]:not([data-page="home"]) .page.active .page-header{padding-
    centred, 18 at the sides), the pages' head (arrow at the column's left 32 down, the title 54 beside it on the same line, 34
    light) and its rows start at the column's edge. Its machinery is not touched. */
 body.nx-on #page-music{padding-left:max(18px,calc((100vw - 1180px) / 2));padding-right:max(18px,calc((100vw - 1180px) / 2))}
-body.nx-on[data-page="music"] #nx-oldback{top:calc(32px + var(--proos-sat,0px));left:max(18px,calc((100vw - 1180px) / 2));background:rgba(0,0,0,.38)}
+body.nx-on[data-page="music"] #nx-oldback{top:calc(32px + var(--proos-sat,0px));left:max(18px,calc((100vw - 1180px) / 2));margin:0;background:rgba(0,0,0,.38)}   /* 1600: margin 0 — the arrow's own 12 stood it 12 low (measured: 65 against the title's 53) */
 body.nx-on #page-music .page-header{padding:calc(var(--proos-sat,0px) + 35px) 0 18px 54px!important}
 body.nx-on #page-music .page-heading{font-weight:300;letter-spacing:-.025em;line-height:1.05}
 body.nx-on #page-music #nxm-pick{padding:0 0 10px}
