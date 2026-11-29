@@ -2904,6 +2904,20 @@ html.pnx body.v3menu-open #app.v3 #v2rail .v3acc{display:flex}
   html.pnx #app.v3.v2:not(:has(#v2back:not([hidden])))::before{height:calc(max(10px,var(--proos-sat)) + 14px)}
   html.pnx #app.v3 .v3cmd{top:auto!important;width:auto!important;border-radius:22px}
   html.pnx .px-head h1{font-size:30px}
+  /* REGISTER 1612 (Dave 29 Nov 2026 19:24, Pro's Health Sweep on the closed Duo: the back pill above the title "just looks like it's
+     tacked on"; shown it drawn, 19:26: "Go as drawn please for every spot that has it"). The page's own back button stands first in
+     the head (shell.js _bkPlace): a round arrow on the title's line, no words; the small section word is not drawn beside it; the
+     pill's row is gone, so every phone page begins 34 under the top and the band only covers the clock. A page with its own big
+     head (a room, a device) keeps the arrow and the picture on one row above it. */
+  html.pnx #app.v3 #px-head>#v2back{flex:none;order:-1;width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;justify-content:center;margin:0 -4px 0 0!important}
+  html.pnx #app.v3 #px-head>#v2back span{display:none!important}
+  html.pnx #px-head:has(>#v2back:not([hidden])) .px-k{display:none}
+  html.pnx #px-head:has(>#v2back:not([hidden])) .px-hl{flex:1;min-width:0;padding-top:4px}
+  html.pnx #app.v3 .scroll{padding-top:calc(var(--proos-sat,0px) + 34px)!important}
+  html.pnx #app.v3.v2::before{height:calc(max(10px,var(--proos-sat)) + 14px)}
+  html.pnx #app[data-pxhero] .px-head:has(>#v2back:not([hidden])){display:flex;margin-bottom:12px}
+  html.pnx #app[data-pxhero] .px-head:has(>#v2back:not([hidden])) .px-hl>*{display:none}
+  /* END 1612 */
   /* 1488: on a phone the page's buttons stay under the title (.px-actph) — one copy shown, never two */
   html.pnx #px-head .px-act{display:none}
   /* 1488 (seen on his box): Heard's sentence stood one word per line beside its tags — the tags go under it */
@@ -4646,7 +4660,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112913';
+const PROOS_BUILD='2026112914';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25216,6 +25230,17 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     // there the picture — the same button, the same menu — stands in the page's head, opposite the title.
     var hd=_ph()?document.getElementById('px-head'):null;
     if(w){ if(hd){ if(w.parentNode!==hd) hd.appendChild(w); } else if(w.parentNode!==me) me.insertBefore(w,me.firstChild); }
+    try{ _bkPlace(); }catch(e){}
+  }
+  // REGISTER 1612 (Dave 29 Nov 2026 19:24: the back pill above the title "just looks like it's tacked on"; 19:26 "Go as drawn please for
+  // every spot that has it"). On a phone-sized screen the page's OWN back button (its tap, its showing and hiding untouched) stands
+  // first in the page's head — a round arrow on the title's line. Wider than a phone it stands where it always did, in the top row.
+  var _bkEl=null,_bkHome=null,_bkNext=null;
+  function _bkPlace(){ var b=_bkEl||(_bkEl=document.getElementById('v2back')); if(!b) return;
+    if(!_bkHome){ _bkHome=b.parentNode; _bkNext=b.nextSibling; }
+    var hd=_ph()?document.getElementById('px-head'):null;
+    if(hd){ if(b.parentNode!==hd) hd.insertBefore(b,hd.firstChild); }
+    else if(b.parentNode!==_bkHome) _bkHome.insertBefore(b,(_bkNext&&_bkNext.parentNode===_bkHome)?_bkNext:null);
   }
   function _ph(){ try{ return !!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches); }catch(e){ return false; } }
   async function _meFill(){
@@ -25236,9 +25261,11 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     // pill, who's connected, Local and Assist — while the width beside every title stood empty. They are drawn in the head now,
     // opposite the title. On a phone the copy under the title (.px-actph) is the one shown, as before.
     var old=document.querySelector('#app .topbar #px-act'); if(old) old.remove();
+    _bkEl=_bkEl||document.getElementById('v2back');
     setHTML(h,'<div class="px-hl">'+(k?'<div class="px-k">'+k+'</div>':'')+'<h1>'+E(title)+'</h1>'+(sub?'<div class="px-sub">'+E(sub)+'</div>':'')+'</div>'
       +'<div class="px-act" id="px-act">'+((p&&p._pxAct)||'')+'</div>');
     if(_avw&&_ph()) h.appendChild(_avw);   // 1607: the head was just redrawn — the picture is put back
+    _bkPlace();
   }
   window._pxHead=_head;
   var _hq=null; var _hRun=function(){ if(_hq) return; _hq=setTimeout(function(){ _hq=null; try{ PX._me(); PX._head(); }catch(e){} },40); };
