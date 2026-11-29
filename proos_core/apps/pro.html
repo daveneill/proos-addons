@@ -3499,7 +3499,8 @@ html.pnx #v2tabs .v2t.px-more{display:none}
   html.pnx #v2tabs .v2t:is([data-sec="diagnostics"],[data-sec="setup"],[data-sec="toolbox"]){display:none}
   html.pnx #v2tabs .v2t.px-more{display:flex}
 }
-html.pnx #px-more{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+/* 1614 (Dave 29 Nov 2026 19:39: "Can the background be darkened a bit more when these menus are up"): 55% → 78% and frosted, as the dashboard's popups (1448) */
+html.pnx #px-more{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;align-items:flex-end}
 html.pnx #px-more .px-msh{width:100%;background:var(--px-bg);border-radius:24px 24px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
 html.pnx #px-more .px-grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 14px}
 html.pnx #px-more h2{font-size:20px;font-weight:700;margin:0 4px 12px;color:#fff}
@@ -4662,7 +4663,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112915';
+const PROOS_BUILD='2026112916';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
