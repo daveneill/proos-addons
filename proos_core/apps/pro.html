@@ -4627,7 +4627,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112907';
+const PROOS_BUILD='2026112908';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25655,7 +25655,9 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
         else { tag=st.replace(/\b\w/g,function(c){ return c.toUpperCase(); })+(since&&!/^stable/.test(since)?' '+since:''); tt=tn||'n'; }
         if(tn) cur.amb=true;
         var svg=el.querySelector('.awl-ic svg');
-        cur.rows.push('<div class="px-row" onclick="'+E(PX.oc(el))+'"><div class="px-ic'+(tn?' '+tn:'')+'">'+(svg?svg.outerHTML:I('devices'))+'</div><div class="px-g"><b>'+E(PX.t(el,'.awl-nm'))+'</b><small>'+E([kind.charAt(0).toUpperCase()+kind.slice(1),phys].filter(Boolean).join(' · '))+'</small></div>'+PX.tag(tag,tt)+'</div>');
+        // REGISTER 1581 (Dave 29 Nov 2026 13:31: a row tapped said "This device has no device page"): the old row's tap reads the row's own
+        // name and watched thing (this.dataset.n / .e) — the new row carried the tap and neither, so it asked for the page of nothing.
+        cur.rows.push('<div class="px-row" data-n="'+E(el.dataset.n||'')+'" data-e="'+E(el.dataset.e||'')+'" onclick="'+E(PX.oc(el))+'"><div class="px-ic'+(tn?' '+tn:'')+'">'+(svg?svg.outerHTML:I('devices'))+'</div><div class="px-g"><b>'+E(PX.t(el,'.awl-nm'))+'</b><small>'+E([kind.charAt(0).toUpperCase()+kind.slice(1),phys].filter(Boolean).join(' · '))+'</small></div>'+PX.tag(tag,tt)+'</div>');
       });
       if(rooms.length){ h+='<div class="px-masn">'+rooms.map(function(r){ return '<div class="px-room'+(r.amb?' amb':'')+'">'+(r.nm?PX.sec(r.nm):'')+'<div class="px-rows">'+r.rows.join('')+'</div></div>'; }).join('')+'</div>';
         sub=items.length+' devices watched · '+two+' confirmed two ways · '+alone+' on state alone'; }
