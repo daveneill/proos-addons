@@ -2887,6 +2887,11 @@ html.pnx body.v3menu-open #app.v3 #v2rail .v3acc{display:flex}
   /* 1482: the top row spans the screen, so its 18 px gutter IS the page's — the page's own rule insets it 26 px each side */
   html.pnx #app.v3 .topbar{padding:14px 18px 0 18px!important;min-height:54px;left:0!important;right:0!important}
   html.pnx #app.v3 .topbar .right{padding-right:0}
+  /* REGISTER 1608 (Dave 29 Nov 2026 18:51: "Profile is there but does not do anything when you press it"). Read in a phone-sized frame
+     of his box: this row spans the screen, see-through, above the page's head — the tap on the picture (1607) landed on it. It lets
+     taps through; its own buttons still take theirs. */
+  html.pnx #app.v3 .topbar{pointer-events:none}
+  html.pnx #app.v3 .topbar>*{pointer-events:auto}
   /* REGISTER 1421: the iPhone's own top (--proos-sat) comes first, as today's page does — a flat 72px put the title under the top bar (Dave, 20 Nov) */
   html.pnx #app.v3 .scroll{padding:calc(var(--proos-sat,0px) + 72px) 18px 170px 18px!important}
   /* REGISTER 1423: that room, and today's frosted band (#app.v2::before, inset + 92px), are for the back pill — a page with
@@ -4634,7 +4639,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112910';
+const PROOS_BUILD='2026112911';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
