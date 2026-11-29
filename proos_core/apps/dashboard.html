@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112922';
+const PROOS_BUILD='2026112923';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27065,6 +27065,22 @@ body.nx-on #device-chooser{z-index:9380}
 #nxp .in{position:relative;height:100%;overflow-y:auto;padding:14px 22px calc(env(safe-area-inset-bottom,0px) + 28px);max-width:520px;margin:0 auto;display:flex;flex-direction:column}
 #nxp .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #nxp .rnd{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.3);display:grid;place-items:center;cursor:pointer;flex:none}
+/* REGISTER 1596 (Dave 29 Nov 2026 16:39, a room's page and the music player: "pic 1 page close is at the top left pic 2 page close
+   can these always be same as pic 1 on all pages so they are the same"). ONE place for the way back: the room page's own — 18 from
+   the left, 12 below the top (.nxr-top) — a left chevron on a dark circle.
+   · the music player: its close stood at its column's left as a down-arrow; it stands at the screen's top left now, the same mark.
+   · the New Look's pages: their back stands at their COLUMN's left, which on a screen wider than the column (1180) is set in from
+     the screen's edge (93 in on a 1366 iPad — his On Now pictures). There it steps out to 18. It stays on the page's own content
+     (1457: so it does not jump as the page slides in). */
+#nxp [data-pback]{position:fixed;top:calc(12px + var(--proos-sat,0px));left:18px;z-index:3;background:rgba(0,0,0,.38)}
+#nxp .hd::before{content:'';width:42px;flex:none}
+@media (min-width:1217px){
+  #nx-page .nx-in>.nx-back{left:calc((1216px - 100vw) / 2)!important}
+}
+@media (min-width:1340px){
+  #nx-page .nx-in>.nx-back~.nx-hd{padding-left:0!important}   /* outranks the two rules that keep 54 beside the button */
+}
+/* END 1596 */
 #nxp .rnd svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nxp .room{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(0,0,0,.3);color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nxp .room svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;flex:none}
@@ -27354,7 +27370,7 @@ body.nx-on #device-chooser{z-index:9380}
   function _nxpBuild(){
     var p=document.getElementById('nxp'); if(p) return p;
     p=document.createElement('div'); p.id='nxp';
-    p.innerHTML='<div class="bg"></div><div class="in"><div class="hd"><button type="button" class="rnd" data-pback aria-label="Close">'+sv('down')+'</button><button type="button" class="room" data-pto-open><span></span>'+sv('down')+'</button><span style="width:42px"></span></div>'+
+    p.innerHTML='<div class="bg"></div><div class="in"><div class="hd"><button type="button" class="rnd" data-pback aria-label="Back">'+sv('back')+'</button><button type="button" class="room" data-pto-open><span></span>'+sv('down')+'</button><span style="width:42px"></span></div>'+
       '<div class="art"></div><div class="side"><div class="tt"></div><div class="wh"></div><div class="prog"><div class="tr"><i></i></div></div><div class="times"><span>0:00</span><span>0:00</span></div>'+
       '<div class="ctl"></div><div class="vrooms"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button><button type="button" class="mu" data-pmute aria-label="Mute">'+sv('vol')+MUTED+'</button><div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
     document.body.appendChild(p);
