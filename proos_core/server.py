@@ -8750,6 +8750,22 @@ class Handler(BaseHTTPRequestHandler):
             # Read through the speaker with the home's own accounts. Every signed-in
             # person may browse (music is a household power). A failure answers 502
             # with the speaker's or the service's own reason — never an empty page.
+            if parts == ["speakers", "group", "volume"]:
+                # REGISTER 1592 (stage 3 of 1588; Dave 29 Nov 2026 15:47: "isnt this handled by sonos … we are mirroring
+                # what Sonos app does and using their control"): a group's OWN volume, read from the speaker's own group
+                # control — never the rooms added up here. Household power, like the queue. A make with no group control
+                # answers ok: False with the reason (200 — it is an answer, not a failure); a speaker that can't be
+                # reached answers the same way, so the page never shows a guessed number.
+                _qs = parse_qs(urlparse(self.path).query)
+                _eid = (_qs.get("entity_id") or [""])[0]
+                if not _eid.startswith("media_player."):
+                    return self._send(400, {"error": "entity_id (a speaker) required"})
+                try:
+                    from proos import speakermusic as _spm0, speakergroup as _sg
+                    _spm, _sp = _spm0.for_speaker(_client, _speaker_net_info(), _eid)
+                    return self._send(200, _sg.read(_sp))
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(200, {"ok": False, "reason": str(e)[:200]})
             if parts == ["speakers", "music", "queue"]:
                 # register 790: the speaker's own queue, read for the page (household power, like play)
                 _qs = parse_qs(urlparse(self.path).query)
@@ -12688,6 +12704,25 @@ class Handler(BaseHTTPRequestHandler):
                         str(b.get("title") or ""), int(_acct) if _acct not in (None, "") else None, _home_time_zone()))
                 except Exception as e:                           # noqa: BLE001
                     return self._send(502, {"ok": False, "error": str(e)[:300]})
+            if parts == ["speakers", "group", "volume"]:
+                # REGISTER 1592: set the group's own volume through the speaker's own group control — one of
+                # {"step": ±1…5} (a press of − / +), {"volume": 0-100} (a slide), {"mute": true|false}. Household power.
+                b = self._body() or {}
+                _eid = str(b.get("entity_id") or "")
+                if not _eid.startswith("media_player."):
+                    return self._send(400, {"error": "entity_id (a speaker) required"})
+                try:
+                    from proos import speakermusic as _spm0, speakergroup as _sg
+                    _spm, _sp = _spm0.for_speaker(_client, _speaker_net_info(), _eid)
+                    if "step" in b:
+                        return self._send(200, _sg.step(_sp, b.get("step")))
+                    if "volume" in b:
+                        return self._send(200, _sg.set_volume(_sp, b.get("volume")))
+                    if "mute" in b:
+                        return self._send(200, _sg.set_mute(_sp, bool(b.get("mute"))))
+                    return self._send(400, {"error": "one of step, volume or mute required"})
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(200, {"ok": False, "reason": str(e)[:200]})
             if parts == ["speakers", "music", "play"]:
                 # Music design stage 1 (register 748): play an item on the speaker with the
                 # home's own account. Household power, like music/play. The answer is the

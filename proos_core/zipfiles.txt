@@ -5364,6 +5364,7 @@ proos/sentence.py
 proos/sessmon.py
 proos/shortcuts.py
 proos/sitearea.py
+proos/speakergroup.py
 proos/speakermusic.py
 proos/suggestions.py
 proos/sweep.py
