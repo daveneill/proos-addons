@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112916';
+const PROOS_BUILD='2026112917';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26421,7 +26421,7 @@ body.nx-on #pa-detail{z-index:9070}
    carries its own artwork, blurred, behind the card — as the On Now cards and widgets do. The bar lets it show through. */
 .nxm-card>.nxm-bgart{position:absolute;inset:0;background:center/cover;filter:blur(28px) brightness(.5) saturate(1.2);transform:scale(1.3);pointer-events:none;z-index:0}
 .nxm-card.has-art>:not(.nxm-bgart){position:relative;z-index:1}
-.nxm-card.has-art .nxm-vol{background:rgba(255,255,255,.09)}
+
 .nxm-card.has-art .nxm-btn:not(.play):not(.on){background:rgba(255,255,255,.14)}
 .nxm-top .gr{flex:1;min-width:0}
 .nxm-top b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -26432,13 +26432,16 @@ body.nx-on #pa-detail{z-index:9070}
 .nxm-btn.play{background:#fff}.nxm-btn.play svg{fill:#000}
 .nxm-btn.grp svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 .nxm-btn.grp.on{background:#4D63FF}
-.nxm-vol{position:relative;height:40px;border-radius:13px;background:#26272d;overflow:hidden;margin-top:12px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.nxm-vol i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(77,99,255,.6),rgba(138,152,255,.85));transition:width var(--m-tap) var(--e-standard)}
-.nxm-vol.drag i{transition:none}
-.nxm-vol span{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;pointer-events:none}
-.nxm-vol .l{left:12px;display:flex;align-items:center;gap:6px}.nxm-vol .l svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.8}
-.nxm-vol .r{right:12px}
-@media (prefers-reduced-motion:reduce){.nxm-vol i{transition:none}}
+/* REGISTER 1589 — stage 1 of 1588 (Dave 29 Nov 2026 15:27: "change all volume sliders from the thick blue sliders to the volume
+   sliders we are using in Pic 2" — the music player's, #nxp .vol): a speaker mark, a thin track with a white fill, the level. */
+.nxm-vol{display:flex;align-items:center;gap:12px;height:30px;margin-top:12px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.nxm-vol .l{flex:none;display:flex;align-items:center;pointer-events:none}
+.nxm-vol .l svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8}
+.nxm-vol .tr{position:relative;flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;pointer-events:none}
+.nxm-vol .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;transition:width var(--m-tap) var(--e-standard)}
+.nxm-vol.drag .tr i{transition:none}
+.nxm-vol .r{flex:none;width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nxm-vol .tr i{transition:none}}
 </style>
 <script>
 (function(){
@@ -26492,7 +26495,7 @@ body.nx-on #pa-detail{z-index:9070}
     var RV=ve===x.e?R:_nxmRead(ve,states[ve],pend);
     return '<div class="nxm-card'+(R.playing?' play':'')+(art?' has-art':'')+'">'+bgart+'<div class="nxm-top" data-mopen="'+nxmEsc(x.e)+'"><div class="nxm-art" style="'+(art?"background-image:url('"+String(art).replace(/'/g,'%27')+"')":'')+'">'+(art?'':(x.tv?TVI:NOTE))+'</div>'+
       '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+(leader?' · join '+nxmEsc(leader.room||leader.name):'')+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
-      (RV.canVol&&!RV.gone?'<div class="nxm-vol" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume"><i style="width:'+RV.vol+'%"></i><span class="l">'+VOL+'</span><span class="r">'+RV.vol+'</span></div>':'')+'</div>';
+      (RV.canVol&&!RV.gone?'<div class="nxm-vol" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume"><span class="l">'+VOL+'</span><span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span></div>':'')+'</div>';
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
@@ -26532,7 +26535,7 @@ body.nx-on #pa-detail{z-index:9070}
   document.addEventListener('pointermove', function(ev){ if(!G||ev.pointerId!==G.id) return; var dx=ev.clientX-G.x, dy=ev.clientY-G.y;
     if(!G.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; G.axis=Math.abs(dx)>Math.abs(dy)?'h':'scroll'; if(G.axis==='scroll'){ G=null; return; }
       held=true; G.el.classList.add('drag'); try{ G.el.setPointerCapture(ev.pointerId); }catch(x){} }
-    ev.preventDefault(); var r=G.el.getBoundingClientRect(); G.v=Math.max(0,Math.min(100,Math.round((ev.clientX-r.left)/r.width*100)));
+    ev.preventDefault(); var tr=G.el.querySelector('.tr'), r=(tr&&tr.getBoundingClientRect?tr:G.el).getBoundingClientRect(); G.v=Math.max(0,Math.min(100,Math.round((ev.clientX-r.left)/r.width*100)));
     var i=G.el.querySelector('i'); if(i) i.style.width=G.v+'%'; var n=G.el.querySelector('.r'); if(n) n.textContent=G.v; }, {capture:true, passive:false});
   document.addEventListener('pointerup', function(ev){ if(!G||ev.pointerId!==G.id) return; var g=G; G=null; g.el.classList.remove('drag'); held=false;
     if(g.v!=null){ pend[g.e]={v:g.v, t:Date.now()}; svc('media_player','volume_set',{entity_id:g.e, volume_level:g.v/100}); }
@@ -27213,6 +27216,15 @@ body.nx-on #atv-page{--atv-glass:rgba(255,255,255,.08);--atv-glass2:rgba(255,255
 body.nx-on #atv-page .atv-bg.photo.art{filter:blur(40px) brightness(.55) saturate(1.2)}
 body.nx-on #atv-page .atv-bg.photo.art::after{background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.42))}
 body.nx-on #atv-page .atv-hl.nxa-hl{flex-direction:row;align-items:center;gap:12px;min-width:0}
+/* REGISTER 1589 — stage 1 of 1588 (Dave 29 Nov 2026 15:27, "all volume sliders … to the volume sliders we are using in Pic 2"): the
+   Apple TV, TV and Shield pages' bar is the music player's — a thin track (8 high, 22 % white), a white fill, the level at its
+   right. The mute button beside it is its speaker mark. Same control underneath (the slide, the endpoint, 556): only its dress. */
+body.nx-on #atv-page .atv-vol .wv-sl{height:30px;border-radius:0;background:none;overflow:visible;margin-right:42px}
+body.nx-on #atv-page .atv-vol .wv-sl::before{content:'';position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22)}
+body.nx-on #atv-page .atv-vol .wv-sl .wv-slf{top:11px;bottom:auto;height:8px;border-radius:4px;background:#fff}
+body.nx-on #atv-page .atv-vol .wv-sl .wv-sll{display:none}
+body.nx-on #atv-page .atv-vol .wv-sl .wv-slv{right:-42px;width:30px;justify-content:flex-end;font-size:13px}
+/* END 1589 */
 body.nx-on #atv-page .nxa-bk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 body.nx-on #atv-page .nxa-bk svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.nx-on #atv-page .nxa-tt{min-width:0;display:flex;flex-direction:column;gap:2px}
