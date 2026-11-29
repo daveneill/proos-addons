@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112929';
+const PROOS_BUILD='2026112930';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25116,7 +25116,7 @@ body.nx-on #nx-page.open{display:block}
       '<button type="button" class="nx-li" data-act="mem" style="width:100%;background:none;border:0;color:#fff;font:inherit;cursor:pointer;margin-top:10px;border-top:1px solid rgba(255,255,255,.07)">What It Remembers<span>›</span></button></div>'+
       '<div class="nx-card nx-a-ins"><h3>Your Installer</h3>'+tog('inst',inst,'Allow Installer Access','')+
       (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>';
-    var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
+    var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
     var p=_nxPage(html);
     // 1432: Your Installer stands in the left column (sideways); on a phone and upright the columns dissolve and the order comes from the grid
     try{ var _wl=p.querySelector('.nx-wl'), _ins=p.querySelector('.nx-a-ins'), _sys=p.querySelector('.nx-a-sys'); if(_wl&&_ins&&_sys) _wl.insertBefore(_ins,_sys); }catch(e){}
@@ -27093,6 +27093,8 @@ body.nx-on #device-chooser{z-index:9380}
    page's column, the title beside it, the head's button at the right — all three on one line, 53 below the column's top. */
 #nx-page:not(.nx-home-pg):not(.nx-room-pg) .nx-in>.nx-back{top:32px!important}
 /* END 1598 */
+/* 1603 (the head audit, 29 Nov 2026): Settings had an arrow and no title, 20 above every other page's. It wears the pages' head. */
+#nx-page .nx-hd+.nx-set{margin-top:0}
 #nxp .rnd svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nxp .room{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;border:0;background:rgba(0,0,0,.3);color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #nxp .room svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;flex:none}
