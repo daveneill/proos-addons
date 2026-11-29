@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112919';
+const PROOS_BUILD='2026112920';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26451,6 +26451,15 @@ body.nx-on #pa-detail{z-index:9070}
    the same slider grown a little (8 → 14), never a thick bar. */
 .nxm-vol .vs{flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .nxm-vol.step .tr{height:14px;border-radius:7px}
+/* REGISTER 1593 — stage 3 of 1588: a grouped card — a row for each room joined (the card is taller for each), and, tapped, each
+   room's own slider above the group's */
+.nxm-join{position:relative;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:#26272d;font-size:15px}
+.nxm-card.has-art .nxm-join{background:rgba(255,255,255,.09)}
+.nxm-join svg{flex:none;width:18px;height:18px;stroke:#C3CAFF;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxm-join b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxm-own{position:relative;margin-top:12px}
+.nxm-own>b{display:block;font-size:14px;font-weight:600;margin-bottom:-6px}
+.nxm-own.grp{border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
 </style>
 <script>
 (function(){
@@ -26461,6 +26470,44 @@ body.nx-on #pa-detail{z-index:9070}
       VOL='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>', VOLX='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>', LINK='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
   var timer=null, from=null, pend={}, held=false;
   var stepUntil={};   // 1590: a slider tapped — its − / + stay until this time
+  // ── REGISTER 1593 — STAGE 3 of 1588: ROOMS THAT ARE GROUPED (Dave 29 Nov 2026 15:27 "by default the volume on the control page is
+  //    the grouped if grouped but independant if independant … on now page to show grouped zones … the players will combine"; 15:47
+  //    "isnt this handled by sonos … we are mirroring what Sonos app does and using their control"). The group is READ from the
+  //    speakers (group_members — the leader first), so a group made here or in the maker's own app shows the same. Its VOLUME is the
+  //    maker's own: Core asks the speaker's group control (1592, read on his box 16:15 — group 13, Bedroom 16, Office 10). Only a
+  //    make with no group control of its own has its rooms' volumes averaged and moved together by this page.
+  var GV={};   // leader → {t: when asked, d: Core's answer, asking, pend: {v,t} this page's own last move}
+  function gMembers(e){ var m=((states[e]||{}).attributes||{}).group_members; return (Array.isArray(m)&&m.length>1&&m.indexOf(e)>=0)?m.slice():[e]; }
+  function gOwn(e){ var l=((states[e]||{}).attributes||{}).volume_level; return l==null?null:Math.round(l*100); }
+  function gCell(l){ return GV[l]||(GV[l]={t:0,d:null,asking:false,pend:null}); }
+  function gCore(){ return typeof _coreFetch==='function'&&typeof proosCoreBase==='function'; }
+  function gAsk(l){ var c=gCell(l); if(c.asking||Date.now()-c.t<3000||!gCore()) return c;
+    c.asking=true; var done=function(d){ c.asking=false; c.t=Date.now(); c.d=d||null; };
+    try{ _coreFetch(proosCoreBase()+'/speakers/group/volume?entity_id='+encodeURIComponent(l),{cache:'no-store'},6000).then(function(r){ return r&&r.ok?r.json():null; }).then(done, function(){ done(null); }); }catch(x){ c.asking=false; }
+    return c; }
+  function gPost(l, body){ var c=gCell(l); if(!gCore()) return;
+    try{ _coreFetch(proosCoreBase()+'/speakers/group/volume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({entity_id:l},body))},6000)
+      .then(function(r){ return r&&r.ok?r.json():null; }).then(function(d){ if(d&&d.ok){ c.d=d; c.t=Date.now(); } }, function(){}); }catch(x){} }
+  function gRead(e){ var m=gMembers(e), l=m[0], mu=function(x){ return !!((states[x]||{}).attributes||{}).is_volume_muted; };
+    if(m.length<2) return {grouped:false, lead:e, members:m, volume:gOwn(e), muted:mu(e), by:'own'};
+    var c=gAsk(l), d=c.d, by=(d&&d.ok&&d.grouped)?'speaker':'page', v, q;
+    if(by==='speaker'){ v=d.volume; q=!!d.muted; }
+    else { var vs=m.map(gOwn).filter(function(x){ return x!=null; }); v=vs.length?Math.round(vs.reduce(function(a,b){ return a+b; },0)/vs.length):null; q=m.every(mu); }
+    if(c.pend&&Date.now()-c.pend.t<4000) v=c.pend.v;
+    return {grouped:true, lead:l, members:m, volume:v, muted:q, by:by}; }
+  // a slide (v) or one press (step): through the maker's group control when it has one — else every room moved by the same amount
+  function gSet(e, v, step){ var g=gRead(e), c=gCell(g.lead); if(g.volume==null) return;
+    var n=Math.max(0,Math.min(100,step!=null?g.volume+step:v)), delta=n-g.volume; if(!delta) return; c.pend={v:n,t:Date.now()};
+    if(g.by==='speaker') gPost(g.lead, step!=null?{step:step}:{volume:n});
+    else g.members.forEach(function(x){ var o=gOwn(x); if(o!=null) svc('media_player','volume_set',{entity_id:x, volume_level:Math.max(0,Math.min(100,o+delta))/100}); }); }
+  function gMute(e){ var g=gRead(e); if(g.by==='speaker') gPost(g.lead,{mute:!g.muted}); else g.members.forEach(function(x){ svc('media_player','volume_mute',{entity_id:x, is_volume_muted:!g.muted}); }); }
+  function _nxmNameOf(m, every){ var o=(every||[]).filter(function(q){ return q.e===m; })[0]; return o?(o.room||o.name):String((((states[m]||{}).attributes||{}).friendly_name)||m); }
+  // the foot of a grouped card: the group's one slider — and, tapped, each room's own above it with − / + on the group
+  function _nxmGroupVol(e, g, every, stp){ if(g.volume==null) return '';
+    var bar=function(ent, v, mu, attrs, step){ return '<div class="nxm-vol'+(step?' step':'')+'" data-mvol="'+nxmEsc(ent)+'"'+attrs+' aria-label="Volume">'+(step?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(mu?' m':'')+'" data-mmute="'+nxmEsc(ent)+'"'+attrs+' aria-label="'+(mu?'Unmute':'Mute')+'">'+(mu?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+v+'%"></i></span><span class="r">'+v+'</span>'+(step?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>'; };
+    if(!stp) return bar(e, g.volume, g.muted, ' data-mgrp="1"', false);
+    return g.members.map(function(m){ var v=_nxmRead(m,states[m],pend); return v.vol==null?'':'<div class="nxm-own"><b>'+nxmEsc(_nxmNameOf(m,every))+'</b>'+bar(m, v.vol, v.muted, ' data-mof="'+nxmEsc(e)+'"', false)+'</div>'; }).join('')+
+      '<div class="nxm-own grp"><b>Group</b>'+bar(e, g.volume, g.muted, ' data-mgrp="1"', true)+'</div>'; }
   var GROUPING=524288, PAUSE_F=1, VOLUME_SET=4, PLAY_F=16384;
   // a speaker's reading: playing / paused with what it reports; anything else is not playing — never a stale title (31 Oct)
   function _nxmRead(e, S, P, now){
@@ -26485,13 +26532,15 @@ body.nx-on #pa-detail{z-index:9070}
     var S=states[x.e], R=_nxmRead(x.e,S,pend), A=(S&&S.attributes)||{};
     var art=''; if(R.title){ try{ var p=(typeof _artOf==='function')?_artOf(x.e):A.entity_picture; art=p?artSrc(p):''; }catch(z){} }
     var line=R.gone?R.word:R.title?[R.title,R.who].filter(Boolean).join(' · '):(x.tv&&window._nxtRead?(_nxtRead(S).word||R.word):R.word);   // 1564: a TV says what the TV page said (On, its source, Off)
-    var grouped=R.members.length?all.filter(function(o){ return R.members.indexOf(o.e)>=0; }).map(function(o){ return o.room||o.name; }):[];
-    if(grouped.length) line+=' · with '+grouped.join(', ');
-    // join: the music playing elsewhere that this speaker can group with (both report grouping)
-    var leader=!R.gone&&R.canGroup&&!R.playing&&!R.members.length?all.filter(function(o){ var Ro=_nxmRead(o.e,states[o.e],pend); return o.e!==x.e&&Ro.playing&&Ro.canGroup; })[0]:null;
+    // REGISTER 1593 (stage 3 of 1588; Dave 29 Nov 2026 16:12: "We already have the group page and the on now page is not asking me what
+    // room to group its just grouping and then no status but they are grouped"). The link button used to join the first music it
+    // found, or leave, by itself. It now opens the Rooms page for this speaker — the one page that asks. And the status he could
+    // not see is the card itself: a row for each room joined to this one (the leader), the group's slider at its foot.
+    var G=x.tv?null:gRead(x.e), isLead=!!(G&&G.grouped&&G.lead===x.e);
+    var joined=isLead?G.members.filter(function(m){ return m!==x.e; }):[];
+    if(G&&G.grouped&&!isLead) line+=' · with '+nxmEsc(_nxmNameOf(G.lead,all));   // drawn only when its leader has no card to carry it
     var btn='';
-    if(R.members.length&&R.canGroup) btn='<button type="button" class="nxm-btn grp on" data-mleave="'+nxmEsc(x.e)+'" aria-label="Leave the group">'+LINK+'</button>';
-    else if(leader) btn='<button type="button" class="nxm-btn grp" data-mjoin="'+nxmEsc(x.e)+'" data-mlead="'+nxmEsc(leader.e)+'" aria-label="Join '+nxmEsc(leader.room||leader.name)+'">'+LINK+'</button>';
+    if(R.canGroup&&!R.gone&&!x.tv) btn='<button type="button" class="nxm-btn grp'+(G&&G.grouped?' on':'')+'" data-mrooms="'+nxmEsc(x.e)+'" aria-label="Rooms">'+LINK+'</button>';
     if(R.canPP&&(R.playing||R.paused)) btn+='<button type="button" class="nxm-btn'+(R.playing?'':' play')+'" data-mpp="'+nxmEsc(x.e)+'" aria-label="'+(R.playing?'Pause':'Play')+'">'+(R.playing?PAUSE:PLAY)+'</button>';
     var bgart=art?'<i class="nxm-bgart" aria-hidden="true" style="background-image:url(\''+String(art).replace(/'/g,'%27')+'\')"></i>':'';   // 1429
     // 1565 (Dave 29 Nov 06:18: "The TV's are missing the volume that needs to be linked to control and show what is the TV's audio
@@ -26504,8 +26553,9 @@ body.nx-on #pa-detail{z-index:9070}
       if(z&&z!==x.e) ve=z; }
     var RV=ve===x.e?R:_nxmRead(ve,states[ve],pend), stp=(stepUntil[ve]||0)>Date.now();   // 1590: tapped within the last 5 seconds
     return '<div class="nxm-card'+(R.playing?' play':'')+(art?' has-art':'')+'">'+bgart+'<div class="nxm-top" data-mopen="'+nxmEsc(x.e)+'"><div class="nxm-art" style="'+(art?"background-image:url('"+String(art).replace(/'/g,'%27')+"')":'')+'">'+(art?'':(x.tv?TVI:NOTE))+'</div>'+
-      '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+(leader?' · join '+nxmEsc(leader.room||leader.name):'')+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
-      (RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(RV.muted?' m':'')+'" data-mmute="'+nxmEsc(ve)+'" aria-label="'+(RV.muted?'Unmute':'Mute')+'">'+(RV.muted?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
+      '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
+      joined.map(function(m){ return '<div class="nxm-join">'+LINK+'<b>'+nxmEsc(_nxmNameOf(m,all))+'</b></div>'; }).join('')+
+      (isLead?_nxmGroupVol(x.e, G, all, stp):RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(RV.muted?' m':'')+'" data-mmute="'+nxmEsc(ve)+'" aria-label="'+(RV.muted?'Unmute':'Mute')+'">'+(RV.muted?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
@@ -26515,6 +26565,8 @@ body.nx-on #pa-detail{z-index:9070}
     // is on, never the room's TV-audio speaker on its TV input). `every` stays whole: a card still names the speakers it is grouped
     // with and the room endpoint its volume belongs to, on the page or not.
     var every=_nxmAll(), all=every.filter(function(x){ return x.now; });
+    // 1593: a room joined to another's group is not a card of its own — it is a row on its leader's card (when the leader has one)
+    all=all.filter(function(x){ if(x.tv) return true; var m=gMembers(x.e); return m.length<2||m[0]===x.e||!all.some(function(o){ return o.e===m[0]; }); });
     all.sort(function(a,b){ var ra=_nxmRead(a.e,states[a.e],pend), rb=_nxmRead(b.e,states[b.e],pend); return ((rb.playing?2:rb.paused?1:0)-(ra.playing?2:ra.paused?1:0))||a.label.localeCompare(b.label); });
     var h='<div class="nx-in"><button type="button" class="nx-back" data-mb>'+BACK+'</button><div class="nx-hd"><div><h1>On Now</h1><div class="nx-sub">'+(all.length?all.length+' on now':'')+'</div></div>'+
       '<button type="button" class="nx-chip" data-mbrowse>Browse Music</button></div>'+
@@ -26527,10 +26579,10 @@ body.nx-on #pa-detail{z-index:9070}
       if(x&&x.tv&&window._nxtRead&&!_nxtRead(states[e]).on){ var i=(CONFIG.rooms||[]).findIndex(function(r){ return r.id===x.area; }); if(i>=0&&typeof _nxRoom==='function'){ _nxmStop(); _nxRoom(i); } return; }
       try{ openPlayer(e); }catch(z){} }; });
     p.querySelectorAll('[data-mpp]').forEach(function(b){ b.onclick=function(){ svc('media_player','media_play_pause',{entity_id:b.dataset.mpp}); }; });
-    p.querySelectorAll('[data-mjoin]').forEach(function(b){ b.onclick=function(){ svc('media_player','join',{entity_id:b.dataset.mlead, group_members:[b.dataset.mjoin]}); }; });
-    p.querySelectorAll('[data-mleave]').forEach(function(b){ b.onclick=function(){ svc('media_player','unjoin',{entity_id:b.dataset.mleave}); }; });
+    p.querySelectorAll('[data-mrooms]').forEach(function(b){ b.onclick=function(){ try{ if(typeof window._nxpRoomsFor==='function') window._nxpRoomsFor(b.dataset.mrooms); }catch(z){} }; });   // 1593: the Rooms page asks; nothing here groups by itself
   }
   window._nxmOnNow=function(){ return _nxmAll().filter(function(x){ return x.now; }); };   // 1584: what the page holds — Devices' tile asks this, never decides it a second way
+  window._nxg={members:gMembers, read:gRead, own:gOwn, set:function(e,v){ gSet(e,v,null); }, step:function(e,d){ gSet(e,null,d); }, mute:gMute};   // 1593: the player asks the same model
   function _nxmStop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-mus-pg'); }
   window._nxMusic=function(back){
     var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
@@ -26549,18 +26601,27 @@ body.nx-on #pa-detail{z-index:9070}
     ev.preventDefault(); var tr=G.el.querySelector('.tr'), r=(tr&&tr.getBoundingClientRect?tr:G.el).getBoundingClientRect(); G.v=Math.max(0,Math.min(100,Math.round((ev.clientX-r.left)/r.width*100)));
     var i=G.el.querySelector('i'); if(i) i.style.width=G.v+'%'; var n=G.el.querySelector('.r'); if(n) n.textContent=G.v; }, {capture:true, passive:false});
   document.addEventListener('pointerup', function(ev){ if(!G||ev.pointerId!==G.id) return; var g=G; G=null; g.el.classList.remove('drag'); held=false;
-    if(g.v!=null){ pend[g.e]={v:g.v, t:Date.now()}; svc('media_player','volume_set',{entity_id:g.e, volume_level:g.v/100}); }
+    var ds=g.el.dataset||{};
+    if(g.v!=null){ if(ds.mgrp) gSet(g.e, g.v, null);   // 1593: the group's slider sets the GROUP's volume
+      else { pend[g.e]={v:g.v, t:Date.now()}; svc('media_player','volume_set',{entity_id:g.e, volume_level:g.v/100}); } }
     // REGISTER 1590 (stage 2 of 1588): a TAP — no slide — sets nothing; it opens − / + on that slider for 5 seconds
-    if(g.axis==null) stepUntil[g.e]=Date.now()+5000;
+    // 1593: a room's own slider inside an open group keeps the GROUP open; it never opens steps of its own
+    if(ds.mof) stepUntil[ds.mof]=Date.now()+5000; else if(g.axis==null) stepUntil[g.e]=Date.now()+5000;
+    else if(ds.mgrp&&(stepUntil[g.e]||0)>Date.now()) stepUntil[g.e]=Date.now()+5000;
     var p=document.getElementById('nx-page'); if(p) p._sig=''; setTimeout(_nxmDraw,30); }, true);
   document.addEventListener('pointercancel', function(ev){ if(G&&ev.pointerId===G.id){ G.el.classList.remove('drag'); G=null; held=false; } }, true);
   // 1591: the mark at the slider's left mutes / unmutes that volume
   document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-mmute]'); if(!b) return; try{ ev.stopPropagation(); }catch(x){}
-    var e=b.dataset.mmute, m=!!(((states[e]||{}).attributes||{}).is_volume_muted); svc('media_player','volume_mute',{entity_id:e, is_volume_muted:!m});
+    var e=b.dataset.mmute, m=!!(((states[e]||{}).attributes||{}).is_volume_muted);
+    if(b.dataset.mgrp) gMute(e);   // 1593: the mark on a group's slider mutes the GROUP
+    else svc('media_player','volume_mute',{entity_id:e, is_volume_muted:!m});
+    if(b.dataset.mof) stepUntil[b.dataset.mof]=Date.now()+5000;
     var p=document.getElementById('nx-page'); if(p) p._sig=''; setTimeout(_nxmDraw,300); }, true);
   // 1590: − / + — one point a press, never past the ends; each press keeps them open another 5 seconds
   document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-mstep]'); if(!b) return; var bar=b.closest('[data-mvol]'); if(!bar) return;
-    try{ ev.stopPropagation(); }catch(x){} var e=bar.dataset.mvol, R=_nxmRead(e,states[e],pend); if(!R||R.vol==null) return;
+    try{ ev.stopPropagation(); }catch(x){} var e=bar.dataset.mvol;
+    if(bar.dataset.mgrp){ gSet(e, null, +b.dataset.mstep); stepUntil[e]=Date.now()+5000; var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; _nxmDraw(); return; }   // 1593: one step of the GROUP
+    var R=_nxmRead(e,states[e],pend); if(!R||R.vol==null) return;
     // counted on from this page's own last press while the speaker has not answered yet (the reading above ignores a 1-point difference)
     var cur=(pend[e]&&Date.now()-pend[e].t<6000)?pend[e].v:R.vol, n=Math.max(0,Math.min(100,cur+(+b.dataset.mstep))); stepUntil[e]=Date.now()+5000;
     if(n!==cur){ pend[e]={v:n, t:Date.now()}; svc('media_player','volume_set',{entity_id:e, volume_level:n/100}); }
@@ -27037,6 +27098,18 @@ body.nx-on #device-chooser{z-index:9380}
 #nxp .vol .mu.m svg+svg{display:block;opacity:.6}
 #nxp .vol:has(.mu.m) .bar .tr i{background:rgba(255,255,255,.45)}
 #nxp .vol.step .bar .tr{top:8px;height:14px;border-radius:7px}
+/* REGISTER 1593 — stage 3 of 1588: while a GROUP's slider is open, each room's own slider stands above it */
+#nxp .vrooms:empty{display:none}
+#nxp .vrooms{margin-top:14px}
+#nxp .vrooms .vr{margin-top:10px}
+#nxp .vrooms .vr>b{display:block;font-size:14px;font-weight:600;margin-bottom:-4px}
+#nxp .vrooms .rw{display:flex;align-items:center;gap:12px}
+#nxp .vrooms .bar{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+#nxp .vrooms .bar .tr{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+#nxp .vrooms .bar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+#nxp .vrooms .rw span{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+#nxp .vrooms .vg{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600}
+#nxp .vrooms:not(:empty)+.vol{margin-top:4px}
 #nxp .row4{display:flex;justify-content:space-around;margin-top:24px}
 #nxp .row4 button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:500 11.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:64px}
 #nxp .row4 button svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -27115,7 +27188,11 @@ body.nx-on #device-chooser{z-index:9380}
     var e=_playerEntity; if(!e||!states[e]){ return; }
     var M=_nxpModel(e); if(!M) return;
     var art=''; try{ var a=(typeof _artOf==='function')?_artOf(M.m):att(M.m,'entity_picture'); art=a&&M.live?artSrc(a):''; }catch(x){}
-    var v=volEnt(), vl=volPend!=null?volPend:Math.round((+att(v,'volume_level')||0)*100);
+    // REGISTER 1593 (stage 3 of 1588; Dave 29 Nov 2026 15:27: "by default the volume on the control page is the grouped if grouped but
+    // independant if independant"): when this speaker is in a group the slider is the GROUP's volume (the maker's own, through Core —
+    // window._nxg, the model the On Now cards use); tapped, each room's own slider stands above it.
+    var v=volEnt(), GQ=(window._nxg&&v)?window._nxg.read(v):null, grp=!!(GQ&&GQ.grouped);
+    var vl=volPend!=null?volPend:(grp&&GQ.volume!=null?GQ.volume:Math.round((+att(v,'volume_level')||0)*100));
     var pos=seekPend!=null?seekPend:M.pos, pct=M.dur?Math.min(100,pos/M.dur*100):0;
     var g=M.canGroup&&siblings(e).length>1, gm=(att(e,'group_members')||[]).length;
     var sig=JSON.stringify([e,art,M.title,M.who,M.playing,M.canPrev,M.canNext,vl,g,gm,M.sources.length,canQueue(M.q),M.gone]);
@@ -27144,7 +27221,13 @@ body.nx-on #device-chooser{z-index:9380}
     p.querySelector('.prog i').style.width=pct+'%';
     p.querySelector('.times span').textContent=fmt(pos); p.querySelector('.times span+span').textContent='-'+fmt(Math.max(0,M.dur-pos));
     if(drag!=='vol'){ p.querySelector('.vol .tr i').style.width=vl+'%'; p.querySelector('.vol b').textContent=vl; }
-    var mu=p.querySelector('.vol .mu'); if(mu){ mu.classList.toggle('m', !!att(v,'is_volume_muted')); mu.setAttribute('aria-label', att(v,'is_volume_muted')?'Unmute':'Mute'); }   // 1591
+    var mq=grp?!!GQ.muted:!!att(v,'is_volume_muted'), mu=p.querySelector('.vol .mu'); if(mu){ mu.classList.toggle('m', mq); mu.setAttribute('aria-label', mq?'Unmute':'Mute'); }   // 1591; 1593: the group's own mute when grouped
+    var vr=p.querySelector('.vrooms'), vo=p.querySelector('.vol');
+    if(vr&&vo){ var open=grp&&vo.classList.contains('step');
+      if(!open){ if(vr._sig){ vr._sig=''; vr.innerHTML=''; } }
+      else if(drag!=='room'){ var hs=GQ.members.map(function(m){ var o=window._nxg.own(m); if(o==null) return ''; if(roomPend[m]&&Date.now()-roomPend[m].t<3000) o=roomPend[m].v;
+          return '<div class="vr"><b>'+pe(roomLabel(m))+'</b><div class="rw"><div class="bar" data-vroom="'+pe(m)+'"><div class="tr"><i style="width:'+o+'%"></i></div></div><span>'+o+'</span></div></div>'; }).join('')+'<div class="vg">Group</div>';
+        if(vr._sig!==hs){ vr._sig=hs; vr.innerHTML=hs; } } }
     if(sheet) _nxpSheetDraw();
   }
   // the commands — today's, at the queue owner (10 Aug) and the room's one volume (556)
@@ -27165,21 +27248,39 @@ body.nx-on #device-chooser{z-index:9380}
     // REGISTER 1590 — stage 2 of 1588 (Dave 29 Nov 2026 15:27, of the Sonos app: "if you tap on the volume slider it doesnt just up the
     // volume it changes the look … where you can use -/+ to make incremental adjustments and then after 5 seconds it drops back"):
     // the volume moves only once the finger has travelled; a tap opens − / + instead of jumping the volume to where it landed.
-    vb.onpointerdown=function(ev){ var v=volEnt(); if(!v) return; var x0=ev.clientX, moved=false; try{ vb.setPointerCapture(ev.pointerId); }catch(x){}
+    vb.onpointerdown=function(ev){ var v=volEnt(); if(!v) return; var x0=ev.clientX, moved=false, isG=_nxpGrouped(v); try{ vb.setPointerCapture(ev.pointerId); }catch(x){}
       var set=function(e2){ volPend=Math.round(at(vb,e2)*100); p.querySelector('.vol .tr i').style.width=volPend+'%'; p.querySelector('.vol b').textContent=volPend;
+        if(isG) return;   // 1593: a group's volume is asked of the speaker once, on lift — not as it moves
         clearTimeout(vt); vt=setTimeout(function(){ svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); },150); };
       vb.onpointermove=function(e2){ if(!moved){ if(Math.abs(e2.clientX-x0)<8) return; moved=true; drag='vol'; } set(e2); };
       vb.onpointerup=function(){ vb.onpointermove=vb.onpointerup=null; if(!moved){ _nxpStepOpen(p); return; }
-        drag=null; clearTimeout(vt); svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }; };
+        drag=null; clearTimeout(vt); if(isG) window._nxg.set(v, volPend); else svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100});
+        var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); if(p.querySelector('.vol').classList.contains('step')) _nxpStepOpen(p); }; };
     p.querySelectorAll('[data-vstep]').forEach(function(b){ b.onclick=function(){ _nxpStep(p,+b.dataset.vstep); }; });
-    var mu=p.querySelector('[data-pmute]'); if(mu) mu.onclick=function(){ var v=volEnt(); if(!v) return; svc('media_player','volume_mute',{entity_id:v, is_volume_muted:!att(v,'is_volume_muted')}); };   // 1591
+    var mu=p.querySelector('[data-pmute]'); if(mu) mu.onclick=function(){ var v=volEnt(); if(!v) return; if(_nxpGrouped(v)){ window._nxg.mute(v); return; }   // 1593: the group's own mute
+      svc('media_player','volume_mute',{entity_id:v, is_volume_muted:!att(v,'is_volume_muted')}); };   // 1591
+    // 1593: a room's own slider, shown above the group's while it is open — it moves THAT room only, and keeps the group open
+    var vr=p.querySelector('.vrooms');
+    if(vr) vr.onpointerdown=function(ev){ var b=ev.target.closest&&ev.target.closest('[data-vroom]'); if(!b) return; var m=b.dataset.vroom, x0=ev.clientX, moved=false, val=null; try{ b.setPointerCapture(ev.pointerId); }catch(x){}
+      _nxpStepOpen(p);
+      b.onpointermove=function(e2){ if(!moved){ if(Math.abs(e2.clientX-x0)<8) return; moved=true; drag='room'; } val=Math.round(at(b,e2)*100); var f=b.querySelector('i'); if(f) f.style.width=val+'%'; var n=b.parentNode.querySelector('span'); if(n) n.textContent=val; _nxpStepOpen(p); };
+      b.onpointerup=function(){ b.onpointermove=b.onpointerup=null; if(moved&&val!=null){ roomPend[m]={v:val, t:Date.now()}; svc('media_player','volume_set',{entity_id:m, volume_level:val/100}); } drag=null; _nxpStepOpen(p); }; };
   }
+  var roomPend={};
+  function _nxpGrouped(v){ try{ return !!(window._nxg&&v&&window._nxg.members(v).length>1); }catch(x){ return false; } }
+  // 1593 (Dave 29 Nov 2026 16:12: "the on now page is not asking me what room to group"): the Rooms page, opened for a speaker from
+  // an On Now card — the same page the player's own Rooms button opens, standing on its own.
+  var roomsT=null;
+  window._nxpRoomsFor=function(e){ if(!e||!states[e]) return; _playerEntity=e; _nxpBuild(); _nxpSheet('rooms');
+    clearInterval(roomsT); roomsT=setInterval(function(){ if(sheet!=='rooms'){ clearInterval(roomsT); roomsT=null; return; } try{ _nxpSheetDraw(); }catch(x){} },700); };
   var stepT=null;
   function _nxpStepOpen(p){ var vo=p.querySelector('.vol'); if(!vo) return; vo.classList.add('step'); clearTimeout(stepT); stepT=setTimeout(function(){ vo.classList.remove('step'); },5000); }
-  function _nxpStep(p,dir){ var v=volEnt(); if(!v) return; var l=att(v,'volume_level'), cur=volPend!=null?volPend:(l==null?null:Math.round(l*100)); if(cur==null) return;
+  function _nxpStep(p,dir){ var v=volEnt(); if(!v) return; var isG=_nxpGrouped(v), gq=isG?window._nxg.read(v):null;
+    var l=att(v,'volume_level'), cur=volPend!=null?volPend:(isG?gq.volume:(l==null?null:Math.round(l*100))); if(cur==null) return;
     var n=Math.max(0,Math.min(100,cur+dir)); _nxpStepOpen(p); if(n===cur) return;
     volPend=n; p.querySelector('.vol .tr i').style.width=n+'%'; p.querySelector('.vol b').textContent=n;
-    svc('media_player','volume_set',{entity_id:v, volume_level:n/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }
+    if(isG) window._nxg.step(v, dir);   // 1593: one step of the GROUP, asked of the speaker's own group control
+    else svc('media_player','volume_set',{entity_id:v, volume_level:n/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }
   // ── the sheets ──
   var QS={items:[], cur:null, err:''};
   function _nxpSheet(k){
@@ -27231,7 +27332,7 @@ body.nx-on #device-chooser{z-index:9380}
     p=document.createElement('div'); p.id='nxp';
     p.innerHTML='<div class="bg"></div><div class="in"><div class="hd"><button type="button" class="rnd" data-pback aria-label="Close">'+sv('down')+'</button><button type="button" class="room" data-pto-open><span></span>'+sv('down')+'</button><span style="width:42px"></span></div>'+
       '<div class="art"></div><div class="side"><div class="tt"></div><div class="wh"></div><div class="prog"><div class="tr"><i></i></div></div><div class="times"><span>0:00</span><span>0:00</span></div>'+
-      '<div class="ctl"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button><button type="button" class="mu" data-pmute aria-label="Mute">'+sv('vol')+MUTED+'</button><div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
+      '<div class="ctl"></div><div class="vrooms"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button><button type="button" class="mu" data-pmute aria-label="Mute">'+sv('vol')+MUTED+'</button><div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
     document.body.appendChild(p);
     var ov=document.createElement('div'); ov.id='nxp-sheet'; ov.onclick=_nxpSheetClose; document.body.appendChild(ov);
     p.querySelector('[data-pback]').onclick=function(){ _nxpClose(); };
