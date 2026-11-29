@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112917';
+const PROOS_BUILD='2026112918';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26442,6 +26442,10 @@ body.nx-on #pa-detail{z-index:9070}
 .nxm-vol.drag .tr i{transition:none}
 .nxm-vol .r{flex:none;width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nxm-vol .tr i{transition:none}}
+/* REGISTER 1590 — stage 2 of 1588 (Dave 29 Nov 2026 15:27/15:38/15:47): a tap on the slider opens − / + for 5 seconds — plain marks,
+   the same slider grown a little (8 → 14), never a thick bar. */
+.nxm-vol .vs{flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nxm-vol.step .tr{height:14px;border-radius:7px}
 </style>
 <script>
 (function(){
@@ -26451,6 +26455,7 @@ body.nx-on #pa-detail{z-index:9070}
       PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>',
       VOL='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>', LINK='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
   var timer=null, from=null, pend={}, held=false;
+  var stepUntil={};   // 1590: a slider tapped — its − / + stay until this time
   var GROUPING=524288, PAUSE_F=1, VOLUME_SET=4, PLAY_F=16384;
   // a speaker's reading: playing / paused with what it reports; anything else is not playing — never a stale title (31 Oct)
   function _nxmRead(e, S, P, now){
@@ -26492,10 +26497,10 @@ body.nx-on #pa-detail{z-index:9070}
     var ve=x.e;
     if(x.tv){ var z=null; try{ z=(typeof _zoneVolForEntity==='function')?_zoneVolForEntity(x.e):null; }catch(q){}
       if(z&&z!==x.e) ve=z; }
-    var RV=ve===x.e?R:_nxmRead(ve,states[ve],pend);
+    var RV=ve===x.e?R:_nxmRead(ve,states[ve],pend), stp=(stepUntil[ve]||0)>Date.now();   // 1590: tapped within the last 5 seconds
     return '<div class="nxm-card'+(R.playing?' play':'')+(art?' has-art':'')+'">'+bgart+'<div class="nxm-top" data-mopen="'+nxmEsc(x.e)+'"><div class="nxm-art" style="'+(art?"background-image:url('"+String(art).replace(/'/g,'%27')+"')":'')+'">'+(art?'':(x.tv?TVI:NOTE))+'</div>'+
       '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+(leader?' · join '+nxmEsc(leader.room||leader.name):'')+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
-      (RV.canVol&&!RV.gone?'<div class="nxm-vol" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume"><span class="l">'+VOL+'</span><span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span></div>':'')+'</div>';
+      (RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<span class="l">'+VOL+'</span>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
@@ -26531,6 +26536,7 @@ body.nx-on #pa-detail{z-index:9070}
   // the volume bar: slide sideways sets the speaker's own volume, sent once when the finger lifts; up and down is a scroll
   var G=null;
   document.addEventListener('pointerdown', function(ev){ var t=ev.target.closest&&ev.target.closest('[data-mvol]'); if(!t) return;
+    if(ev.target.dataset&&ev.target.dataset.mstep!=null) return;   // 1590: − / + are presses, not the start of a slide
     G={el:t, e:t.dataset.mvol, x:ev.clientX, y:ev.clientY, axis:null, id:ev.pointerId, v:null}; }, true);
   document.addEventListener('pointermove', function(ev){ if(!G||ev.pointerId!==G.id) return; var dx=ev.clientX-G.x, dy=ev.clientY-G.y;
     if(!G.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; G.axis=Math.abs(dx)>Math.abs(dy)?'h':'scroll'; if(G.axis==='scroll'){ G=null; return; }
@@ -26539,8 +26545,17 @@ body.nx-on #pa-detail{z-index:9070}
     var i=G.el.querySelector('i'); if(i) i.style.width=G.v+'%'; var n=G.el.querySelector('.r'); if(n) n.textContent=G.v; }, {capture:true, passive:false});
   document.addEventListener('pointerup', function(ev){ if(!G||ev.pointerId!==G.id) return; var g=G; G=null; g.el.classList.remove('drag'); held=false;
     if(g.v!=null){ pend[g.e]={v:g.v, t:Date.now()}; svc('media_player','volume_set',{entity_id:g.e, volume_level:g.v/100}); }
+    // REGISTER 1590 (stage 2 of 1588): a TAP — no slide — sets nothing; it opens − / + on that slider for 5 seconds
+    if(g.axis==null) stepUntil[g.e]=Date.now()+5000;
     var p=document.getElementById('nx-page'); if(p) p._sig=''; setTimeout(_nxmDraw,30); }, true);
   document.addEventListener('pointercancel', function(ev){ if(G&&ev.pointerId===G.id){ G.el.classList.remove('drag'); G=null; held=false; } }, true);
+  // 1590: − / + — one point a press, never past the ends; each press keeps them open another 5 seconds
+  document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-mstep]'); if(!b) return; var bar=b.closest('[data-mvol]'); if(!bar) return;
+    try{ ev.stopPropagation(); }catch(x){} var e=bar.dataset.mvol, R=_nxmRead(e,states[e],pend); if(!R||R.vol==null) return;
+    // counted on from this page's own last press while the speaker has not answered yet (the reading above ignores a 1-point difference)
+    var cur=(pend[e]&&Date.now()-pend[e].t<6000)?pend[e].v:R.vol, n=Math.max(0,Math.min(100,cur+(+b.dataset.mstep))); stepUntil[e]=Date.now()+5000;
+    if(n!==cur){ pend[e]={v:n, t:Date.now()}; svc('media_player','volume_set',{entity_id:e, volume_level:n/100}); }
+    var p=document.getElementById('nx-page'); if(p) p._sig=''; _nxmDraw(); }, true);
 })();
 </script>
 <!-- ══ REGISTER 1385 — STAGE 5h, THE PLAYER AND THE CONTROL PAGES ABOVE THE NEW LOOK (Dave 16 Nov 21:35 "Go"). Today's
@@ -27002,6 +27017,11 @@ body.nx-on #device-chooser{z-index:9380}
 #nxp .vol .bar .tr{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
 #nxp .vol .bar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff}
 #nxp .vol b{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+/* REGISTER 1590 — stage 2 of 1588: a tap on the slider opens − / + for 5 seconds (see _nxpBind) */
+#nxp .vol .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nxp .vol.step .vs{display:block}
+#nxp .vol.step>svg{display:none}
+#nxp .vol.step .bar .tr{top:8px;height:14px;border-radius:7px}
 #nxp .row4{display:flex;justify-content:space-around;margin-top:24px}
 #nxp .row4 button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:500 11.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:64px}
 #nxp .row4 button svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -27125,12 +27145,23 @@ body.nx-on #device-chooser{z-index:9380}
       pr.onpointermove=function(e2){ seekPend=at(pr,e2)*M.dur; _nxpDraw(); };
       pr.onpointerup=function(){ pr.onpointermove=pr.onpointerup=null; drag=null; var q=(typeof _playerQueue==='function')?_playerQueue():_playerEntity;
         svc('media_player','media_seek',{entity_id:q, seek_position:seekPend}); var sp=seekPend; setTimeout(function(){ if(seekPend===sp) seekPend=null; },2500); }; };
-    vb.onpointerdown=function(ev){ var v=volEnt(); if(!v) return; drag='vol'; try{ vb.setPointerCapture(ev.pointerId); }catch(x){}
+    // REGISTER 1590 — stage 2 of 1588 (Dave 29 Nov 2026 15:27, of the Sonos app: "if you tap on the volume slider it doesnt just up the
+    // volume it changes the look … where you can use -/+ to make incremental adjustments and then after 5 seconds it drops back"):
+    // the volume moves only once the finger has travelled; a tap opens − / + instead of jumping the volume to where it landed.
+    vb.onpointerdown=function(ev){ var v=volEnt(); if(!v) return; var x0=ev.clientX, moved=false; try{ vb.setPointerCapture(ev.pointerId); }catch(x){}
       var set=function(e2){ volPend=Math.round(at(vb,e2)*100); p.querySelector('.vol .tr i').style.width=volPend+'%'; p.querySelector('.vol b').textContent=volPend;
         clearTimeout(vt); vt=setTimeout(function(){ svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); },150); };
-      set(ev); vb.onpointermove=set;
-      vb.onpointerup=function(){ vb.onpointermove=vb.onpointerup=null; drag=null; clearTimeout(vt); svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }; };
+      vb.onpointermove=function(e2){ if(!moved){ if(Math.abs(e2.clientX-x0)<8) return; moved=true; drag='vol'; } set(e2); };
+      vb.onpointerup=function(){ vb.onpointermove=vb.onpointerup=null; if(!moved){ _nxpStepOpen(p); return; }
+        drag=null; clearTimeout(vt); svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }; };
+    p.querySelectorAll('[data-vstep]').forEach(function(b){ b.onclick=function(){ _nxpStep(p,+b.dataset.vstep); }; });
   }
+  var stepT=null;
+  function _nxpStepOpen(p){ var vo=p.querySelector('.vol'); if(!vo) return; vo.classList.add('step'); clearTimeout(stepT); stepT=setTimeout(function(){ vo.classList.remove('step'); },5000); }
+  function _nxpStep(p,dir){ var v=volEnt(); if(!v) return; var l=att(v,'volume_level'), cur=volPend!=null?volPend:(l==null?null:Math.round(l*100)); if(cur==null) return;
+    var n=Math.max(0,Math.min(100,cur+dir)); _nxpStepOpen(p); if(n===cur) return;
+    volPend=n; p.querySelector('.vol .tr i').style.width=n+'%'; p.querySelector('.vol b').textContent=n;
+    svc('media_player','volume_set',{entity_id:v, volume_level:n/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }
   // ── the sheets ──
   var QS={items:[], cur:null, err:''};
   function _nxpSheet(k){
@@ -27182,7 +27213,7 @@ body.nx-on #device-chooser{z-index:9380}
     p=document.createElement('div'); p.id='nxp';
     p.innerHTML='<div class="bg"></div><div class="in"><div class="hd"><button type="button" class="rnd" data-pback aria-label="Close">'+sv('down')+'</button><button type="button" class="room" data-pto-open><span></span>'+sv('down')+'</button><span style="width:42px"></span></div>'+
       '<div class="art"></div><div class="side"><div class="tt"></div><div class="wh"></div><div class="prog"><div class="tr"><i></i></div></div><div class="times"><span>0:00</span><span>0:00</span></div>'+
-      '<div class="ctl"></div><div class="vol">'+sv('vol')+'<div class="bar"><div class="tr"><i></i></div></div><b>0</b></div><div class="row4"></div></div></div>';
+      '<div class="ctl"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button>'+sv('vol')+'<div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
     document.body.appendChild(p);
     var ov=document.createElement('div'); ov.id='nxp-sheet'; ov.onclick=_nxpSheetClose; document.body.appendChild(ov);
     p.querySelector('[data-pback]').onclick=function(){ _nxpClose(); };
@@ -27225,6 +27256,13 @@ body.nx-on #atv-page .atv-vol .wv-sl .wv-slf{top:11px;bottom:auto;height:8px;bor
 body.nx-on #atv-page .atv-vol .wv-sl .wv-sll{display:none}
 body.nx-on #atv-page .atv-vol .wv-sl .wv-slv{right:-42px;width:30px;justify-content:flex-end;font-size:13px}
 /* END 1589 */
+/* REGISTER 1590 — stage 2 of 1588: a tap on the bar opens − / + for 5 seconds; only a slide moves the volume (see _nxaBar) */
+body.nx-on #atv-page .atv-vol .wv-sl input{pointer-events:none}
+body.nx-on #atv-page .atv-vol .wv-sl{cursor:pointer;touch-action:pan-y}
+body.nx-on #atv-page .atv-vol .nxa-vs{display:none;flex:none;width:44px;height:44px;margin:-7px -8px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.nx-on #atv-page .atv-vol.step .nxa-vs{display:block}
+body.nx-on #atv-page .atv-vol.step .wv-sl::before{top:8px;height:14px;border-radius:7px}
+body.nx-on #atv-page .atv-vol.step .wv-sl .wv-slf{top:8px;height:14px;border-radius:7px}
 body.nx-on #atv-page .nxa-bk{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 body.nx-on #atv-page .nxa-bk svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.nx-on #atv-page .nxa-tt{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -27321,10 +27359,35 @@ body.nx-on #atv-page .tvp-chrow button,body.nx-on #atv-page .tvp-pad button:not(
     var n=Math.max(0,Math.min(1,Math.round((l+dir*0.02)*50)/50)); if(n===l) return;
     svc('media_player','volume_set',{entity_id:v,volume_level:n}); }
   window._nxaStep=_nxaStep;
-  function _nxaDeco(){ try{ _nxaHead(); _nxaPill(); }catch(x){}
+  // REGISTER 1590 — the control page's bar (stage 2 of 1588; Dave 29 Nov 2026 15:27/15:38/15:47). The page's own range control stays
+  // underneath and still does the work (its endpoint, its sending, 556) — but it is no longer touched directly, because a touch on
+  // it jumps the volume to where the finger landed. Here: a SLIDE drives it; a TAP opens − / + for 5 seconds, one point a press.
+  var stepUntil=0;
+  function _nxaStepOpen(){ stepUntil=Date.now()+5000; var w=document.querySelector('#atv-page .atv-vol'); if(w) w.classList.add('step'); }
+  var stepLast=null;   // this page's own last press, counted on from while the endpoint has not answered yet
+  function _nxaStep1(dir){ if(!_atv) return; var v=_atv.vol, l=att(v,'volume_level'); _nxaStepOpen(); if(l==null) return;
+    var cur=(stepLast&&stepLast.e===v&&Date.now()-stepLast.t<3000)?stepLast.v:Math.round(l*100), n=Math.max(0,Math.min(100,cur+dir)); if(n===cur) return;
+    stepLast={e:v, v:n, t:Date.now()}; svc('media_player','volume_set',{entity_id:v,volume_level:n/100}); }
+  function _nxaBar(){
+    var p=document.getElementById('atv-page'); if(!p||!_atv||!_nxaOn()) return;
+    var w=p.querySelector('.atv-vol'), bar=p.querySelector('#atv-volbar'), inp=p.querySelector('#atv-volr'); if(!w||!bar||!inp) return;
+    w.classList.toggle('step', stepUntil>Date.now());
+    if(bar._nx) return; bar._nx=1;
+    bar.insertAdjacentHTML('beforebegin','<button type="button" class="nxa-vs" data-nxvs="-1" aria-label="Volume down">−</button>');
+    w.insertAdjacentHTML('beforeend','<button type="button" class="nxa-vs" data-nxvs="1" aria-label="Volume up">+</button>');
+    w.querySelectorAll('[data-nxvs]').forEach(function(b){ b.onclick=function(){ _nxaStep1(+b.dataset.nxvs); }; });
+    var st=null;
+    bar.onpointerdown=function(ev){ st={x:ev.clientX, drag:false}; try{ bar.setPointerCapture(ev.pointerId); }catch(x){} };
+    bar.onpointermove=function(ev){ if(!st) return; if(!st.drag&&Math.abs(ev.clientX-st.x)<8) return; st.drag=true;
+      var r=bar.getBoundingClientRect(), f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); inp.value=f.toFixed(2); try{ inp.oninput&&inp.oninput(); }catch(x){} };
+    bar.onpointerup=function(){ var s0=st; st=null; if(!s0) return; if(s0.drag){ try{ inp.onchange&&inp.onchange({}); }catch(x){} } else _nxaStepOpen(); };
+    bar.onpointercancel=function(){ st=null; };
+  }
+  // END 1590
+  function _nxaDeco(){ try{ _nxaHead(); _nxaPill(); _nxaBar(); }catch(x){}
     clearInterval(tick); tick=setInterval(function(){ var p=document.getElementById('atv-page');
-      if(!_atv||!p||!p.classList.contains('open')||!_nxaOn()){ clearInterval(tick); tick=null; document.body.classList.remove('nxa-on'); return; } try{ _nxaHead(); _nxaPill(); }catch(x){} },1000); }
-  ['_atvRender','_tvRender','_shRender','_atvRenderBody','_tvRenderBody','_shRenderBody'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return;
+      if(!_atv||!p||!p.classList.contains('open')||!_nxaOn()){ clearInterval(tick); tick=null; document.body.classList.remove('nxa-on'); return; } try{ _nxaHead(); _nxaPill(); _nxaBar(); }catch(x){} },1000); }
+  ['_atvRender','_tvRender','_shRender','_atvRenderBody','_tvRenderBody','_shRenderBody','_atvFootPaint'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ var r=f.apply(this,arguments); if(_nxaOn()) _nxaDeco(); return r; }; });
   // REGISTER 1586 (Dave 29 Nov 2026 14:54, the control pages: "Also volume slider doesnt need a explanation volume or room name").
   // 1386 had the bar say "Volume · <where the sound goes>". Withdrawn: the bar carries its speaker mark and its level, no words.
