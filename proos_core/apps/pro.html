@@ -2657,6 +2657,9 @@ html.pnx{--px-bg:#0e0e10;--px-rail:#121215;--px-card:#1b1c20;--px-card2:#26272c;
   --px-t2:rgba(255,255,255,.72);--px-t3:rgba(255,255,255,.55);--px-blue:#4D63FF;--px-blue2:#8A98FF;--px-green:#5FB98C;--px-red:#E0564B;--px-amber:#F2B34A;
   --card:#1b1c20;--pnx-card2:#26272c}
 html.pnx body{background:var(--px-bg)}
+/* REGISTER 1579 (Dave 29 Nov 2026 13:15, Evidence on the open Duo: long lines drawn larger than short ones). The iPhone enlarges
+   long runs of text by itself on a page wider than the phone; since 1571 the open Duo's page is. It is told not to. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html.pnx #app.v3 .bg,html.pnx #pro-glass{display:none!important}
 /* ── the rail ── */
 html.pnx #app.v3{--v3r:236px;padding-left:236px!important}
@@ -2873,6 +2876,11 @@ html.pnx body.v3menu-open #app.v3 .v2rail .px-me .px-mt{display:block}
 html.pnx body.v3menu-open #app.v3 #v2rail .v3acc{display:flex}
 @media (max-width:700px){
   html.pnx #app.v3{padding-left:0!important}
+  /* REGISTER 1579 (Dave 29 Nov 2026 13:15, Pro on the closed Duo: the page 76 in from the left and off the right). The menu slid
+     back to icons (body.railmin, remembered on the device) kept the icon rail's 76 at ANY width and outranked the line above.
+     A phone has no rail: no room is kept for one, slid back or not. */
+  html.pnx body.railmin #app.v3{padding-left:0!important}
+  html.pnx body.railmin #px-pg,html.pnx body.railmin #hv-ov.open{left:0!important}
   /* 1482: the top row spans the screen, so its 18 px gutter IS the page's — the page's own rule insets it 26 px each side */
   html.pnx #app.v3 .topbar{padding:14px 18px 0 18px!important;min-height:54px;left:0!important;right:0!important}
   html.pnx #app.v3 .topbar .right{padding-right:0}
@@ -4619,7 +4627,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112906';
+const PROOS_BUILD='2026112907';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
