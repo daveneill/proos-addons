@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112930';
+const PROOS_BUILD='2026112931';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28787,6 +28787,10 @@ html.duo-open #nx-page.nx-room-pg{padding-left:0;padding-right:0}
 html.duo-open .nxr-body{padding:0 44px}
 html.duo-open #px-page{padding-left:44px;padding-right:44px}
 html.duo-open #nx-avatar{right:44px}   /* 1602 (Dave 29 Nov 2026 17:04: "Profile needs padding also from right hand corner across all devices"): 24 / 24 everywhere (was 16 / 12); here the pages' own edge */
+/* 1604 (the head audit, 29 Nov 2026 — measured on his box at the open Duo's size): two things were still 18 from the glass where 1575 put every page at 44 — Browse Music (its column and arrow) and a room's back arrow. */
+html.duo-open body.nx-on #page-music{padding-left:44px;padding-right:44px}
+html.duo-open body.nx-on[data-page="music"] #nx-oldback{left:44px}
+html.duo-open .nxr-top{left:44px;right:44px}
 html.duo-open body.nx-on #atv-page{padding-left:44px;padding-right:44px}
 html.duo-rail body.nx-on #nx-bar .nmic{top:0;margin:0;width:58px;height:58px;box-shadow:0 10px 26px rgba(33,57,240,.5)}
 </style>
