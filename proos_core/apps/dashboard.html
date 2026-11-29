@@ -5106,7 +5106,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112909';
+const PROOS_BUILD='2026112910';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -17582,7 +17582,11 @@ function _musicChooseRoom(){
   if(ch.length===1){ open(ch[0]); return; }
   let el=document.getElementById('mus-ask');
   if(!el){ el=document.createElement('div'); el.id='mus-ask'; document.body.appendChild(el); }
-  const back=()=>{ el.classList.remove('open'); try{ closeToContext(); }catch(e){ try{ showPage('home'); }catch(_){} } };
+  // REGISTER 1578 (Dave 29 Nov 2026 12:53: "when you press cancel on pic 1 it takes you to the old look home page"). With the New
+  // Look on, Cancel is the New Look's own Back for an old-look page (1508): back to the page this was opened from.
+  const back=()=>{ el.classList.remove('open');
+    if(document.body.classList.contains('nx-on')&&typeof window._nxOldBack==='function'){ try{ window._nxOldBack(); return; }catch(e){} }
+    try{ closeToContext(); }catch(e){ try{ showPage('home'); }catch(_){} } };
   el.onclick=e=>{ if(e.target===el) back(); };
   el.innerHTML='<div class="ma-card" role="dialog" aria-label="Music for which room"><div class="ma-h">Music for Which Room?</div>'
     +'<div class="ma-s">Each room plays from its own music</div><div class="ma-list">'
