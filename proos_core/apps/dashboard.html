@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112914';
+const PROOS_BUILD='2026112915';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27312,9 +27312,11 @@ body.nx-on #atv-page .tvp-chrow button,body.nx-on #atv-page .tvp-pad button:not(
       if(!_atv||!p||!p.classList.contains('open')||!_nxaOn()){ clearInterval(tick); tick=null; document.body.classList.remove('nxa-on'); return; } try{ _nxaHead(); _nxaPill(); }catch(x){} },1000); }
   ['_atvRender','_tvRender','_shRender','_atvRenderBody','_tvRenderBody','_shRenderBody'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return;
     window[n]=function(){ var r=f.apply(this,arguments); if(_nxaOn()) _nxaDeco(); return r; }; });
-  // the volume bar names where the sound goes (556: the room's committed endpoint)
+  // REGISTER 1586 (Dave 29 Nov 2026 14:54, the control pages: "Also volume slider doesnt need a explanation volume or room name").
+  // 1386 had the bar say "Volume · <where the sound goes>". Withdrawn: the bar carries its speaker mark and its level, no words.
+  // (It still moves the room's committed endpoint, 556 — only the words are gone.)
   var _vh=window._atvVolHTML; if(typeof _vh==='function') window._atvVolHTML=function(){ var h=_vh.apply(this,arguments);
-    if(!h||!_nxaOn()||!_atv) return h; var n=devName(_atv.vol); return n?h.replace('</svg>Volume</span>','</svg>Volume · '+esc(n)+'</span>'):h; };
+    if(!h||!_nxaOn()||!_atv) return h; return h.replace('</svg>Volume</span>','</svg></span>'); };
   var _ac=window.atvClose; if(typeof _ac==='function') window.atvClose=function(){ var r=_ac.apply(this,arguments); document.body.classList.remove('nxa-on'); clearInterval(tick); tick=null; return r; };
   // a tap on the New Look bar (not the microphone) closes the remote first, then the bar goes where it goes
   document.addEventListener('click',function(ev){ if(!document.body.classList.contains('nxa-on')) return; var b=ev.target&&ev.target.closest&&ev.target.closest('#nx-bar .nb'); if(b&&_atv) atvClose(); },true);
