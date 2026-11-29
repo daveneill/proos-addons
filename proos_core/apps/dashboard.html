@@ -5103,7 +5103,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112906';
+const PROOS_BUILD='2026112907';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26937,6 +26937,10 @@ body.nx-on #device-chooser{z-index:9380}
 #nxp .room svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;flex:none}
 #nxp .art{width:min(320px,74vw);aspect-ratio:1;margin:22px auto 0;border-radius:24px;background:#26272d center/cover;box-shadow:0 30px 60px rgba(0,0,0,.5);display:grid;place-items:center;flex:none;transition:transform var(--m-page) var(--e-spring)}
 #nxp .art.paused{transform:scale(.94)}
+/* 1574 (Dave 29 Nov 2026 11:29 "Duo full open portrait seems to need this centred vertically"; 11:44 "nope still the same" — 1573 had
+   centred the old look's player, not this one). On the open Duo the artwork and everything under it stand in the middle of the
+   height; the header stays at the top. Read in a 717 × 1020 frame: 78–738 before, 194–854 after. Phones and iPads: unchanged. */
+@media (orientation:portrait){ html.duo-open #nxp .in>.art{margin-top:auto} html.duo-open #nxp .in>:last-child{margin-bottom:auto} }   /* upright only: on its side the player is a two-column page and these would push its halves apart */
 #nxp .art svg{width:56px;height:56px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:1.4}
 #nxp .tt{margin-top:26px;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #nxp .wh{font-size:15px;color:rgba(255,255,255,.7);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -29810,9 +29814,6 @@ html.pv-room #page-home .room-acts{display:block;margin-top:0}   /* 1119: the li
 /* measured at 390x844 on the box: centring the column left 46 above the title and 20 between the rest — on a phone
    the column starts at the art, one gap down; the iPad's side column (≥769) stays centred beside the art */
 @media (max-width:768px){.player-panel:not(.is-remote) .player-body{justify-content:flex-start!important}}
-/* 1573 (Dave 29 Nov 2026 11:29: "Duo full open portrait seems to need this centred vertically"): the open Duo held upright is 717 wide,
-   so the phone's rule above laid the player from the top and left the lower half empty. There it is centred in the height it has. */
-html.duo-open .player-panel:not(.is-remote) .player-body{justify-content:center!important}
 .mpc-row{display:flex;align-items:center;gap:14px;min-width:0}
 .mpc .mpc-art{width:72px!important;height:72px!important;min-height:0!important;aspect-ratio:auto!important;border-radius:14px!important;flex:none!important;display:grid;place-items:center;background:linear-gradient(135deg,#ff5f6d,#ffc371);color:#fff;cursor:pointer;overflow:hidden;position:relative;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .mpc.tv .mpc-art{width:112px!important;background:linear-gradient(135deg,#2b3a55,#141a26)}
