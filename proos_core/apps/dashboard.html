@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112918';
+const PROOS_BUILD='2026112919';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26435,7 +26435,12 @@ body.nx-on #pa-detail{z-index:9070}
 /* REGISTER 1589 — stage 1 of 1588 (Dave 29 Nov 2026 15:27: "change all volume sliders from the thick blue sliders to the volume
    sliders we are using in Pic 2" — the music player's, #nxp .vol): a speaker mark, a thin track with a white fill, the level. */
 .nxm-vol{display:flex;align-items:center;gap:12px;height:30px;margin-top:12px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.nxm-vol .l{flex:none;display:flex;align-items:center;pointer-events:none}
+/* REGISTER 1591 (Dave 29 Nov 2026 15:59: "the volume symbol on the left of the slider was supposed to mute toggle and it show if
+   muted"): the mark is a button — a press mutes or unmutes that volume; crossed and dimmed while muted. */
+.nxm-vol .l{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-7px -12px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nxm-vol .l svg{pointer-events:none}
+.nxm-vol .l.m svg{opacity:.6}
+.nxm-vol:has(.l.m) .tr i{background:rgba(255,255,255,.45)}
 .nxm-vol .l svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8}
 .nxm-vol .tr{position:relative;flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;pointer-events:none}
 .nxm-vol .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;transition:width var(--m-tap) var(--e-standard)}
@@ -26453,7 +26458,7 @@ body.nx-on #pa-detail{z-index:9070}
   var TVI='<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg>';   // 1564: a TV's card wears a TV, not a note
   var BACK='<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', NOTE='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
       PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>',
-      VOL='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>', LINK='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
+      VOL='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7"/></svg>', VOLX='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>', LINK='<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1"/></svg>';
   var timer=null, from=null, pend={}, held=false;
   var stepUntil={};   // 1590: a slider tapped — its − / + stay until this time
   var GROUPING=524288, PAUSE_F=1, VOLUME_SET=4, PLAY_F=16384;
@@ -26466,7 +26471,7 @@ body.nx-on #pa-detail{z-index:9070}
     var vol=A.volume_level!=null?Math.round(A.volume_level*100):null, p=P&&P[e];
     if(p&&(now||Date.now())-p.t<6000&&(vol==null||Math.abs(vol-p.v)>1)) vol=p.v;
     return {playing:s==='playing', paused:s==='paused', title:title, who:who, word:s==='playing'?(title?'':'Playing'):s==='paused'?(title?'':'Paused'):s==='off'?'Off':'Not playing',
-      vol:vol, canVol:!!(f&VOLUME_SET)&&vol!=null, canPP:!!(f&(PAUSE_F|PLAY_F)), canGroup:!!(f&GROUPING), members:(A.group_members||[]).filter(function(m){ return m!==e; })};
+      muted:!!A.is_volume_muted, vol:vol, canVol:!!(f&VOLUME_SET)&&vol!=null, canPP:!!(f&(PAUSE_F|PLAY_F)), canGroup:!!(f&GROUPING), members:(A.group_members||[]).filter(function(m){ return m!==e; })};
   }
   window._nxmRead=_nxmRead;
   // 1564: every player — the speakers, then the TVs and players. One card a device: the same entity is never drawn twice, and a
@@ -26500,7 +26505,7 @@ body.nx-on #pa-detail{z-index:9070}
     var RV=ve===x.e?R:_nxmRead(ve,states[ve],pend), stp=(stepUntil[ve]||0)>Date.now();   // 1590: tapped within the last 5 seconds
     return '<div class="nxm-card'+(R.playing?' play':'')+(art?' has-art':'')+'">'+bgart+'<div class="nxm-top" data-mopen="'+nxmEsc(x.e)+'"><div class="nxm-art" style="'+(art?"background-image:url('"+String(art).replace(/'/g,'%27')+"')":'')+'">'+(art?'':(x.tv?TVI:NOTE))+'</div>'+
       '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+(leader?' · join '+nxmEsc(leader.room||leader.name):'')+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
-      (RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<span class="l">'+VOL+'</span>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
+      (RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(RV.muted?' m':'')+'" data-mmute="'+nxmEsc(ve)+'" aria-label="'+(RV.muted?'Unmute':'Mute')+'">'+(RV.muted?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
@@ -26536,7 +26541,7 @@ body.nx-on #pa-detail{z-index:9070}
   // the volume bar: slide sideways sets the speaker's own volume, sent once when the finger lifts; up and down is a scroll
   var G=null;
   document.addEventListener('pointerdown', function(ev){ var t=ev.target.closest&&ev.target.closest('[data-mvol]'); if(!t) return;
-    if(ev.target.dataset&&ev.target.dataset.mstep!=null) return;   // 1590: − / + are presses, not the start of a slide
+    if(ev.target.dataset&&(ev.target.dataset.mstep!=null||ev.target.dataset.mmute!=null)) return;   // 1590/1591: − / + and the mute mark are presses, not the start of a slide
     G={el:t, e:t.dataset.mvol, x:ev.clientX, y:ev.clientY, axis:null, id:ev.pointerId, v:null}; }, true);
   document.addEventListener('pointermove', function(ev){ if(!G||ev.pointerId!==G.id) return; var dx=ev.clientX-G.x, dy=ev.clientY-G.y;
     if(!G.axis){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; G.axis=Math.abs(dx)>Math.abs(dy)?'h':'scroll'; if(G.axis==='scroll'){ G=null; return; }
@@ -26549,6 +26554,10 @@ body.nx-on #pa-detail{z-index:9070}
     if(g.axis==null) stepUntil[g.e]=Date.now()+5000;
     var p=document.getElementById('nx-page'); if(p) p._sig=''; setTimeout(_nxmDraw,30); }, true);
   document.addEventListener('pointercancel', function(ev){ if(G&&ev.pointerId===G.id){ G.el.classList.remove('drag'); G=null; held=false; } }, true);
+  // 1591: the mark at the slider's left mutes / unmutes that volume
+  document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-mmute]'); if(!b) return; try{ ev.stopPropagation(); }catch(x){}
+    var e=b.dataset.mmute, m=!!(((states[e]||{}).attributes||{}).is_volume_muted); svc('media_player','volume_mute',{entity_id:e, is_volume_muted:!m});
+    var p=document.getElementById('nx-page'); if(p) p._sig=''; setTimeout(_nxmDraw,300); }, true);
   // 1590: − / + — one point a press, never past the ends; each press keeps them open another 5 seconds
   document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-mstep]'); if(!b) return; var bar=b.closest('[data-mvol]'); if(!bar) return;
     try{ ev.stopPropagation(); }catch(x){} var e=bar.dataset.mvol, R=_nxmRead(e,states[e],pend); if(!R||R.vol==null) return;
@@ -27020,7 +27029,13 @@ body.nx-on #device-chooser{z-index:9380}
 /* REGISTER 1590 — stage 2 of 1588: a tap on the slider opens − / + for 5 seconds (see _nxpBind) */
 #nxp .vol .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #nxp .vol.step .vs{display:block}
-#nxp .vol.step>svg{display:none}
+#nxp .vol.step>.mu{display:none}
+/* REGISTER 1591 (Dave 29 Nov 2026 15:59): the mark at the slider's left is the mute button — plain when sounding, crossed when muted */
+#nxp .vol .mu{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-7px -12px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nxp .vol .mu svg+svg{display:none}
+#nxp .vol .mu.m svg{display:none}
+#nxp .vol .mu.m svg+svg{display:block;opacity:.6}
+#nxp .vol:has(.mu.m) .bar .tr i{background:rgba(255,255,255,.45)}
 #nxp .vol.step .bar .tr{top:8px;height:14px;border-radius:7px}
 #nxp .row4{display:flex;justify-content:space-around;margin-top:24px}
 #nxp .row4 button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:500 11.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:64px}
@@ -27067,6 +27082,7 @@ body.nx-on #device-chooser{z-index:9380}
     queue:'<path d="M4 6h16M4 12h10M4 18h10M17 15l4 3-4 3z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',check:'<path d="M20 6 9 17l-5-5"/>',
     shuf:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',rep:'<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/>'};
   var sv=function(k){ return '<svg viewBox="0 0 24 24">'+(SV[k]||'')+'</svg>'; };
+  var MUTED='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></svg>';   // 1591: the mark while muted
   var PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg>',
       PREV='<svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>', NEXT='<svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>';
   var F={PAUSE:1,SEEK:2,VOLUME:4,PREV:16,NEXT:32,SOURCE:2048,PLAY:16384,SHUFFLE:32768,REPEAT:262144,GROUP:524288};
@@ -27128,6 +27144,7 @@ body.nx-on #device-chooser{z-index:9380}
     p.querySelector('.prog i').style.width=pct+'%';
     p.querySelector('.times span').textContent=fmt(pos); p.querySelector('.times span+span').textContent='-'+fmt(Math.max(0,M.dur-pos));
     if(drag!=='vol'){ p.querySelector('.vol .tr i').style.width=vl+'%'; p.querySelector('.vol b').textContent=vl; }
+    var mu=p.querySelector('.vol .mu'); if(mu){ mu.classList.toggle('m', !!att(v,'is_volume_muted')); mu.setAttribute('aria-label', att(v,'is_volume_muted')?'Unmute':'Mute'); }   // 1591
     if(sheet) _nxpSheetDraw();
   }
   // the commands — today's, at the queue owner (10 Aug) and the room's one volume (556)
@@ -27155,6 +27172,7 @@ body.nx-on #device-chooser{z-index:9380}
       vb.onpointerup=function(){ vb.onpointermove=vb.onpointerup=null; if(!moved){ _nxpStepOpen(p); return; }
         drag=null; clearTimeout(vt); svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); }; };
     p.querySelectorAll('[data-vstep]').forEach(function(b){ b.onclick=function(){ _nxpStep(p,+b.dataset.vstep); }; });
+    var mu=p.querySelector('[data-pmute]'); if(mu) mu.onclick=function(){ var v=volEnt(); if(!v) return; svc('media_player','volume_mute',{entity_id:v, is_volume_muted:!att(v,'is_volume_muted')}); };   // 1591
   }
   var stepT=null;
   function _nxpStepOpen(p){ var vo=p.querySelector('.vol'); if(!vo) return; vo.classList.add('step'); clearTimeout(stepT); stepT=setTimeout(function(){ vo.classList.remove('step'); },5000); }
@@ -27213,7 +27231,7 @@ body.nx-on #device-chooser{z-index:9380}
     p=document.createElement('div'); p.id='nxp';
     p.innerHTML='<div class="bg"></div><div class="in"><div class="hd"><button type="button" class="rnd" data-pback aria-label="Close">'+sv('down')+'</button><button type="button" class="room" data-pto-open><span></span>'+sv('down')+'</button><span style="width:42px"></span></div>'+
       '<div class="art"></div><div class="side"><div class="tt"></div><div class="wh"></div><div class="prog"><div class="tr"><i></i></div></div><div class="times"><span>0:00</span><span>0:00</span></div>'+
-      '<div class="ctl"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button>'+sv('vol')+'<div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
+      '<div class="ctl"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button><button type="button" class="mu" data-pmute aria-label="Mute">'+sv('vol')+MUTED+'</button><div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
     document.body.appendChild(p);
     var ov=document.createElement('div'); ov.id='nxp-sheet'; ov.onclick=_nxpSheetClose; document.body.appendChild(ov);
     p.querySelector('[data-pback]').onclick=function(){ _nxpClose(); };
