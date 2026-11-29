@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112927';
+const PROOS_BUILD='2026112928';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24977,6 +24977,10 @@ body.nx-on #nx-page.open{display:block}
   window._nxOldBack=function(){ var f=window._nxRet; window._nxRet=null; try{ showPage('home'); }catch(e){} if(f){ try{ f(); return; }catch(e){} } _nxBackFrom(); };
   (function(){ var mk=function(){ if(document.getElementById('nx-oldback')||!document.body) return; var b=document.createElement('button'); b.type='button'; b.id='nx-oldback'; b.className='nx-back'; b.setAttribute('aria-label','Back'); b.innerHTML=svgOf('back'); b.onclick=function(){ _nxOldBack(); }; document.body.appendChild(b); };
     if(document.body) mk(); else document.addEventListener('DOMContentLoaded',mk); })();
+  // 1601 (Dave 29 Nov 2026 17:04, Security on the open Duo upright — its arrow and title hard against the top; measured on his box:
+  // Security opened already scrolled 31 on every screen under 820 wide). A page asked to open at one of its parts scrolls to it; the
+  // FIRST part is 111 down since 1597's taller head, so the page opened 31 down. The first part under the head: stay at the top.
+  window._nxTopOr=function(p,t){ var y=Math.max(0,t.offsetTop-80), hd=p.querySelector('.nx-hd'); return (hd&&y<hd.offsetTop+hd.offsetHeight)?0:y; };
   window._nxBackBtn=function(){ return '<button type="button" class="nx-back nx-fromb" aria-label="Back" data-nxfrom onclick="window._nxBackFrom&&_nxBackFrom()">'+svgOf('back')+'</button>'; };
   function _nxGoTo(id){
     if(id==='devices'||id==='scenes'||id==='rooms'){ var h=_nxHereNow(); if(h) _from=h; else if(!(cur==='devices'||cur==='scenes'||cur==='rooms')) _from=null; } else _from=null;
@@ -26107,7 +26111,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
         return '<div class="nxl-room" data-sroom="'+nxsEsc(r.id)+'"><b>'+nxsEsc(r.name)+'</b><span></span></div><div class="nxs-list">'+Ls.map(_nxsItem).join('')+'</div>'; }).join('')
         :'<div class="nxr-quiet">No shades yet</div>')+'</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
-    if(focus!=null){ var t=p.querySelector('[data-sroom="'+focus+'"]'); if(t) p.scrollTop=Math.max(0,t.offsetTop-80); focus=null; }
+    if(focus!=null){ var t=p.querySelector('[data-sroom="'+focus+'"]'); if(t) p.scrollTop=window._nxTopOr(p,t); focus=null; }
     p.querySelector('[data-sb]').onclick=function(){ var f=from; _nxsStop(); if(f) f(); else _nxGo('devices'); };
     var ca=p.querySelector('[data-sclose]'); if(ca) ca.onclick=function(){ closable.forEach(function(L){ pend[L.e]={cmd:'close',t:Date.now()}; }); svc('cover','close_cover',{entity_id:closable.map(function(L){ return L.e; })}); p._sig=''; _nxsDraw(); };
     p.querySelectorAll('[data-scmd]').forEach(function(b){ b.onclick=function(){ _nxsSend(b.dataset.se, b.dataset.scmd); p._sig=''; _nxsDraw(); }; });
@@ -26248,7 +26252,7 @@ body.nx-on #pin-overlay{z-index:9060}
     else h+='<div class="nxq-cols"><div>'+left+'</div><div>'+right+'</div></div>';
     h+='</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
-    if(focus){ var t=p.querySelector('[data-qsec="'+focus+'"]'); if(t&&window.innerWidth<820) p.scrollTop=Math.max(0,t.offsetTop-80); focus=null; }
+    if(focus){ var t=p.querySelector('[data-qsec="'+focus+'"]'); if(t&&window.innerWidth<820) p.scrollTop=window._nxTopOr(p,t); focus=null; }
     p.querySelector('[data-qb]').onclick=function(){ var f=from; _nxqStop(); if(f) f(); else _nxGo('devices'); };
     p.querySelectorAll('[data-qarm]').forEach(function(b){ b.onclick=function(){ try{ openPinOverlay(b.dataset.qarm, b.dataset.ql, b.dataset.qe); }catch(x){} }; });   // the alarm's own step (698)
     p.querySelectorAll('[data-qg]').forEach(function(b){ b.onclick=function(){ _nxqPressed[b.dataset.qg]=Date.now(); svc('cover',b.dataset.qc==='open'?'open_cover':b.dataset.qc==='close'?'close_cover':'stop_cover',{entity_id:b.dataset.qg}); p._sig=''; _nxqDraw(); }; });   // one press (974e)
