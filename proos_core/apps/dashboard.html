@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112921';
+const PROOS_BUILD='2026112922';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27792,7 +27792,7 @@ body.nx-on #mus-ask .ma-row .ma-on{color:#8A98FF;font-weight:600}
     return p;
   }
   function _nxmuPaint(){ var p=_nxmuEnsure(); if(!p) return; var w=_nxmuWords();
-    var a=p.querySelector('[data-nxm="room"] span'), b=p.querySelector('[data-nxm="page"]'), t='Play to · '+w.room;
+    var a=p.querySelector('[data-nxm="room"] span'), b=p.querySelector('[data-nxm="page"]'), t=w.room||'Rooms';   // 1595 (Dave 29 Nov 2026 16:36: "can it just list the rooms does not need the play to")
     if(a.textContent!==t) a.textContent=t; b.hidden=!w.page; var bs=b.querySelector('span'); if(bs.textContent!==w.page) bs.textContent=w.page; }
   function sheet(title, rows){
     var el=document.getElementById('nxm-sheet'); if(!el){ el=document.createElement('div'); el.id='nxm-sheet'; document.body.appendChild(el); }
@@ -27803,7 +27803,7 @@ body.nx-on #mus-ask .ma-row .ma-on{color:#8A98FF;font-weight:600}
   }
   // Play to: today's room choices (the rooms with a music player; each opens on the player 1264 picks)
   function _nxmuRooms(){ var ch=(typeof _musicRoomChoices==='function')?_musicRoomChoices():[], cur=(typeof _musicSpeaker!=='undefined')?_musicSpeaker:null;
-    sheet('Play To', ch.map(function(c){ return {t:c.room.name, k:c.playing?'Playing':'', on:!!cur&&entityAreaMap[cur]===c.room.id, go:function(){ _musicRoomLabel(c.room); musicSelectSpeaker(c.eid); }}; })); }
+    sheet('Rooms', ch.map(function(c){ return {t:c.room.name, k:c.playing?'Playing':'', on:!!cur&&entityAreaMap[cur]===c.room.id, go:function(){ _musicRoomLabel(c.room); musicSelectSpeaker(c.eid); }}; })); }
   // the page picker: each row is today's chip, pressed; Connect a Service is today's Music Sources button
   function _nxmuPages(){ var w=_nxmuWords(), rows=w.chips.map(function(b){ return {t:b.textContent.trim(), on:b.classList.contains('on'), go:function(){ b.click(); }}; });
     var src=document.getElementById('music-services-btn'); if(src&&src.style.display!=='none'&&document.getElementById('music-sources-row').style.display!=='none') rows.push({t:'+ Connect a Service', add:true, go:function(){ src.click(); }});
