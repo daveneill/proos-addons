@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112913';
+const PROOS_BUILD='2026112914';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27267,14 +27267,21 @@ body.nx-on #atv-page .tvp-chrow button,body.nx-on #atv-page .tvp-pad button:not(
   function _nxaOn(){ return document.body.classList.contains('nx-on'); }
   function kindWord(){ return !_atv?'':_atv.kind==='tv'?'TV':_atv.kind==='shield'?'Shield':'Apple TV'; }
   function devName(e){ return (typeof deviceNameById!=='undefined'&&deviceNameById[entityDeviceMap[e]])||att(e,'friendly_name')||''; }
-  // the title is what is playing (what the device reports); nothing reported → the device's own name
+  // REGISTER 1585 (Dave 29 Nov 2026 14:31, the Apple TV page headed "Family Room Apple TV" over "Family Room": "On all control pages
+  // for all devices … keep the two rows but needs to always display with any of these control pages the Device name then underneath
+  // the room name not twice"). The head is ALWAYS the device's name over the room's — playing or not (the mock's "the title is what
+  // plays" is withdrawn for the head; what plays is on the page's own Now Playing). The room's name comes off the front of the
+  // device's ("Family Room Apple TV", "Family Room - Frame TV"); a device named only after its room is called by what the page is.
+  function _nxaName(e, room){
+    var n=String(devName(e)||'').trim(), r=String(room||'').trim();
+    if(r){ var low=n.toLowerCase(), rl=r.toLowerCase();
+      if(low===rl) n='';
+      else if(low.indexOf(rl)===0 && /^[\s·\-–|]/.test(n.charAt(r.length))) n=n.slice(r.length).replace(/^[\s·\-–|]+/,'').trim(); }
+    return n?n.charAt(0).toUpperCase()+n.slice(1):kindWord();
+  }
   function _nxaModel(){
-    var e=_atv.e, t=''; try{ t=_npName(e); }catch(x){}
-    var k=kindWord(), room=_atv.room?(_atv.room.name||_atv.room.id):'', app=att(e,'app_name')||'';
-    // 1405: a TV on an input borrows the box's title (28 Oct ruling) — its input's name ("HDMI 1") is not what is playing
-    if(_atv.kind==='tv'){ var bx=null; try{ bx=_tvBox(); }catch(x){} t=''; app=''; if(bx){ try{ t=_npName(bx)||''; }catch(x){} try{ app=_tvBoxName(bx); }catch(x){} } }
-    if(!t) return {t:devName(e)||k, s:[room].filter(Boolean).join(' · ')};
-    return {t:t, s:[k,room,app].filter(Boolean).join(' · ')};
+    var room=_atv.room?String(_atv.room.name||_atv.room.id||''):'';
+    return {t:_nxaName(_atv.e, room), s:room};
   }
   window._nxaModel=function(){ return _atv?_nxaModel():null; };
   function _nxaHead(){
