@@ -4664,7 +4664,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026113003';
+const PROOS_BUILD='2026113004';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24000,7 +24000,7 @@ function v3Side(sec){
     // 915 (Dave 17 Oct: "Where it says edit seems to do exactly the same as add room so remove edit"): the list's Edit
     // opened Add Room on the Areas page; a room is edited from its own page (the Edit on its photo, Room Options).
     h='<div class="v3sh"><span>Areas</span></div><div class="v3sl">'
-      +_v3item('building',p==='hub','<span class="v3ic">'+V3ICONS.home+'</span>',v3SiteName(),'',"v2go('areas')")
+      +_v3item('building',p==='hub','<span class="v3ic">'+V3ICONS.home+'</span>',((typeof v3HomeArea==='function'&&(v3HomeArea()||{}).name)||'Home'),'',"v2go('areas')")
       +_v3homeAreas().map(a=>_v3item(a.area_id,p==='room'&&_roomHubArea===a.area_id,_v3thumb(a),a.name||'Room','<span class="v3ct">'+(_perAreaDev[a.area_id]||0)+'</span>',"openRoomHub('"+esc(a.area_id)+"')",'l1')).join('')
       +'</div><div class="v3sf"><button onclick="openRoomEdit(null)">+ Add Room</button></div>';
   } else if(sec==='devices'){
