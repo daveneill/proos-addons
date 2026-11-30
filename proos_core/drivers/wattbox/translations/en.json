@@ -26,17 +26,32 @@
           "username": "Username",
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "title": "Change the WattBox's address",
+        "description": "Where this WattBox is found now. Nothing is saved unless it answers at the new address. Leave the password blank to keep the one already stored.",
+        "data": {
+          "host": "Host",
+          "connection_type": "Connection type",
+          "username": "Username",
+          "password": "Password"
+        },
+        "data_description": {
+          "connection_type": "800 series units use Telnet: they have no HTTP API, and their SSH port is reserved for OvrC remote management and normally rejects the device's own credentials. The 150, 250, 300 and 700 series use HTTP."
+        }
       }
     },
     "error": {
       "cannot_connect": "Failed to connect: {error_detail}",
       "invalid_auth": "The WattBox rejected the login: {error_detail}",
       "unknown": "Unexpected error",
-      "invalid_regex": "Not a valid regular expression"
+      "invalid_regex": "Not a valid regular expression",
+      "wrong_device": "A different WattBox answered at that address. Nothing was changed."
     },
     "abort": {
       "already_configured": "Device is already configured",
-      "reauth_successful": "Reauthentication was successful"
+      "reauth_successful": "Reauthentication was successful",
+      "reconfigure_successful": "The WattBox's address was changed."
     }
   },
   "options": {

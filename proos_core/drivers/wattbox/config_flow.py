@@ -198,6 +198,97 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders=placeholders,
         )
 
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Give a WattBox that is already set up a new address.
+
+        ProOS, register 1617 (Dave, 30 Nov 2026: the integration "has no where it
+        shows what IP its connected to or looking for and allow me to change it").
+        Until now the only way was to remove the WattBox and add it again, which
+        loses its outlets' names, their rooms and any recovery bound to them.
+
+        Nothing is saved unless the WattBox at the new address answers, and
+        answers as THIS WattBox (its serial number). The stored password is never
+        put in the form: left blank, the stored one is kept.
+        """
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        placeholders: dict[str, str] = {}
+        typed = dict(user_input or {})
+
+        if user_input is not None:
+            new_data = {**entry.data}
+            new_data[CONF_HOST] = str(typed.get(CONF_HOST) or "").strip()
+            connection_type = (
+                typed.get(CONF_CONNECTION_TYPE)
+                or _connection_type_of(entry.data)
+            )
+            new_data[CONF_CONNECTION_TYPE] = connection_type
+            new_data[CONF_PORT] = CONNECTION_TYPES[connection_type]
+            if typed.get(CONF_USERNAME):
+                new_data[CONF_USERNAME] = typed[CONF_USERNAME]
+            if typed.get(CONF_PASSWORD):
+                new_data[CONF_PASSWORD] = typed[CONF_PASSWORD]
+
+            info = await _async_try_validate(
+                self.hass, new_data, errors, placeholders
+            )
+            if info is not None:
+                serial = info.get("serial_number")
+                old_host_id = f"{entry.data.get(CONF_HOST)}_{entry.data.get(CONF_PORT)}"
+                if (
+                    serial
+                    and entry.unique_id
+                    and entry.unique_id not in (serial, old_host_id)
+                ):
+                    # Another WattBox lives at that address. Saving it would put
+                    # this entry's outlets -- and whatever is bound to them --
+                    # onto a different unit's sockets.
+                    errors["base"] = "wrong_device"
+                else:
+                    return self.async_update_reload_and_abort(
+                        entry,
+                        data={
+                            **new_data,
+                            CONF_OUTLET_METERING_SUPPORTED: info[
+                                "outlet_metering_supported"
+                            ],
+                        },
+                    )
+
+        data_schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_HOST,
+                    default=typed.get(CONF_HOST, entry.data.get(CONF_HOST, "")),
+                ): str,
+                vol.Required(
+                    CONF_CONNECTION_TYPE,
+                    default=typed.get(CONF_CONNECTION_TYPE)
+                    or _connection_type_of(entry.data),
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=list(CONNECTION_TYPES),
+                        translation_key=CONF_CONNECTION_TYPE,
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
+                vol.Optional(
+                    CONF_USERNAME,
+                    default=typed.get(CONF_USERNAME)
+                    or entry.data.get(CONF_USERNAME, DEFAULT_USER),
+                ): str,
+                vol.Optional(CONF_PASSWORD): str,
+            }
+        )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=data_schema,
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> WattBoxOptionsFlow:
@@ -344,6 +435,21 @@ class WattBoxOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id="init", data_schema=data_schema, errors=errors
         )
+
+
+def _connection_type_of(data: Mapping[str, Any]) -> str:
+    """The way an entry speaks to its WattBox.
+
+    Entries made before the connection type was stored carry only a port.
+    """
+    stored = data.get(CONF_CONNECTION_TYPE)
+    if stored in CONNECTION_TYPES:
+        return stored
+    port = data.get(CONF_PORT)
+    for name, number in CONNECTION_TYPES.items():
+        if number == port:
+            return name
+    return DEFAULT_CONNECTION_TYPE
 
 
 async def _async_try_validate(

@@ -6,7 +6,7 @@ chosen as that device's power device in Pro › room › Device Recovery. Under 
 drivers inside Core; a non-certified integration is labelled as such) this one rides in Core and is NOT certified.
 
 - Upstream: github.com/eseglem/hass-wattbox, tag v1.3.0 (commit 6c6eaf0). MIT licence, kept as LICENSE.upstream.
-- Upstream EXCEPT manifest.json (`codeowners` → `@protech-proos`, `version` → 1.3.0+proos.4) and THREE changes, checked against Snap One's
+- Upstream EXCEPT manifest.json (`codeowners` → `@protech-proos`, `version` → 1.3.0+proos.5) and FOUR changes, checked against Snap One's
   WattBox Integration Protocol v2.4 (rev 20210527). (1) In
   api/ip.py (register 1186, 3 Nov): `?PowerStatus` is asked as optional. Dave's WB-250I (firmware 2.7.0.4) answers it
   `#Error` — the 250 does not measure power — and as a must the driver never connected. Unmeasured power reads unknown. (2) register 1187: `!OutletSet` is sent as the document spells
@@ -22,3 +22,7 @@ drivers inside Core; a non-certified integration is labelled as such) this one r
   login (default wattbox/wattbox). "Skip outlets matching" keeps an outlet (the router's) from ever getting a switch.
 - First load installs its requirements on the box (asyncssh, getmac).
 - Nothing is claimed until read on the box: the outlet's switch appearing, and a recovery bound to it reading back.
+- (4) register 1617 (Dave, 30 Nov 2026): config_flow.py gains the platform's own "reconfigure" step — a WattBox already set up can be
+  given a new address (and connection type / login) without being removed. Nothing is saved unless the WattBox answers at the new
+  address AS this WattBox (its serial number); the stored password is never shown and is kept when the field is left blank.
+  Bench a_wattbox_can_be_given_a_new_address drives the step against a stand-in platform and WattBox.
