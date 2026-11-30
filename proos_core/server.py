@@ -8606,6 +8606,21 @@ class Handler(BaseHTTPRequestHandler):
                                         "items": rows})
             if parts == ["integrations"]:
                 return self._send(200, _integrations_report())
+            if parts == ["integrations", "addresses"]:
+                # register 1618 (Dave 30 Nov 2026: an integration set up with an IP address shows it nowhere): where each
+                # integration was told to find its device, read from the platform's own store — the address ONLY
+                # (proos/entryaddress.py); the store's logins and keys never leave it. The installer's.
+                u = getattr(self, "_user", None)
+                if not (users and u and (u.get("is_admin") or u.get("is_owner")
+                                         or users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                try:
+                    from proos import entryaddress as _ea
+                    with open(_HA_STORAGE_ENTRIES) as f:
+                        _st = json.load(f)
+                    return self._send(200, {"ok": True, "addresses": _ea.report(_st)})
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(200, {"ok": False, "reason": str(e)[:200], "addresses": {}})
             if parts == ["credentials"]:
                 u = getattr(self, "_user", None)
                 if not (users and u and (u.get("is_admin") or u.get("is_owner")
