@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026112932';
+const PROOS_BUILD='2026113001';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25579,7 +25579,10 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var sig=JSON.stringify([(empty||waiting)?[known,waiting]:1,CONFIG._homeAreaPhoto||'',att('sensor.proos_home_summary','home_sentence')||'',att('sensor.proos_home_summary','home_summary')||'',att('sensor.proos_home_summary','home_summary_written')||'',att('sensor.proos_home_summary','env_line')||'',A,_nxhWeather(),empty,M.heroes.map(function(d){ var x=states[d.lead]||{}, xa=x.attributes||{}; return [d.lead,x.state,xa.media_title,xa.media_artist]; }),M.cards.map(function(c){ return c.t==='lights'?['l',c.n,c.of,c.rooms]:[c.t,c.d.lead,c.d.r.word,(states[c.d.lead]||{}).state,((states[c.d.lead]||{}).attributes||{}).media_title]; }),scenes.map(function(s){ return [s.entity,s.name,(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo),lit[s.entity],ran[s.entity]]; }),yw,M.hasLights]);
     if(p._sig===sig) return; p._sig=sig;
     var hph=CONFIG._homeAreaPhoto||'';   // 1424: the Home photo, clear at the top, as a room's own
-    var html=(hph?'<div class="nxh-photo" aria-hidden="true" style="background-image:url(\''+String(hph).replace(/['"\\]/g,encodeURIComponent)+'\')"></div>':'')+'<div class="nx-in"><div class="nxh-top"><span></span></div>'+(empty&&known?'<div class="nxh-greet">Welcome</div>':'')+'<div class="nxh-h1 nxr-name">Home</div>';   // 1498a: the greeting is in the line of words under the name, not above it
+    // REGISTER 1620 (Dave 30 Nov 2026 18:21: "New look has missed this home name … it's was supposed to change everywhere it currently says home"):
+    // the page's title is the HOME'S NAME — the platform's own (updateHomeName, register 438), live — and "Home" only when it has none.
+    var _hn=nxhEsc((typeof _haLocationName!=='undefined'&&_haLocationName)||'Home');
+    var html=(hph?'<div class="nxh-photo" aria-hidden="true" style="background-image:url(\''+String(hph).replace(/['"\\]/g,encodeURIComponent)+'\')"></div>':'')+'<div class="nx-in"><div class="nxh-top"><span></span></div>'+(empty&&known?'<div class="nxh-greet">Welcome</div>':'')+'<div class="nxh-h1 nxr-name">'+_hn+'</div>';   // 1498a: the greeting is in the line of words under the name, not above it
     if((empty&&!known)||waiting){ html+='</div>'; p.innerHTML=html; return; }   // 1434: not read yet — the heading only, never "setting up"
     if(empty){
       html+='<button type="button" class="nxh-ask" data-hask><div class="nx-ic">'+nxhIc('mic').replace('<svg','<svg style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8"')+'</div><div><div style="font-size:15px;font-weight:600">Ask Assist</div><div style="font-size:13px;color:rgba(255,255,255,.62);margin-top:2px">“What’s the weather this weekend?”</div></div></button></div>';
@@ -25604,7 +25607,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // (env_line, "24.2° and partly cloudy outside"), else the weather entity read here.
     if(!_ln.length){ try{ var _el=String(att('sensor.proos_home_summary','env_line')||'').trim(); if(_el) _ln.push(_el.charAt(0).toUpperCase()+_el.slice(1));
       else { var _w=CONFIG.weather, _t=_w?att(_w,'temperature'):null, _c=_w?String(st(_w)||''):''; if(_t!=null&&_t!==''&&isFinite(+_t)) _ln.push(Math.round(+_t)+'°'+(_c&&_c!=='unknown'&&_c!=='unavailable'?' '+String(wxLabel(_c)).toLowerCase():'')); } }catch(e){} }
-    html=html.replace('<div class="nxh-h1 nxr-name">Home</div>','<div class="nxh-h1 nxr-name">Home</div><div class="nxr-line nxh-sum">'+nxhEsc(_ln.join(' · '))+'</div>');
+    html=html.replace('<div class="nxh-h1 nxr-name">'+_hn+'</div>','<div class="nxh-h1 nxr-name">'+_hn+'</div><div class="nxr-line nxh-sum">'+nxhEsc(_ln.join(' · '))+'</div>');
     var _hero=function(d,room){ var hs2=states[d.lead]||{}, HA=hs2.attributes||{}, art=''; try{ var ap=(typeof _artOf==='function')?_artOf(d.lead):HA.entity_picture; art=ap?artSrc(ap):''; }catch(e){}
       var u=art?"url('"+String(art).replace(/'/g,'%27')+"')":'';
       return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div><div class="art" style="background-image:'+u+'"></div>':'')+
