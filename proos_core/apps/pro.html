@@ -4664,7 +4664,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026112917';
+const PROOS_BUILD='2026113001';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -7209,7 +7209,7 @@ function _ipHeadHTML(dom, rows){
   const makers={}; rows.forEach(r=>{ const m=r.d.manufacturer; if(m) makers[m]=(makers[m]||0)+1; });
   const maker=Object.keys(makers).sort((a,b)=>makers[b]-makers[a])[0]||'';
   const nE=(_ents||[]).filter(e=>e.platform===dom).length;
-  const sub=[maker, rows.length+' device'+(rows.length===1?'':'s'), nE+' entit'+(nE===1?'y':'ies'), intgBuild(dom)].filter(Boolean).join(' · ');
+  const sub=[maker, rows.length+' device'+(rows.length===1?'':'s'), nE+' entit'+(nE===1?'y':'ies'), (entries.length===1?_pxAddr(entries[0].entry_id):''), intgBuild(dom)].filter(Boolean).join(' · ');
   // 1256: an irrigation controller's page carries its zones (the Irrigation page — Rachio or any other controller).
   // UniFi's pieces no longer open here (openIntegration sends them to the one UniFi card).
   const setup=(typeof IRR_DOMAINS!=='undefined'&&IRR_DOMAINS.has(dom))?'openIrrigation()':'';
@@ -7948,7 +7948,7 @@ function renderDeviceManage(deviceId){
   // name rather than anything an installer can act on. Linked devices already
   // says what shares hardware with this one, and that IS actionable.
   const infoRows=idRows.filter(r=>r[0]!=='Make'&&r[0]!=='Model')
-    .concat([['MAC',macs[0]]].filter(r=>r[1]));
+    .concat([['MAC',macs[0]],['Address',_pxAddrOfDevice(d)]].filter(r=>r[1]));
   _dpAt='h';
   rows+=card(ghead('Device info')
     +`<div class="itile dinfo">${_infoHead}${infoRows.length?factRows(infoRows):''}</div>`
@@ -8128,6 +8128,7 @@ function _dpMgmtRows(d, att){
     const _canUnload = !!(_e && _e.supports_unload);
     const _needsFix = !!att && ((typeof _reauthEntryIds!=='undefined' && _e && _reauthEntryIds.has(_e.entry_id)) || ['setup_error','setup_retry','not_loaded','migration_error'].includes(String(_e&&_e.state||'')));
     if(_canOpts) _mgmt.push(['configure','Configure','',()=>openOptions(id)]);
+    if(_canRecfg && _pxAddrOfDevice(d)) _mgmt.push(['addr','Change Address',_pxAddrOfDevice(d),()=>fixDeviceSetup(id)]);
     if(_canRecfg || _needsFix) _mgmt.push(['fix','Reconnect / Fix Setup','Resolve · Auth · Connection',()=>fixDeviceSetup(id)]);
     if(_canUnload) _mgmt.push(['reload','Reload','',devEntryReload]);
     if(_e) _mgmt.push(['toggle',_e.disabled_by?'Enable':'Disable',_e.disabled_by?'Currently off':'',devEntryToggle]);
@@ -20065,6 +20066,8 @@ function openEntryManage(entryId){
   // Same capability rule as the device page (register 403): the entry declares what it
   // can do and the rows follow. Configure was already honest here; Reconnect was missing
   // outright, and Reload was offered on entries that cannot be unloaded.
+  { const _a=_pxAddr(e.entry_id); if(_a){ b+='<div class="row"><div class="rl">Address</div><div class="rr">'+esc(_a)+'</div></div>';
+    if(e.supports_reconfigure) b+=mgRow('Change Address','entryReconnect()'); else b+='<div class="wiz-hint">Can\u2019t be changed here</div>'; } }
   if(e.supports_options) b+=mgRow('Configure','entryConfigure()');
   if(e.supports_reconfigure) b+=mgRow('Reconnect / Fix setup','entryReconnect()');
   if(e.supports_unload) b+=mgRow('Reload','entryReload()');
@@ -26100,6 +26103,24 @@ async function tokCopy(){
   setInterval(dim,500); document.addEventListener('click',function(){ setTimeout(dim,60); },true);
   go(); window.addEventListener('resize',go); window.addEventListener('orientationchange',go);
   setTimeout(go,300); setTimeout(go,1500);
+})();
+</script>
+<script>
+/* REGISTER 1618 — WHERE AN INTEGRATION FINDS ITS DEVICE, SHOWN AND CHANGEABLE (Dave 30 Nov 2026 16:05, his WattBox not connecting: the
+   integration "has no where it shows what IP its connected to or looking for and allow me to change it"; 16:26: "in all the
+   integrations a lot even get setup with an IP address but if you go into the device settings there is no where you can check it and
+   update if required"). The platform does not hand the address out; Core reads it from the platform's own store and gives the
+   address only. Pro keeps it per integration and draws it (integrate.py's 1618 edits): a fact on the device's page, "Change
+   Address" in Management and on the integration's sheet where the integration can be reconfigured, and the head line of an
+   integration's page. */
+(function(){
+  var A={};
+  window._pxAddr=function(entryId){ var a=A[entryId]; return a&&a.address?String(a.address):''; };
+  window._pxAddrOfDevice=function(d){ try{ var e=_entryForDevice(d); return e?window._pxAddr(e.entry_id):''; }catch(x){ return ''; } };
+  async function load(){ try{ var r=await fetch(proCoreUrl()+'/integrations/addresses',{cache:'no-store'}); var j=r.ok?await r.json():null; if(j&&j.addresses) A=j.addresses; }catch(e){} }
+  if(typeof loadConfigEntries==='function'&&!loadConfigEntries._pxa){ var _l=loadConfigEntries;
+    loadConfigEntries=async function(){ var x=await _l.apply(this,arguments); await Promise.race([load(),new Promise(function(r){ setTimeout(r,3000); })]); return x; };
+    loadConfigEntries._pxa=1; }
 })();
 </script>
 </body>
