@@ -4664,7 +4664,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026113004';
+const PROOS_BUILD='2026113005';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25230,6 +25230,14 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
   // avatar with it (Pro had no avatar and no account menu at all). The redraw keeps hold of it and puts it back each time.
   var _avw=null;
   var _hname='';   // 1621: the home's name (the platform's own), for the Home page's title
+  // REGISTER 1623 (Dave 30 Nov 2026 18:43: "When you first open the app it shows this home then takes a few seconds then changes.. needs to be
+  // when changed in settings updates accross all devices"). ONE reader: the page's own live name first (it is read with the site and follows
+  // the platform's change notice), else the one read here; the name last seen on THIS device stands in only until the platform has answered.
+  var _HK='proos_home_name_seen', _hdrawn='';
+  function _homeNm(){ var n=''; try{ n=(typeof _haLocationName!=='undefined'&&_haLocationName)||_hname||''; }catch(e){ n=_hname||''; }
+    if(n){ try{ if(localStorage.getItem(_HK)!==n) localStorage.setItem(_HK,n); }catch(e){} return String(n); }
+    try{ return localStorage.getItem(_HK)||''; }catch(e){ return ''; } }
+  setInterval(function(){ try{ if(on()&&_homeNm()!==_hdrawn) PX._hRun(); }catch(e){} },2000);
   function _me(){
     var rail=document.getElementById('v2rail'), w=document.querySelector('#app .topbar .who-avw')||document.querySelector('#v2rail .who-avw')||_avw; if(!rail) return; if(w) _avw=w;
     var me=rail.querySelector('.px-me'); if(!me){ me=document.createElement('div'); me.className='px-me'; rail.insertBefore(me,rail.firstChild);
@@ -25263,7 +25271,8 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     var last=c.querySelector('.pnx-last')||c.querySelector('b:last-of-type'); var title=last?last.textContent.trim():c.textContent.trim();
     // REGISTER 1621 (Dave 30 Nov 2026 18:32, Pro's Home: "just need the one in top left of this pic"): the Home page is titled with the
     // home's own name. Only that title — the bar's tab and his area called Home are as they were.
-    if(_hname&&title==='Home'&&(typeof _v2sec!=='undefined'&&_v2sec==='home')) title=_hname;
+    var _nm=_homeNm(); _hdrawn=_nm;
+    if(_nm&&title==='Home'&&(typeof _v2sec!=='undefined'&&_v2sec==='home')) title=_nm;
     var kick=c.querySelector('.pnx-kick'); var k=kick?kick.innerHTML:'';
     var p=[].slice.call(document.querySelectorAll('#app .panel.active')).pop(); var sub=p&&p.getAttribute('data-pxsub')||'';
     var app=document.getElementById('app'); if(app){ if(p&&p.hasAttribute('data-pxhero')) app.setAttribute('data-pxhero',''); else app.removeAttribute('data-pxhero'); }

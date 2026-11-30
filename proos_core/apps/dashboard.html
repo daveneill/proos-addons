@@ -5109,7 +5109,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026113001';
+const PROOS_BUILD='2026113002';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24980,6 +24980,9 @@ body.nx-on #nx-page.open{display:block}
   // 1601 (Dave 29 Nov 2026 17:04, Security on the open Duo upright — its arrow and title hard against the top; measured on his box:
   // Security opened already scrolled 31 on every screen under 820 wide). A page asked to open at one of its parts scrolls to it; the
   // FIRST part is 111 down since 1597's taller head, so the page opened 31 down. The first part under the head: stay at the top.
+  window._nxHomeName=function(){ var n=''; try{ n=(typeof _haLocationName!=='undefined'&&_haLocationName)||''; }catch(e){}
+    if(n){ try{ if(localStorage.getItem('proos_home_name_seen')!==n) localStorage.setItem('proos_home_name_seen',n); }catch(e){} return String(n); }
+    try{ return localStorage.getItem('proos_home_name_seen')||''; }catch(e){ return ''; } };
   window._nxTopOr=function(p,t){ var y=Math.max(0,t.offsetTop-80), hd=p.querySelector('.nx-hd'); return (hd&&y<hd.offsetTop+hd.offsetHeight)?0:y; };
   window._nxBackBtn=function(){ return '<button type="button" class="nx-back nx-fromb" aria-label="Back" data-nxfrom onclick="window._nxBackFrom&&_nxBackFrom()">'+svgOf('back')+'</button>'; };
   function _nxGoTo(id){
@@ -25581,7 +25584,8 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var hph=CONFIG._homeAreaPhoto||'';   // 1424: the Home photo, clear at the top, as a room's own
     // REGISTER 1620 (Dave 30 Nov 2026 18:21: "New look has missed this home name … it's was supposed to change everywhere it currently says home"):
     // the page's title is the HOME'S NAME — the platform's own (updateHomeName, register 438), live — and "Home" only when it has none.
-    var _hn=nxhEsc((typeof _haLocationName!=='undefined'&&_haLocationName)||'Home');
+    // 1623 (Dave 30 Nov 2026 18:43: it "shows this home then takes a few seconds then changes"): the name last seen on this device stands in until the platform has answered
+    var _hn=nxhEsc(window._nxHomeName()||'Home');
     var html=(hph?'<div class="nxh-photo" aria-hidden="true" style="background-image:url(\''+String(hph).replace(/['"\\]/g,encodeURIComponent)+'\')"></div>':'')+'<div class="nx-in"><div class="nxh-top"><span></span></div>'+(empty&&known?'<div class="nxh-greet">Welcome</div>':'')+'<div class="nxh-h1 nxr-name">'+_hn+'</div>';   // 1498a: the greeting is in the line of words under the name, not above it
     if((empty&&!known)||waiting){ html+='</div>'; p.innerHTML=html; return; }   // 1434: not read yet — the heading only, never "setting up"
     if(empty){
