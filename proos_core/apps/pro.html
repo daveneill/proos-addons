@@ -4664,7 +4664,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026113005';
+const PROOS_BUILD='2026120101';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9715,6 +9715,17 @@ async function openLibrary(){
 // ── rooms: create / rename / delete (area registry) ──
 let _reArea=null;
 function imgSize(p,sz){ return p ? p.replace(/\/(original|\d+x\d+)$/,'/'+sz) : ''; }
+function imgFit(p,w){
+  if(!p) return '';
+  const sz=(w==='full')?'original':(w<=320?'256x256':'512x512');
+  try{
+    const m=String(p).match(/\/api\/image\/serve\/([0-9a-f]{32})\//i);
+    if(!m) return /^https?:\/\//i.test(p)?p:imgSize(p,sz);
+    const c=String(proCoreUrl()||'');
+    if(/^(https?:\/\/[^\/:]|\/)/.test(c)) return c.replace(/\/$/,'')+'/photo/'+m[1]+'?w='+(w==='full'?(_proosLink()==='remote'?1280:1600):w);
+  }catch(e){}
+  return imgSize(p,sz);
+}
 // THE SQUARE MEANS MEDIA (register 593, 24 Sep 2026). Dave: "the dark/playing
 // icon needs to only reference media, as lighting on is not media." One reader
 // for every ▶/◼ on Pro (Health's Home row and rooms, the room page): Core's own
@@ -9760,7 +9771,8 @@ function _proGlass(){
     if(!a){ g.style.backgroundImage=''; return; }
     const p=a.picture;
     const url=/^https?:\/\//i.test(p)?p:(location.origin+imgSize(p,'original'));
-    g.style.backgroundImage="url('"+url.replace(/'/g,'%27')+"')";
+    const _fit=/^https?:\/\//i.test(p)?p:imgFit(p,'full');
+    g.style.backgroundImage="url('"+_fit.replace(/'/g,'%27')+"')";
     _stdKeepBg(url);         // 686: and this device's sign-in screens wear it
   }catch(e){}
 }
@@ -10354,7 +10366,7 @@ function roomsSectionHTML(){
   const r=_readiness||{}; const total=_areas.length, showing=r.roomsShowing||0;
   const cards=total
     ? '<div class="room-grid">'+_areas.slice().sort((a,b)=>(a.name||'').localeCompare(b.name||''))
-        .map(a=>{ const c=_perAreaDev[a.area_id]||0; const pic=a.picture?esc(imgSize(a.picture,'512x512')):''; const warn=roomShows(a.area_id)?'':' <span class="tag warn">won\'t show</span>'; return `<div class="room-card${pic?' has':''}" onclick="openRoomHub('${a.area_id}')" style="${pic?`background-image:url('${pic}')`:''}"><div class="room-card-info"><div class="room-card-name">${esc(a.name||'Unnamed')}${warn}</div><div class="room-card-sub">${c} device${c===1?'':'s'}</div></div></div>`; }).join('')+'</div>'
+        .map(a=>{ const c=_perAreaDev[a.area_id]||0; const pic=a.picture?esc(imgFit(a.picture,640)):''; const warn=roomShows(a.area_id)?'':' <span class="tag warn">won\'t show</span>'; return `<div class="room-card${pic?' has':''}" onclick="openRoomHub('${a.area_id}')" style="${pic?`background-image:url('${pic}')`:''}"><div class="room-card-info"><div class="room-card-name">${esc(a.name||'Unnamed')}${warn}</div><div class="room-card-sub">${c} device${c===1?'':'s'}</div></div></div>`; }).join('')+'</div>'
     : '<div class="empty"><div class="et">No rooms yet</div><div class="es">Add the rooms in this home to begin.</div></div>';
   return `<div class="wiz-hint">Create the rooms in this home. A room appears on the dashboard once it has a light, media player or cover.${total?` ${showing} of ${total} will show.`:''}</div>`
     +`<button class="btn-primary" onclick="openRoomEdit(null)" style="margin-bottom:14px">Add Room</button>`+cards;
@@ -22681,7 +22693,7 @@ async function renderHub(){
     const chip=(v||_mn)?'<span class="hlt-chip '+(at.provisional?'prov':(off?'off':((_coreOff&&_mn)?'live':(_sc==='manual'?'manual':'live'))))+'">'
       +esc(off?'Off':((_coreOff&&_mn)?_mn:(_sc==='manual'?'On · manual':(at.label||roomStateWord(_sc)))))+'</span>':'';
     // uploaded/generated area picture first; otherwise the curated photograph
-    const pic=a.picture?imgSize(a.picture,'512x512')
+    const pic=a.picture?imgFit(a.picture,640)
              :((_roomIdent[a.area_id]||{}).fallback_photo||null);
     const ico='<span class="hub-ico">'+roomIcon(a.area_id,a.name)+'</span>';
     const label=svc?'Home':(a.name||'Room');
@@ -23946,7 +23958,7 @@ function _v3item(key,on,lead,name,right,act,cls){
 }
 function _v3ic(k){ return '<span class="v3ic">'+(V3ICONS[k]||V3ICONS.box)+'</span>'; }
 function _v3thumb(a){
-  const pic=a&&(a.picture?imgSize(a.picture,'512x512'):((_roomIdent[a.area_id]||{}).fallback_photo||null));
+  const pic=a&&(a.picture?imgFit(a.picture,320):((_roomIdent[a.area_id]||{}).fallback_photo||null));
   return pic?'<span class="v3th" style="background-image:url(\''+esc(pic)+'\')"></span>':_v3ic('areas');
 }
 function _v3homeAreas(){ return (_areas||[]).filter(a=>!_systemAreas.has(a.area_id)).sort((a,b)=>(a.name||'').localeCompare(b.name||'')); }
@@ -24091,7 +24103,7 @@ if(typeof loadSite==='function'){
 function v3HomeArea(){ try{ return findHomeArea()||null; }catch(e){ return null; } }
 // the platform serves an area photo at 256x256, 512x512 or its original only — 1024x1024 is refused (seen on Dave's box
 // 16 Oct: every hero and the backdrop were blank; the rig's photos are plain URLs, so the rig could not show it)
-function v3Photo(a){ return a?(a.picture?imgSize(a.picture,'original'):((_roomIdent[a.area_id]||{}).fallback_photo||null)):null; }
+function v3Photo(a){ return a?(a.picture?imgFit(a.picture,'full'):((_roomIdent[a.area_id]||{}).fallback_photo||null)):null; }
 function v3Backdrop(){
   const a=v3HomeArea()||(_areas||[]).find(x=>x.picture)||null;
   const u=v3Photo(a); const app=document.getElementById('app');

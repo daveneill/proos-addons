@@ -5048,8 +5048,12 @@ function _photoUrl(haUrl, p){
   // 969w (measured on Connect 21 Oct 13:24: 55 MB to Dave's phone in one visit, most of it room photos sent at full size,
   // 2.5–2.9 MB each, the same photo up to five times). Away from home the photo comes from Core made to fit a screen
   // (long side 1280) and is kept by the phone; at home it is the full photo, exactly as before.
-  try{ if(_proosLink()==='remote'){ const m=String(p).match(/\/api\/image\/serve\/([0-9a-f]{32})\//i);
-    if(m) return proosCoreBase()+'/photo/'+m[1]+'?w=1280'; } }catch(e){}
+  // 1624 (Dave 1 Dec 2026: "high performance when local"): at home too. Read on his box — the original is a 2,494 KB PNG, the same
+  // picture whole from Core is a 222 KB JPEG (1600 holds all 1536 of it), kept by the device. Core's address not known: the
+  // platform's own photo, as before.
+  try{ const m=String(p).match(/\/api\/image\/serve\/([0-9a-f]{32})\//i);
+    if(m){ const c=String(proosCoreBase()||'');
+      if(/^(https?:\/\/[^\/:]|\/)/.test(c)) return c.replace(/\/$/,'')+'/photo/'+m[1]+'?w='+(_proosLink()==='remote'?1280:1600); } }catch(e){}
   return `${haUrl}${String(p).replace(/\/\d+x\d+/,'/original')}`;
 }
 function homeCandidates(){
@@ -5109,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026113002';
+const PROOS_BUILD='2026120101';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the

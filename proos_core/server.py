@@ -1294,7 +1294,8 @@ def _platform_get_bytes(path):
 # (the same tool the camera pictures use, register 696) and keeps a handful in memory. Nothing is stored on disk.
 _PHOTO_PATH = re.compile(r"^photo/([0-9a-f]{32})$")
 _WEATHER_STD = {}                 # 970a: the last weather pass (proos/weatherstd.py)
-_PHOTO_KEEP = 40                  # plumbing: photos kept in memory (about 300 KB each at 1280)
+_PHOTO_KEEP = 160                 # plumbing: photos kept in memory. 1624: both apps now ask at home too, in four sizes
+                                  # (320 · 640 · 1280 · whole); 13 photos on Dave's box is 52 — 40 churned. About 18 MB at the most.
 _photo_cache = {}                 # (image id, long side) -> (ts, content type, bytes)
 _photo_lock = threading.Lock()
 
