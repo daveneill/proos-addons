@@ -3559,6 +3559,11 @@ html.pnx.duo-open #app.v3 .v3acc .v3si{font-size:15px;padding:9px 10px}
 html.pnx.duo-open #app.v3 .v3acc .v3th,html.pnx.duo-open #app.v3 .v3acc .v3ic{width:28px;height:28px}
 html.pnx.duo-open .px-me b{font-size:17px}
 </style>
+<style>
+.dcam-f{cursor:pointer}
+.dcam-b{position:absolute;left:10px;bottom:10px;min-width:26px;text-align:center;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:500;letter-spacing:.02em;line-height:16px;pointer-events:none}
+.dcam-b.on{background:var(--accent)}
+</style>
 </head>
 <body>
 
@@ -4664,7 +4669,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120101';
+const PROOS_BUILD='2026120102';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -7976,12 +7981,11 @@ function renderDeviceManage(deviceId){
     // the five words of register 396.
     const dead=!pic||['unavailable','unknown',''].includes(String(st||''));
     const live=!dead&&String(st)!=='idle';
-    const src=pic?String(pic).replace('/api/camera_proxy/','/api/camera_proxy_stream/'):'';
-    return `<div class="dcam" onclick="openEntityPage('${esc(eid)}')"><div class="dcam-f">`
+    return `<div class="dcam" onclick="openEntityPage('${esc(eid)}')"><div class="dcam-f"${dead?'':` onclick="dcamLive('${esc(eid)}',event)"`}>`
       +(dead?`<span class="dcam-off">${esc(String(st||'')==='unavailable'?'No signal':'Can\u2019t check')}</span>`
-            :`<img src="${esc(_localUrl()+src)}" alt="" loading="lazy" `
+            :`<img data-dcam="${esc(eid)}" alt="" `
               +`onerror="this.hidden=true;this.nextElementSibling.hidden=false">`
-              +`<span class="dcam-off" hidden>No signal</span>`)
+              +`<span class="dcam-off" hidden>No signal</span><span class="dcam-b">\u25B6</span>`)
       +`</div><div class="dcam-cap"><div class="rl">${esc(_entLabel(e,d))}</div>`
       +`<div class="rr">${esc(live?String(st):(dead?'':String(st)))} &rsaquo;</div></div></div>`;
   }).join(''),'Cameras');
@@ -26163,6 +26167,61 @@ async function tokCopy(){
   if(typeof loadConfigEntries==='function'&&!loadConfigEntries._pxa){ var _l=loadConfigEntries;
     loadConfigEntries=async function(){ var x=await _l.apply(this,arguments); await Promise.race([load(),new Promise(function(r){ setTimeout(r,3000); })]); return x; };
     loadConfigEntries._pxa=1; }
+})();
+</script>
+<script>
+(function(){
+// REGISTER 1625 — A CAMERA TILE IS A STILL UNTIL IT IS OPENED (Dave 1 Dec 2026 17:19, in Pro through ProOS Connect: "quite laggy main
+// with loading say areas backgrounds and camera streams"; 17:22 to stills in lists and live only when a camera is opened: "yes on
+// all"). Read on his box: every camera tile on a device's page ran a moving picture at about 2 MB a second, each, for as long as
+// the page was up; a still from the platform is 939 KB and it will not shrink it. A tile now wears a still from Core at 640 (the
+// platform's own where Core has no such road yet), one camera after another, every 5 s at home and 10 s away, and not at all
+// while the page is off screen. A tap on the picture makes THAT camera live — the platform's moving picture, as before; a
+// second tap, another camera, or leaving the page ends it.
+  var URLS={}, busy=false, timer=null, live='';
+  function imgs(){ return Array.prototype.slice.call(document.querySelectorAll('img[data-dcam]')); }
+  function away(){ try{ return _proosLink()==='remote'; }catch(e){ return false; } }
+  function show(im,ok){ try{ im.hidden=!ok; var o=im.parentNode&&im.parentNode.querySelector('.dcam-off'); if(o) o.hidden=!!ok; }catch(e){} }
+  function mark(im,on){ try{ var b=im.parentNode&&im.parentNode.querySelector('.dcam-b'); if(b){ b.classList[on?'add':'remove']('on'); b.textContent=on?'Live':'▶'; } }catch(e){} }
+  function pic(eid){ try{ return String(attrOf(eid,'entity_picture')||''); }catch(e){ return ''; } }
+  function moving(eid){ var p=pic(eid); return p?_localUrl()+p.replace('/api/camera_proxy/','/api/camera_proxy_stream/'):''; }
+  async function still(eid){
+    var u='';
+    try{ var r=await fetch(proCoreUrl()+'/camera/still?e='+encodeURIComponent(eid)+'&w=640');
+      if(r.ok&&String(r.headers.get('content-type')||'').indexOf('image/')===0) u=URL.createObjectURL(await r.blob()); }catch(e){}
+    if(u){ var old=URLS[eid]; URLS[eid]=u; if(old){ try{ URL.revokeObjectURL(old); }catch(e){} } return u; }
+    var p=pic(eid); return p?(_localUrl()+p+(p.indexOf('?')<0?'?':'&')+'_='+Date.now()):'';
+  }
+  async function pass(){
+    if(busy) return; busy=true;
+    try{ var L=imgs(), done={};
+      for(var i=0;i<L.length;i++){ var eid=L[i].getAttribute('data-dcam'); if(!eid||eid===live||done[eid]) continue; done[eid]=1;
+        var u=await still(eid);
+        imgs().forEach(function(im){ if(im.getAttribute('data-dcam')!==eid||eid===live) return; if(u){ im.src=u; show(im,true); } else show(im,false); });
+      }
+    }catch(e){}
+    busy=false;
+  }
+  function tick(){ if(!imgs().length){ clearInterval(timer); timer=null; live=''; return; } if(document.hidden) return; pass(); }
+  function fill(){
+    var L=imgs(), want=false;
+    L.forEach(function(im){ var id=im.getAttribute('data-dcam');
+      if(id===live){ mark(im,true); if(!im.getAttribute('src')){ var s=moving(id); if(s) im.src=s; } return; }
+      if(!im.getAttribute('src')){ if(URLS[id]) im.src=URLS[id]; else want=true; } });
+    if(L.length&&!timer) timer=setInterval(tick, away()?10000:5000);
+    if(want&&!document.hidden) pass();
+  }
+  window._dcamPass=pass; window._dcamFill=fill;
+  window.dcamLive=function(eid,ev){
+    try{ if(ev&&ev.stopPropagation) ev.stopPropagation(); }catch(e){}
+    live=(live===eid)?'':eid;
+    imgs().forEach(function(im){ var id=im.getAttribute('data-dcam');
+      if(id===live){ var s=moving(id); if(s){ im.src=s; show(im,true); } mark(im,true); }
+      else { if(/camera_proxy_stream/.test(String(im.src||''))) im.src=URLS[id]||''; mark(im,false); } });
+    if(!document.hidden) pass();
+  };
+  setInterval(function(){ try{ if(document.querySelector('img[data-dcam]')) fill(); }catch(e){} },1500);
+// END 1625
 })();
 </script>
 </body>

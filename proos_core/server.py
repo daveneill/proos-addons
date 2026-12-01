@@ -8607,6 +8607,29 @@ class Handler(BaseHTTPRequestHandler):
                                         "items": rows})
             if parts == ["integrations"]:
                 return self._send(200, _integrations_report())
+            if parts == ["camera", "still"]:
+                # REGISTER 1625 (Dave 1 Dec 2026, through ProOS Connect: "quite laggy ... camera streams"): a camera's still made
+                # to fit a tile (proos/camstill.py). Read on his box: the platform's still is 939 KB and it will not shrink it;
+                # Pro's tiles each ran a moving picture at about 2 MB a second. The installer's; never kept by the device.
+                u = getattr(self, "_user", None)
+                if not (users and u and (u.get("is_admin") or u.get("is_owner")
+                                         or users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                from proos import camstill as _cs
+                _q = parse_qs(urlparse(self.path).query)
+                try:
+                    from proos import protectmedia as _pm
+                    _shrink = _pm.shrink
+                except Exception:                                # noqa: BLE001
+                    _shrink = None
+                try:
+                    ctype, data = _cs.still(_platform_get_bytes, _shrink, (_q.get("e") or [""])[0],
+                                            _cs.width((_q.get("w") or [None])[0]))
+                except ValueError:
+                    return self._send(400, {"error": "a camera is required"})
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(502, {"error": "the camera did not answer: %s" % str(e)[:120]})
+                return self._send_bytes(200, ctype, data, cache="no-store")
             if parts == ["integrations", "addresses"]:
                 # register 1618 (Dave 30 Nov 2026: an integration set up with an IP address shows it nowhere): where each
                 # integration was told to find its device, read from the platform's own store — the address ONLY

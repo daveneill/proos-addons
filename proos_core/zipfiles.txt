@@ -5365,6 +5365,7 @@ proos/sessmon.py
 proos/shortcuts.py
 proos/sitearea.py
 proos/entryaddress.py
+proos/camstill.py
 proos/speakergroup.py
 proos/speakermusic.py
 proos/suggestions.py
