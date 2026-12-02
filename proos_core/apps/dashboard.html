@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120212';
+const PROOS_BUILD='2026120213';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25951,43 +25951,43 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
    on it takes a finger: the temperature moves from − and + only, so a scroll can never move it (his 16:49). */
 @property --nxo-deg{syntax:'<angle>';inherits:true;initial-value:0deg}
 .nxo{--s:300px;--c:#8d8f99;--g:#8d8f9922;--nxo-deg:0deg;--nd:225deg;position:relative;width:var(--s);height:var(--s);flex:none;transition:--nxo-deg var(--m-move) var(--e-standard)}
-/* REGISTER 1641 (Dave 2 Dec 18:11: "the orb looks cheap like low resolution or something just doesnt look premium"). Mine: the ring was a
-   gradient cut out with a mask (jagged, square ends), and the ball was a blurred layer being SCALED to breathe — a blurred layer scaled
-   is drawn soft. Now: the ring is a drawn stroke with round ends and its own glow; the ball is never scaled — a halo behind it
-   breathes instead; the ball has a lit rim, a soft highlight and a deeper shade, and two slow currents inside it. */
+/* REGISTER 1647 (Dave 2 Dec 2026 20:12, with the picture the New Look was based on — an arc, a knob, a dark centre: "I think I want to go
+   back to the first look you had for the climate"). The ball is gone. This is the DIAL of 1634 again — a faint-to-full arc in the colour
+   of what the unit is doing, a soft wash of that colour inside it, a dark centre with the number, the room's temperature marked on the
+   ring and the travel toward the setpoint drawn while it heats or cools — carrying everything settled since: the knob is the only thing
+   that drags (1640), whole degrees, the page changed where it stands, the widgets, and nothing a phone's engine draws differently
+   (no blur filter, no blend, nothing relying on a round clip: 1642). */
 .nxo-rg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.nxo-rg circle{fill:none;stroke-width:2.4;stroke-linecap:round}
-.nxo-rg .t{stroke:rgba(255,255,255,.13);stroke-dasharray:270 360}
-.nxo-rg .f{stroke:var(--c);stroke-dasharray:calc(var(--of) * 1px) 360px;filter:drop-shadow(0 0 5px var(--c));transition:stroke-dasharray var(--m-move) var(--e-standard)}
-.nxo.drag .nxo-rg .f{transition:none}
-/* the room's dot and the setpoint's knob turn about the orb's centre from a point, so they add nothing to the page's width
-   (1641: as squares the size of the orb, turned, they were wider than a phone — and the whole page could be pushed about) */
+.nxo-rg circle,.nxo-rg path{fill:none}
+.nxo-rg .t{stroke:rgba(255,255,255,.1);stroke-width:2.9;stroke-linecap:round;stroke-dasharray:270 360}
+.nxo-rg .core{fill:rgba(0,0,0,.35);stroke:rgba(255,255,255,.07);stroke-width:.4}
+.nxo-rg .w{stroke:var(--c);stroke-opacity:.16;stroke-width:10.7;stroke-dasharray:calc(var(--of) * 1px) 360px;transition:stroke-dasharray var(--m-move) var(--e-standard)}
+.nxo-rg .f{stroke-width:2.9;stroke-linecap:round;stroke-dasharray:calc(var(--of) * 1px) 360px;transition:stroke-dasharray var(--m-move) var(--e-standard)}
+.nxo.drag .nxo-rg .f,.nxo.drag .nxo-rg .w{transition:none}
+.nxo-rg .fl{stroke:#fff;stroke-width:1.1;stroke-linecap:round;stroke-dasharray:.7 3.2;stroke-opacity:.9;animation:nxoFlow var(--m-listen) linear infinite}
+.nxo-rg .fl.rev{animation-direction:reverse}
+@keyframes nxoFlow{to{stroke-dashoffset:-7.8}}
+/* the room's dot and the setpoint's knob turn about the dial's centre from a POINT, so they add nothing to the page's width (1641) */
 .nxo-now,.nxo-set{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 .nxo-now{transform:rotate(var(--nd))}
-.nxo-now i{position:absolute;left:0;top:calc(var(--s) * -.488);width:max(6px,calc(var(--s) * .026));height:max(6px,calc(var(--s) * .026));transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
-/* 1640: the setpoint's knob is the ONLY thing here that holds a touch — a touch anywhere else on the orb is the page scrolling */
-.nxo-set{transform:rotate(calc(225deg + var(--nxo-deg)));z-index:2}
-.nxo-knob{position:absolute;left:0;top:calc(var(--s) * -.488);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
-.nxo-knob::after{content:'';position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe3ea);box-shadow:0 0 0 3px var(--c),0 0 16px 3px var(--g),0 3px 8px rgba(0,0,0,.55)}
+.nxo-now i{position:absolute;left:0;top:calc(var(--s) * -.4214);width:max(6px,calc(var(--s) * .03));height:max(6px,calc(var(--s) * .03));transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.4)}
+/* 1640: the setpoint's knob is the ONLY thing here that holds a touch — a touch anywhere else on the dial is the page scrolling */
+.nxo-set{transform:rotate(calc(225deg + var(--nxo-deg)));z-index:2;transition:transform var(--m-move) var(--e-standard)}
+.nxo.drag .nxo-set{transition:none}
+.nxo-kg{position:absolute;left:0;top:calc(var(--s) * -.4214);width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:radial-gradient(circle,var(--c) 0%,rgba(0,0,0,0) 68%);opacity:.5}
+.nxo-kg.live{animation:nxoBreath var(--m-gate) ease-in-out infinite alternate}
+@keyframes nxoBreath{from{opacity:.3}to{opacity:.9}}
+.nxo-knob{position:absolute;left:0;top:calc(var(--s) * -.4214);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
+.nxo-knob::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:4px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .nxo.drag{transition:none}
-.nxo-halo{position:absolute;inset:calc(var(--s) * .02);border-radius:50%;background:radial-gradient(circle,var(--g) 38%,transparent 70%);opacity:.7;will-change:opacity}
-.nxo.off .nxo-halo{opacity:.25}
-.nxo-body{position:absolute;inset:calc(var(--s) * .115);border-radius:50%;overflow:hidden;
-  background:radial-gradient(circle at 50% 38%,var(--c) 0%,var(--c) 34%,#0a0b0f 100%);   /* for a screen that cannot mix colours: still a ball */
-  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 34%,color-mix(in srgb,var(--c) 38%,#05060a) 78%,#06070b 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 calc(var(--s) * -.07) calc(var(--s) * .13) rgba(0,0,0,.55),0 calc(var(--s) * .035) calc(var(--s) * .09) rgba(0,0,0,.5)}
-/* 1642: each current is a circle of its own, inside the ball — nothing here relies on the ball clipping it, nothing is blended or blurred */
-.nxo-sw{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.2) 65deg,rgba(255,255,255,0) 140deg,rgba(0,0,0,.2) 215deg,rgba(0,0,0,0) 290deg,rgba(255,255,255,.1) 330deg,rgba(255,255,255,0) 360deg);-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,0) 12%,#000 52%,#000 72%,rgba(0,0,0,0) 98%);mask-image:radial-gradient(circle,rgba(0,0,0,0) 12%,#000 52%,#000 72%,rgba(0,0,0,0) 98%)}
-.nxo-sw.b{opacity:.8;background:conic-gradient(from 90deg,rgba(255,255,255,0) 0deg,rgba(255,255,255,.16) 80deg,rgba(255,255,255,0) 170deg,rgba(0,0,0,.18) 260deg,rgba(0,0,0,0) 340deg,rgba(255,255,255,0) 360deg)}
-.nxo.off .nxo-sw{opacity:.25}
-.nxo-gloss{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 58% 40% at 50% 9%,rgba(255,255,255,.5) 0%,rgba(255,255,255,.1) 55%,rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 118%,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 50%,rgba(6,7,10,0) 52%,rgba(6,7,10,.5) 100%)}
 .nxo-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
-.nxo-c b{display:flex;justify-content:center;font-size:calc(var(--s) * .26);font-weight:200;letter-spacing:-.05em;line-height:1}
-.nxo-c em{font-style:normal;font-size:max(10px,calc(var(--s) * .036));font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-top:calc(var(--s) * .014)}
+.nxo-c b{display:flex;justify-content:center;font-size:calc(var(--s) * .19);font-weight:200;letter-spacing:-.04em;line-height:1}
+.nxw .nxo-c b{font-size:calc(var(--s) * .22)}
+.nxo-c em{font-style:normal;font-size:max(9px,calc(var(--s) * .034));font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-top:calc(var(--s) * .014);color:var(--c);text-shadow:none}
 .nxo-lay{max-width:560px;margin:14px auto 0}
-.nxo-l{display:flex;flex-direction:column;align-items:center;padding:22px 0 4px}
+.nxo-l{display:flex;flex-direction:column;align-items:center;padding:16px 0 18px;border-radius:32px;background:rgba(18,19,24,.46);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35)}
 .nxo-l .nxo{--s:min(340px,calc(82vw - var(--duo-r,0px)))}
-.nxo-sub{margin-top:16px;min-height:18px;font-size:14px;color:rgba(255,255,255,.72);text-align:center}
+.nxo-sub{margin-top:6px;min-height:18px;font-size:14px;color:rgba(255,255,255,.72);text-align:center}
 .nxo-r .nxc-step{margin-top:14px}
 @media (min-width:900px) and (orientation:landscape){
   .nxo-lay{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:center}
@@ -26043,7 +26043,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-pre{display:flex;flex-wrap:wrap;gap:8px;padding:8px}
 .nxc-pre button{padding:9px 14px;border-radius:999px;border:0;background:#26272d;color:#fff;font:500 13px Inter,-apple-system,sans-serif;cursor:pointer}
 .nxc-pre button.on{background:#5FB98C;color:#0c1f16}
-@media (prefers-reduced-motion:reduce){.nxo,.nxo-pm,.nxc-modes button,.nxc-card,.nxc-step button,.nxc-rd .nxc-rs{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.nxo,.nxo-set,.nxo-rg .f,.nxo-rg .w,.nxo-rg .fl,.nxo-kg.live,.nxo-pm,.nxc-modes button,.nxc-card,.nxc-step button,.nxc-rd .nxc-rs{transition:none;animation:none}}
 </style>
 <script>
 (function(){
@@ -26151,26 +26151,16 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   // REGISTER 1638 — the orb. o.c: what is written on it; o.a: an attribute for the page to find it by; o.e: the unit it stands for
   // (so a press of − or + moves every orb of that unit at once).
   function _nxcOrb(M, t, o){ o=o||{}; var tone=_nxcTone(M), col=TONE[tone], set=(t!=null&&!M.off&&!M.dead), f=set?_nxcArc(M,t):0;
-    var nf=(M.now!=null&&M.now>=M.lo&&M.now<=M.hi)?_nxcArc(M,M.now):null, mv=tone==='heat'?'heat':tone==='cool'?'cool':tone==='off'?'off':'hold';
-    try{ _nxoRun(); }catch(x){}
-    return '<div class="nxo '+tone+'" data-orb="'+mv+'"'+(o.a?' '+o.a:'')+(o.e?' data-oe="'+nxcEsc(o.e)+'"':'')+' style="--c:'+col+';--g:'+col+(tone==='off'?'22':'66')+';--nxo-deg:'+(f*270).toFixed(1)+'deg;--of:'+(f*270).toFixed(1)+';--nd:'+(225+(nf==null?0:nf)*270).toFixed(1)+'deg">'+
-      '<div class="nxo-halo"></div><svg class="nxo-rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="48.8" pathLength="360" transform="rotate(135 50 50)"/>'+(set?'<circle class="f" cx="50" cy="50" r="48.8" pathLength="360" transform="rotate(135 50 50)"/>':'')+'</svg>'+
-      (nf!=null?'<div class="nxo-now"><i></i></div>':'')+(o.k&&set?'<div class="nxo-set"><i class="nxo-knob" data-ck></i></div>':'')+'<div class="nxo-body"><div class="nxo-sw"></div><div class="nxo-sw b"></div><div class="nxo-gloss"></div></div>'+
+    var nf=(M.now!=null&&M.now>=M.lo&&M.now<=M.hi)?_nxcArc(M,M.now):null, live=tone==='heat'||tone==='cool', R=42.14;
+    var C='cx="50" cy="50" pathLength="360" transform="rotate(135 50 50)"', fl='';
+    // the travel: from where the room is to where it is set, drawn only while the unit is heating or cooling toward it
+    if(set&&live&&nf!=null&&Math.abs(nf-f)>0.012){ var pt=function(x){ var a=(135+270*x)*Math.PI/180; return (50+R*Math.cos(a)).toFixed(2)+' '+(50+R*Math.sin(a)).toFixed(2); };
+      fl='<path class="fl'+(nf>f?' rev':'')+'" d="M'+pt(Math.min(nf,f))+' A'+R+' '+R+' 0 '+(Math.abs(nf-f)*270>180?1:0)+' 1 '+pt(Math.max(nf,f))+'"/>'; }
+    return '<div class="nxo '+tone+'" data-orb="'+tone+'"'+(o.a?' '+o.a:'')+(o.e?' data-oe="'+nxcEsc(o.e)+'"':'')+' style="--c:'+col+';--g:'+col+(tone==='off'?'22':'66')+';--nxo-deg:'+(f*270).toFixed(1)+'deg;--of:'+(f*270).toFixed(1)+';--nd:'+(225+(nf==null?0:nf)*270).toFixed(1)+'deg">'+
+      '<svg class="nxo-rg" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="nxog-'+tone+'" x1="0" x2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".25"/><stop offset="1" stop-color="'+col+'"/></linearGradient></defs>'+
+      '<circle class="t" r="'+R+'" '+C+'/><circle class="core" cx="50" cy="50" r="25.7"/>'+(set?'<circle class="w" r="32.86" '+C+'/><circle class="f" r="'+R+'" stroke="url(#nxog-'+tone+')" '+C+'/>':'')+fl+'</svg>'+
+      (nf!=null?'<div class="nxo-now"><i></i></div>':'')+(o.k&&set?'<div class="nxo-set"><i class="nxo-kg'+(live?' live':'')+'"></i><i class="nxo-knob" data-ck></i></div>':'')+
       (o.c!=null?'<div class="nxo-c">'+o.c+'</div>':'')+'</div>'; }
-  // the orb turns and breathes on the page's own frame clock (so a redraw never restarts it): toward the heat one way, toward the cool
-  // the other, slowly while it holds, still when off. Not at all under Reduce Motion; the clock stops when no orb is on the page.
-  var orbOn=false, orbLast=0, orbA=0, orbH=0, orbT=0, orbIdle=0;
-  function _nxoTick(now){ var L=document.getElementsByClassName('nxo');
-    if(!L||!L.length){ if(++orbIdle>120){ orbOn=false; return; } requestAnimationFrame(_nxoTick); return; } orbIdle=0;
-    var dt=Math.min(.05,(now-(orbLast||now))/1000); orbLast=now; orbA=(orbA+dt*40)%360; orbH=(orbH+dt*12)%360; orbT+=dt;
-    for(var i=0;i<L.length;i++){ var el=L[i], k=el.getAttribute('data-orb'), b=el._b||(el._b=el.querySelector('.nxo-halo')), w=el._w||(el._w=el.querySelector('.nxo-sw')), w2=el._w2||(el._w2=el.querySelector('.nxo-sw.b')); if(!b||!w) continue;
-      var a=(k==='heat'?orbA:k==='cool'?-orbA:k==='hold'?orbH:0);
-      w.style.transform='rotate('+a.toFixed(1)+'deg)'; if(w2) w2.style.transform='rotate('+(-a*.6).toFixed(1)+'deg)';
-      b.style.opacity=k==='off'?'':(.62+(k==='hold'?.12:.3)*Math.sin(orbT*(k==='hold'?.63:1.31))).toFixed(3); }   // 1641: the halo breathes; the ball is never scaled
-    requestAnimationFrame(_nxoTick); }
-  function _nxoRun(){ if(orbOn) return; if(!(typeof requestAnimationFrame==='function')||!document.getElementsByClassName) return;
-    if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    orbOn=true; orbLast=0; orbIdle=0; requestAnimationFrame(_nxoTick); }
   // − and + from a widget: shown at once on every orb of that unit, ONE command when the presses stop (968q) — the page's own rule
   var nud={};
   window._nxcNudge=function(e, dir){ var M=_nxcModel(states[e], pend[e]); if(M.dead||M.off||M.t==null) return; var n=nud[e]||(nud[e]={});
@@ -26178,7 +26168,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     clearTimeout(n.tm); n.tm=setTimeout(function(){ n.t=null; _nxcSend(e,t); },700);
     try{ document.querySelectorAll('.nxo[data-oe]').forEach(function(el){ if(el.getAttribute('data-oe')!==e) return; el.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); el.style.setProperty('--of',(_nxcArc(M,t)*270).toFixed(1)); var b=el.querySelector('.nxo-c b'); if(b) b.textContent=fmt(t)+'°'; }); }catch(x){} };
   window._nxcPend=function(e){ return pend[e]||null; };
-  window._nxcOrb=_nxcOrb; window._nxoRun=_nxoRun; window._nxcTONE=TONE;
+  window._nxcOrb=_nxcOrb; window._nxcTONE=TONE;
   function _nxcDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-clim-pg')||!cur||dragging) return;
     var u=_nxcUnits().filter(function(x){ return x.e===cur; })[0]||{e:cur,name:att(cur,'friendly_name')||cur,room:''};
