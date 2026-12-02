@@ -3444,12 +3444,18 @@ html.pnx #danger-confirm .rp-cancel{background:var(--px-card2);color:#fff}
 /* REGISTER 1516 — the Update popup: the two versions, no sentence. An empty message or error takes no room. */
 html.pnx #danger-msg:empty,html.pnx #danger-error:empty{display:none}
 html.pnx #danger-confirm .rp-head{margin-bottom:18px}
-html.pnx #danger-msg .dg-ver{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0;border-radius:16px;background:var(--px-card2)}
-html.pnx #danger-msg .dg-ver div{display:flex;flex-direction:column;gap:2px}
+html.pnx #danger-msg .dg-ver{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;margin:0;border-radius:16px;background:var(--px-card2)}
+html.pnx #danger-msg .dg-ver div{display:flex;flex-direction:column;gap:2px;flex:none}
 html.pnx #danger-msg .dg-ver small{font-size:13px;color:var(--px-t2)}
-html.pnx #danger-msg .dg-ver b{font-size:17px;font-weight:600;color:#fff;letter-spacing:-.2px}
+html.pnx #danger-msg .dg-ver b{font-size:19px;font-weight:600;color:#fff;letter-spacing:-.2px}
+html.pnx #danger-msg .dg-ver .to{align-items:flex-end;text-align:right}
 html.pnx #danger-msg .dg-ver .to b{color:var(--px-green)}
-html.pnx #danger-msg .dg-ver svg{width:20px;height:20px;stroke:var(--px-t2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:0 6px}
+/* REGISTER 1639 — old at the left edge, new at the right, and the arrow fills what is between: a line in, the arrow in a badge, a line out */
+html.pnx #danger-msg .dg-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+html.pnx #danger-msg .dg-go::before{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.28))}
+html.pnx #danger-msg .dg-go::after{content:'';flex:1;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--px-green),rgba(70,227,160,0))}
+html.pnx #danger-msg .dg-go svg{width:34px;height:34px;padding:8px;box-sizing:border-box;border-radius:50%;background:rgba(70,227,160,.14);stroke:var(--px-green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:0}
+html.pnx #coreupd-res:empty{display:none}
 html.pnx #v3cmd .v3cp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 html.pnx #rec-modal>div{width:min(520px,92vw);max-width:520px!important;min-width:0!important;background:#1b1c20!important;border:0!important;border-radius:28px!important;padding:24px!important;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 html.pnx #rec-modal .v3dh2{padding:0 0 4px}
@@ -4669,7 +4675,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120203';
+const PROOS_BUILD='2026120204';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16970,25 +16976,25 @@ async function techCheckConfig(){
 // already trusts. No HA visit.
 async function coreUpdCheck(){
   const res=document.getElementById('coreupd-res'); const go=document.getElementById('coreupd-go');
-  if(res) res.textContent=' \u00b7 checking the ProOS store\u2026';
+  if(res) res.textContent='Checking\u2026';
   try{
     const r=await fetch(proCoreUrl()+'/sysadmin/self/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reload:true})});
     const d=await r.json();
-    if(!d||!d.ok){ if(res) res.textContent=' \u00b7 check failed: '+String((d&&d.error)||'Core unreachable').slice(0,80); return; }
+    if(!d||!d.ok){ if(res) res.textContent='Check failed: '+String((d&&d.error)||'Core unreachable').slice(0,80); return; }
     if(d.update_available){
-      if(res) res.innerHTML=' \u00b7 <span style="color:#46e3a0">'+esc(String(d.version_latest))+' available</span> (running '+esc(String(d.version))+')';
+      if(res) res.innerHTML='<span style="color:#46e3a0">'+esc(String(d.version_latest))+' available</span> (running '+esc(String(d.version))+')';
       if(go){ go.style.display=''; go.dataset.target=String(d.version_latest); go.dataset.from=String(d.version); }
     } else {
-      if(res) res.textContent=' \u00b7 up to date ('+String(d.version)+')';
+      if(res) res.textContent='Up to date ('+String(d.version)+')';
       if(go) go.style.display='none';
     }
-  }catch(e){ if(res) res.textContent=" \u00b7 couldn't reach ProOS Core"; }
+  }catch(e){ if(res) res.textContent="Couldn't reach ProOS Core"; }
 }
 function coreUpdGo(){
   // The confirm closes IMMEDIATELY and the card narrates (Dave, 3 Aug:
   // the dialog sat on "Working\u2026" for the whole rebuild, hiding every
   // progress line behind it). The runner is fired, never awaited here.
-  dangerConfirm('Update ProOS Core',(function(){var g=document.getElementById('coreupd-go'),f=g&&g.dataset.from,t=g&&g.dataset.target;return (f&&t)?'<div class="dg-ver"><div><small>Running</small><b>'+esc(f)+'</b></div><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><div class="to"><small>Update to</small><b>'+esc(t)+'</b></div></div>':'';})(),'',()=>{ _coreUpdRun(); });
+  dangerConfirm('Update ProOS Core',(function(){var g=document.getElementById('coreupd-go'),f=g&&g.dataset.from,t=g&&g.dataset.target;return (f&&t)?'<div class="dg-ver"><div><small>Running</small><b>'+esc(f)+'</b></div><span class="dg-go"><svg viewBox="0 0 24 24"><path d="M6 12h12M13 7l5 5-5 5"/></svg></span><div class="to"><small>Update to</small><b>'+esc(t)+'</b></div></div>':'';})(),'',()=>{ _coreUpdRun(); });
 }
 async function _coreUpdRun(){
   {
@@ -17029,14 +17035,14 @@ async function _coreUpdRun(){
           const lat=ent&&ent.attributes&&ent.attributes.latest_version;
           if(ent&&ent.state==='on'&&(!lat||lat===target)){ seen=true; break; }
         }catch(e){}
-        if(res) res.textContent=' \u00b7 preparing update '+target+'\u2026 ('+((n+1)*5)+'s)';
+        if(res) res.textContent='Preparing update '+target+'\u2026 ('+((n+1)*5)+'s)';
         await new Promise(r=>setTimeout(r,5000));
       }
-      if(!seen){ if(res) res.textContent=' \u00b7 update '+target+' is not ready yet \u2014 check again shortly'; return; }
-      if(res) res.textContent=' \u00b7 starting the update\u2026';
+      if(!seen){ if(res) res.textContent='Update '+target+' is not ready yet \u2014 check again shortly'; return; }
+      if(res) res.textContent='Starting the update\u2026';
       try{
         const rr=await snd({type:'call_service',domain:'update',service:'install',service_data:{entity_id:updEnt.entity_id}}, 25000);
-        if(rr&&rr.success===false){ const m=String(((rr.error||{}).message)||'unknown').slice(0,90); toast('Update refused: '+m); if(res) res.textContent=' \u00b7 refused: '+m; return; }
+        if(rr&&rr.success===false){ const m=String(((rr.error||{}).message)||'unknown').slice(0,90); toast('Update refused: '+m); if(res) res.textContent='Refused: '+m; return; }
       }catch(e){ /* long-running service call outlives our wait \u2014 the rebuild is under way; the watcher confirms or reports */ }
       toast('Updating Core to '+target+'\u2026');
       const go=document.getElementById('coreupd-go'); if(go) go.style.display='none';
@@ -17052,24 +17058,24 @@ function _coreUpdWatch(target,fromVer){
   const res=document.getElementById('coreupd-res');
   const t0=Date.now(); let wentDark=false;
   const iv=setInterval(async function(){
-    if(Date.now()-t0>15*60*1000){ clearInterval(iv); if(res) res.textContent=' \u00b7 no result after 15 min \u2014 run Check for update again'; return; }
+    if(Date.now()-t0>15*60*1000){ clearInterval(iv); if(res) res.textContent='No result after 15 min \u2014 run Check for update again'; return; }
     try{
       const r=await fetch(proCoreUrl()+'/health',{cache:'no-store'});
       const d=await r.json(); const v=d&&d.version;
       if(v===target){
         clearInterval(iv);
-        if(res) res.innerHTML=' \u00b7 <span style="color:#46e3a0">updated to '+esc(target)+' \u2713</span>';
+        if(res) res.innerHTML='<span style="color:#46e3a0">updated to '+esc(target)+' \u2713</span>';
         const cv=document.getElementById('sys-corever'); if(cv) cv.textContent=target;
         toast('ProOS Core '+target+' is running');
       } else if(v&&fromVer&&v!==fromVer&&(wentDark||v!==fromVer)){
         // Core restarted and settled on a DIFFERENT version than asked:
         // say exactly that, and offer the obvious next step.
         clearInterval(iv);
-        if(res) res.innerHTML=' \u00b7 Core came back as '+esc(String(v))+' \u2014 expected '+esc(target)+'. Run Check for update again.';
+        if(res) res.innerHTML='Core came back as '+esc(String(v))+' \u2014 expected '+esc(target)+'. Run Check for update again.';
         const cv=document.getElementById('sys-corever'); if(cv) cv.textContent=String(v);
         toast('Core is running '+String(v)+' \u2014 expected '+target);
-      } else if(res) res.textContent=' \u00b7 updating\u2026 (Core rebuilding)';
-    }catch(e){ wentDark=true; if(res) res.textContent=' \u00b7 updating\u2026 (Core offline while it rebuilds)'; }
+      } else if(res) res.textContent='Updating\u2026 (Core rebuilding)';
+    }catch(e){ wentDark=true; if(res) res.textContent='Updating\u2026 (Core offline while it rebuilds)'; }
   },5000);
 }
 async function catalogSyncNow(){
@@ -17084,7 +17090,7 @@ async function catalogSyncNow(){
       ?' \u00b7 <span style="color:#e3a23c">could not reach the master \u2014 kept v'+esc(String(d.version||'?'))+'</span>'
       :' \u00b7 <span style="color:#46e3a0">v'+esc(String(d.version||'?'))+' \u00b7 '+esc(String(d.updated||''))+' \u2713</span>';
     toast(stale?'Catalog unchanged (master unreachable)':'Catalog v'+String(d.version||'?')+' synced');
-  }catch(e){ if(res) res.textContent=" \u00b7 couldn't reach ProOS Core"; }
+  }catch(e){ if(res) res.textContent="Couldn't reach ProOS Core"; }
 }
 function techRestartHA(){ dangerConfirm('Restart the home engine','','',async()=>{ try{ await snd({type:'call_service',domain:'homeassistant',service:'restart'}); toast('Restarting…'); setStatus('off','Restarting…'); }catch(e){ toast('Restart failed'); } }); }
 function techRestartCore(){ dangerConfirm('Restart ProOS Core','','',async()=>{ try{ await snd({type:'call_service',domain:'hassio',service:'addon_restart',service_data:{addon:'b333b432_proos_core'}}); toast('Restarting Core…'); }catch(e){ toast('Restart failed'); } }); }
@@ -24581,7 +24587,7 @@ async function v3Software(){
   setHTML(body,'<div class="v3card"><div class="v3dh2"><div class="t">Software</div><div class="s">ProOS Core and the pages it serves, as the box reports them</div></div>'
     +'<div class="v3kp"><div><b>'+esc(_v3coreVer||'?')+'</b><span>ProOS Core</span></div><div><b>'+esc(String((ap.pro&&ap.pro.served)||PROOS_BUILD))+'</b><span>Pro</span></div><div><b>'+esc(String((ap.dashboard&&ap.dashboard.served)||'?'))+'</b><span>Dashboard</span></div></div>'
     +'<div class="v3sec"><div class="v3rows">'
-    +'<div class="v3row static"><div class="ri">'+V3ICONS.box+'</div><div class="rt"><div class="t1">Update ProOS Core</div><div class="t2">Checks the ProOS store and updates Core in place<span id="coreupd-res"></span></div></div><div class="rr"><button class="v3btn" onclick="coreUpdCheck()">Check Now</button><button class="v3btn pri" id="coreupd-go" style="display:none" onclick="coreUpdGo()">Update Core</button></div></div>'
+    +'<div class="v3row static"><div class="ri">'+V3ICONS.box+'</div><div class="rt"><div class="t1">Update ProOS Core</div><div class="t2"><span id="coreupd-res"></span></div></div><div class="rr"><button class="v3btn" onclick="coreUpdCheck()">Check Now</button><button class="v3btn pri" id="coreupd-go" style="display:none" onclick="coreUpdGo()">Update Core</button></div></div>'
     +'<div class="v3row" onclick="openBackups()"><div class="ri">'+V3ICONS.clock+'</div><div class="rt"><div class="t1">Backups</div><div class="t2">Restore points, schedule, downloads</div></div><div class="rr">'+ch+'</div></div>'
     +((_me.tech||_me.developer)?'<div class="v3row" onclick="v3ToolOpen(\'assist\')"><div class="ri">'+V3ICONS.assist+'</div><div class="rt"><div class="t1">Pro Assist</div><div class="t2">AI provider and model — set in Toolbox › Assist AI</div></div><div class="rr">'+ch+'</div></div>':'')
     +'</div></div></div>');
@@ -26291,7 +26297,7 @@ async function tokCopy(){
     S={linked:false,state:'waiting'}; render(); watch();
   };
   window._pxNestUnlink=async function(){
-    if(!(await proAsk('Unlink the Google account? The thermostats will stop answering in ProOS.'))) return;
+    if(!(await proAsk('Unlink the Google account?'))) return;
     stop(); var r=await ask('POST','/nest/unlink'); S=(r&&r.state&&r.state!=='error')?r:{linked:false,state:'none',why:(r&&r.why)||''}; render();
     try{ await loadConfigEntries(); }catch(e){}
   };
