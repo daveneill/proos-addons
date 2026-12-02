@@ -31,6 +31,7 @@ import time
 
 BUDGET_S = 2.5          # plumbing: how long one search waits for every service before answering with what it has
 KEPT_S = 600            # plumbing: how long a search's answer is kept per (speaker, words)
+FAILED_KEPT_S = 20      # plumbing: …and how long when a service FAILED in it (register 1645) — the same words soon after ask again
 SERVICES_KEPT_S = 600   # plumbing: how long the speaker's service list is kept
 COUNT = 6               # how many items per category are asked of each service
 OPTIONS_PATH = "/data/options.json"
@@ -251,7 +252,8 @@ def search_all(client, entity_id, words, budget_s=None, count=COUNT, searcher=No
     t = now()
     with _LOCK:
         hit = _kept.get(key)
-    if hit and t - hit[1] < KEPT_S:
+    # REGISTER 1645: an answer in which a service failed is kept only briefly — a failure is not a fact about the music
+    if hit and t - hit[1] < (FAILED_KEPT_S if any(s.get("error") for s in hit[0]["services"]) else KEPT_S):
         res = hit[0]
         return dict(res, kept=True, pending=[s["name"] for s in res["services"] if s.get("pending")])
     had = services if services is not None else speaker_services(client, entity_id)
@@ -275,17 +277,42 @@ def search_all(client, entity_id, words, budget_s=None, count=COUNT, searcher=No
 
     def one(entry, sid, acct, name):
         t1 = now()
-        try:
+        def ask():
             if searcher is not None:
-                res = searcher(mod, sp, sid, words, acct, tz, count)
+                return searcher(mod, sp, sid, words, acct, tz, count)
+            return mod.search(sp, sid, words, acct, tz, count=count).get("results")
+
+        def failed(res):
+            # REGISTER 1645 (read on Dave's box 2 Dec 2026: Spotify 25 results, then 0 in 12 ms, then 8 a category asked alone).
+            # The service module catches each category's failure and hands that category back EMPTY with its reason. A
+            # service whose every category failed has not found nothing — it has failed. Returns the reason, or "".
+            grps = [g for g in (res or []) if isinstance(g, dict)]
+            if not grps or any(g.get("items") for g in grps) or not all(g.get("error") for g in grps):
+                return ""
+            return str(grps[0].get("error"))[:160]
+
+        try:
+            try:
+                res = ask()
+                why = failed(res)
+            except Exception as e:                               # noqa: BLE001
+                res, why = None, str(e)[:160] or "failed"
+            if why:                                              # asked once more before it is called a failure
+                print("  [musicsearch] %s failed for %r (%s) — asking once more" % (name, words, why), flush=True)
+                res = ask()
+                why = failed(res)
+            if why:
+                print("  [musicsearch] %s failed again for %r (%s)" % (name, words, why), flush=True)
+                with _LOCK:
+                    entry["error"] = "didn\u2019t answer"       # plain words for the page; the reason is in Core's log
             else:
-                res = mod.search(sp, sid, words, acct, tz, count=count).get("results")
-            kinds = _group(res, sid, acct, name)
-            with _LOCK:
-                entry["kinds"] = kinds
+                kinds = _group(res, sid, acct, name)
+                with _LOCK:
+                    entry["kinds"] = kinds
         except Exception as e:                                   # noqa: BLE001
+            print("  [musicsearch] %s failed again for %r (%s)" % (name, words, str(e)[:160]), flush=True)
             with _LOCK:
-                entry["error"] = str(e)[:160]
+                entry["error"] = "didn\u2019t answer"
         finally:
             with _LOCK:
                 entry["pending"] = False
