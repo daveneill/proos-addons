@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120204';
+const PROOS_BUILD='2026120205';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25911,7 +25911,8 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-pw{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:#2c2d33;cursor:pointer;flex:none;margin-top:14px}
 .nxc-pw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
 .nxc-pw.on{background:#4D63FF;box-shadow:0 8px 22px rgba(77,99,255,.45)}
-.nxc-dial{position:relative;width:280px;height:280px;margin:14px auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
+.nxc-dial{position:relative;width:280px;height:280px;margin:14px auto 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.nxc-hit{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;touch-action:none;cursor:grab}
 .nxc-dial svg{position:absolute;inset:0;width:100%;height:100%}
 .nxc-dial .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .nxc-dial .c b{display:flex;justify-content:center;font-size:64px;font-weight:200;letter-spacing:-.04em;line-height:1}
@@ -26079,7 +26080,11 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       '<circle class="nxc-knob" cx="'+k[0].toFixed(1)+'" cy="'+k[1].toFixed(1)+'" r="12" fill="#fff" stroke="'+col+'" stroke-width="4"/>';
     return s+'</svg>';
   }
-  window._nxcDialSvg=_nxcDialSvg;
+  // 1635: the knob's own touch area — the ONLY place a drag of the dial starts (a touch elsewhere on the dial is the page scrolling).
+  // A plain element over the knob, not a shape in the drawing, so every browser honours its "hold this touch".
+  function _nxcHit(M, t){ if(t==null||M.off||M.dead) return ''; var k=_nxcPt(_nxcArc(M,t),R);
+    return '<i class="nxc-hit" data-ck style="left:'+(k[0]/2.8).toFixed(2)+'%;top:'+(k[1]/2.8).toFixed(2)+'%"></i>'; }
+  window._nxcDialSvg=_nxcDialSvg; window._nxcHit=_nxcHit;
   function _nxcDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-clim-pg')||!cur||dragging) return;
     var u=_nxcUnits().filter(function(x){ return x.e===cur; })[0]||{e:cur,name:att(cur,'friendly_name')||cur,room:''};
@@ -26090,7 +26095,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var sub=(M.off?'Off · inside now':M.now!=null?Math.round(M.now)+'° inside now':'')+((M.off||M.now!=null)?hum:'');
     var wd='<em class="nxc-word '+tone+'" data-cw>'+nxcEsc(_nxcDoing(M))+'</em>';
     if(M.range){ h+='<div class="nxc-glass"><div class="nxc-dial"><div class="c"><b style="font-size:48px">'+fmt(M.range[0])+'–'+fmt(M.range[1])+'°</b>'+wd+'<span>'+(M.now!=null?Math.round(M.now)+'° inside now'+hum:'')+'</span></div></div></div>'; }
-    else h+='<div class="nxc-glass"><div class="nxc-dial'+(M.t!=null&&!M.dead?'':' still')+'" data-cdial>'+_nxcDialSvg(M,M.t)+'<div class="c"><b data-ct>'+big+'°</b>'+wd+'<span>'+sub+'</span></div></div>'+
+    else h+='<div class="nxc-glass"><div class="nxc-dial'+(M.t!=null&&!M.dead?'':' still')+'" data-cdial>'+_nxcDialSvg(M,M.t)+_nxcHit(M,M.t)+'<div class="c"><b data-ct>'+big+'°</b>'+wd+'<span>'+sub+'</span></div></div>'+
       (M.t!=null&&!M.dead?'<div class="nxc-step"><button type="button" data-cs="-1" aria-label="Lower">−</button><button type="button" data-cs="1" aria-label="Raise">+</button></div>':'')+'</div>';
     var pan='';
     if(M.modes.length&&!M.dead) pan+='<div class="nxc-modes">'+M.modes.map(function(x){ return '<button type="button" class="'+(x===M.mode?'on':'')+' m-'+_nxcMCls(x)+'" data-cm="'+nxcEsc(x)+'">'+ic(x)+nxcEsc(word(x))+'</button>'; }).join('')+'</div>';
@@ -26114,7 +26119,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     p.querySelectorAll('[data-cs]').forEach(function(b){ b.onclick=function(){ var e=cur, base=(_nxcStep.t!=null&&_nxcStep.e===e)?_nxcStep.t:M.t; if(base==null) return;
       var t=_nxcClamp(M, base+(+b.dataset.cs)*Math.max(M.step,0.5)); _nxcStep.e=e; _nxcStep.t=t; _nxcShow(p,M,t); dragging=true;
       clearTimeout(_nxcStep.tm); _nxcStep.tm=setTimeout(function(){ dragging=false; _nxcStep.t=null; _nxcSend(e,t); p._sig=''; _nxcDraw(); },700); }; });
-    var d=p.querySelector('[data-cdial]'); if(d&&M.t!=null&&!M.dead) d.onpointerdown=function(ev){ ev.preventDefault(); var e=cur; dragging=true; d.classList.add('drag'); try{ d.setPointerCapture(ev.pointerId); }catch(x){}
+    var d=p.querySelector('[data-cdial]'); if(d&&M.t!=null&&!M.dead) d.onpointerdown=function(ev){ if(!(ev.target&&ev.target.closest&&ev.target.closest('[data-ck]'))) return; ev.preventDefault(); var e=cur; dragging=true; d.classList.add('drag'); try{ d.setPointerCapture(ev.pointerId); }catch(x){}
       var at=function(ev2){ var r=d.getBoundingClientRect(), x=ev2.clientX-r.left-r.width/2, y=ev2.clientY-r.top-r.height/2;
         var deg=Math.atan2(y,x)*180/Math.PI; deg=(deg-135+360)%360; if(deg>270) deg=deg>315?0:270; return _nxcClamp(M, M.lo+(deg/270)*(M.hi-M.lo)); };
       var t=at(ev); _nxcShow(p,M,t);
@@ -26122,7 +26127,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       d.onpointerup=d.onpointercancel=function(ev2){ d.onpointermove=d.onpointerup=d.onpointercancel=null; d.classList.remove('drag'); dragging=false; if(ev2.type==='pointerup') _nxcSend(e,t); p._sig=''; _nxcDraw(); }; };
   }
   function _nxcStep(){}   // holds the − / + run in progress (its .e, .t, .tm)
-  function _nxcShow(p,M,t){ var d=p.querySelector('[data-cdial]'); if(!d) return; var c=d.querySelector('.c'); d.innerHTML=_nxcDialSvg(M,t); d.appendChild(c); _nxcRoll(d.querySelector('[data-ct]'), fmt(t)+'°'); }
+  function _nxcShow(p,M,t){ var d=p.querySelector('[data-cdial]'); if(!d) return; var c=d.querySelector('.c'); d.innerHTML=_nxcDialSvg(M,t)+_nxcHit(M,t); d.appendChild(c); _nxcRoll(d.querySelector('[data-ct]'), fmt(t)+'°'); }
   function _nxcStop(){ clearInterval(timer); timer=null; cur=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-clim-pg'); }
   window._nxClimate=function(e, back){ cur=e; from=back||null; lastTxt=''; _nxcPage('nx-clim-pg'); _nxcDraw(); clearInterval(timer); timer=setInterval(function(){ cur?_nxcDraw():_nxcListDraw(); },1000); };
 })();
