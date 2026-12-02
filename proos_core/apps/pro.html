@@ -4669,7 +4669,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120202';
+const PROOS_BUILD='2026120203';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -6109,7 +6109,7 @@ async function loadCatalog(){
   const byDom={};
   // Named by integrationName() — the SAME function the configured tiles use
   // (register 337): a catalog row and a tile can never call one domain two things.
-  domains.forEach(dom=>{ if(!PROOS_CERTIFIED[dom]&&!CERTIFIED_REPLACES.has(dom)) byDom[dom]={domain:dom, name:integrationName(dom), type:''}; });
+  domains.forEach(dom=>{ if(!PROOS_CERTIFIED[dom]&&!CERTIFIED_REPLACES.has(dom)&&dom!=='proos_nest') byDom[dom]={domain:dom, name:integrationName(dom), type:''}; });
   // fallback to the built-in list if the full library couldn't be fetched
   if(!Object.keys(byDom).length){
     Object.keys(PROOS_CATALOG).forEach(dom=>{ if(!PROOS_CERTIFIED[dom]&&!CERTIFIED_REPLACES.has(dom)) byDom[dom]={domain:dom,name:PROOS_CATALOG[dom],type:''}; });
@@ -26232,7 +26232,6 @@ async function tokCopy(){
 // the other ProOS-owned integrations (integrate.py) until it is linked; choosing it opens this one sheet.
   var S=null, URL_=null, timer=null;
   try{ PROOS_CATALOG.proos_nest='Google Nest'; }catch(e){}
-  try{ CERTIFIED_REPLACES.add('proos_nest'); }catch(e){}
   function el(id){ return document.getElementById(id); }
   async function ask(method,path){
     try{ var r=await fetch(proCoreUrl()+path, method==='POST'?{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}:{cache:'no-store'});
