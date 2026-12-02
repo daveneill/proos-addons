@@ -175,6 +175,8 @@ def poll():
 def tick():
     """Keep the driver's pass fresh. Called every minute; asks Connect only when the pass is nearly spent."""
     with _lock:
+        if _pending["word"]:             # 1628: a link is waiting — collect it even if the page that started it has gone
+            poll()
         rec = _read(STATE_PATH)
         if not rec or not rec.get("refresh_token") or rec.get("relink"):
             return None

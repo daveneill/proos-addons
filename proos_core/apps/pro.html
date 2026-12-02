@@ -4669,7 +4669,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120102';
+const PROOS_BUILD='2026120201';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -6157,7 +6157,7 @@ function filterAddIntegration(){
   // REGISTER 1256 — the one flow (Dave 8 Nov 17:33): a certified integration is offered here until it is added; once
   // added it is a tile in Configured instead. UniFi is ONE entry; Apple Home, Savant and ProOS Music are here too.
   const _cfgNow=supportedConfigured();
-  const _special=[[!uniAdded(),'unifi','UniFi'],[!ahPublished(),'applehome','Apple Home'],[!savAdded(),'savant_ha','Savant'],[!maActive(),'proos_music','ProOS Music']]
+  const _special=[[!uniAdded(),'unifi','UniFi'],[!ahPublished(),'applehome','Apple Home'],[!savAdded(),'savant_ha','Savant'],[!maActive(),'proos_music','ProOS Music'],[!(window._pxNestLinked&&window._pxNestLinked()),'proos_nest','Google Nest']]
     .filter(x=>x[0]).map(x=>({domain:x[1],name:x[2]}));
   const cert=_special.concat(Object.keys(PROOS_CERTIFIED).filter(dom=>isCertified(dom)&&!_ONE_TILE.has(dom)&&!_cfgNow[dom]).map(dom=>({domain:dom,name:PROOS_CERTIFIED[dom].name})))
     .filter(c=>!q || c.name.toLowerCase().includes(q) || c.domain.includes(q));
@@ -26222,6 +26222,80 @@ async function tokCopy(){
   };
   setInterval(function(){ try{ if(document.querySelector('img[data-dcam]')) fill(); }catch(e){} },1500);
 // END 1625
+})();
+</script>
+<script>
+(function(){
+// REGISTER 1628 — THE GOOGLE NEST ACCOUNT IS LINKED FROM PRO (Dave 2 Dec 2026 14:26: "Can you put the link in pro as I want to set it
+// up all from there"). ProOS Connect holds ProOS's Google keys (1626); Core holds this home's sign-in and keeps the driver's pass
+// fresh (1627). Pro only asks Core: where the link stands, start one, forget it. "Google Nest" is offered in Add Integration with
+// the other ProOS-owned integrations (integrate.py) until it is linked; choosing it opens this one sheet.
+  var S=null, URL_=null, timer=null;
+  try{ PROOS_CATALOG.proos_nest='Google Nest'; }catch(e){}
+  try{ CERTIFIED_REPLACES.add('proos_nest'); }catch(e){}
+  function el(id){ return document.getElementById(id); }
+  async function ask(method,path){
+    try{ var r=await fetch(proCoreUrl()+path, method==='POST'?{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}:{cache:'no-store'});
+      if(!r.ok) return {state:'error',why:'ProOS Core answered '+r.status};
+      return await r.json(); }
+    catch(e){ return {state:'error',why:'Couldn\u2019t reach ProOS Core'}; }
+  }
+  window._pxNestLinked=function(){ return !!(S&&S.linked); };
+  function line(big,small){ return '<div class="wiz-hint" style="font-size:17px;color:var(--t1)">'+esc(big)+'</div>'+(small?'<div class="wiz-hint">'+esc(small)+'</div>':''); }
+  function render(){
+    var b=el('flow-body'), a=el('flow-actions'); if(!b||!a) return;
+    var st=(S&&S.state)||'none', close='<button class="rp-cancel" onclick="closeFlow()">Close</button>';
+    var link='<button class="btn-primary" onclick="_pxNestStart()">Link Google Account</button>';
+    if(st==='waiting'){
+      setHTML(b,line('Waiting For Google')+(URL_?'<div style="margin-top:14px"><a class="btn-primary" style="display:inline-block;text-decoration:none" href="'+esc(URL_)+'" target="_blank" rel="noopener">Open Google Sign-In</a></div>':''));
+      setHTML(a,close); return; }
+    if(S&&S.linked){
+      var wait=!!S.driver;
+      setHTML(b,line('Linked', wait?'The home engine needs to restart once to load Google Nest.':(S.why||'')));
+      setHTML(a,(wait?'<button class="btn-primary" onclick="_pxNestRestart(this)">Restart The Home Engine</button>':'')
+        +'<button class="rp-cancel" onclick="_pxNestUnlink()">Unlink</button><button class="rp-cancel" onclick="closeFlow()">Done</button>');
+      return; }
+    setHTML(b,line(st==='starting'?'Starting':'Not Linked', (S&&S.why)||''));
+    setHTML(a,(st==='starting'?'':link)+close);
+  }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function watch(){
+    stop();
+    timer=setInterval(async function(){
+      var n=await ask('GET','/nest/link');
+      if(n.state==='error') return;                    // Core did not answer this time; ask again
+      S=n; if(S.state!=='waiting'){ stop(); URL_=null; if(S.linked){ try{ await loadConfigEntries(); }catch(e){} } }
+      render();
+    },3000);
+  }
+  window.openNestLink=async function(){
+    try{ _flow={flowId:null, handler:'proos_nest', base:'config_entries/flow'}; }catch(e){}
+    openFlowSheet('', 'Google Nest');
+    S=await ask('GET','/nest/link'); render();
+    if(S.state==='waiting') watch();
+  };
+  window._pxNestStart=async function(){
+    var w=null; try{ w=window.open('about:blank','_blank'); }catch(e){}
+    S={state:'starting'}; render();
+    var r=await ask('POST','/nest/link/start');
+    if(!r||!r.ok||!r.url){ try{ if(w) w.close(); }catch(e){} S={linked:false,state:'failed',why:(r&&(r.why||r.error))||'The link could not be started'}; render(); return; }
+    URL_=r.url; try{ if(w) w.location=URL_; }catch(e){}
+    S={linked:false,state:'waiting'}; render(); watch();
+  };
+  window._pxNestUnlink=async function(){
+    if(!(await proAsk('Unlink the Google account? The thermostats will stop answering in ProOS.'))) return;
+    stop(); var r=await ask('POST','/nest/unlink'); S=(r&&r.state&&r.state!=='error')?r:{linked:false,state:'none',why:(r&&r.why)||''}; render();
+    try{ await loadConfigEntries(); }catch(e){}
+  };
+  window._pxNestRestart=async function(btn){
+    if(!(await proAsk('Restart the home engine now?'))) return;
+    try{ btn.disabled=true; btn.textContent='Restarting\u2026'; }catch(e){}
+    try{ await snd({type:'call_service',domain:'homeassistant',service:'restart'}); }catch(e){}
+  };
+  PREFLIGHTS.proos_nest=async function(){ try{ await closeAddIntegration(); }catch(e){} await window.openNestLink(); return true; };
+  // so Add Integration knows, before the sheet is ever opened, whether to offer it
+  setTimeout(async function(){ try{ var n=await ask('GET','/nest/link'); if(n.state!=='error'&&!S) S=n; }catch(e){} },6000);
+// END 1628
 })();
 </script>
 </body>
