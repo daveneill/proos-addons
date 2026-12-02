@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120209';
+const PROOS_BUILD='2026120210';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26123,13 +26123,20 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     p.onscroll=function(){ document.body.classList.toggle('nx-scr', p.scrollTop>40); }; document.body.classList.remove('nx-scr'); return p; }
 
   // ── the list ──
+  // REGISTER 1643 (Dave 2 Dec 2026 18:44: "not show room name when it matches the device name so if we change device name it will show
+  // room name"): the room is said ONCE. A unit named for its room is that one name; any other is its room over its name, the room
+  // taken off the front of the name if it starts with it (1585's rule for the control pages' heads).
+  function _nxcWho(u){ var r=String(u.room||'').trim(), n=String(u.name||'').trim();
+    if(r&&n.toLowerCase()===r.toLowerCase()) return '<div class="n">'+nxcEsc(n)+'</div>';
+    if(r&&n.length>r.length+1&&n.slice(0,r.length).toLowerCase()===r.toLowerCase()&&/[\s\-–—:·]/.test(n.charAt(r.length))) n=n.slice(r.length).replace(/^[\s\-–—:·]+/,'')||n;
+    return '<div class="k">'+nxcEsc(r||'Around the House')+'</div><div class="n">'+nxcEsc(n)+'</div>'; }
   function _nxcListDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-clim-pg')||cur) return;
     var U=_nxcUnits();
     var h='<div class="nx-in"><button type="button" class="nx-back" data-cb>'+BACK+'</button><div class="nx-hd"><div><h1>Climate</h1><div class="nx-sub">'+(U.length?(function(){ var n=U.filter(function(u){ var M=_nxcModel(states[u.e],pend[u.e]); return !M.dead&&M.mode&&M.mode!=='off'; }).length; return (n?n+' running · ':'')+U.length+(U.length===1?' unit':' units'); })():'')+'</div></div></div>'+
       (U.length?'<div class="nxc-list">'+U.map(function(u){ var S=states[u.e], M=_nxcModel(S,pend[u.e]);
         var big=M.t!=null?fmt(M.t)+'°':(M.now!=null?Math.round(M.now)+'°':'–');
-        return '<button type="button" class="nxc-card '+_nxcTone(M)+(M.dead?' dead':'')+'" data-cu="'+nxcEsc(u.e)+'"><div><div class="k">'+nxcEsc(u.room||'Around the House')+'</div><div class="n">'+nxcEsc(u.name)+'</div><div class="w">'+nxcEsc(_nxcLine(u.e,M))+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':'')+'</div></div><div class="t">'+big+'</div></button>'; }).join('')+'</div>'
+        return '<button type="button" class="nxc-card '+_nxcTone(M)+(M.dead?' dead':'')+'" data-cu="'+nxcEsc(u.e)+'"><div>'+_nxcWho(u)+'<div class="w">'+nxcEsc(_nxcLine(u.e,M))+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':'')+'</div></div><div class="t">'+big+'</div></button>'; }).join('')+'</div>'
         :'<div class="nxr-quiet">No air con or heating yet</div>')+'</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
     p.querySelector('[data-cb]').onclick=function(){ _nxcStop(); _nxGo('devices'); };
