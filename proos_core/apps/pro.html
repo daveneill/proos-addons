@@ -3377,6 +3377,8 @@ html.pnx .px-list small{font-size:13px;color:var(--px-t3)}
   html.pnx #app .v3row.static:has(>.rr>.v3btn+.v3btn)>.rt{flex:1 1 0;min-width:0}
   html.pnx #app .v3row.static:has(>.rr>.v3btn+.v3btn)>.rt .t2{white-space:normal;overflow:visible}
   html.pnx #app .v3row.static:has(>.rr>.v3btn+.v3btn)>.rr{flex:0 0 100%;margin-left:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+  /* REGISTER 1642 (Dave 2 Dec 18:29, the closed Duo: a lone Check Now at the left of an empty line): the buttons fill their line */
+  html.pnx #app .v3row.static:has(>.rr>.v3btn+.v3btn)>.rr>.v3btn{flex:1 1 0;min-width:0}
   html.pnx #credentials-body>.cred-card{grid-template-columns:minmax(0,1fr)}
   html.pnx #credentials-body>.cred-card>.cred-actions,html.pnx #credentials-body>.cred-card>.cred-managed{grid-column:1;grid-row:auto;margin-top:10px}
 }
@@ -4675,7 +4677,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120204';
+const PROOS_BUILD='2026120205';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
