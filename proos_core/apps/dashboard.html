@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120207';
+const PROOS_BUILD='2026120208';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25922,6 +25922,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
      the words say what was sent (235). A room's climate card (room page, Home) opens its unit. -->
 <style>
 #nx-page.nx-clim-pg .nx-in{animation:none}
+#nx-page.nx-clim-pg{overflow-x:hidden}   /* 1641: this page goes up and down only */
 .nxc-list{display:grid;gap:12px}
 @media (min-width:820px){.nxc-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .nxc-card{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px;border-radius:24px;border:0;background:#1b1c20;color:#fff;cursor:pointer;text-align:left;font-family:inherit;overflow:hidden;
@@ -25948,21 +25949,34 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
    on it takes a finger: the temperature moves from − and + only, so a scroll can never move it (his 16:49). */
 @property --nxo-deg{syntax:'<angle>';inherits:true;initial-value:0deg}
 .nxo{--s:300px;--c:#8d8f99;--g:#8d8f9922;--nxo-deg:0deg;--nd:225deg;position:relative;width:var(--s);height:var(--s);flex:none;transition:--nxo-deg var(--m-move) var(--e-standard)}
-.nxo-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,var(--c) 0deg,var(--c) var(--nxo-deg),rgba(255,255,255,.12) var(--nxo-deg),rgba(255,255,255,.12) 270deg,transparent 270deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--s) * .026 - 1px),#000 calc(100% - var(--s) * .026));mask:radial-gradient(farthest-side,transparent calc(100% - var(--s) * .026 - 1px),#000 calc(100% - var(--s) * .026))}
-.nxo-now{position:absolute;inset:0;transform:rotate(var(--nd));pointer-events:none}
-.nxo-now i{position:absolute;left:50%;top:0;width:max(6px,calc(var(--s) * .028));height:max(6px,calc(var(--s) * .028));transform:translate(-50%,-4%);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
-/* 1640 (Dave 2 Dec 17:50: "cants move the dial non responsive"): the setpoint's knob rides the end of the filled ring and is the ONLY
-   thing here that holds a touch — a touch anywhere else on the orb is the page scrolling (his 16:49) */
-.nxo-set{position:absolute;inset:0;transform:rotate(calc(225deg + var(--nxo-deg)));pointer-events:none;z-index:2}
-.nxo-knob{position:absolute;left:50%;top:calc(var(--s) * .013);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
-.nxo-knob::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--c),0 0 18px 4px var(--g),0 2px 8px rgba(0,0,0,.5)}
+/* REGISTER 1641 (Dave 2 Dec 18:11: "the orb looks cheap like low resolution or something just doesnt look premium"). Mine: the ring was a
+   gradient cut out with a mask (jagged, square ends), and the ball was a blurred layer being SCALED to breathe — a blurred layer scaled
+   is drawn soft. Now: the ring is a drawn stroke with round ends and its own glow; the ball is never scaled — a halo behind it
+   breathes instead; the ball has a lit rim, a soft highlight and a deeper shade, and two slow currents inside it. */
+.nxo-rg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.nxo-rg circle{fill:none;stroke-width:2.4;stroke-linecap:round}
+.nxo-rg .t{stroke:rgba(255,255,255,.13);stroke-dasharray:270 360}
+.nxo-rg .f{stroke:var(--c);stroke-dasharray:calc(var(--of) * 1px) 360px;filter:drop-shadow(0 0 5px var(--c));transition:stroke-dasharray var(--m-move) var(--e-standard)}
+.nxo.drag .nxo-rg .f{transition:none}
+/* the room's dot and the setpoint's knob turn about the orb's centre from a point, so they add nothing to the page's width
+   (1641: as squares the size of the orb, turned, they were wider than a phone — and the whole page could be pushed about) */
+.nxo-now,.nxo-set{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.nxo-now{transform:rotate(var(--nd))}
+.nxo-now i{position:absolute;left:0;top:calc(var(--s) * -.488);width:max(6px,calc(var(--s) * .026));height:max(6px,calc(var(--s) * .026));transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+/* 1640: the setpoint's knob is the ONLY thing here that holds a touch — a touch anywhere else on the orb is the page scrolling */
+.nxo-set{transform:rotate(calc(225deg + var(--nxo-deg)));z-index:2}
+.nxo-knob{position:absolute;left:0;top:calc(var(--s) * -.488);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
+.nxo-knob::after{content:'';position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dfe3ea);box-shadow:0 0 0 3px var(--c),0 0 16px 3px var(--g),0 3px 8px rgba(0,0,0,.55)}
 .nxo.drag{transition:none}
-.nxo-body{position:absolute;inset:calc(var(--s) * .11);border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 62%,var(--c) 0%,#0a0b0f 78%);
-  box-shadow:0 0 calc(var(--s) * .26) calc(var(--s) * .03) var(--g),inset 0 0 calc(var(--s) * .18) rgba(0,0,0,.55);will-change:transform}
-.nxo-sw{position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent 0deg,var(--c) 70deg,transparent 150deg,var(--c) 240deg,transparent 320deg);filter:blur(calc(var(--s) * .1));opacity:.75;will-change:transform}
-.nxo.off .nxo-sw{opacity:.2}
-.nxo-gloss{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.42) 0%,rgba(255,255,255,0) 34%),radial-gradient(circle at 50% 50%,rgba(6,7,10,0) 40%,rgba(6,7,10,.55) 100%)}
+.nxo-halo{position:absolute;inset:calc(var(--s) * .02);border-radius:50%;background:radial-gradient(circle,var(--g) 38%,transparent 70%);opacity:.7;will-change:opacity}
+.nxo.off .nxo-halo{opacity:.25}
+.nxo-body{position:absolute;inset:calc(var(--s) * .115);border-radius:50%;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 92%,#fff) 0%,var(--c) 34%,color-mix(in srgb,var(--c) 38%,#05060a) 78%,#06070b 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 calc(var(--s) * -.07) calc(var(--s) * .13) rgba(0,0,0,.55),0 calc(var(--s) * .035) calc(var(--s) * .09) rgba(0,0,0,.5)}
+.nxo-sw{position:absolute;inset:-20%;background:conic-gradient(from 0deg,transparent 0deg,rgba(255,255,255,.34) 60deg,transparent 135deg,rgba(0,0,0,.34) 215deg,transparent 290deg,rgba(255,255,255,.16) 330deg,transparent 360deg);filter:blur(calc(var(--s) * .07));mix-blend-mode:soft-light;will-change:transform}
+.nxo-sw.b{inset:-35%;opacity:.7;background:conic-gradient(from 90deg,transparent 0deg,rgba(255,255,255,.3) 80deg,transparent 170deg,rgba(0,0,0,.3) 260deg,transparent 340deg)}
+.nxo.off .nxo-sw{opacity:.25}
+.nxo-gloss{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 58% 40% at 50% 9%,rgba(255,255,255,.5) 0%,rgba(255,255,255,.1) 55%,rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 118%,rgba(255,255,255,.2) 0%,rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 50%,rgba(6,7,10,0) 52%,rgba(6,7,10,.5) 100%)}
 .nxo-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45)}
 .nxo-c b{display:flex;justify-content:center;font-size:calc(var(--s) * .26);font-weight:200;letter-spacing:-.05em;line-height:1}
 .nxo-c em{font-style:normal;font-size:max(10px,calc(var(--s) * .036));font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-top:calc(var(--s) * .014)}
@@ -25982,12 +25996,12 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxw.nxo-w.sm{align-items:center;justify-content:center;padding:12px;gap:8px}
 .nxw.nxo-w.sm .k{align-self:stretch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .nxw.nxo-w.sm .nxo{--s:80px}
-.nxw.nxo-w.md{flex-direction:row;align-items:center;justify-content:space-evenly;gap:10px;padding:14px}
-.nxw.nxo-w.md .nxo{--s:118px}
-.nxo-wt{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;gap:4px;text-align:center}
-.nxo-wt .k,.nxo-wt .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxo-w.md{flex-direction:row;align-items:center;justify-content:center;gap:clamp(14px,6%,30px);padding:14px}
+.nxw.nxo-w.md .nxo{--s:116px}
+.nxo-wt{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.nxo-wt .k{white-space:nowrap}
 .nxw.nxo-w.md .nxo-wd{font-size:14px}
-.nxo-pms{display:flex;gap:10px;flex:none}
+.nxo-pms{display:flex;gap:12px;flex:none;margin-top:6px}
 .nxo-pm{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:300;display:grid;place-items:center;flex:none;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
 .nxo-pm:active{transform:scale(.9)}
 .nxw.nxo-w.lg{align-items:center;justify-content:space-between;gap:8px;padding:16px 14px 14px}
@@ -26065,7 +26079,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     if(d==='heating'||d==='preheating') return 'heat'; if(d==='cooling'||d==='drying') return 'cool'; if(d==='idle') return 'hold'; if(d==='off') return 'off';
     return M.mode==='heat'?'heat':(M.mode==='heat_cool'||M.mode==='auto')?'auto':'cool'; }
   function _nxcDoing(M){ if(!M||M.dead) return ''; if(M.off) return 'Off'; var d=M.doing;
-    return (d==='heating'||d==='preheating')?'Heating':d==='cooling'?'Cooling':d==='drying'?'Drying':d==='idle'?'Holding':d==='fan'?'Fan':word(M.mode); }
+    return (d==='heating'||d==='preheating')?'Heating':d==='cooling'?'Cooling':d==='drying'?'Drying':d==='idle'?'Idle':d==='fan'?'Fan':word(M.mode); }   // 1641: the unit's own word for resting
   function _nxcMCls(x){ return x==='heat'?'heat':x==='cool'?'cool':(x==='heat_cool'||x==='auto')?'auto':x==='off'?'off':'cool'; }
   // the fan's turn, in degrees a second, from the speed the unit reports (the mock's own speeds for 1 / 2 / 3)
   function _nxcFanSpd(M){ var fm=String(M.fan==null?'':M.fan).toLowerCase(); if(!fm||fm==='off') return 0;
@@ -26128,8 +26142,9 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   function _nxcOrb(M, t, o){ o=o||{}; var tone=_nxcTone(M), col=TONE[tone], set=(t!=null&&!M.off&&!M.dead), f=set?_nxcArc(M,t):0;
     var nf=(M.now!=null&&M.now>=M.lo&&M.now<=M.hi)?_nxcArc(M,M.now):null, mv=tone==='heat'?'heat':tone==='cool'?'cool':tone==='off'?'off':'hold';
     try{ _nxoRun(); }catch(x){}
-    return '<div class="nxo '+tone+'" data-orb="'+mv+'"'+(o.a?' '+o.a:'')+(o.e?' data-oe="'+nxcEsc(o.e)+'"':'')+' style="--c:'+col+';--g:'+col+(tone==='off'?'22':'66')+';--nxo-deg:'+(f*270).toFixed(1)+'deg;--nd:'+(225+(nf==null?0:nf)*270).toFixed(1)+'deg">'+
-      '<div class="nxo-ring"></div>'+(nf!=null?'<div class="nxo-now"><i></i></div>':'')+(o.k&&set?'<div class="nxo-set"><i class="nxo-knob" data-ck></i></div>':'')+'<div class="nxo-body"><div class="nxo-sw"></div><div class="nxo-gloss"></div></div>'+
+    return '<div class="nxo '+tone+'" data-orb="'+mv+'"'+(o.a?' '+o.a:'')+(o.e?' data-oe="'+nxcEsc(o.e)+'"':'')+' style="--c:'+col+';--g:'+col+(tone==='off'?'22':'66')+';--nxo-deg:'+(f*270).toFixed(1)+'deg;--of:'+(f*270).toFixed(1)+';--nd:'+(225+(nf==null?0:nf)*270).toFixed(1)+'deg">'+
+      '<div class="nxo-halo"></div><svg class="nxo-rg" viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="48.8" pathLength="360" transform="rotate(135 50 50)"/>'+(set?'<circle class="f" cx="50" cy="50" r="48.8" pathLength="360" transform="rotate(135 50 50)"/>':'')+'</svg>'+
+      (nf!=null?'<div class="nxo-now"><i></i></div>':'')+(o.k&&set?'<div class="nxo-set"><i class="nxo-knob" data-ck></i></div>':'')+'<div class="nxo-body"><div class="nxo-sw"></div><div class="nxo-sw b"></div><div class="nxo-gloss"></div></div>'+
       (o.c!=null?'<div class="nxo-c">'+o.c+'</div>':'')+'</div>'; }
   // the orb turns and breathes on the page's own frame clock (so a redraw never restarts it): toward the heat one way, toward the cool
   // the other, slowly while it holds, still when off. Not at all under Reduce Motion; the clock stops when no orb is on the page.
@@ -26137,9 +26152,10 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   function _nxoTick(now){ var L=document.getElementsByClassName('nxo');
     if(!L||!L.length){ if(++orbIdle>120){ orbOn=false; return; } requestAnimationFrame(_nxoTick); return; } orbIdle=0;
     var dt=Math.min(.05,(now-(orbLast||now))/1000); orbLast=now; orbA=(orbA+dt*40)%360; orbH=(orbH+dt*12)%360; orbT+=dt;
-    for(var i=0;i<L.length;i++){ var el=L[i], k=el.getAttribute('data-orb'), b=el._b||(el._b=el.querySelector('.nxo-body')), w=el._w||(el._w=el.querySelector('.nxo-sw')); if(!b||!w) continue;
-      w.style.transform='rotate('+(k==='heat'?orbA:k==='cool'?-orbA:k==='hold'?orbH:0).toFixed(1)+'deg)';
-      b.style.transform=k==='off'?'':'scale('+(1+(k==='hold'?.016:.034)*Math.sin(orbT*(k==='hold'?.63:1.31))).toFixed(4)+')'; }
+    for(var i=0;i<L.length;i++){ var el=L[i], k=el.getAttribute('data-orb'), b=el._b||(el._b=el.querySelector('.nxo-halo')), w=el._w||(el._w=el.querySelector('.nxo-sw')), w2=el._w2||(el._w2=el.querySelector('.nxo-sw.b')); if(!b||!w) continue;
+      var a=(k==='heat'?orbA:k==='cool'?-orbA:k==='hold'?orbH:0);
+      w.style.transform='rotate('+a.toFixed(1)+'deg)'; if(w2) w2.style.transform='rotate('+(-a*.6).toFixed(1)+'deg)';
+      b.style.opacity=k==='off'?'':(.62+(k==='hold'?.12:.3)*Math.sin(orbT*(k==='hold'?.63:1.31))).toFixed(3); }   // 1641: the halo breathes; the ball is never scaled
     requestAnimationFrame(_nxoTick); }
   function _nxoRun(){ if(orbOn) return; if(!(typeof requestAnimationFrame==='function')||!document.getElementsByClassName) return;
     if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -26149,7 +26165,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   window._nxcNudge=function(e, dir){ var M=_nxcModel(states[e], pend[e]); if(M.dead||M.off||M.t==null) return; var n=nud[e]||(nud[e]={});
     var t=_nxcClamp(M, (n.t!=null?n.t:M.t)+dir*Math.max(M.step,1)); n.t=t; pend[e]={t:t, at:Date.now()};
     clearTimeout(n.tm); n.tm=setTimeout(function(){ n.t=null; _nxcSend(e,t); },700);
-    try{ document.querySelectorAll('.nxo[data-oe]').forEach(function(el){ if(el.getAttribute('data-oe')!==e) return; el.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); var b=el.querySelector('.nxo-c b'); if(b) b.textContent=fmt(t)+'°'; }); }catch(x){} };
+    try{ document.querySelectorAll('.nxo[data-oe]').forEach(function(el){ if(el.getAttribute('data-oe')!==e) return; el.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); el.style.setProperty('--of',(_nxcArc(M,t)*270).toFixed(1)); var b=el.querySelector('.nxo-c b'); if(b) b.textContent=fmt(t)+'°'; }); }catch(x){} };
   window._nxcPend=function(e){ return pend[e]||null; };
   window._nxcOrb=_nxcOrb; window._nxoRun=_nxoRun; window._nxcTONE=TONE;
   function _nxcDraw(){
@@ -26195,7 +26211,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       d.onpointerup=d.onpointercancel=function(ev2){ d.onpointermove=d.onpointerup=d.onpointercancel=null; d.classList.remove('drag'); dragging=false; if(ev2.type==='pointerup') _nxcSend(e,t); p._sig=''; _nxcDraw(); }; };
   }
   function _nxcStep(){}   // holds the − / + run in progress (its .e, .t, .tm)
-  function _nxcShow(p,M,t){ var d=p.querySelector('[data-corb]'); if(d&&d.style&&d.style.setProperty) d.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); _nxcRoll(p.querySelector('[data-ct]'), fmt(t)+'°'); }
+  function _nxcShow(p,M,t){ var d=p.querySelector('[data-corb]'); if(d&&d.style&&d.style.setProperty){ d.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); d.style.setProperty('--of',(_nxcArc(M,t)*270).toFixed(1)); } _nxcRoll(p.querySelector('[data-ct]'), fmt(t)+'°'); }
   function _nxcStop(){ clearInterval(timer); timer=null; cur=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-clim-pg'); }
   window._nxClimate=function(e, back){ cur=e; from=back||null; lastTxt=''; _nxcPage('nx-clim-pg'); _nxcDraw(); clearInterval(timer); timer=setInterval(function(){ cur?_nxcDraw():_nxcListDraw(); },1000); };
 })();
@@ -27087,12 +27103,12 @@ body.nx-on #device-chooser{z-index:9380}
           var open=act(function(){ window._nxClimate&&_nxClimate(c, function(){ window._nxBack&&_nxBack(); }); },'c:'+uid);
           var pm=function(d){ return can?'<span class="nxo-pm" role="button" aria-label="'+(d<0?'Lower':'Raise')+'" data-nwu="'+act(function(){ _nxcNudge(c,d); },'c'+(d<0?'d':'u')+':'+uid)+'">'+(d<0?'−':'+')+'</span>':''; };
           var doing=M.dead?'Can’t reach it':_nxcDoing(M), wd='<div class="nxo-wd" style="color:'+col+'">'+e7(doing)+'</div>';
-          var now=M.now!=null&&!M.off?Math.round(M.now)+'° in here':'', hd='<div class="nxw nxo-w ', tl=_nxwSize(w)+'" data-nwu="'+open+'" data-nwuid="'+e7(w.uid||'')+'" style="--c:'+col+'">';
+          var now=M.now!=null&&!M.off?Math.round(M.now)+'°':'', hd='<div class="nxw nxo-w ', tl=_nxwSize(w)+'" data-nwu="'+open+'" data-nwuid="'+e7(w.uid||'')+'" style="--c:'+col+'">';
           if(dm.w<2) return hd+'sm'+tl+'<div class="k">'+e7(nm)+'</div>'+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+wd+'</div>';
-          if(dm.h!==2) return hd+'md'+tl+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+'<div class="nxo-wt"><div class="k">'+e7(nm)+'</div>'+wd+(now?'<div class="s">'+now+'</div>':'')+'</div>'+(can?'<div class="nxo-pms">'+pm(-1)+pm(1)+'</div>':'')+'</div>';
+          if(dm.h!==2) return hd+'md'+tl+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+'<div class="nxo-wt"><div class="k">'+e7(nm)+'</div>'+wd+(can?'<div class="nxo-pms">'+pm(-1)+pm(1)+'</div>':'')+'</div></div>';
           var md=(M.dead?[]:(M.modes||[])).slice(0,4).map(function(x){ return '<span role="button" class="'+(x===M.mode?'on':'')+'" data-nwu="'+act(function(){ svc('climate','set_hvac_mode',{entity_id:c,hvac_mode:x}); },'cm:'+x+':'+uid)+'">'+e7((function(){ try{ return _cpWord(x); }catch(z){ return x; } })())+'</span>'; }).join('');
           return hd+'lg'+tl+'<div class="k">'+e7(nm)+'</div><div class="nxo-wr">'+(pm(-1)||'<span></span>')+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b><em>'+e7(doing)+'</em>'})+(pm(1)||'<span></span>')+'</div>'+
-            '<div class="s">'+[now,(M.hum!=null?Math.round(M.hum)+'% humidity':'')].filter(Boolean).join(' · ')+'</div>'+(md?'<div class="nxo-wm">'+md+'</div>':'')+'</div>'; }
+            '<div class="s">'+[now,(M.hum!=null?Math.round(M.hum)+'%':'')].filter(Boolean).join(' · ')+'</div>'+(md?'<div class="nxo-wm">'+md+'</div>':'')+'</div>'; }
         return _nxwCard(w,{ic:'climate', cls:M.mode==='cool'||M.mode==='heat'||M.mode==='heat_cool'?'blue':'', k:(cr?cr.name:'')||att(c,'friendly_name'), v:big, s:(function(){ try{ return _cpLine(c); }catch(x){ return ''; } })()+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':''),
           go:function(){ window._nxClimate&&_nxClimate(c, function(){ window._nxBack&&_nxBack(); }); }}); }
       case 'awareness': { var A=window._nxHomeAware?_nxHomeAware(typeof _awareOk!=='undefined'?_awareOk:null, typeof _awareItems!=='undefined'?_awareItems:[], document.body.dataset.homeState):{t:''};
