@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120206';
+const PROOS_BUILD='2026120207';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10479,6 +10479,11 @@ function _wlPreview(def, sz){
   if(def.id==='device'){ const c=_deviceCandidates(r); inst.entity=c.find(e=>_DEVICE_DOMAINS[e.split('.')[0]].verb)||c[0]; }
   if(def.id==='camera') inst.cam=_nextCameraIdx(loadWidgetLayout());
   if(def.id==='act1'){ inst.room=(r&&r.id)||((CONFIG.rooms.find(x=>_roomHasActivities(x))||{}).id); inst.key='watch'; inst.label='Watch'; }
+  // REGISTER 1640 (Dave 2 Dec 2026 17:52: "Widget previews look completley differnet"): Climate wears the orb (1638), so its preview does too
+  if(def.id==='climate'&&document.body.classList.contains('nx-on')&&typeof window._nxwOne==='function'){
+    let h=''; try{ h=window._nxwOne(inst, r)||''; }catch(e){}
+    if(h){ const W=sz[0]*193+(sz[0]-1)*12, H=sz[1]*150+(sz[1]-1)*12;
+      return `<div class="wl-pv-in" data-w="${W}" data-h="${H}" style="width:${W}px;height:${H}px"><div class="nxw-grid" style="display:grid;grid-template-columns:repeat(${sz[0]},193px);grid-auto-rows:150px;gap:12px;pointer-events:none">${h}</div></div>`; } }
   let data;
   // a widget with nothing to show right now draws the ghost it draws in edit mode
   const em=_widgetEditMode; _widgetEditMode=true;
@@ -25344,7 +25349,7 @@ body.nx-on #nx-page.open{display:block}
       '<div class="nxr-name">'+nxrEsc(r.name)+'</div><div class="nxr-line">'+nxrEsc(line)+'</div>'+aware+
       '<div class="nxr-cols"><div><div class="nxr-sec"><b>Scenes</b></div>'+(tiles.length?'<div class="nxr-grid">'+tiles.join('')+'</div>':'<div class="nxr-quiet">No scenes in the '+nxrEsc(r.name)+' yet</div>')+
       '</div><div>'+(cards.length?'<div class="nxr-sec"><b>On Now</b></div><div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+cards.join('')+'</div>':'')+'</div></div>'+wids+'</div>';   // 1499: nothing on — nothing shown   // 1387a: widgets full width
-    var y=p.scrollTop; p.innerHTML=html; p.scrollTop=y; _nxrWire(p,r,lights);
+    var y=p.scrollTop; if(window._nxMorph) _nxMorph(p,html); else p.innerHTML=html; p.scrollTop=y; _nxrWire(p,r,lights);
   }
   function _nxrWire(p,r,lights){
     p.querySelector('[data-back]').onclick=function(){ _nxrStop(); _nxGo('rooms'); };
@@ -25634,7 +25639,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var sc='<div class="nxr-sec"><b>Scenes</b></div>'+
       (tiles.length?'<div class="nxr-grid">'+tiles.join('')+'</div>':'<div class="nxr-quiet">No scenes yet</div>');
     html+='<div class="nxr-cols nxh-cols"><div>'+sc+'</div><div>'+onNow+'</div></div>'+yw+'</div>';   // 1498: Scenes left, On Now right, as a room   // 1387a: widgets full width under both columns
-    var y=p.scrollTop, _hx=(p.querySelector('.nxh-heroes')||{}).scrollLeft||0; p.innerHTML=html; p.scrollTop=y; var _hr=p.querySelector('.nxh-heroes'); if(_hr&&_hx) _hr.scrollLeft=_hx; _nxhWire(p,M);
+    var y=p.scrollTop, _hx=(p.querySelector('.nxh-heroes')||{}).scrollLeft||0; if(window._nxMorph) _nxMorph(p,html); else p.innerHTML=html; p.scrollTop=y; var _hr=p.querySelector('.nxh-heroes'); if(_hr&&_hx) _hr.scrollLeft=_hx; _nxhWire(p,M);
   }
   function _nxhLeave(){ clearInterval(homeTimer); homeTimer=null; document.body.classList.remove('nx-scr'); var p=document.getElementById('nx-page'); if(p){ p.classList.remove('open','nx-home-pg'); } }
   function _nxhWire(p,M){
@@ -25885,6 +25890,30 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var p=document.getElementById('nx-page'); if(p) p._sig=''; _nxlDraw(); var ov=document.getElementById('nxl-sheet'); if(ov) ov._sig=''; _nxlSheetDraw(); }, true);   // capture: the card stops clicks bubbling past it
 })();
 </script>
+<!-- REGISTER 1640 — a page is changed where it stands (Dave 2 Dec 2026 17:54: "when you adjust the setpoint it refreshes everthing on
+     page really annoying each increment"). The climate page, a room's page and Home were thrown away and rebuilt whenever one value on
+     them changed — every tile arrived again. _nxMorph takes the page as it should now read and changes only what differs: an element
+     that did not change is the same element as before. Anything that goes wrong inside it falls back to the old rebuild. -->
+<script>
+(function(){
+  function one(par, x, y){
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName){ par.replaceChild(y, x); return; }
+    if(x.nodeType!==1){ if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; return; }
+    var xa=[].slice.call(x.attributes), ya=[].slice.call(y.attributes), i;
+    for(i=0;i<xa.length;i++) if(!y.hasAttribute(xa[i].name)) x.removeAttribute(xa[i].name);
+    for(i=0;i<ya.length;i++) if(x.getAttribute(ya[i].name)!==ya[i].value) x.setAttribute(ya[i].name, ya[i].value);
+    // a handler the last drawing's wiring put on it goes, as it would have with the element; the wiring that follows puts today's on
+    if(x.onclick&&!x.hasAttribute('onclick')) x.onclick=null; if(x.onpointerdown&&!x.hasAttribute('onpointerdown')) x.onpointerdown=null;
+    if(x.hasAttribute('data-ct')) return;   // the rolling number is its roller's
+    kids(x, y); }
+  function kids(a, b){ var A=[].slice.call(a.childNodes), B=[].slice.call(b.childNodes), n=Math.min(A.length,B.length), i;
+    for(i=0;i<n;i++) one(a, A[i], B[i]);
+    for(i=A.length-1;i>=n;i--) a.removeChild(A[i]);
+    for(i=n;i<B.length;i++) a.appendChild(B[i]); }
+  window._nxMorph=function(live, html){ try{ var t=document.createElement('template'); t.innerHTML=html; kids(live, t.content); }catch(e){ live.innerHTML=html; } };
+})();
+</script>
+<!-- END 1640 -->
 <!-- ══ REGISTER 1379 — STAGE 5b, CLIMATE (Dave 16 Nov 18:33 "Go"). In the New Look: Devices › Climate lists every
      thermostat and air conditioner, by room, each with its own words and its setpoint; one opened is Pic 1's air-con
      screen — the orb (1638; − and + move it, nothing is dragged), the room's own reading under it, and ONLY what the unit says it
@@ -25907,8 +25936,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-card .w{font-size:13px;color:rgba(255,255,255,.75);margin-top:6px}
 .nxc-card .t{font-size:40px;font-weight:300;letter-spacing:-.03em;line-height:1}
 .nxc-card.dead{opacity:.6}
-.nxc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-right:56px}
-.nxc-pw{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:#2c2d33;cursor:pointer;flex:none;margin-top:14px}
+.nxc-pw{width:46px;height:46px;border-radius:50%;border:0;display:grid;place-items:center;background:#2c2d33;cursor:pointer;flex:none}
 .nxc-pw svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
 .nxc-pw.on{background:#4D63FF;box-shadow:0 8px 22px rgba(77,99,255,.45)}
 .nxc-rd{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
@@ -25923,7 +25951,13 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxo-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 225deg,var(--c) 0deg,var(--c) var(--nxo-deg),rgba(255,255,255,.12) var(--nxo-deg),rgba(255,255,255,.12) 270deg,transparent 270deg);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--s) * .026 - 1px),#000 calc(100% - var(--s) * .026));mask:radial-gradient(farthest-side,transparent calc(100% - var(--s) * .026 - 1px),#000 calc(100% - var(--s) * .026))}
 .nxo-now{position:absolute;inset:0;transform:rotate(var(--nd));pointer-events:none}
-.nxo-now i{position:absolute;left:50%;top:0;width:max(7px,calc(var(--s) * .04));height:max(7px,calc(var(--s) * .04));transform:translate(-50%,-18%);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+.nxo-now i{position:absolute;left:50%;top:0;width:max(6px,calc(var(--s) * .028));height:max(6px,calc(var(--s) * .028));transform:translate(-50%,-4%);border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+/* 1640 (Dave 2 Dec 17:50: "cants move the dial non responsive"): the setpoint's knob rides the end of the filled ring and is the ONLY
+   thing here that holds a touch — a touch anywhere else on the orb is the page scrolling (his 16:49) */
+.nxo-set{position:absolute;inset:0;transform:rotate(calc(225deg + var(--nxo-deg)));pointer-events:none;z-index:2}
+.nxo-knob{position:absolute;left:50%;top:calc(var(--s) * .013);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
+.nxo-knob::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--c),0 0 18px 4px var(--g),0 2px 8px rgba(0,0,0,.5)}
+.nxo.drag{transition:none}
 .nxo-body{position:absolute;inset:calc(var(--s) * .11);border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 62%,var(--c) 0%,#0a0b0f 78%);
   box-shadow:0 0 calc(var(--s) * .26) calc(var(--s) * .03) var(--g),inset 0 0 calc(var(--s) * .18) rgba(0,0,0,.55);will-change:transform}
 .nxo-sw{position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent 0deg,var(--c) 70deg,transparent 150deg,var(--c) 240deg,transparent 320deg);filter:blur(calc(var(--s) * .1));opacity:.75;will-change:transform}
@@ -25945,21 +25979,21 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 /* the climate widget: the same orb, small · wide · large */
 .nxw.nxo-w{background:#0e0f13;justify-content:flex-start}
 .nxw.nxo-w .nxo-wd{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
-.nxw.nxo-w.sm{align-items:center;padding:12px;gap:4px}
+.nxw.nxo-w.sm{align-items:center;justify-content:center;padding:12px;gap:8px}
 .nxw.nxo-w.sm .k{align-self:stretch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.nxw.nxo-w.sm .nxo{--s:84px}
-.nxw.nxo-w.md{flex-direction:row;align-items:center;gap:14px;padding:14px}
+.nxw.nxo-w.sm .nxo{--s:80px}
+.nxw.nxo-w.md{flex-direction:row;align-items:center;justify-content:space-evenly;gap:10px;padding:14px}
 .nxw.nxo-w.md .nxo{--s:118px}
-.nxo-wt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.nxo-wt{min-width:0;flex:0 1 auto;display:flex;flex-direction:column;gap:4px;text-align:center}
 .nxo-wt .k,.nxo-wt .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxw.nxo-w.md .nxo-wd{font-size:14px}
-.nxo-pms{display:flex;gap:10px;margin-top:8px}
+.nxo-pms{display:flex;gap:10px;flex:none}
 .nxo-pm{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font-size:22px;font-weight:300;display:grid;place-items:center;flex:none;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
 .nxo-pm:active{transform:scale(.9)}
-.nxw.nxo-w.lg{align-items:center;gap:8px;padding:14px}
-.nxw.nxo-w.lg .k{align-self:flex-start}
-.nxo-wr{display:flex;align-items:center;justify-content:space-between;align-self:stretch;flex:1;min-height:0}
-.nxw.nxo-w.lg .nxo{--s:164px}
+.nxw.nxo-w.lg{align-items:center;justify-content:space-between;gap:8px;padding:16px 14px 14px}
+.nxw.nxo-w.lg .k{align-self:center}
+.nxo-wr{display:flex;align-items:center;justify-content:space-evenly;align-self:stretch;flex:none}
+.nxw.nxo-w.lg .nxo{--s:172px}
 .nxw.nxo-w.lg .nxo-pm{width:52px;height:52px;font-size:26px}
 .nxo-wm{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-self:stretch}
 .nxo-wm span{height:42px;border-radius:14px;display:grid;place-items:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.72);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer;white-space:nowrap;overflow:hidden}
@@ -26021,7 +26055,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       range:rep==null&&A.target_temp_low!=null&&A.target_temp_high!=null?[parseFloat(A.target_temp_low),parseFloat(A.target_temp_high)]:null};
   }
   // a new setpoint from a press or a drag: snapped to the unit's step, inside its own limits
-  function _nxcClamp(M, t){ var s=Math.max(M.step,0.1); t=Math.round(t/s)*s; t=Math.round(t*10)/10; return Math.max(M.lo, Math.min(M.hi, t)); }
+  function _nxcClamp(M, t){ var s=Math.max(M.step,1);   /* 1640: whole degrees ("we dont need .5 increments") */ t=Math.round(t/s)*s; t=Math.round(t*10)/10; return Math.max(M.lo, Math.min(M.hi, t)); }
   window._nxcModel=_nxcModel; window._nxcClamp=_nxcClamp;
   // REGISTER 1634 (Dave 2 Dec 2026: "a climate has to look amazing … dont think it was like the mocks you showed before"). The colour
   // and the word are what the unit is DOING (its hvac_action): orange while it heats, blue while it cools, green once it is holding
@@ -26046,7 +26080,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   // the number rolls like an odometer (HiRes Concepts, the climate dial): drawn over the plain number, column by column
   function _nxcRoll(b, txt){ try{ if(!b||!b.querySelectorAll) return; var prev=lastTxt; lastTxt=txt;
       var cols=b.querySelectorAll('.nxc-rs');
-      if(b._rolled&&cols&&cols.length&&b._len===txt.length){ var k=0; for(var i=0;i<txt.length;i++){ var ch=txt.charAt(i); if(ch>='0'&&ch<='9'){ if(cols[k]) cols[k].style.transform='translateY(-'+ch+'em)'; k++; } } return; }
+      if(b._rolled&&cols&&cols.length&&b._len===txt.length){ var k=0; for(var i=0;i<txt.length;i++){ var ch=txt.charAt(i); if(ch>='0'&&ch<='9'){ if(cols[k]) cols[k].style.transform='translateY(-'+ch+'em)'; k++; } } if(b.setAttribute) b.setAttribute('aria-label',txt); return; }
       var same=!!prev&&prev.length===txt.length&&prev!==txt;
       b.innerHTML=_nxcRollHtml(same?prev:txt); b._rolled=1; b._len=txt.length; if(b.setAttribute) b.setAttribute('aria-label',txt);
       if(same&&typeof requestAnimationFrame==='function') requestAnimationFrame(function(){ requestAnimationFrame(function(){ _nxcRoll(b,txt); }); });
@@ -26095,7 +26129,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var nf=(M.now!=null&&M.now>=M.lo&&M.now<=M.hi)?_nxcArc(M,M.now):null, mv=tone==='heat'?'heat':tone==='cool'?'cool':tone==='off'?'off':'hold';
     try{ _nxoRun(); }catch(x){}
     return '<div class="nxo '+tone+'" data-orb="'+mv+'"'+(o.a?' '+o.a:'')+(o.e?' data-oe="'+nxcEsc(o.e)+'"':'')+' style="--c:'+col+';--g:'+col+(tone==='off'?'22':'66')+';--nxo-deg:'+(f*270).toFixed(1)+'deg;--nd:'+(225+(nf==null?0:nf)*270).toFixed(1)+'deg">'+
-      '<div class="nxo-ring"></div>'+(nf!=null?'<div class="nxo-now"><i></i></div>':'')+'<div class="nxo-body"><div class="nxo-sw"></div><div class="nxo-gloss"></div></div>'+
+      '<div class="nxo-ring"></div>'+(nf!=null?'<div class="nxo-now"><i></i></div>':'')+(o.k&&set?'<div class="nxo-set"><i class="nxo-knob" data-ck></i></div>':'')+'<div class="nxo-body"><div class="nxo-sw"></div><div class="nxo-gloss"></div></div>'+
       (o.c!=null?'<div class="nxo-c">'+o.c+'</div>':'')+'</div>'; }
   // the orb turns and breathes on the page's own frame clock (so a redraw never restarts it): toward the heat one way, toward the cool
   // the other, slowly while it holds, still when off. Not at all under Reduce Motion; the clock stops when no orb is on the page.
@@ -26113,7 +26147,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   // − and + from a widget: shown at once on every orb of that unit, ONE command when the presses stop (968q) — the page's own rule
   var nud={};
   window._nxcNudge=function(e, dir){ var M=_nxcModel(states[e], pend[e]); if(M.dead||M.off||M.t==null) return; var n=nud[e]||(nud[e]={});
-    var t=_nxcClamp(M, (n.t!=null?n.t:M.t)+dir*Math.max(M.step,0.5)); n.t=t; pend[e]={t:t, at:Date.now()};
+    var t=_nxcClamp(M, (n.t!=null?n.t:M.t)+dir*Math.max(M.step,1)); n.t=t; pend[e]={t:t, at:Date.now()};
     clearTimeout(n.tm); n.tm=setTimeout(function(){ n.t=null; _nxcSend(e,t); },700);
     try{ document.querySelectorAll('.nxo[data-oe]').forEach(function(el){ if(el.getAttribute('data-oe')!==e) return; el.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); var b=el.querySelector('.nxo-c b'); if(b) b.textContent=fmt(t)+'°'; }); }catch(x){} };
   window._nxcPend=function(e){ return pend[e]||null; };
@@ -26122,13 +26156,13 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-clim-pg')||!cur||dragging) return;
     var u=_nxcUnits().filter(function(x){ return x.e===cur; })[0]||{e:cur,name:att(cur,'friendly_name')||cur,room:''};
     var S=states[cur], M=_nxcModel(S,pend[cur]), big=M.t!=null?fmt(M.t):(M.now!=null?String(Math.round(M.now)):'–');
-    var h='<div class="nx-in"><button type="button" class="nx-back" data-cb>'+BACK+'</button><div class="nxc-top"><div class="nx-hd" style="padding-right:0;margin-bottom:0"><div><h1>'+nxcEsc(u.name)+'</h1><div class="nx-sub">'+nxcEsc([(String(u.room||'').toLowerCase()===String(u.name||'').toLowerCase()?'':u.room),_nxcLine(cur,M)].filter(Boolean).join(' · '))+'</div></div></div>'+
+    var h='<div class="nx-in"><button type="button" class="nx-back" data-cb>'+BACK+'</button><div class="nx-hd"><div><h1>'+nxcEsc(u.name)+'</h1><div class="nx-sub">'+nxcEsc([(String(u.room||'').toLowerCase()===String(u.name||'').toLowerCase()?'':u.room),_nxcLine(cur,M)].filter(Boolean).join(' · '))+'</div></div>'+
       (M.canOff&&!M.dead&&(M.off?M.canOn:true)?'<button type="button" class="nxc-pw'+(M.off?'':' on')+'" data-cpw aria-label="Power">'+ic('off')+'</button>':'')+'</div>';
     var tone=_nxcTone(M), hum=M.hum!=null?' · '+Math.round(M.hum)+'% humidity':'';
     var sub=(M.off?'Off · inside now':M.now!=null?Math.round(M.now)+'° inside now':'')+((M.off||M.now!=null)?hum:'');
     var wd='<em data-cw>'+nxcEsc(_nxcDoing(M))+'</em>';
     if(M.range) h+='<div class="nxo-lay"><div class="nxo-l">'+_nxcOrb(M,null,{c:'<b style="font-size:calc(var(--s) * .15)">'+fmt(M.range[0])+'–'+fmt(M.range[1])+'°</b>'+wd})+'<div class="nxo-sub">'+(M.now!=null?Math.round(M.now)+'° inside now'+hum:'')+'</div></div><div class="nxo-r">';
-    else h+='<div class="nxo-lay"><div class="nxo-l">'+_nxcOrb(M,M.t,{a:'data-corb',c:'<b data-ct>'+big+'°</b>'+wd})+'<div class="nxo-sub">'+sub+'</div></div><div class="nxo-r">'+
+    else h+='<div class="nxo-lay"><div class="nxo-l">'+_nxcOrb(M,M.t,{a:'data-corb',k:1,c:'<b data-ct>'+big+'°</b>'+wd})+'<div class="nxo-sub">'+sub+'</div></div><div class="nxo-r">'+
       (M.t!=null&&!M.dead?'<div class="nxc-step"><button type="button" data-cs="-1" aria-label="Lower">−</button><button type="button" data-cs="1" aria-label="Raise">+</button></div>':'');
     var pan='';
     if(M.modes.length&&!M.dead) pan+='<div class="nxc-modes">'+M.modes.map(function(x){ return '<button type="button" class="'+(x===M.mode?'on':'')+' m-'+_nxcMCls(x)+'" data-cm="'+nxcEsc(x)+'">'+ic(x)+nxcEsc(word(x))+'</button>'; }).join('')+'</div>';
@@ -26137,7 +26171,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     if(M.presets.length&&!M.dead) pan+='<div class="nxc-pre">'+M.presets.map(function(x){ return '<button type="button" class="'+(x===M.preset?'on':'')+'" data-cp="'+nxcEsc(x)+'">'+nxcEsc(_nxcCap(x))+'</button>'; }).join('')+'</div>';
     if(pan) h+='<div class="nxc-panel">'+pan+'</div>';
     h+='</div></div></div>';
-    if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y; _nxcWire(p,M);
+    if(p._sig===h) return; p._sig=h; var y=p.scrollTop; if(window._nxMorph) _nxMorph(p,h); else p.innerHTML=h; p.scrollTop=y; _nxcWire(p,M);
     try{ _nxcRoll(p.querySelector('[data-ct]'), big+'°'); }catch(e){} _nxcSpinStart();
   }
   function _nxcCap(s){ s=String(s==null?'':s).replace(/_/g,' '); return s?s.replace(/\b\w/g,function(c){ return c.toUpperCase(); }):'—'; }
@@ -26150,8 +26184,15 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       if(k==='fan') svc('climate','set_fan_mode',{entity_id:cur,fan_mode:n}); else svc('climate','set_swing_mode',{entity_id:cur,swing_mode:n}); }; });
     // − / +: shown at once; one command when the presses stop (968q)
     p.querySelectorAll('[data-cs]').forEach(function(b){ b.onclick=function(){ var e=cur, base=(_nxcStep.t!=null&&_nxcStep.e===e)?_nxcStep.t:M.t; if(base==null) return;
-      var t=_nxcClamp(M, base+(+b.dataset.cs)*Math.max(M.step,0.5)); _nxcStep.e=e; _nxcStep.t=t; _nxcShow(p,M,t); dragging=true;
+      var t=_nxcClamp(M, base+(+b.dataset.cs)*Math.max(M.step,1)); _nxcStep.e=e; _nxcStep.t=t; _nxcShow(p,M,t); dragging=true;
       clearTimeout(_nxcStep.tm); _nxcStep.tm=setTimeout(function(){ dragging=false; _nxcStep.t=null; _nxcSend(e,t); p._sig=''; _nxcDraw(); },700); }; });
+    // 1640: the ring is dragged from its KNOB only. A touch that starts anywhere else is the page scrolling: nothing held, nothing sent.
+    var d=p.querySelector('[data-corb]'); if(d&&M.t!=null&&!M.dead&&!M.off) d.onpointerdown=function(ev){ if(!(ev.target&&ev.target.closest&&ev.target.closest('[data-ck]'))) return; ev.preventDefault(); var e=cur; clearTimeout(_nxcStep.tm); _nxcStep.t=null; dragging=true; d.classList.add('drag'); try{ d.setPointerCapture(ev.pointerId); }catch(x){}
+      var at=function(ev2){ var r=d.getBoundingClientRect(), x=ev2.clientX-r.left-r.width/2, y=ev2.clientY-r.top-r.height/2;
+        var deg=(Math.atan2(x,-y)*180/Math.PI-225+720)%360; if(deg>270) deg=deg>315?0:270; return _nxcClamp(M, M.lo+(deg/270)*(M.hi-M.lo)); };
+      var t=at(ev); _nxcShow(p,M,t);
+      d.onpointermove=function(ev2){ t=at(ev2); _nxcShow(p,M,t); };
+      d.onpointerup=d.onpointercancel=function(ev2){ d.onpointermove=d.onpointerup=d.onpointercancel=null; d.classList.remove('drag'); dragging=false; if(ev2.type==='pointerup') _nxcSend(e,t); p._sig=''; _nxcDraw(); }; };
   }
   function _nxcStep(){}   // holds the − / + run in progress (its .e, .t, .tm)
   function _nxcShow(p,M,t){ var d=p.querySelector('[data-corb]'); if(d&&d.style&&d.style.setProperty) d.style.setProperty('--nxo-deg',(_nxcArc(M,t)*270).toFixed(1)+'deg'); _nxcRoll(p.querySelector('[data-ct]'), fmt(t)+'°'); }
@@ -27048,7 +27089,7 @@ body.nx-on #device-chooser{z-index:9380}
           var doing=M.dead?'Can’t reach it':_nxcDoing(M), wd='<div class="nxo-wd" style="color:'+col+'">'+e7(doing)+'</div>';
           var now=M.now!=null&&!M.off?Math.round(M.now)+'° in here':'', hd='<div class="nxw nxo-w ', tl=_nxwSize(w)+'" data-nwu="'+open+'" data-nwuid="'+e7(w.uid||'')+'" style="--c:'+col+'">';
           if(dm.w<2) return hd+'sm'+tl+'<div class="k">'+e7(nm)+'</div>'+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+wd+'</div>';
-          if(dm.h!==2) return hd+'md'+tl+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+'<div class="nxo-wt"><div class="k">'+e7(nm)+'</div>'+wd+(now?'<div class="s">'+now+'</div>':'')+(can?'<div class="nxo-pms">'+pm(-1)+pm(1)+'</div>':'')+'</div></div>';
+          if(dm.h!==2) return hd+'md'+tl+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+'<div class="nxo-wt"><div class="k">'+e7(nm)+'</div>'+wd+(now?'<div class="s">'+now+'</div>':'')+'</div>'+(can?'<div class="nxo-pms">'+pm(-1)+pm(1)+'</div>':'')+'</div>';
           var md=(M.dead?[]:(M.modes||[])).slice(0,4).map(function(x){ return '<span role="button" class="'+(x===M.mode?'on':'')+'" data-nwu="'+act(function(){ svc('climate','set_hvac_mode',{entity_id:c,hvac_mode:x}); },'cm:'+x+':'+uid)+'">'+e7((function(){ try{ return _cpWord(x); }catch(z){ return x; } })())+'</span>'; }).join('');
           return hd+'lg'+tl+'<div class="k">'+e7(nm)+'</div><div class="nxo-wr">'+(pm(-1)||'<span></span>')+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b><em>'+e7(doing)+'</em>'})+(pm(1)||'<span></span>')+'</div>'+
             '<div class="s">'+[now,(M.hum!=null?Math.round(M.hum)+'% humidity':'')].filter(Boolean).join(' · ')+'</div>'+(md?'<div class="nxo-wm">'+md+'</div>':'')+'</div>'; }
