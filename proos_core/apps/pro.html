@@ -4669,7 +4669,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120201';
+const PROOS_BUILD='2026120202';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26247,7 +26247,7 @@ async function tokCopy(){
     var st=(S&&S.state)||'none', close='<button class="rp-cancel" onclick="closeFlow()">Close</button>';
     var link='<button class="btn-primary" onclick="_pxNestStart()">Link Google Account</button>';
     if(st==='waiting'){
-      setHTML(b,line('Waiting For Google')+(URL_?'<div style="margin-top:14px"><a class="btn-primary" style="display:inline-block;text-decoration:none" href="'+esc(URL_)+'" target="_blank" rel="noopener">Open Google Sign-In</a></div>':''));
+      setHTML(b,line('Waiting For Google')+(URL_?'<div style="margin-top:14px"><button class="btn-primary" onclick="_pxNestOpen()">Open Google Sign-In</button></div>':''));
       setHTML(a,close); return; }
     if(S&&S.linked){
       var wait=!!S.driver;
@@ -26264,10 +26264,19 @@ async function tokCopy(){
     timer=setInterval(async function(){
       var n=await ask('GET','/nest/link');
       if(n.state==='error') return;                    // Core did not answer this time; ask again
-      S=n; if(S.state!=='waiting'){ stop(); URL_=null; if(S.linked){ try{ await loadConfigEntries(); }catch(e){} } }
+      S=n; if(S.state!=='waiting'){ stop(); URL_=null; if(S.linked) await reread(); }
       render();
     },3000);
   }
+  // REGISTER 1629 (Dave 2 Dec 15:55, the first real link: "it worked but I dont see the Thermostat in devices"). It was on his box,
+  // in Family Room; Pro shows the devices it read when it opened. Linked: Pro reads the home again — devices, then integrations.
+  async function reread(){
+    try{ await loadSite(); }catch(e){}
+    try{ await loadConfigEntries(); }catch(e){}
+    try{ rerenderConfig(); }catch(e){}
+  }
+  // 1629 ("This look not in line the writing"): the way back to Google's sign-in is a real button, not a link dressed as one.
+  window._pxNestOpen=function(){ try{ if(URL_) window.open(URL_,'_blank'); }catch(e){} };
   window.openNestLink=async function(){
     try{ _flow={flowId:null, handler:'proos_nest', base:'config_entries/flow'}; }catch(e){}
     openFlowSheet('', 'Google Nest');
