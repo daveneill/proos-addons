@@ -8630,6 +8630,16 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as e:                           # noqa: BLE001
                     return self._send(502, {"error": "the camera did not answer: %s" % str(e)[:120]})
                 return self._send_bytes(200, ctype, data, cache="no-store")
+            if parts == ["nest", "link"]:
+                # REGISTER 1627 (Dave 2 Dec 2026: Nest "that connects like the Control4 integration does where it just has
+                # account linking"): where this home's Google Nest link stands (proos/nestlink.py). While a link is waiting
+                # this asks ProOS Connect whether the person has finished at Google. Never the sign-in or a pass. The installer's.
+                u = getattr(self, "_user", None)
+                if not (users and u and (u.get("is_admin") or u.get("is_owner")
+                                         or users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                from proos import nestlink as _nl
+                return self._send(200, _nl.poll())
             if parts == ["integrations", "addresses"]:
                 # register 1618 (Dave 30 Nov 2026: an integration set up with an IP address shows it nowhere): where each
                 # integration was told to find its device, read from the platform's own store — the address ONLY
@@ -9962,6 +9972,14 @@ class Handler(BaseHTTPRequestHandler):
             print("  accounts · ProOS sign-in %s: %s" % ("let in" if _sr.get("ok") else "refused",
                                                         _sr.get("by") or _sr.get("why")), flush=True)
             return self._send(200, {"ok": True, "name": _sr.get("name")} if _sr.get("ok") else {"ok": False})
+        if _p in ("nest/link/start", "nest/unlink"):
+            # REGISTER 1627 — "nest/link/start": Google's sign-in address for Pro to open (asked of ProOS Connect, which holds
+            # ProOS's Google keys); "nest/unlink": this home's sign-in forgotten. The installer's.
+            _nu = getattr(self, "_user", None)
+            if not (users and _nu and (_nu.get("is_admin") or _nu.get("is_owner") or users.is_tech(_nu.get("id")))):
+                return self._send(403, {"error": "installer access required"})
+            from proos import nestlink as _nl
+            return self._send(200, _nl.start() if _p == "nest/link/start" else _nl.unlink())
         if _p == "ui/stall":
             # 1116 — a DIAGNOSTIC: a page's own note of moments it stopped answering (proos/uistall.py). Any signed-in page.
             from proos import uistall as _uis
@@ -14488,6 +14506,36 @@ def main():
                     print("  [connect] app tiles check failed: %s" % str(_e)[:160], flush=True)
                 time.sleep(_ck_boot.POLICY_TTL_S)
         threading.Thread(target=_connect_keys_loop, name="connect-keys", daemon=True).start()
+
+        # REGISTER 1627 — Google Nest: the driver's pass kept fresh (proos/nestlink.py), and the driver added to the platform
+        # when an account is linked. The platform answers "no such integration" until it has restarted with the driver in.
+        from proos import nestlink as _nl_boot
+
+        def _nest_ensure_driver():
+            try:
+                _have = _client._req("GET", "/api/config/config_entries/entry?domain=proos_nest") or []
+                if isinstance(_have, list) and _have:
+                    return {"ok": True}
+                _r = _client._req("POST", "/api/config/config_entries/flow", {"handler": "proos_nest"}) or {}
+                if _r.get("type") in ("create_entry", "abort"):
+                    return {"ok": True}
+                return {"ok": False, "why": "the ProOS Nest driver did not finish being added (%s)" % str(_r.get("type"))[:40]}
+            except Exception as _e:                              # noqa: BLE001
+                return {"ok": False, "why": "The ProOS Nest driver is not loaded yet. Restart the platform, then it is added "
+                                            "by itself. (%s)" % str(_e)[:80]}
+        _nl_boot.ENSURE_DRIVER = _nest_ensure_driver
+
+        def _nest_pass_loop():
+            _added = False
+            while True:
+                try:
+                    _st = _nl_boot.tick()
+                    if _st and not _added:                       # linked, and the driver may not have been loaded at the time
+                        _added = bool(_nest_ensure_driver().get("ok"))
+                except Exception as _e:                          # noqa: BLE001
+                    print("  nest · pass check failed: %s" % str(_e)[:160], flush=True)
+                time.sleep(60)
+        threading.Thread(target=_nest_pass_loop, name="nest-pass", daemon=True).start()
 
         def _presence_loop():
             # REGISTER 1358: the platform adds every new sign-in's tracker to its person; within a minute ProOS puts

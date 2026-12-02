@@ -1,0 +1,12 @@
+{
+  "domain": "proos_nest",
+  "name": "ProOS Nest",
+  "codeowners": ["@protech-proos"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://developers.google.com/nest/device-access/api/thermostat",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "1.0.0+proos.1"
+}

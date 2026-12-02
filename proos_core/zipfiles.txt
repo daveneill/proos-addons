@@ -5243,6 +5243,17 @@ drivers/wattbox/sensor.py
 drivers/wattbox/strings.json
 drivers/wattbox/switch.py
 drivers/wattbox/translations/en.json
+drivers/proos_nest/PROOS_BUILD.md
+drivers/proos_nest/__init__.py
+drivers/proos_nest/climate.py
+drivers/proos_nest/config_flow.py
+drivers/proos_nest/const.py
+drivers/proos_nest/coordinator.py
+drivers/proos_nest/manifest.json
+drivers/proos_nest/sdm.py
+drivers/proos_nest/sensor.py
+drivers/proos_nest/strings.json
+drivers/proos_nest/translations/en.json
 proos/__init__.py
 proos/activities.py
 proos/aiusage.py
@@ -5366,6 +5377,7 @@ proos/shortcuts.py
 proos/sitearea.py
 proos/entryaddress.py
 proos/camstill.py
+proos/nestlink.py
 proos/speakergroup.py
 proos/speakermusic.py
 proos/suggestions.py
