@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120211';
+const PROOS_BUILD='2026120212';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16652,11 +16652,13 @@ async function spmSearchAll(q, again){
     const kinds=s.kinds||{}; const order=['artist','track','album','playlist','station','podcast','genre','other'];
     const has=order.filter(k=>(kinds[k]||[]).length);
     let body='';
-    if(has.length){ any=true; has.forEach(k=>{ body+='<div class="ms-sec-h" style="opacity:.75;font-size:11px">'+_KIND_WORDS[k]+'</div>'+_spmMixed(kinds[k]); }); }
+    if(has.length){ any=true; has.forEach(k=>{ body+='<div class="ms-sec-h ms-kind-h" style="grid-column:1/-1;opacity:.75;font-size:11px">'+_KIND_WORDS[k]+'</div>'+_spmMixed(kinds[k]); }); }
     else if(s.pending) body=_mEmpty(s.name+' is still answering…');
     else if(s.error) body=_mEmpty(s.name+' — '+s.error);
     else return;   // REGISTER 1644 (Dave 2 Dec 2026 18:49: "if a service returns nothing then it shouldn't be listed and show at all"): not listed
-    h+='<div class="ms-sec-h" style="grid-column:1/-1;margin-top:10px">'+_mEsc(s.name)+'</div>'+body;
+    // REGISTER 1646 (Dave 2 Dec 2026 19:00: "split into services then song albums etc under the service"): a service is a TITLE, with a
+    // rule above it from the second on; its Artists / Songs / Albums are the small headings under it.
+    h+='<div class="ms-sec-h ms-svc-h" style="grid-column:1/-1;'+(h?'margin-top:28px;padding-top:20px;border-top:1px solid rgba(255,255,255,.12);':'margin-top:0;')+'font-size:22px;font-weight:600;letter-spacing:-.01em;text-transform:none;color:#fff;opacity:1">'+_mEsc(s.name)+'</div>'+body;
   });
   if(g) g.innerHTML=h||_mEmpty('No results for “'+_mEsc(q)+'”');
   if(!again && (j.pending||[]).length) setTimeout(()=>{ if(seq===_spm.seq && entity===_musicSpeaker) spmSearchAll(q, true); }, 2500);
