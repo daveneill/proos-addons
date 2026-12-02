@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120101';
+const PROOS_BUILD='2026120204';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25901,6 +25901,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-card.cool{background:linear-gradient(135deg,rgba(77,99,255,.22),rgba(143,214,255,.06)),#1b1c20}
 .nxc-card.heat{background:linear-gradient(135deg,rgba(255,140,80,.22),rgba(255,196,107,.06)),#1b1c20}
 .nxc-card.auto{background:linear-gradient(135deg,rgba(160,120,255,.2),rgba(143,214,255,.06)),#1b1c20}
+.nxc-card.hold{background:linear-gradient(135deg,rgba(95,185,140,.22),rgba(143,214,255,.05)),#1b1c20}
 .nxc-card .k{font-size:11px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.62)}
 .nxc-card .n{font-size:17px;font-weight:600;margin-top:2px}
 .nxc-card .w{font-size:13px;color:rgba(255,255,255,.75);margin-top:6px}
@@ -25913,28 +25914,52 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-dial{position:relative;width:280px;height:280px;margin:14px auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
 .nxc-dial svg{position:absolute;inset:0;width:100%;height:100%}
 .nxc-dial .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
-.nxc-dial .c b{font-size:64px;font-weight:200;letter-spacing:-.04em;line-height:1}
-.nxc-dial .c span{font-size:13px;color:rgba(255,255,255,.62);margin-top:8px}
+.nxc-dial .c b{display:flex;justify-content:center;font-size:64px;font-weight:200;letter-spacing:-.04em;line-height:1}
+.nxc-rd{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
+.nxc-rd .nxc-rs{display:block;line-height:1;transition:transform var(--m-move) var(--e-standard)}
+.nxc-word{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:10px;color:rgba(255,255,255,.55)}
+.nxc-word.heat{color:#F39A4A}.nxc-word.cool{color:#4FA8FF}.nxc-word.hold{color:#5FB98C}.nxc-word.auto{color:#A078FF}
+.nxc-glass{max-width:560px;margin:14px auto 0;padding:8px 12px 24px;border-radius:32px;background:rgba(18,19,24,.46);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35)}
+.nxc-glass .nxc-dial{margin-top:6px;width:min(340px,82vw);height:min(340px,82vw)}
+.nxc-glass .nxc-step{margin-top:6px}
+.nxc-wash{transition:stroke-dasharray var(--m-tap) var(--e-standard)}
+.nxc-dial.drag .nxc-wash{transition:none}
+.nxc-gl{opacity:.55}
+.nxc-gl.live{animation:nxcBreath var(--m-gate) ease-in-out infinite alternate}
+@keyframes nxcBreath{from{opacity:.35}to{opacity:.95}}
+.nxc-flow{fill:none;stroke-linecap:round;stroke-dasharray:2 9;stroke-opacity:.9;animation:nxcFlow var(--m-listen) linear infinite}
+.nxc-flow.rev{animation-direction:reverse}
+@keyframes nxcFlow{to{stroke-dashoffset:-22}}
+.nxc-fl{display:flex;align-items:center;gap:10px}
+.nxc-fan{width:26px;height:26px;flex:none}
+.nxc-fan path{fill:rgba(255,255,255,.85)}
+.nxc-fan circle{fill:#1d1d26;stroke:#fff;stroke-width:5}
+.nxc-dial .c>span{position:absolute;left:0;right:0;top:81%;text-align:center;font-size:13px;color:rgba(255,255,255,.62);white-space:nowrap}
 .nxc-dial .arc{transition:stroke-dasharray var(--m-tap) var(--e-standard)}
 .nxc-dial.drag .arc{transition:none}
 .nxc-step{display:flex;justify-content:center;gap:56px;margin-top:-6px}
-.nxc-step button{width:58px;height:58px;border-radius:50%;border:0;background:#26272d;color:#fff;font-size:28px;font-weight:300;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
+.nxc-step button{width:58px;height:58px;border-radius:50%;border:0;background:rgba(255,255,255,.09);color:#fff;font-size:28px;font-weight:300;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
 .nxc-step button:active{transform:scale(.9)}
-.nxc-panel{background:#1b1c20;border-radius:24px;padding:12px;margin-top:22px;max-width:560px;margin-left:auto;margin-right:auto}
+.nxc-panel{background:rgba(18,19,24,.46);border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35);border-radius:24px;padding:12px;margin-top:22px;max-width:560px;margin-left:auto;margin-right:auto}
 .nxc-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
 .nxc-modes button{height:76px;border-radius:16px;border:0;background:#26272d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 13px Inter,-apple-system,sans-serif;cursor:pointer;
   transition:background var(--m-tap) var(--e-standard),box-shadow var(--m-tap) var(--e-standard)}
 .nxc-modes button svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nxc-modes button.on{background:rgba(77,99,255,.16);box-shadow:inset 0 0 0 1.5px #4D63FF}
 .nxc-modes button.on svg{stroke:#8A98FF}
+.nxc-modes button{background:rgba(255,255,255,.07)}
+.nxc-modes button.on.m-heat{background:rgba(243,154,74,.14);box-shadow:inset 0 0 0 1.5px #F39A4A;color:#F39A4A}.nxc-modes button.on.m-heat svg{stroke:#F39A4A}
+.nxc-modes button.on.m-cool{background:rgba(79,168,255,.14);box-shadow:inset 0 0 0 1.5px #4FA8FF;color:#4FA8FF}.nxc-modes button.on.m-cool svg{stroke:#4FA8FF}
+.nxc-modes button.on.m-auto{background:rgba(160,120,255,.14);box-shadow:inset 0 0 0 1.5px #A078FF;color:#A078FF}.nxc-modes button.on.m-auto svg{stroke:#A078FF}
+.nxc-modes button.on.m-off{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);color:#fff}.nxc-modes button.on.m-off svg{stroke:#fff}
 .nxc-row{display:flex;justify-content:space-between;align-items:center;padding:12px 8px 6px;font-size:15px}
 .nxc-row .cy{display:flex;align-items:center;gap:6px}
 .nxc-row .cy button{width:34px;height:34px;border-radius:50%;border:0;background:none;color:rgba(255,255,255,.55);font-size:20px;cursor:pointer}
 .nxc-row .cy b{min-width:84px;text-align:center;color:#8A98FF;font-weight:600}
 .nxc-pre{display:flex;flex-wrap:wrap;gap:8px;padding:8px}
 .nxc-pre button{padding:9px 14px;border-radius:999px;border:0;background:#26272d;color:#fff;font:500 13px Inter,-apple-system,sans-serif;cursor:pointer}
-.nxc-pre button.on{background:#4D63FF}
-@media (prefers-reduced-motion:reduce){.nxc-dial .arc,.nxc-modes button,.nxc-card,.nxc-step button{transition:none}}
+.nxc-pre button.on{background:#5FB98C;color:#0c1f16}
+@media (prefers-reduced-motion:reduce){.nxc-dial .arc,.nxc-modes button,.nxc-card,.nxc-step button,.nxc-rd .nxc-rs,.nxc-wash,.nxc-flow,.nxc-gl.live{transition:none;animation:none}}
 </style>
 <script>
 (function(){
@@ -25957,6 +25982,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     if(P&&(now||Date.now())-P.at<8000&&(rep==null||Math.abs(rep-P.t)>0.05)){ t=P.t; sent=true; }
     var curT=A.current_temperature!=null&&A.current_temperature!==''?parseFloat(A.current_temperature):null;
     return {dead:dead, mode:m, off:m==='off', step:step, lo:lo, hi:hi, t:(m==='off'?null:t), sent:sent&&m!=='off', now:curT,
+      doing:(typeof A.hvac_action==='string'&&A.hvac_action)||null, hum:(A.current_humidity!=null&&A.current_humidity!==''&&isFinite(parseFloat(A.current_humidity)))?parseFloat(A.current_humidity):null,
       modes:(A.hvac_modes||[]).filter(function(x){ return typeof x==='string'; }), canOff:(A.hvac_modes||[]).indexOf('off')>=0,
       canOn:!!((parseInt(A.supported_features||0,10))&128),
       fans:A.fan_modes||[], fan:A.fan_mode, swings:A.swing_modes||[], swing:A.swing_mode, presets:(A.preset_modes||[]).filter(function(x){ return x&&x!=='none'; }), preset:A.preset_mode,
@@ -25965,6 +25991,46 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   // a new setpoint from a press or a drag: snapped to the unit's step, inside its own limits
   function _nxcClamp(M, t){ var s=Math.max(M.step,0.1); t=Math.round(t/s)*s; t=Math.round(t*10)/10; return Math.max(M.lo, Math.min(M.hi, t)); }
   window._nxcModel=_nxcModel; window._nxcClamp=_nxcClamp;
+  // REGISTER 1634 (Dave 2 Dec 2026: "a climate has to look amazing … dont think it was like the mocks you showed before"). The colour
+  // and the word are what the unit is DOING (its hvac_action): orange while it heats, blue while it cools, green once it is holding
+  // (Motion Showcase 6, chosen 1364); a unit that does not say what it is doing wears its mode's colour; off or unreachable is grey.
+  var TONE={heat:'#F39A4A',cool:'#4FA8FF',hold:'#5FB98C',auto:'#A078FF',off:'#8d8f99'};
+  function _nxcTone(M){ if(!M||M.dead||M.off) return 'off'; var d=M.doing;
+    if(d==='heating'||d==='preheating') return 'heat'; if(d==='cooling'||d==='drying') return 'cool'; if(d==='idle') return 'hold'; if(d==='off') return 'off';
+    return M.mode==='heat'?'heat':(M.mode==='heat_cool'||M.mode==='auto')?'auto':'cool'; }
+  function _nxcDoing(M){ if(!M||M.dead) return ''; if(M.off) return 'Off'; var d=M.doing;
+    return (d==='heating'||d==='preheating')?'Heating':d==='cooling'?'Cooling':d==='drying'?'Drying':d==='idle'?'Holding':d==='fan'?'Fan':word(M.mode); }
+  function _nxcMCls(x){ return x==='heat'?'heat':x==='cool'?'cool':(x==='heat_cool'||x==='auto')?'auto':x==='off'?'off':'cool'; }
+  // the fan's turn, in degrees a second, from the speed the unit reports (the mock's own speeds for 1 / 2 / 3)
+  function _nxcFanSpd(M){ var fm=String(M.fan==null?'':M.fan).toLowerCase(); if(!fm||fm==='off') return 0;
+    var run=_nxcTone(M)==='heat'||_nxcTone(M)==='cool'||M.doing==='fan';
+    var K={on:320,low:200,quiet:160,silent:160,medium:420,mid:420,med:420,middle:420,high:700,turbo:820,strong:820,max:820};
+    if(K[fm]) return K[fm]; if(fm==='auto') return run?320:0;
+    var L=(M.fans||[]).filter(function(x){ var s=String(x).toLowerCase(); return s!=='off'&&s!=='auto'; }), i=L.indexOf(M.fan);
+    return i<0?320:Math.round(200+500*(L.length>1?i/(L.length-1):0.5)); }
+  function _nxcRollHtml(txt){ return String(txt).split('').map(function(ch){ return (ch>='0'&&ch<='9')
+    ?'<span class="nxc-rd"><span class="nxc-rs" style="transform:translateY(-'+ch+'em)">0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</span></span>':'<span>'+nxcEsc(ch)+'</span>'; }).join(''); }
+  var lastTxt='';
+  // the number rolls like an odometer (HiRes Concepts, the climate dial): drawn over the plain number, column by column
+  function _nxcRoll(b, txt){ try{ if(!b||!b.querySelectorAll) return; var prev=lastTxt; lastTxt=txt;
+      var cols=b.querySelectorAll('.nxc-rs');
+      if(b._rolled&&cols&&cols.length&&b._len===txt.length){ var k=0; for(var i=0;i<txt.length;i++){ var ch=txt.charAt(i); if(ch>='0'&&ch<='9'){ if(cols[k]) cols[k].style.transform='translateY(-'+ch+'em)'; k++; } } return; }
+      var same=!!prev&&prev.length===txt.length&&prev!==txt;
+      b.innerHTML=_nxcRollHtml(same?prev:txt); b._rolled=1; b._len=txt.length; if(b.setAttribute) b.setAttribute('aria-label',txt);
+      if(same&&typeof requestAnimationFrame==='function') requestAnimationFrame(function(){ requestAnimationFrame(function(){ _nxcRoll(b,txt); }); });
+    }catch(e){} }
+  var fanAng=0, fanSpd=0, fanLast=0, fanOn=false;
+  function _nxcSpin(now){ var p=document.getElementById('nx-page'), el=(p&&cur&&p.querySelector)?p.querySelector('[data-cfan]'):null;
+    if(!el){ fanOn=false; return; }
+    var sp=+el.getAttribute('data-cfan')||0, dt=Math.min(.05,(now-(fanLast||now))/1000); fanLast=now;
+    fanSpd+=(sp-fanSpd)*Math.min(1,dt*1.6); fanAng=(fanAng+fanSpd*dt)%360;
+    var g=el.querySelector('g'); if(g) g.setAttribute('transform','rotate('+fanAng.toFixed(1)+')');
+    if(sp===0&&fanSpd<1){ fanSpd=0; fanOn=false; return; }
+    requestAnimationFrame(_nxcSpin); }
+  function _nxcSpinStart(){ try{ if(fanOn) return; if(!(typeof requestAnimationFrame==='function')) return;
+      if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      fanOn=true; fanLast=0; requestAnimationFrame(_nxcSpin); }catch(e){} }
+  window._nxcTone=_nxcTone; window._nxcDoing=_nxcDoing; window._nxcRollHtml=_nxcRollHtml;
   function _nxcSend(e, t){ pend[e]={t:t, at:Date.now()}; svc('climate','set_temperature',{entity_id:e, temperature:t}); }
   function _nxcUnits(){ return (window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='climate'; }).map(function(d){
       var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0]; return {e:d.lead, name:d.name, room:r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||''}; }); }
@@ -25981,7 +26047,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var h='<div class="nx-in"><button type="button" class="nx-back" data-cb>'+BACK+'</button><div class="nx-hd"><div><h1>Climate</h1><div class="nx-sub">'+(U.length?(function(){ var n=U.filter(function(u){ var M=_nxcModel(states[u.e],pend[u.e]); return !M.dead&&M.mode&&M.mode!=='off'; }).length; return (n?n+' running · ':'')+U.length+(U.length===1?' unit':' units'); })():'')+'</div></div></div>'+
       (U.length?'<div class="nxc-list">'+U.map(function(u){ var S=states[u.e], M=_nxcModel(S,pend[u.e]);
         var big=M.t!=null?fmt(M.t)+'°':(M.now!=null?Math.round(M.now)+'°':'–');
-        return '<button type="button" class="nxc-card '+_nxcCls(M.mode)+(M.dead?' dead':'')+'" data-cu="'+nxcEsc(u.e)+'"><div><div class="k">'+nxcEsc(u.room||'Around the House')+'</div><div class="n">'+nxcEsc(u.name)+'</div><div class="w">'+nxcEsc(_nxcLine(u.e,M))+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':'')+'</div></div><div class="t">'+big+'</div></button>'; }).join('')+'</div>'
+        return '<button type="button" class="nxc-card '+_nxcTone(M)+(M.dead?' dead':'')+'" data-cu="'+nxcEsc(u.e)+'"><div><div class="k">'+nxcEsc(u.room||'Around the House')+'</div><div class="n">'+nxcEsc(u.name)+'</div><div class="w">'+nxcEsc(_nxcLine(u.e,M))+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':'')+'</div></div><div class="t">'+big+'</div></button>'; }).join('')+'</div>'
         :'<div class="nxr-quiet">No air con or heating yet</div>')+'</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
     p.querySelector('[data-cb]').onclick=function(){ _nxcStop(); _nxGo('devices'); };
@@ -25992,31 +26058,49 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   // ── one unit opened ──
   var R=118, C=2*Math.PI*R, SWEEP=0.75;   // the dial: three-quarters of a circle, opening at the bottom
   function _nxcArc(M, t){ var f=(t==null)?0:Math.max(0,Math.min(1,(t-M.lo)/(M.hi-M.lo||1))); return f; }
+  // 1634 — the dial as the mock draws it (HiRes Concepts 16 Nov): a faint-to-full arc in the colour of what it is doing, a soft wash of
+  // the same colour inside it, a dark centre, a white knob ringed in the colour with a glow behind it; and (Motion Showcase 6) the
+  // room's own temperature marked on the ring, with the travel toward the setpoint drawn while it heats or cools.
+  function _nxcSeg(f0,f1,r,w,stroke,extra){ var c=2*Math.PI*r, len=Math.max(0,f1-f0)*c*SWEEP;
+    return '<circle cx="140" cy="140" r="'+r+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-dasharray="'+len.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate('+(135+270*f0).toFixed(1)+' 140 140)" '+(extra||'')+'/>'; }
+  function _nxcPt(f,r){ var a=(135+270*f)*Math.PI/180; return [140+r*Math.cos(a), 140+r*Math.sin(a)]; }
   function _nxcDialSvg(M, t){
-    var f=_nxcArc(M,t), a=(135+270*f)*Math.PI/180, kx=140+R*Math.cos(a), ky=140+R*Math.sin(a);
-    var col=M.mode==='heat'?['#FFC46B','#FF8A50']:(M.mode==='heat_cool'||M.mode==='auto')?['#8fd6ff','#A078FF']:['#8fd6ff','#4D63FF'];
-    return '<svg viewBox="0 0 280 280"><defs><linearGradient id="nxcg" x1="0" x2="1"><stop offset="0" stop-color="'+col[0]+'"/><stop offset="1" stop-color="'+col[1]+'"/></linearGradient></defs>'+
-      '<circle cx="140" cy="140" r="'+R+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(C*SWEEP).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 140 140)"/>'+
-      (t!=null&&!M.off?'<circle class="arc" cx="140" cy="140" r="'+R+'" fill="none" stroke="url(#nxcg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(C*SWEEP*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 140 140)"/>'+
-        '<circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="13" fill="#fff" style="filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))"/>':'')+'</svg>';
+    var tone=_nxcTone(M), col=TONE[tone], f=_nxcArc(M,t), k=_nxcPt(f,R), live=tone==='heat'||tone==='cool', knob=t!=null&&!M.off&&!M.dead;
+    var nf=(M.now!=null&&M.now>=M.lo&&M.now<=M.hi)?_nxcArc(M,M.now):null;
+    var s='<svg viewBox="0 0 280 280"><defs><linearGradient id="nxcg" x1="0" x2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".25"/><stop offset="1" stop-color="'+col+'"/></linearGradient>'+
+      '<filter id="nxcgl" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="7"/></filter></defs>'+
+      _nxcSeg(0,1,R,8,'rgba(255,255,255,.1)','stroke-linecap="round"')+
+      '<circle class="nxc-core" cx="140" cy="140" r="'+(R-46)+'" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.06)"/>';
+    if(knob) s+=_nxcSeg(0,f,R-26,30,col,'class="nxc-wash" stroke-opacity=".16"')+_nxcSeg(0,f,R,8,'url(#nxcg)','class="arc" stroke-linecap="round"');
+    if(knob&&live&&nf!=null&&Math.abs(nf-f)>0.012){ var a=_nxcPt(Math.min(nf,f),R), b=_nxcPt(Math.max(nf,f),R);
+      s+='<path class="nxc-flow'+(nf>f?' rev':'')+'" d="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A'+R+' '+R+' 0 '+(Math.abs(nf-f)*270>180?1:0)+' 1 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+'" stroke="#fff" stroke-width="3"/>'; }
+    if(nf!=null){ var n=_nxcPt(nf,R); s+='<circle class="nxc-now" cx="'+n[0].toFixed(1)+'" cy="'+n[1].toFixed(1)+'" r="4.5" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/>'; }
+    if(knob) s+='<circle class="nxc-gl'+(live?' live':'')+'" cx="'+k[0].toFixed(1)+'" cy="'+k[1].toFixed(1)+'" r="18" fill="'+col+'" filter="url(#nxcgl)"/>'+
+      '<circle class="nxc-knob" cx="'+k[0].toFixed(1)+'" cy="'+k[1].toFixed(1)+'" r="12" fill="#fff" stroke="'+col+'" stroke-width="4"/>';
+    return s+'</svg>';
   }
+  window._nxcDialSvg=_nxcDialSvg;
   function _nxcDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-clim-pg')||!cur||dragging) return;
     var u=_nxcUnits().filter(function(x){ return x.e===cur; })[0]||{e:cur,name:att(cur,'friendly_name')||cur,room:''};
     var S=states[cur], M=_nxcModel(S,pend[cur]), big=M.t!=null?fmt(M.t):(M.now!=null?String(Math.round(M.now)):'–');
-    var h='<div class="nx-in"><button type="button" class="nx-back" data-cb>'+BACK+'</button><div class="nxc-top"><div class="nx-hd" style="padding-right:0;margin-bottom:0"><div><h1>'+nxcEsc(u.name)+'</h1><div class="nx-sub">'+nxcEsc([u.room,_nxcLine(cur,M)].filter(Boolean).join(' · '))+'</div></div></div>'+
+    var h='<div class="nx-in"><button type="button" class="nx-back" data-cb>'+BACK+'</button><div class="nxc-top"><div class="nx-hd" style="padding-right:0;margin-bottom:0"><div><h1>'+nxcEsc(u.name)+'</h1><div class="nx-sub">'+nxcEsc([(String(u.room||'').toLowerCase()===String(u.name||'').toLowerCase()?'':u.room),_nxcLine(cur,M)].filter(Boolean).join(' · '))+'</div></div></div>'+
       (M.canOff&&!M.dead&&(M.off?M.canOn:true)?'<button type="button" class="nxc-pw'+(M.off?'':' on')+'" data-cpw aria-label="Power">'+ic('off')+'</button>':'')+'</div>';
-    if(M.range){ h+='<div class="nxc-dial"><div class="c"><b style="font-size:48px">'+fmt(M.range[0])+'–'+fmt(M.range[1])+'°</b><span>'+(M.now!=null?Math.round(M.now)+'° inside now':'')+'</span></div></div>'; }
-    else h+='<div class="nxc-dial'+(M.t!=null&&!M.dead?'':' still')+'" data-cdial>'+_nxcDialSvg(M,M.t)+'<div class="c"><b data-ct>'+big+'°</b><span>'+(M.off?'Off · inside now':M.now!=null?Math.round(M.now)+'° inside now':'')+'</span></div></div>'+
-      (M.t!=null&&!M.dead?'<div class="nxc-step"><button type="button" data-cs="-1" aria-label="Lower">−</button><button type="button" data-cs="1" aria-label="Raise">+</button></div>':'');
+    var tone=_nxcTone(M), hum=M.hum!=null?' · '+Math.round(M.hum)+'% humidity':'';
+    var sub=(M.off?'Off · inside now':M.now!=null?Math.round(M.now)+'° inside now':'')+((M.off||M.now!=null)?hum:'');
+    var wd='<em class="nxc-word '+tone+'" data-cw>'+nxcEsc(_nxcDoing(M))+'</em>';
+    if(M.range){ h+='<div class="nxc-glass"><div class="nxc-dial"><div class="c"><b style="font-size:48px">'+fmt(M.range[0])+'–'+fmt(M.range[1])+'°</b>'+wd+'<span>'+(M.now!=null?Math.round(M.now)+'° inside now'+hum:'')+'</span></div></div></div>'; }
+    else h+='<div class="nxc-glass"><div class="nxc-dial'+(M.t!=null&&!M.dead?'':' still')+'" data-cdial>'+_nxcDialSvg(M,M.t)+'<div class="c"><b data-ct>'+big+'°</b>'+wd+'<span>'+sub+'</span></div></div>'+
+      (M.t!=null&&!M.dead?'<div class="nxc-step"><button type="button" data-cs="-1" aria-label="Lower">−</button><button type="button" data-cs="1" aria-label="Raise">+</button></div>':'')+'</div>';
     var pan='';
-    if(M.modes.length&&!M.dead) pan+='<div class="nxc-modes">'+M.modes.map(function(x){ return '<button type="button" class="'+(x===M.mode?'on':'')+'" data-cm="'+nxcEsc(x)+'">'+ic(x)+nxcEsc(word(x))+'</button>'; }).join('')+'</div>';
-    if(M.fans.length>1&&!M.dead&&!M.off) pan+='<div class="nxc-row"><span>Fan Speed</span><div class="cy"><button type="button" data-cy="fan" data-d="-1">‹</button><b>'+nxcEsc(_nxcCap(M.fan))+'</b><button type="button" data-cy="fan" data-d="1">›</button></div></div>';
+    if(M.modes.length&&!M.dead) pan+='<div class="nxc-modes">'+M.modes.map(function(x){ return '<button type="button" class="'+(x===M.mode?'on':'')+' m-'+_nxcMCls(x)+'" data-cm="'+nxcEsc(x)+'">'+ic(x)+nxcEsc(word(x))+'</button>'; }).join('')+'</div>';
+    if(M.fans.length>1&&!M.dead&&!M.off) pan+='<div class="nxc-row"><div class="nxc-fl"><svg class="nxc-fan" data-cfan="'+_nxcFanSpd(M)+'" viewBox="-50 -50 100 100"><g><path d="M0-6C8-20 6-42 0-44-6-42-8-20 0-6z"/><path d="M0-6C8-20 6-42 0-44-6-42-8-20 0-6z" transform="rotate(120)"/><path d="M0-6C8-20 6-42 0-44-6-42-8-20 0-6z" transform="rotate(240)"/></g><circle r="8"/></svg><span>'+(M.fans.every(function(x){ var s=String(x).toLowerCase(); return s==='on'||s==='off'; })?'Fan':'Fan Speed')+'</span></div><div class="cy"><button type="button" data-cy="fan" data-d="-1">‹</button><b>'+nxcEsc(_nxcCap(M.fan))+'</b><button type="button" data-cy="fan" data-d="1">›</button></div></div>';
     if(M.swings.length>1&&!M.dead&&!M.off) pan+='<div class="nxc-row"><span>Swing</span><div class="cy"><button type="button" data-cy="swing" data-d="-1">‹</button><b>'+nxcEsc(_nxcCap(M.swing))+'</b><button type="button" data-cy="swing" data-d="1">›</button></div></div>';
     if(M.presets.length&&!M.dead) pan+='<div class="nxc-pre">'+M.presets.map(function(x){ return '<button type="button" class="'+(x===M.preset?'on':'')+'" data-cp="'+nxcEsc(x)+'">'+nxcEsc(_nxcCap(x))+'</button>'; }).join('')+'</div>';
     if(pan) h+='<div class="nxc-panel">'+pan+'</div>';
     h+='</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y; _nxcWire(p,M);
+    try{ _nxcRoll(p.querySelector('[data-ct]'), big+'°'); }catch(e){} _nxcSpinStart();
   }
   function _nxcCap(s){ s=String(s==null?'':s).replace(/_/g,' '); return s?s.replace(/\b\w/g,function(c){ return c.toUpperCase(); }):'—'; }
   function _nxcWire(p,M){
@@ -26038,9 +26122,9 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       d.onpointerup=d.onpointercancel=function(ev2){ d.onpointermove=d.onpointerup=d.onpointercancel=null; d.classList.remove('drag'); dragging=false; if(ev2.type==='pointerup') _nxcSend(e,t); p._sig=''; _nxcDraw(); }; };
   }
   function _nxcStep(){}   // holds the − / + run in progress (its .e, .t, .tm)
-  function _nxcShow(p,M,t){ var d=p.querySelector('[data-cdial]'); if(!d) return; var c=d.querySelector('.c'); d.innerHTML=_nxcDialSvg(M,t); d.appendChild(c); var b=d.querySelector('[data-ct]'); if(b) b.textContent=fmt(t)+'°'; }
+  function _nxcShow(p,M,t){ var d=p.querySelector('[data-cdial]'); if(!d) return; var c=d.querySelector('.c'); d.innerHTML=_nxcDialSvg(M,t); d.appendChild(c); _nxcRoll(d.querySelector('[data-ct]'), fmt(t)+'°'); }
   function _nxcStop(){ clearInterval(timer); timer=null; cur=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-clim-pg'); }
-  window._nxClimate=function(e, back){ cur=e; from=back||null; _nxcPage('nx-clim-pg'); _nxcDraw(); clearInterval(timer); timer=setInterval(function(){ cur?_nxcDraw():_nxcListDraw(); },1000); };
+  window._nxClimate=function(e, back){ cur=e; from=back||null; lastTxt=''; _nxcPage('nx-clim-pg'); _nxcDraw(); clearInterval(timer); timer=setInterval(function(){ cur?_nxcDraw():_nxcListDraw(); },1000); };
 })();
 </script>
 <!-- ══ REGISTER 1380 — STAGE 5c, SHADES (Dave 16 Nov 19:00 "Yes"). In the New Look: Devices › Shades — every blind,
