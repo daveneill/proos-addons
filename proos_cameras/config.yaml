@@ -1,5 +1,5 @@
 name: ProOS Cameras
-version: "0.3.9"
+version: "0.3.10"
 slug: proos_cameras
 description: >-
   Puts this home's UniFi Protect cameras into Apple Home as their own accessories, published by ProOS — live view,
@@ -11,7 +11,7 @@ arch:
   - amd64
   - aarch64
 init: false
-startup: services
+startup: application
 boot: auto
 host_network: true
 homeassistant_api: true

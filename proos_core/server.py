@@ -14537,6 +14537,18 @@ def main():
                 time.sleep(60)
         threading.Thread(target=_nest_pass_loop, name="nest-pass", daemon=True).start()
 
+        # REGISTER 1632 — ProOS Cameras stopped at every start of the box and stayed stopped. The box's own watchdog is
+        # turned on for it (proos/proscams.py keep_running), two minutes after Core starts so the box has settled.
+        def _cameras_keep_running():
+            time.sleep(120)
+            try:
+                from proos import proscams as _pc_boot
+                if _pc_boot.keep_running(_sv):
+                    print("  cameras · the box will now restart ProOS Cameras by itself if it stops", flush=True)
+            except Exception as _e:                              # noqa: BLE001
+                print("  cameras · watchdog not set: %s" % str(_e)[:120], flush=True)
+        threading.Thread(target=_cameras_keep_running, name="cameras-keep", daemon=True).start()
+
         def _presence_loop():
             # REGISTER 1358: the platform adds every new sign-in's tracker to its person; within a minute ProOS puts
             # the record back on that person's Primary Device.

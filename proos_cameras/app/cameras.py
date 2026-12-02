@@ -570,6 +570,31 @@ class Published:
         return True
 
 
+# REGISTER 1632 (Dave 2 Dec 2026: "ProOS Cameras Didn't Start" — "its happened nearly daily I click start and it fixes but just
+# untill the next day"). Read on his box: the box started 14:26:18, this started 14:26:31, asked the platform for its entity list
+# ONCE, was answered 502 (the platform was not up yet) and exited; nothing started it again. It waits now, for as long as it
+# takes — a box that is starting is not a fault.
+PLATFORM_WAIT_S = 5              # plumbing: seconds between asks while the platform is starting
+
+
+def wait_for_platform(ask, sleep=time.sleep, say=None):
+    """ask()'s answer, asked again every PLATFORM_WAIT_S until the platform gives one. Never gives up, never raises."""
+    say = say or log.info
+    waited = False
+    while True:
+        try:
+            got = ask()
+        except Exception:  # noqa: BLE001 — not up yet, refusing, or mid-restart: all the same here
+            if not waited:
+                say("waiting for the home engine to start")
+                waited = True
+            sleep(PLATFORM_WAIT_S)
+            continue
+        if waited:
+            say("the home engine answered")
+        return got
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     try:
@@ -583,8 +608,8 @@ def main():
         log.info("no cameras chosen — choose them in ProOS Pro, Apple Home")
     from proosha.ha_ws import ws_command
     from proosha.ha_stream import HaStream
-    ents = ws_command(BASE, _token(), "config/entity_registry/list") or []
-    devs = ws_command(BASE, _token(), "config/device_registry/list") or []
+    ents = wait_for_platform(lambda: ws_command(BASE, _token(), "config/entity_registry/list")) or []
+    devs = wait_for_platform(lambda: ws_command(BASE, _token(), "config/device_registry/list")) or []
     stream = HaStream(BASE, _token())
     stream.start()
     for _ in range(60):

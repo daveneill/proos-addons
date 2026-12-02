@@ -35,6 +35,22 @@ def status(sv) -> dict:
             "installing": _busy["installing"], "error": _busy["error"]}
 
 
+def keep_running(sv) -> bool:
+    """REGISTER 1632: turn the box's own watchdog on for ProOS Cameras, so that if it ever stops by itself the box starts
+    it again (read on Dave's box 2 Dec: it had stopped at start-up and stayed stopped; watchdog off). Only where it is
+    installed with cameras chosen — with none chosen it is MEANT to be stopped. Its options are not touched. True when
+    the watchdog was turned on by this call. Never raises."""
+    try:
+        s = slug(sv)
+        info = sv("GET", "/addons/%s/info" % s) or {}
+        if not info.get("version") or info.get("watchdog") or not ((info.get("options") or {}).get("cameras")):
+            return False
+        sv("POST", "/addons/%s/options" % s, {"watchdog": True})
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _install_then(sv, s, cameras, sleep, secure=None):
     try:
         try:
