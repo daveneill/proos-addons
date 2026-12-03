@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120302';
+const PROOS_BUILD='2026120303';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28064,7 +28064,8 @@ body.nx-on #mus-ask .ma-row .ma-on{color:#8A98FF;font-weight:600}
     return c+'|'+(t?String(t.textContent||''):''); }
   function _nxmvDepth(k){ return TAB.test(k)?0:(/^nx-room-pg\|/.test(k)?1:2); }
   function _nxmvHow(a,b){ if(!a||!b||a===b) return ''; var x=_nxmvDepth(a), y=_nxmvDepth(b); return y>x?'in':(y<x?'back':'across'); }
-  var FROM={ 'in':{opacity:0,transform:'translateX(34%)'}, 'back':{opacity:0,transform:'translateX(-12%) scale(.94)'}, 'across':{opacity:0,transform:'translateY(18px) scale(.985)'} };
+  // 1659 (Dave 3 Dec 21:25, on 1.0.1709: "Don't like the slide effect"): no page comes in sideways. Every change of page is the one small rise.
+  var RISE={opacity:0,transform:'translateY(18px) scale(.985)'}, FROM={ 'in':RISE, 'back':RISE, 'across':RISE };
   var MS=550, EASE='cubic-bezier(.2,.9,.25,1)';   // the walk-through's own time and ease
   window._nxmvKey=_nxmvKey; window._nxmvHow=_nxmvHow; window._nxmvFrom=FROM;
   var last='';
