@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120213';
+const PROOS_BUILD='2026120301';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25190,6 +25190,8 @@ body.nx-on #nx-page.open{display:block}
 #nx-page.nx-room-pg{padding-left:0;padding-right:0}
 .nxr-hero{position:relative;height:340px;margin-bottom:-120px;background:#1b1c20 center/cover;transition:filter var(--m-hold) var(--e-standard)}
 .nxr-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,.15),rgba(14,14,16,.45) 45%,#0e0e10 96%)}
+/* REGISTER 1656 — motion 4 in the New Look: a warm light over the photo, as strong as the level the room's lights report */
+.nxr-glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity var(--m-hold) var(--e-standard);background:radial-gradient(120% 95% at 50% 0%,rgba(255,196,120,.34),rgba(255,176,90,.16) 50%,rgba(255,170,80,0) 85%)}   /* plain layer: no blend, no blur (1642) */
 .nxr-body{position:relative;padding:0 18px;max-width:1180px;margin:0 auto}
 .nxr-top{position:absolute;top:calc(24px + var(--proos-sat,0px));left:24px;right:24px;z-index:2;display:flex;justify-content:space-between}
 .nxr-top button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.38);display:grid;place-items:center;cursor:pointer}
@@ -25249,7 +25251,7 @@ body.nx-on #nx-page.open{display:block}
 .nxr-quiet small{display:block;font-size:13px;color:rgba(255,255,255,.55);margin-top:3px}
 .nxr-wid{border-radius:22px;overflow:hidden;background:#1b1c20;min-height:96px;position:relative;cursor:pointer}
 .nxr-wid>*{height:100%}
-@media (prefers-reduced-motion:reduce){.nxr-live{animation:none}.nxr-scn .ring{animation:none}.nxr-hero,.nxr-scn{transition:none}}
+@media (prefers-reduced-motion:reduce){.nxr-live{animation:none}.nxr-scn .ring{animation:none}.nxr-hero,.nxr-scn,.nxr-glow{transition:none}}
 </style>
 <script>
 (function(){
@@ -25302,6 +25304,10 @@ body.nx-on #nx-page.open{display:block}
   function _nxrDevicesIn(r){ return (window._nxAll?_nxAll():[]).filter(function(d){ return d.area===r.id; }); }
   function _nxrLightLevel(L){ var ls=L.filter(function(d){ return d.k.kind==='light'; }); if(!ls.length) return null;
     var sum=0; ls.forEach(function(d){ var s=states[d.lead]||{}; if(s.state!=='on') return; var b=s.attributes&&s.attributes.brightness; sum+=(b!=null&&d.k.sub!=='switch')?b/255:1; }); return sum/ls.length; }
+  // REGISTER 1656: the photo's brightness (1376, 1369 — unchanged) and its warm glow, from the one level
+  function _nxrGlow(lv, anyOn){ if(lv==null) return {o:0, f:anyOn?'none':'brightness(.75)'};
+    return {o:Math.round(lv*100)/100, f:'brightness('+(0.75+0.35*lv).toFixed(2)+') saturate('+(0.9+0.2*lv).toFixed(2)+')'}; }
+  window._nxrGlow=_nxrGlow; window._nxrLightLevel=_nxrLightLevel;
   function _nxrCard(d, r){
     var s=states[d.lead]||{}, A=s.attributes||{}, k=d.k.kind;
     if(k==='tv'||k==='source'||k==='receiver'||k==='speaker'){
@@ -25345,8 +25351,8 @@ body.nx-on #nx-page.open{display:block}
     // your widgets: the favourites pinned to this room
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
     var sig=JSON.stringify([line,aware,tiles,cards,wids,lv]); if(p._sig===sig) return; p._sig=sig;
-    var hero=document.querySelector('#nx-page .nxr-hero');
-    var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+(lv==null?(on.length?'none':'brightness(.75)'):'brightness('+(0.75+0.35*lv).toFixed(2)+') saturate('+(0.9+0.2*lv).toFixed(2)+')')+'"></div>'+
+    var hero=document.querySelector('#nx-page .nxr-hero'), G=_nxrGlow(lv, !!on.length);
+    var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+G.f+'"><i class="nxr-glow" style="opacity:'+G.o+'"></i></div>'+
       '<div class="nxr-top"><button type="button" data-back aria-label="Rooms">'+gi('back')+'</button><span></span></div><div class="nxr-body">'+
       '<div class="nxr-name">'+nxrEsc(r.name)+'</div><div class="nxr-line">'+nxrEsc(line)+'</div>'+aware+
       '<div class="nxr-cols"><div><div class="nxr-sec"><b>Scenes</b></div>'+(tiles.length?'<div class="nxr-grid">'+tiles.join('')+'</div>':'<div class="nxr-quiet">No scenes in the '+nxrEsc(r.name)+' yet</div>')+
