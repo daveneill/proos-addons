@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120301';
+const PROOS_BUILD='2026120302';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28045,6 +28045,33 @@ body.nx-on #mus-ask .ma-row .ma-on{color:#8A98FF;font-weight:600}
   window._nxmuRooms=_nxmuRooms; window._nxmuPages=_nxmuPages;
   function _nxmuStart(){ _nxmuPaint(); clearInterval(tick); tick=setInterval(function(){ if(!_nxmuOn()||document.body.dataset.page!=='music'){ clearInterval(tick); tick=null; var s=document.getElementById('nxm-sheet'); if(s) s.classList.remove('open'); return; } _nxmuPaint(); },700); }
   var _sp=window.showPage; if(typeof _sp==='function') window.showPage=function(p){ var r=_sp.apply(this,arguments); try{ if(p==='music'&&_nxmuOn()) _nxmuStart(); }catch(e){} return r; };
+})();
+</script>
+<!-- ══ REGISTER 1658 — PAGES MOVE THE WAY YOU WENT (Dave 3 Dec 2026 21:07–21:13, on the walk-through mock's feel "we are close";
+     asked which of today's mocks could improve the product, chose "Go: movement between pages"). The New Look's pages
+     appeared at once: their own rise (nxIn) is switched off on twelve of them because a page that redraws would rise again.
+     This moves the PAGE, once, only when the page in front of you becomes a different page — never on a redraw:
+       deeper (a tab → a room → a page inside it)   it comes in from the right
+       back out                                      it comes back from the left, a little small
+       across (tab to tab, room to room)             it rises a little
+     The walk-through's own figures. Only place and opacity move (no blur, no blend: 1642). Reduce Motion: nothing moves. -->
+<script>
+(function(){
+  var TAB=/^(nx-home-pg|nx-scn-pg)\||^\|(Rooms|Devices|Settings)$/;
+  function _nxmvKey(p){ if(!p||!p.classList||!p.classList.contains('open')) return '';
+    var c=''; for(var i=0;i<p.classList.length;i++){ if(/^nx-.+-pg$/.test(p.classList[i])){ c=p.classList[i]; break; } }
+    var t=(!c||c==='nx-room-pg')?p.querySelector(c?'.nxr-name':'h1'):null;   // a page with its own kind is that kind — its words may arrive late
+    return c+'|'+(t?String(t.textContent||''):''); }
+  function _nxmvDepth(k){ return TAB.test(k)?0:(/^nx-room-pg\|/.test(k)?1:2); }
+  function _nxmvHow(a,b){ if(!a||!b||a===b) return ''; var x=_nxmvDepth(a), y=_nxmvDepth(b); return y>x?'in':(y<x?'back':'across'); }
+  var FROM={ 'in':{opacity:0,transform:'translateX(34%)'}, 'back':{opacity:0,transform:'translateX(-12%) scale(.94)'}, 'across':{opacity:0,transform:'translateY(18px) scale(.985)'} };
+  var MS=550, EASE='cubic-bezier(.2,.9,.25,1)';   // the walk-through's own time and ease
+  window._nxmvKey=_nxmvKey; window._nxmvHow=_nxmvHow; window._nxmvFrom=FROM;
+  var last='';
+  function look(){ var p=document.getElementById('nx-page'), k=_nxmvKey(p), how=_nxmvHow(last,k); last=k; if(!how) return;
+    try{ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if(p._mv) p._mv.cancel(); p._mv=p.animate([FROM[how],{opacity:1,transform:'none'}],{duration:MS,easing:EASE}); window._nxmvLast=how; }catch(e){} }
+  try{ new MutationObserver(look).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class']}); }catch(e){}
 })();
 </script>
 <!-- ══ REGISTER 1398 — THE NEW LOOK'S PAGES SIT ON THE HOME'S OWN PHOTOS (Dave 17 Nov 07:18 "whats happening with the black
