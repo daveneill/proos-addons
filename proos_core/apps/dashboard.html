@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120303';
+const PROOS_BUILD='2026120401';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28137,6 +28137,26 @@ body.nx-on.nxbg-on #nx-page .nxr-hero::after{background:linear-gradient(180deg,r
   setInterval(_nxbgPaint, 1000);   // follows the page and the room's on/off live (16 Nov: at once, not on a refresh)
 })();
 </script>
+<!-- ══ REGISTER 1663 — A ROOM'S PHOTO IS THE WHOLE SCREEN, SHOWN ONCE; THE SHADE FOLLOWS WHAT IS ON THE PAGE (Dave 4 Dec 2026
+     06:12–06:33, on iPad pictures of his own rooms: "we have the background showing at the top and really then duplicated
+     again behind for the blur effect what I have always preferred is … the more items on screen the higher the shading
+     less the lower"; 06:33 "yes but i think it needs to start darker at the bottom"). On a room's page: the photo fills
+     the screen and stays put; there is no band at the top and no frosted copy behind (1398's backdrop still stands behind
+     every OTHER page); the page's contents sit at the foot of the screen; a shade starts a little above the room's name
+     and deepens downward, so it reaches as high as the contents do; the foot of the screen is always dark. The lights'
+     glow and the off-room soft dim (1656, 1369) are the photo's own and are unchanged. No blur, no blend (1642). -->
+<style>
+body.nx-on #nx-page.nx-room-pg.open{display:flex;flex-direction:column;background:#0e0e10;overflow-x:hidden}
+body.nx-on #nx-page.nx-room-pg .nxr-hero{position:sticky;top:calc(-1 * var(--proos-sat,0px));z-index:0;flex:0 0 auto;
+  height:calc(100vh + var(--proos-sat,0px));height:calc(100dvh + var(--proos-sat,0px));
+  margin:calc(-1 * var(--proos-sat,0px)) 0 calc(96px - 100vh);margin-bottom:calc(96px - 100dvh);
+  -webkit-mask-image:none;mask-image:none}
+body.nx-on #nx-page.nx-room-pg .nxr-hero::after{background:linear-gradient(180deg,rgba(14,14,16,.24),rgba(14,14,16,0) 20%,rgba(14,14,16,0) 44%,rgba(14,14,16,.66) 72%,rgba(14,14,16,.96) 100%)}
+body.nx-on #nx-page.nx-room-pg .nxr-body{z-index:1;flex:0 0 auto;width:100%;box-sizing:border-box;margin-top:auto}
+body.nx-on #nx-page.nx-room-pg .nxr-body::before{content:'';position:absolute;z-index:-1;pointer-events:none;left:calc(50% - 50vw);width:100vw;top:-200px;
+  bottom:calc(-130px - env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,rgba(14,14,16,0),rgba(14,14,16,.6) 200px,rgba(14,14,16,.88) 340px,rgba(14,14,16,.96) 520px)}
+</style>
 <!-- ══ REGISTER 1399 — REBUILD STEP 6, WEATHER AND ENERGY IN THE NEW LOOK (Dave 17 Nov 07:17 "okay go" — the agreed order;
      mocks S.weather, S.energy). WEATHER: Home's "Outside" chip opened today's Weather page. Now the mock's page — the
      place as the title and the condition under it, the big temperature with High · Low · Wind, the next six hours, and the
