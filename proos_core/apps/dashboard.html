@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120402';
+const PROOS_BUILD='2026120501';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25352,7 +25352,7 @@ body.nx-on #nx-page.open{display:block}
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
     var sig=JSON.stringify([line,aware,tiles,cards,wids,lv]); if(p._sig===sig) return; p._sig=sig;
     var hero=document.querySelector('#nx-page .nxr-hero'), G=_nxrGlow(lv, !!on.length);
-    var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+G.f+'"><i class="nxr-glow" style="opacity:'+G.o+'"></i></div>'+
+    var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+G.f+'"><i class="nxr-glow" style="opacity:'+G.o+'"></i>'+(r.photo?'<i class="nxr-frost"><b style="background-image:url(\''+String(r.photo).replace(/'/g,'%27')+'\')"></b></i>':'')+'</div>'+
       '<div class="nxr-top"><button type="button" data-back aria-label="Rooms">'+gi('back')+'</button><span></span></div><div class="nxr-body">'+
       '<div class="nxr-name">'+nxrEsc(r.name)+'</div><div class="nxr-line">'+nxrEsc(line)+'</div>'+aware+
       '<div class="nxr-cols"><div><div class="nxr-sec"><b>Scenes</b></div>'+(tiles.length?'<div class="nxr-grid">'+tiles.join('')+'</div>':'<div class="nxr-quiet">No scenes in the '+nxrEsc(r.name)+' yet</div>')+
@@ -28157,8 +28157,33 @@ body.nx-on #nx-page.nx-room-pg .nxr-hero::after{background:linear-gradient(180de
 body.nx-on #nx-page.nx-room-pg .nxr-body{z-index:1;flex:0 0 auto;width:100%;box-sizing:border-box;margin-top:auto}
 body.nx-on #nx-page.nx-room-pg .nxr-body::before{content:'';position:absolute;z-index:-1;pointer-events:none;left:calc(50% - 50vw);width:100vw;top:-200px;
   bottom:calc(-130px - env(safe-area-inset-bottom,0px));
-  background:linear-gradient(180deg,rgba(14,14,16,0),rgba(14,14,16,.52) 200px,rgba(14,14,16,.81) 340px,rgba(14,14,16,.925) 520px)}
+  background:linear-gradient(180deg,rgba(14,14,16,0),rgba(14,14,16,.45) 200px,rgba(14,14,16,.6) 520px)}   /* 1666: a light shade — the soft photo does the rest */
 </style>
+<!-- ══ REGISTER 1666 — THE ROOM'S PHOTO GOES SOFT BEHIND THE CONTENTS: FROSTING WITH A LIGHT SHADE (Dave 4 Dec 2026 07:23 "Not
+     sure if its the shading or the frosting i like"; shown A shading / B frosting / C both on his Living Room; 5 Dec 07:04
+     "I dont now what do you think" — I said C, and why; 07:07 "ok lets see"). On a room's page the photo stays sharp at
+     the top and, from a little above the room's name downward, becomes a soft copy of ITSELF in the same place — so it
+     reads as one picture going out of focus, not a second picture. Over that, a light shade so words stay readable on any
+     home's photo. Built the way the frosted backdrop has been built since 17 Nov (1398): a layer that is itself blurred,
+     inside a square-cornered clip, faded in with the same kind of mask the room photo has always had. NOT the browser's
+     blur-behind, which his phones may draw differently (1642). Where the soft copy begins follows the contents. -->
+<style>
+body.nx-on #nx-page.nx-room-pg .nxr-frost{position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent calc(var(--nxr-y,45vh) - 200px),#000 var(--nxr-y,45vh));
+  mask-image:linear-gradient(180deg,transparent calc(var(--nxr-y,45vh) - 200px),#000 var(--nxr-y,45vh))}
+body.nx-on #nx-page.nx-room-pg .nxr-frost b{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(28px) saturate(1.15);transform:translateZ(0)}
+</style>
+<script>
+(function(){
+  // where the contents begin on the screen, told to the soft copy so it starts just above them — on every draw and as the page scrolls
+  function _nxrFrostAt(){ var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-room-pg')) return null;
+    var b=p.querySelector('.nxr-body'); if(!b) return null;
+    var y=Math.round(b.getBoundingClientRect().top-p.getBoundingClientRect().top)+'px';
+    if(p._nxrY!==y){ p._nxrY=y; p.style.setProperty('--nxr-y', y); } return y; }
+  window._nxrFrostAt=_nxrFrostAt;
+  try{ document.addEventListener('scroll', _nxrFrostAt, true); window.addEventListener('resize', _nxrFrostAt); setInterval(_nxrFrostAt, 250); }catch(e){}
+})();
+</script>
 <!-- ══ REGISTER 1399 — REBUILD STEP 6, WEATHER AND ENERGY IN THE NEW LOOK (Dave 17 Nov 07:17 "okay go" — the agreed order;
      mocks S.weather, S.energy). WEATHER: Home's "Outside" chip opened today's Weather page. Now the mock's page — the
      place as the title and the condition under it, the big temperature with High · Low · Wind, the next six hours, and the
