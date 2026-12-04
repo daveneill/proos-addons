@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120507';
+const PROOS_BUILD='2026120508';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24845,8 +24845,8 @@ body.nx-on #nx-page.open{display:block}
 .nx-room b{display:block;font-size:17px;font-weight:600}.nx-room span{font-size:13px;font-weight:500;color:rgba(255,255,255,.75)}
 .nx-room .nx-ics{display:flex;gap:7px}.nx-room .nx-ics svg{width:16px;height:16px;stroke:rgba(255,255,255,.85);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* Devices */
-.nx-cats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-@media (min-width:820px){.nx-cats{grid-template-columns:repeat(4,1fr)}}
+/* 1679 — the Devices page stands on the page's tiles (docs/ProOS_Tile_Standard_2026-12-05.md): was 2, and 4 from 820 */
+.nx-cats{display:grid;grid-template-columns:repeat(var(--pg-n,2),minmax(0,1fr));gap:var(--pg-g,12px)}
 .nx-cat{min-height:132px;border-radius:24px;background:#1b1c20;border:0;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#fff;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
 .nx-cat:active{transform:scale(.97)}
 .nx-cat b{font-size:15px;font-weight:600}.nx-cat span{font-size:13px;font-weight:500;color:rgba(255,255,255,.62);display:block;margin-top:3px}
@@ -28999,6 +28999,8 @@ body.nx-on #nx-page .nxr-cols .nxr-live,body.nx-on #nx-page .nxr-cols .nxr-live.
 body.nx-on #nx-page .nxw-grid{grid-template-columns:repeat(var(--pg-n),minmax(0,1fr));gap:var(--pg-g);grid-auto-rows:var(--pg-std)}
 body.nx-on #nx-page .nxw-grid>*{min-height:0!important;height:auto!important}
 body.nx-on #nx-page .nxw-add{height:var(--pg-half)}
+/* 1679 — a Devices tile is one tile: exactly Standard tall (was 132 at least, and grew with its words) */
+body.nx-on #nx-page .nx-cats .nx-cat{min-height:0;height:var(--pg-std)}
 /* 1510 — the small Lights face: its line ends before the power button, never under it (seen on a phone, 1507b) */
 body.nx-on .nxw-face .wv-hd>.wv-tx{min-width:0;flex:1 1 auto}
 body.nx-on .nxw-face .wv-hd>.wv-tx>.wv-s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
