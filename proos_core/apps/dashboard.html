@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120503';
+const PROOS_BUILD='2026120504';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28152,6 +28152,19 @@ body.nx-on #nx-page.nx-room-pg .nxr-hero{-webkit-mask-image:none;mask-image:none
 body.nx-on #nx-page.nx-room-pg .nxr-hero::after{background:linear-gradient(180deg,rgba(14,14,16,.35) 0%,rgba(14,14,16,0) 30%,rgba(14,14,16,.55) 70%,#0e0e10 100%)}
 @media (min-width:700px){ body.nx-on #nx-page.nx-room-pg .nxr-hero{height:calc(360px + var(--proos-sat,0px))} }
 @media (min-width:700px) and (min-height:1000px){ body.nx-on #nx-page.nx-room-pg .nxr-hero{height:calc(460px + var(--proos-sat,0px))} }
+</style>
+<!-- ══ REGISTER 1669 — HOME, LIKE A ROOM: THE PHOTO ACROSS THE TOP, PLAIN BLACK BELOW (Dave 5 Dec 2026 07:48, after choosing this
+     for a room's page (1668): "We will add the other stuff soon but just getting the background right first can you ad
+     this same effect to the home page also please"). Home's photo is a band across the top that fades into the page with
+     the same fade as a room's; below it Home is plain near-black, with no frosted copy of the photo behind. On the iPad
+     the band is a room's height (360 on its side, 460 upright) and the home's name sits on its foot as a room's does.
+     Nothing else on Home is touched. The pages that are neither Home nor a room keep 1398's frosted backdrop. -->
+<style>
+body.nx-on #nx-page.nx-home-pg.open{background:#0e0e10}
+body.nx-on #nx-page.nx-home-pg .nxh-photo{-webkit-mask-image:none;mask-image:none}
+body.nx-on #nx-page.nx-home-pg .nxh-photo::after{background:linear-gradient(180deg,rgba(14,14,16,.35) 0%,rgba(14,14,16,0) 30%,rgba(14,14,16,.55) 70%,#0e0e10 100%)}
+@media (min-width:700px){ body.nx-on #nx-page.nx-home-pg .nxh-photo{height:calc(var(--proos-sat,0px) + 360px)} body.nx-on #nx-page.nx-home-pg .nxh-greet{margin-top:220px} body.nx-on #nx-page.nx-home-pg .nxh-top+.nxh-h1{margin-top:240px} }
+@media (min-width:700px) and (min-height:1000px){ body.nx-on #nx-page.nx-home-pg .nxh-photo{height:calc(var(--proos-sat,0px) + 460px)} body.nx-on #nx-page.nx-home-pg .nxh-greet{margin-top:320px} body.nx-on #nx-page.nx-home-pg .nxh-top+.nxh-h1{margin-top:340px} }
 </style>
 <!-- ══ REGISTER 1399 — REBUILD STEP 6, WEATHER AND ENERGY IN THE NEW LOOK (Dave 17 Nov 07:17 "okay go" — the agreed order;
      mocks S.weather, S.energy). WEATHER: Home's "Outside" chip opened today's Weather page. Now the mock's page — the
