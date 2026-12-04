@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120504';
+const PROOS_BUILD='2026120505';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25129,7 +25129,9 @@ body.nx-on #nx-page.open{display:block}
       tog('speak',speakAnswersOn(),'Speak Answers','')+
       '<button type="button" class="nx-li" data-act="mem" style="width:100%;background:none;border:0;color:#fff;font:inherit;cursor:pointer;margin-top:10px;border-top:1px solid rgba(255,255,255,.07)">What It Remembers<span>›</span></button></div>'+
       '<div class="nx-card nx-a-ins"><h3>Your Installer</h3>'+tog('inst',inst,'Allow Installer Access','')+
-      (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>';
+      (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+
+      // 1671: the installer's way to the Reference page (every widget by name) — not shown to a homeowner
+      (u&&(u.is_admin||u.is_owner)?'<button type="button" class="nx-li" data-act="ref" style="width:100%;background:none;border:0;color:#fff;font:inherit;cursor:pointer;margin-top:10px;border-top:1px solid rgba(255,255,255,.07)">Reference<span>›</span></button>':'')+'</div>';
     var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
     var p=_nxPage(html);
     // 1432: Your Installer stands in the left column (sideways); on a phone and upright the columns dissolve and the order comes from the grid
@@ -25147,7 +25149,7 @@ body.nx-on #nx-page.open{display:block}
       setTimeout(drawSettings, 400); }; });
     var act=function(n,f){ var b=p.querySelector('[data-act="'+n+'"]'); if(b) b.onclick=f; };
     act('pic',function(){ dashAvatarUpload(); }); act('unpic',function(){ dashAvatarRemove(); setTimeout(drawSettings,800); });
-    act('out',function(){ dashSignOut(); });
+    act('out',function(){ dashSignOut(); }); act('ref',function(){ try{ window._nxReference(); }catch(e){} });
     act('mem',function(){ var pop=document.getElementById('set-assist-mem-pop'); if(pop&&pop.parentElement!==document.body) document.body.appendChild(pop); if(pop) pop.style.zIndex='10080'; openAssistMem(); });
     if(inst===null && !drawSettings._asked){ drawSettings._asked=true; try{ loadConsentUI().then(function(){ var b2=document.getElementById('set-installer-btn'); if(b2&&b2.dataset.on!==''&&cur==='settings') drawSettings(); }); }catch(e){} }
   }
@@ -28166,6 +28168,91 @@ body.nx-on #nx-page.nx-home-pg .nxh-photo::after{background:linear-gradient(180d
 @media (min-width:700px){ body.nx-on #nx-page.nx-home-pg .nxh-photo{height:calc(var(--proos-sat,0px) + 360px)} body.nx-on #nx-page.nx-home-pg .nxh-greet{margin-top:220px} body.nx-on #nx-page.nx-home-pg .nxh-top+.nxh-h1{margin-top:240px} }
 @media (min-width:700px) and (min-height:1000px){ body.nx-on #nx-page.nx-home-pg .nxh-photo{height:calc(var(--proos-sat,0px) + 460px)} body.nx-on #nx-page.nx-home-pg .nxh-greet{margin-top:320px} body.nx-on #nx-page.nx-home-pg .nxh-top+.nxh-h1{margin-top:340px} }
 </style>
+<!-- ══ REGISTER 1671 — THE REFERENCE PAGE, STAGE 1: EVERY WIDGET, BY NAME (Dave 5 Dec 2026 08:01 "all media cards and widgets
+     anything that can appear on a page shown so that if we need changing it gets changed in ne spot and updates everywhere
+     and reference names so it's not a screen shot saying change this it's a reference"; 08:10 "yes go on the reference
+     page", and that everything must size itself to every device or be built to one reference size).
+     One page that draws every widget in the library, at every size it declares, with THIS home's own readings, by the
+     same routine every page uses (_nxwOne) — so it cannot differ from the real pages, and a change to a widget shows
+     here and everywhere at once. Each has a NAME (W-Lights 2×1). Under the name: its measured size on this screen, and
+     a mark when its contents do not fit. Widgets that must be pointed at something (an app, a device, a channel) are
+     shown from the ones saved on this device. Nothing here can be pressed. Opened from Settings by the installer, or
+     with ?reference on the address. CARDS (now playing, On Now, scenes, rooms …) are stage 2 — they are still drawn
+     inside their own pages and have to be given one routine each first. -->
+<style>
+.nxf-root .nxf-top{color:rgba(255,255,255,.6);font-size:13.5px;margin:-6px 0 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.nxf-root .nxf-top select{background:#1b1c20;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font:inherit}
+.nxf-root .nxf-item{margin:0 0 26px}
+.nxf-root .nxf-name{font:600 13px Inter,-apple-system,sans-serif;color:#8A98FF;margin:0 0 3px;-webkit-user-select:text;user-select:text}
+.nxf-root .nxf-px{font:500 12px Inter,-apple-system,sans-serif;color:rgba(255,255,255,.45);margin:0 0 9px;min-height:15px}
+.nxf-root .nxf-px b{color:#ffb454;font-weight:600}
+.nxf-root .nxf-note{color:rgba(255,255,255,.45);font-size:13px}
+.nxf-root .nxw-grid{pointer-events:none}
+</style>
+<script>
+(function(){
+  var BOUND=/^(apps|musicfav|actfav|chfav|device|act1)$/;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function dims(w,def){ var s=(w&&w.size)||(def&&def.size)||1; if(s==='full') return [2,2]; return [Math.max(1,Math.min(3,+s||1)),(w&&w.rows===2)?2:1]; }
+  // every widget this device has saved, on any page, with the room it was saved for
+  function _nxRefSaved(){ var out=[], seen={}, i, k, a;
+    try{ for(i=0;i<localStorage.length;i++){ k=localStorage.key(i); if(!/^widgets_/.test(k||'')) continue;
+      try{ a=JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){ a=[]; } if(!a||!a.length) continue;
+      var rm=null, m=/^widgets_room_(.+?)(?:_(?:phone|tablet|panel))?$/.exec(k);
+      if(m) rm=(CONFIG.rooms||[]).filter(function(r){ return String(r.id)===m[1]; })[0]||null;
+      a.forEach(function(w){ if(!w||!w.id) return; var c={}, x; for(x in w) if(x!=='uid') c[x]=w[x]; var sig=JSON.stringify(c)+'|'+(rm?rm.id:'');
+        if(seen[sig]) return; seen[sig]=1; out.push({w:w, room:rm}); }); } }catch(e){}
+    return out; }
+  // the list: one entry per widget per declared size, as a page would save it; the pointed-at ones from what is saved here
+  function _nxRefList(room){ var L=[], saved=_nxRefSaved();
+    (typeof WIDGET_LIBRARY!=='undefined'?WIDGET_LIBRARY:[]).forEach(function(def){
+      if(BOUND.test(def.id)){ var mine=saved.filter(function(s){ return s.w.id===def.id; }), n=0, once={};
+        mine.forEach(function(s){ var c={}, x; for(x in s.w) if(x!=='uid') c[x]=s.w[x]; var sig=JSON.stringify(c); if(once[sig]) return; once[sig]=1; n++;
+          var z=dims(s.w,def), w={}; for(x in s.w) w[x]=s.w[x]; w.uid='ref-'+def.id+'-'+n;
+          L.push({name:'W-'+def.name+' '+z[0]+'×'+z[1]+' #'+n, w:w, room:s.room}); });
+        if(!n) L.push({name:'W-'+def.name, w:null, room:null, note:'None saved on this device'});
+        return; }
+      (def.sizes||[[1,1]]).forEach(function(z){ var w={uid:'ref-'+def.id+'-'+z[0]+'x'+z[1], id:def.id};
+        if(def.size==='full'&&z[0]===2&&z[1]===2) w.size='full'; else { w.size=z[0]; if(z[1]===2) w.rows=2; }
+        if(def.id==='camera') w.cam=0;
+        L.push({name:'W-'+def.name+' '+z[0]+'×'+z[1], w:w, room:room||null}); }); });
+    return L; }
+  window._nxRefList=_nxRefList; window._nxRefSaved=_nxRefSaved;
+  var refRoom=null;
+  function draw(){ var p=document.getElementById('nx-page'); if(!p) return;
+    var rooms=CONFIG.rooms||[]; if(refRoom===null){ var best=0, bi=0; try{ var all=_nxAll(); rooms.forEach(function(r,i){ var n=all.filter(function(d){ return d.area===r.id; }).length; if(n>best){ best=n; bi=i; } }); }catch(e){} refRoom=bi; }
+    var room=rooms[refRoom]||null, L=_nxRefList(room);
+    var h='<div class="nx-in nxf-root"><button type="button" class="nx-back" data-fb aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>'+
+      '<div class="nx-hd"><div><h1>Reference</h1></div></div>'+
+      '<div class="nxf-top"><span id="nxf-scr"></span><select data-fr aria-label="Room">'+rooms.map(function(r,i){ return '<option value="'+i+'"'+(i===refRoom?' selected':'')+'>'+esc(r.name)+'</option>'; }).join('')+'</select></div>';
+    L.forEach(function(it){ var body='';
+      if(it.w){ var f=null; try{ f=_nxwOne(it.w, it.room); }catch(e){ f=null; }
+        body=f?'<div class="nxw-grid">'+f+'</div>':'<div class="nxf-note">Draws nothing here'+(it.room?' · '+esc(it.room.name):' · Home')+'</div>'; }
+      else body='<div class="nxf-note">'+esc(it.note||'')+'</div>';
+      h+='<div class="nxf-item"><div class="nxf-name">'+esc(it.name)+(it.w&&it.room&&/#\d+$/.test(it.name)?' · '+esc(it.room.name):(it.w&&!it.room&&/#\d+$/.test(it.name)?' · Home':''))+'</div><div class="nxf-px"></div>'+body+'</div>'; });
+    h+='</div>';
+    p.classList.remove('nx-room-pg','nx-home-pg','nx-lights-pg','nx-clim-pg','nx-shade-pg','nx-sec-pg','nx-lock-pg','nx-cam-pg','nx-mus-pg','nx-tv-pg','nx-irr-pg','nx-scn-pg','nx-wx-pg','nx-en-pg');
+    document.body.classList.remove('nx-scr'); p.classList.add('open'); p._sig=''; p.innerHTML=h;
+    var b=p.querySelector('[data-fb]'); if(b) b.onclick=function(){ try{ _nxGo('settings'); }catch(e){} };
+    var s=p.querySelector('[data-fr]'); if(s) s.onchange=function(){ refRoom=+s.value; draw(); };
+    measure(); setTimeout(measure, 900); }
+  // what each one measures on THIS screen, and whether its contents fit
+  function measure(){ var p=document.getElementById('nx-page'); if(!p||!p.querySelector('.nxf-root')) return;
+    var g0=p.querySelector('.nxf-root .nxw-grid'), cols=0; try{ cols=getComputedStyle(g0).gridTemplateColumns.split(' ').length; }catch(e){}
+    var sc=document.getElementById('nxf-scr'); if(sc) sc.textContent='This screen '+innerWidth+' × '+innerHeight+(cols?' · '+cols+' columns':'');
+    [].forEach.call(p.querySelectorAll('.nxf-item'),function(it){ var c=it.querySelector('.nxw-grid>*'), px=it.querySelector('.nxf-px'); if(!c||!px) return;
+      var r=c.getBoundingClientRect(), over=false;
+      try{ over=(c.scrollHeight>c.clientHeight+1)||(c.scrollWidth>c.clientWidth+1);
+        if(!over) [].some.call(c.querySelectorAll('*'),function(e){ var q=e.getBoundingClientRect(); if(q.width&&q.height&&(q.right>r.right+1||q.bottom>r.bottom+1||q.left<r.left-1||q.top<r.top-1)){ over=true; return true; } return false; }); }catch(e){}
+      px.innerHTML=Math.round(r.width)+' × '+Math.round(r.height)+(over?' · <b>contents do not fit</b>':''); }); }
+  window._nxReference=function(){ refRoom=refRoom; draw(); var p=document.getElementById('nx-page'); if(p) p.scrollTop=0; };
+  try{ window.addEventListener('resize',function(){ var p=document.getElementById('nx-page'); if(p&&p.querySelector('.nxf-root')) draw(); }); }catch(e){}
+  // ?reference on the address opens it once the New Look is up
+  try{ if(/[?&]reference\b/.test(location.search||'')){ var tries=0, t=setInterval(function(){ tries++;
+      if(document.body.classList.contains('nx-on')&&window._nxwOne&&window._nxAll&&(CONFIG.rooms||[]).length){ clearInterval(t); setTimeout(window._nxReference, 1200); }
+      else if(tries>60) clearInterval(t); }, 500); } }catch(e){}
+})();
+</script>
 <!-- ══ REGISTER 1399 — REBUILD STEP 6, WEATHER AND ENERGY IN THE NEW LOOK (Dave 17 Nov 07:17 "okay go" — the agreed order;
      mocks S.weather, S.energy). WEATHER: Home's "Outside" chip opened today's Weather page. Now the mock's page — the
      place as the title and the condition under it, the big temperature with High · Low · Wind, the next six hours, and the
