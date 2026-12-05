@@ -403,6 +403,8 @@ button.ual-pill{border:0;cursor:pointer}
 .ual-chip{display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:6px 8px;border-radius:11px;border:1px solid var(--accent);background:var(--accent-soft);font-size:13px;font-weight:600;line-height:1.2;word-break:normal;overflow-wrap:break-word;hyphens:auto}
 .ual-tick{color:#fff}
 .ual-state{font-size:30px;margin-bottom:8px}
+.ual-ext{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;color:#fff}
+.ual-ext .unp-act{flex:0 0 auto;width:auto;min-width:92px;margin:0;padding:9px 14px}
 .ual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
 .ual-big{width:100%;min-height:56px;padding:8px;border-radius:13px;border:0.5px solid var(--line);background:var(--card-hi);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;line-height:1.25}
 .ual-big.on{border:1.5px solid var(--accent);background:var(--accent-soft)}
@@ -4677,7 +4679,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120205';
+const PROOS_BUILD='2026120601';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -17617,6 +17619,17 @@ async function _uniAlarmPost(path,body,ask,done){
 }
 function uniAlarmFire(id,name){ _uniAlarmPost('alarm-manager/webhook/'+encodeURIComponent(id),{},'Fire the Alarm Manager trigger "'+name+'"?','Sent "'+name+'" to Alarm Manager'); }
 function uniAlarmArm(on){ _uniAlarmPost('arm-profiles/'+(on?'enable':'disable'),{},on?'Arm the alarm with the current profile?':'Disarm the alarm?',on?'Arm sent':'Disarm sent'); }
+// REGISTER 1702 — arm / disarm ONE of the console's external profiles (Protect 7.4, Global mode). Asked first; Core sends it
+// and reads the console back; "confirmed" only when the console's own state agrees.
+const UNI_EXT_STATE={disarmed:'Disarmed',arming:'Arming',armed:'Armed',breaching:'Breaching',breached:'Breached'};
+async function uniAlarmExt(id,name,arm){
+  if(!await proAsk((arm?'Arm':'Disarm')+' "'+name+'"?')) return;
+  try{ const r=await fetch(proCoreUrl()+'/unifi/protect/external-arm/'+encodeURIComponent(id)+'/'+(arm?'arm':'disarm'),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const d=await r.json().catch(()=>({})); const st=UNI_EXT_STATE[d.state]||d.state||'nothing';
+    toast(!d.ok?('Not done — '+(d.why||d.errorMessage||'Core answered '+r.status)):d.confirmed?(name+' is '+st+' — confirmed'):('Sent, not confirmed — the console says '+st));
+  }catch(e){ toast(_coreFailWords('',e)); }
+  _uniAlarmLoad(); setTimeout(_uniAlarmLoad,6000);
+}
 function uniAlarmProfile(id,name){ _uniAlarmPost('arm-profiles/settings',{armProfileId:id},'Set the arm profile to "'+name+'"?','Profile set to '+name); }
 function uniSiren(id,play){ _uniAlarmPost('sirens/'+encodeURIComponent(id)+'/'+(play?'play':'stop'),{},play?'Sound this siren now?':'Stop this siren?',play?'Siren sounding':'Siren stopped'); }
 function uniTrigEdit(on){ _uniTrigEdit=on; renderUniAlarm(); }
@@ -17662,7 +17675,7 @@ function _uniAlarmsHTML(){
   if(!d.ok) return {table:`<div class="upg-note">Couldn't read Alarm Manager — ${esc(d.why||'no answer')}. ProOS reads it with its own console user (Console Settings on the UniFi page).</div>`,wwt:''};
   const A=d.alarms||[];
   if(!A.length) return {table:'<div class="upg-note">No alarms in Alarm Manager.</div>',wwt:''};
-  const glob=_uniAlarm&&_uniAlarm.mode==='global';
+  const glob=_uniAlarm&&(_uniAlarm.mode==='global'||_uniAlarm.mode==='external');   // 1702: a 7.4 console is Global too
   const sel=A.find(a=>a.id===_uniAlarmSel)||A[0];
   const devs=a=>a.devices.length+(a.devices_unknown||0);
   const onCell=a=>(!glob&&a.editable!==false)?_uniSw(a.on,`event.stopPropagation();uniAlarmSet('${esc(a.id)}',${!a.on})`,a.name)
@@ -17695,6 +17708,13 @@ function renderUniAlarm(){
   if(d.mode==='global'){
     title='Done in UniFi';
     words='Your console runs UniFi\'s Global Alarm Manager. In that mode Ubiquiti lets no other system arm or disarm, so arm and disarm in UniFi. ProOS fires your Alarm Manager triggers below.';
+  } else if(d.mode==='external'){
+    // 1702: the console's own security profiles, each armed on its own; the state is the console's word
+    const list=Array.isArray(d.profiles)?d.profiles:[];
+    const on=x=>x.state&&x.state!=='disarmed';
+    title=list.some(on)?'Armed':'Disarmed';
+    body+=list.length?list.map(x=>`<div class="ual-ext"><span class="ual-rn">${esc(x.name)}</span><span class="ual-pill${on(x)?' on':''}">${esc(UNI_EXT_STATE[x.state]||x.state||'Not Known')}</span>`
+      +`<button class="unp-act" onclick="uniAlarmExt('${esc(x.id)}','${esc(x.name)}',${on(x)?'false':'true'})">${on(x)?'Disarm':'Arm'}</button></div>`).join(''):'<div class="upg-note">No security profiles on this console.</div>';
   } else if(d.mode==='profiles'){
     const P=d.profiles||{}, list=Array.isArray(P)?P:(P.armProfiles||P.data||[]);
     const cur=P.currentArmProfileId||P.armProfileId||null, armed=(P.isArmed===true||/arm/i.test(String(P.armMode||P.state||''))&&!/disarm/i.test(String(P.armMode||P.state||'')));

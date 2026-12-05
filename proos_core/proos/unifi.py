@@ -225,6 +225,18 @@ class ProtectClient:
         return self._req("PATCH", INTEGRATION, "/v1/arm-profiles/settings",
                          body={"armProfileId": profile_id})
 
+    # ---- REGISTER 1702: the EXTERNAL arm profiles (Protect 7.4 / UniFi OS 6.1 — every console is Global from there, and
+    # these are how another system arms it). No body on arm / disarm; the answer is the profile. 404 = an older console.
+    def external_arm_profiles(self):
+        return self._req("GET", INTEGRATION, "/v1/external/arm-profiles")
+
+    def external_arm_profile(self, pid):
+        return self._req("GET", INTEGRATION, "/v1/external/arm-profiles/%s" % urllib.parse.quote(str(pid), safe=""))
+
+    def external_arm_action(self, pid, arm):
+        return self._req("POST", INTEGRATION, "/v1/external/arm-profiles/%s/actions/%s"
+                         % (urllib.parse.quote(str(pid), safe=""), "arm" if arm else "disarm"))
+
     # ---- REGISTER 1224: Alarm Manager custom webhook triggers (work in Global mode too — Cindev's 30 Sep 2026
     # driver: "now supports Global Alarm manager custom webhooks") ----
     def alarm_webhook(self, trigger_id):
@@ -291,19 +303,89 @@ def triggers_clear() -> bool:
         return False
 
 
+EXT_STATES = ("disarmed", "arming", "armed", "breaching", "breached")
+
+
+def _ext_list(raw):
+    """The console's external arm profiles as NAMED FIELDS ONLY (id, name, state, and when an 'arming' turns armed) —
+    whatever else a profile carries (PINs, webhook addresses) never leaves Core."""
+    items = raw if isinstance(raw, list) else ((raw or {}).get("data") or (raw or {}).get("armProfiles") or
+                                                (raw or {}).get("profiles") or []) if isinstance(raw, dict) else []
+    out = []
+    for x in items:
+        if not isinstance(x, dict) or not x.get("id"):
+            continue
+        st = str(x.get("state") or x.get("status") or "").lower()
+        o = {"id": str(x["id"]), "name": " ".join(str(x.get("name") or x.get("displayName") or x["id"]).split())[:60],
+             "state": st if st in EXT_STATES else (st[:24] or None)}
+        due = x.get("statePromotionDueAt") or x.get("state_promotion_due_at")
+        if isinstance(due, (int, float)):
+            o["due"] = due
+        out.append(o)
+    return out
+
+
+def _ext_one(raw):
+    got = _ext_list([raw] if isinstance(raw, dict) and raw.get("id") else raw)
+    return got[0] if got else None
+
+
+def external_arm(client, pid, arm) -> dict:
+    """Arm or disarm ONE external profile. Only a profile the console lists now is sent; 'confirmed' comes from the
+    console's own read-back, never from the send having been accepted."""
+    try:
+        listed = _ext_list(client.external_arm_profiles())
+    except ProtectError as e:
+        return {"ok": False, "why": str(e.message or "")[:200]}
+    me = next((x for x in listed if x["id"] == str(pid)), None)
+    if me is None:
+        return {"ok": False, "why": "that profile is not one the console lists"}
+    try:
+        client.external_arm_action(me["id"], arm)
+    except ProtectError as e:
+        why = str(e.message or "")[:200]
+        print("  unifi · %s \"%s\" refused: %s" % ("arm" if arm else "disarm", me["name"], why), flush=True)
+        return {"ok": False, "why": why, "name": me["name"]}
+    state = None
+    try:
+        back = _ext_one(client.external_arm_profile(me["id"]))
+        state = back and back.get("state")
+    except ProtectError as e:
+        print("  unifi · %s \"%s\" sent; the read-back failed: %s" % ("arm" if arm else "disarm", me["name"], str(e.message or "")[:120]), flush=True)
+    want = ("arming", "armed") if arm else ("disarmed",)
+    print("  unifi · %s \"%s\" sent — the console now says: %s" % ("arm" if arm else "disarm", me["name"], state or "nothing"), flush=True)
+    return {"ok": True, "confirmed": state in want, "state": state, "name": me["name"]}
+
+
 def alarm_view(client) -> dict:
     """The Alarm page in one read: the console's mode (from its own answer), its arm profiles when it has them, and
     every alarm hub, sensor, siren and relay as the official interface reports them."""
     out = {"mode": None, "profiles": None, "triggers": triggers_load()}
-    try:
-        prof = client.arm_profiles()
-        out["mode"], out["profiles"] = "profiles", prof
+    ext_why = None
+    try:                                         # REGISTER 1702: a 7.4 console answers here; an older one says 404
+        raw = client.external_arm_profiles()
+        out["mode"], out["profiles"] = "external", _ext_list(raw)
+        first = (raw if isinstance(raw, list) else []) [:1]
+        print("  unifi · external arm profiles: %d — %s · fields: %s" % (
+            len(out["profiles"]), ", ".join("%s %s" % (x["name"], x["state"]) for x in out["profiles"]) or "none",
+            ", ".join(sorted(first[0].keys())) if first and isinstance(first[0], dict) else type(raw).__name__ +
+            (" " + ", ".join(sorted(raw.keys())) if isinstance(raw, dict) else "")), flush=True)
     except ProtectError as e:
-        msg = str(e.message or "")
-        if "global alarm manager" in msg.lower():
-            out["mode"], out["why"] = "global", "the console runs UniFi's Global Alarm Manager; it lets no other system arm"
-        else:
-            out["mode"], out["why"] = None, msg[:200]
+        ext_why = str(e.message or "")[:160]
+        if getattr(e, "status", None) != 404 and "404" not in ext_why:
+            print("  unifi · external arm profiles could not be read: " + ext_why, flush=True)
+    if out["mode"] is None:
+        try:
+            prof = client.arm_profiles()
+            out["mode"], out["profiles"] = "profiles", prof
+        except ProtectError as e:
+            msg = str(e.message or "")
+            if "global alarm manager" in msg.lower():
+                out["mode"], out["why"] = "global", "the console runs UniFi's Global Alarm Manager; it lets no other system arm"
+                if ext_why:
+                    out["external_why"] = ext_why
+            else:
+                out["mode"], out["why"] = None, msg[:200]
     for coll, key in (("alarm-hubs", "hubs"), ("sensors", "sensors"), ("sirens", "sirens"), ("relays", "relays")):
         try:
             out[key] = client._req("GET", INTEGRATION, "/v1/%s" % coll) or []
@@ -430,6 +512,10 @@ def handle(method, parts, qs, body, creds, layer=None):
                 return 404, "application/json", {"errorMessage": "that trigger is not one of this site's saved triggers"}
             client.alarm_webhook(p[2])
             return 200, "application/json", {"ok": True, "fired": p[2]}
+
+        # REGISTER 1702 — arm / disarm one external profile (Global mode, Protect 7.4)
+        if len(p) == 3 and p[0] == "external-arm" and p[2] in ("arm", "disarm") and method == "POST":
+            return 200, "application/json", external_arm(client, p[1], p[2] == "arm")
 
         # arm profiles
         if p and p[0] == "arm-profiles":

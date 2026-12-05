@@ -1,0 +1,76 @@
+# ARMING IN GLOBAL MODE — register 1702 (Dave, 6 Dec 2026: UniFi's "firmware has just been updated to be able to arm and
+# disarm while in global alarm mode"; "go").   Run: python3 core/tests/arming_in_global_mode_bench.py
+#
+# Protect 7.4 (UniFi OS 6.1) moves every console to Global and adds the EXTERNAL arm profiles to the official interface:
+#   GET /v1/external/arm-profiles · POST /v1/external/arm-profiles/{id}/actions/arm|disarm   (no body; answer = the profile)
+# The old /v1/arm-profiles still answers 400 in Global. DRIVEN: Core's real alarm_view and handle() over a played console.
+#   1. a 7.4 console: the page's read says "external" and lists each profile by id, name and state — named fields only
+#   2. an older console (the new address answers 404) in Global: still "global", as before
+#   3. a Local console: still "profiles", as before
+#   4. Arm goes to that profile's own arm action, and "confirmed" comes only from the console's read-back
+#   5. a profile the console does not list is never sent
+#   6. the console's refusal is said in its own words, never dressed as done
+import os, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+os.environ["PROOS_DATA_DIR"] = tempfile.mkdtemp()
+from proos import unifi as U
+P = F = 0
+def ok(c, m):
+    global P, F
+    if c: P += 1; print("  ok  " + m)
+    else: F += 1; print("  FAIL " + m)
+
+class Console:
+    """A played console. kind: '74' (external profiles), 'old-global' (404 new, 400 old), 'local' (old profiles)."""
+    def __init__(self, kind, refuse=None, stuck=False):
+        self.kind, self.refuse, self.stuck, self.calls = kind, refuse, stuck, []
+        self.prof = [{"id": "a1", "name": "Away", "state": "disarmed", "pin": "SECRET-PIN", "webhookUrl": "https://x/secret"},
+                     {"id": "n2", "name": "Night", "state": "armed"}]
+    def configured(self): return True
+    def _req(self, method, base, path, **kw):
+        self.calls.append((method, path))
+        if path.startswith("/v1/external/arm-profiles"):
+            if self.kind != "74": raise U.ProtectError(404, "upstream 404: Not Found")
+            bits = path.split("/")[4:]
+            if not bits: return list(self.prof)
+            one = next((x for x in self.prof if x["id"] == bits[0]), None)
+            if one is None: raise U.ProtectError(404, "upstream 404: no such profile")
+            if len(bits) == 3 and method == "POST":
+                if self.refuse: raise U.ProtectError(400, "upstream 400: " + self.refuse)
+                if not self.stuck: one["state"] = "arming" if bits[2] == "arm" else "disarmed"
+            return dict(one)
+        if path == "/v1/arm-profiles":
+            if self.kind == "local": return {"armProfiles": [{"id": "p1", "name": "Away"}], "currentArmProfileId": "p1"}
+            raise U.ProtectError(400, "upstream 400: This operation is not available when global alarm manager is enabled")
+        return []
+    def arm_profiles(self): return self._req("GET", None, "/v1/arm-profiles")
+
+have = all(hasattr(U.ProtectClient, n) for n in ("external_arm_profiles", "external_arm_profile", "external_arm_action"))
+ok(have, "Core's console client knows the external arm profiles (list, one, arm/disarm)")
+if have:
+    for n in ("external_arm_profiles", "external_arm_profile", "external_arm_action"):
+        setattr(Console, n, getattr(U.ProtectClient, n))
+    c = Console("74"); v = U.alarm_view(c)
+    ok(v.get("mode") == "external", "1. a 7.4 console reads as 'external' (got %r)" % v.get("mode"))
+    pr = v.get("profiles") or []
+    ok([(x.get("id"), x.get("name"), x.get("state")) for x in pr] == [("a1", "Away", "disarmed"), ("n2", "Night", "armed")],
+       "1. each profile by id, name and state")
+    ok("SECRET" not in repr(v) and "secret" not in repr(v), "1. named fields only — nothing else the console said leaves Core")
+    ok(isinstance(v.get("triggers"), list), "1. the saved triggers still ride along")
+    v2 = U.alarm_view(Console("old-global")); ok(v2.get("mode") == "global", "2. an older console in Global is still 'global'")
+    v3 = U.alarm_view(Console("local")); ok(v3.get("mode") == "profiles", "3. a Local console is still 'profiles'")
+    U._get_client = lambda creds: c
+    st, _ct, d = U.handle("POST", ["protect", "external-arm", "a1", "arm"], {}, {}, None)
+    ok(("POST", "/v1/external/arm-profiles/a1/actions/arm") in c.calls, "4. Arm goes to that profile's own arm action")
+    ok(st == 200 and d.get("ok") and d.get("confirmed") is True and d.get("state") == "arming", "4. confirmed from the read-back (console says arming) — %r" % d)
+    st, _ct, d = U.handle("POST", ["protect", "external-arm", "n2", "disarm"], {}, {}, None)
+    ok(d.get("ok") and d.get("confirmed") is True and d.get("state") == "disarmed", "4. Disarm confirmed from the read-back")
+    c2 = Console("74", stuck=True); U._get_client = lambda creds: c2
+    st, _ct, d = U.handle("POST", ["protect", "external-arm", "a1", "arm"], {}, {}, None)
+    ok(d.get("ok") and d.get("confirmed") is False and d.get("state") == "disarmed", "4. sent but the console still says disarmed → NOT confirmed")
+    n = len(c2.calls); st, _ct, d = U.handle("POST", ["protect", "external-arm", "zz9", "arm"], {}, {}, None)
+    ok(not d.get("ok") and not any("zz9" in p for _m, p in c2.calls[n:] if _m == "POST"), "5. a profile the console does not list is never sent")
+    c3 = Console("74", refuse="Profile has no alarms"); U._get_client = lambda creds: c3
+    st, _ct, d = U.handle("POST", ["protect", "external-arm", "a1", "arm"], {}, {}, None)
+    ok(d.get("ok") is False and "no alarms" in str(d.get("why", "")), "6. a refusal is said in the console's own words — %r" % d.get("why"))
+print("\n%d passed, %d failed" % (P, F)); sys.exit(1 if F else 0)
