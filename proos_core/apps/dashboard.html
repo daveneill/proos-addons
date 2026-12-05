@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120514';
+const PROOS_BUILD='2026120515';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27968,7 +27968,7 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
      (1091) — not changed here. -->
 <style>
 #nx-page .nxr-scn>.nxe-x{top:5px;left:auto;right:5px;width:24px;height:24px;font-size:15px}
-#scene-edit-pins{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#scene-edit-pins{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 #scene-edit-pins:empty{display:none}
 </style>
 <script>
@@ -27994,12 +27994,15 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
   window.addEventListener('pointerdown',function(ev){ var t=ev.target; if(!t||!t.closest||editing()) return;
     var c=t.closest('#nx-page [data-pin]'), o=!c&&t.closest('#nx-page.nx-scn-pg [data-off]'); if(!c&&!o) return;
     drop(); at={x:ev.clientX,y:ev.clientY};
-    hold=setTimeout(function(){ hold=null; swallow=true; setTimeout(function(){ swallow=false; },1500);
+    hold=setTimeout(function(){ hold=null; swallow=true;
+      // 1688: the swallow ends with the press (a finger lifted after a long press sends no click — 1508), so the × is never eaten
+      var _hu=function(){ window.removeEventListener('pointerup',_hu,true); window.removeEventListener('pointercancel',_hu,true); setTimeout(function(){ swallow=false; }, 350); };
+      window.addEventListener('pointerup',_hu,true); window.addEventListener('pointercancel',_hu,true);
       if(c){ try{ window._nxEditOn&&_nxEditOn(); }catch(e){} return; }
       var r=(CONFIG.rooms||[])[+o.dataset.off]; if(!r) return;
       toast(_nxPinAdd(r.id,'off')?('Added to '+r.name+' page'):('Already on '+r.name+' page')); },600); },true);
   window.addEventListener('pointermove',function(ev){ if(hold&&at&&(Math.abs(ev.clientX-at.x)>8||Math.abs(ev.clientY-at.y)>8)) drop(); },true);
-  window.addEventListener('pointerup',drop,true); window.addEventListener('pointercancel',drop,true);
+  window.addEventListener('pointerup',drop,true);   // 1688: not on the screen's own cancel — a held finger on glass sends one, and the hold never ran (a widget's hold ignores it too)
   window.addEventListener('click',function(ev){ var t=ev.target; if(!t||!t.closest) return;
     var c=t.closest('#nx-page [data-pin]'), o=t.closest('#nx-page.nx-scn-pg [data-off]');
     if(swallow&&(c||o)){ swallow=false; ev.stopPropagation(); ev.preventDefault(); return; }   // the hold's own release never runs the scene
@@ -28011,8 +28014,8 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
   // the scene's sheet (held on the Scenes page) carries the Add buttons
   var _open=window.openSceneEdit;
   if(typeof _open==='function') window.openSceneEdit=function(eid, avName, isAv){ var x=_open.apply(this,arguments); try{ pins(eid, isAv); }catch(e){} return x; };
-  function pins(eid, isAv){ var res=document.getElementById('scene-edit-results'); if(!res) return;
-    var box=document.getElementById('scene-edit-pins'); if(!box){ box=document.createElement('div'); box.id='scene-edit-pins'; res.parentNode.insertBefore(box,res.nextSibling); }
+  function pins(eid, isAv){ var h=document.querySelector('#scene-edit .scene-edit-h'); if(!h) return;   // 1688: right under the title — after the styles it stood below the sheet's edge
+    var box=document.getElementById('scene-edit-pins'); if(!box){ box=document.createElement('div'); box.id='scene-edit-pins'; h.parentNode.insertBefore(box,h.nextSibling); }
     var B=[];
     if(isAv){ (CONFIG.rooms||[]).forEach(function(r){ ((window._nxAvScenesOf&&_nxAvScenesOf(r))||[]).forEach(function(a){ if(a.script===eid) B.push({page:r.id, id:'av:'+a.key, label:'Add to '+r.name+' page'}); }); }); }
     else { B.push({page:'home', id:'sc:'+eid, label:'Add to Home'});
