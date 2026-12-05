@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120517';
+const PROOS_BUILD='2026120518';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25602,9 +25602,23 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     if(waiting&&!p._nxWaitT){ p._nxWaitT=setTimeout(function(){ p._nxWaitT=null; try{ _nxhDraw(); }catch(e){} }, 3100); }
     var scenes=(CONFIG.scenes||[]).filter(function(s){ return !!window._nxPinShows&&_nxPinShows('home','sc:'+s.entity); }), lit={};   // 1687: the scenes pinned to Home (was the first seven)
     scenes.forEach(function(s){ lit[s.entity]=(typeof _nxSceneOn==='function')&&_nxSceneOn(s.entity); });
+    // 1692 (Dave 5 Dec 2026 15:11: a room's scene must be able to go on Home, and there "gets additional info advising room it
+    // controls"): a room's scene says its room under its name; a room's activity or a room's own scene pinned to Home is drawn here.
+    var _roomOf=function(e){ var a=(typeof entityAreaMap!=='undefined'&&entityAreaMap[e])||'', r=rooms.filter(function(x){ return x.id===a; })[0];
+      if(!r) r=rooms.filter(function(x){ return ((window._nxRoomScenesOf&&_nxRoomScenesOf(x))||[]).indexOf(e)>=0; })[0]; return r?r.name:''; },
+      _cap=function(n){ return n?'<small class="nxr-cap">'+nxhEsc(n)+'</small>':''; },
+      _bg=function(u){ return u?' style="background-image:url(\''+nxhEsc(String(u).replace(/'/g,'%27'))+'\')"':''; };
+    var xt=[]; (window._nxPinList?_nxPinList('home'):[]).forEach(function(id){
+      if(id.indexOf('av:')===0){ var q=id.split(':'), ri=rooms.findIndex(function(x){ return x.id===q[1]; }), r=rooms[ri]; if(!r) return;
+        var a=((window._nxAvScenesOf&&_nxAvScenesOf(r))||[]).filter(function(x){ return x.key===q.slice(2).join(':'); })[0]; if(!a) return;
+        var on=window._nxRoomState&&_nxRoomState(r,a.key)==='on', nm=String(a.label||a.key);
+        xt.push('<button type="button" class="nxr-scn nxh-scn'+(on?' on':'')+'" data-nxav="'+ri+'" data-nxk="'+nxhEsc(a.key)+'" data-nxs="'+nxhEsc(a.script||'')+'" data-pin="'+nxhEsc(id)+'" data-pinpage="home"'+_bg(window._nxScenePic?_nxScenePic(a.script,nm):'')+'>'+nxhIc('tv','g')+'<b>'+nxhEsc(nm)+_cap(r.name)+'</b></button>'); return; }
+      if(id.indexOf('sc:')===0){ var e=id.slice(3); if((CONFIG.scenes||[]).some(function(x){ return x.entity===e; })||!states[e]) return;   // Home's own list draws the ones it knows
+        var n2=att(e,'friendly_name')||e;
+        xt.push('<button type="button" class="nxr-scn nxh-scn'+((typeof _nxSceneOn==='function')&&_nxSceneOn(e)?' on':'')+'" data-hsc="'+nxhEsc(e)+'" data-pin="'+nxhEsc(id)+'" data-pinpage="home"'+_bg(window._nxScenePic?_nxScenePic(e,n2):'')+'>'+nxhIc('spark','g')+'<b>'+nxhEsc(n2)+_cap(_roomOf(e))+'</b></button>'); } });
     var yw=window._nxWidgets?_nxWidgets(null):'';   // 1387: every widget Home has, in the New Look
     var hs=M.hero?states[M.hero.lead]||{}:null;
-    var sig=JSON.stringify([(empty||waiting)?[known,waiting]:1,CONFIG._homeAreaPhoto||'',att('sensor.proos_home_summary','home_sentence')||'',att('sensor.proos_home_summary','home_summary')||'',att('sensor.proos_home_summary','home_summary_written')||'',att('sensor.proos_home_summary','env_line')||'',A,_nxhWeather(),empty,M.heroes.map(function(d){ var x=states[d.lead]||{}, xa=x.attributes||{}; return [d.lead,x.state,xa.media_title,xa.media_artist]; }),M.cards.map(function(c){ return c.t==='lights'?['l',c.n,c.of,c.rooms]:[c.t,c.d.lead,c.d.r.word,(states[c.d.lead]||{}).state,((states[c.d.lead]||{}).attributes||{}).media_title]; }),scenes.map(function(s){ return [s.entity,s.name,(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo),lit[s.entity],ran[s.entity]]; }),yw,M.hasLights]);
+    var sig=JSON.stringify([(empty||waiting)?[known,waiting]:1,CONFIG._homeAreaPhoto||'',att('sensor.proos_home_summary','home_sentence')||'',att('sensor.proos_home_summary','home_summary')||'',att('sensor.proos_home_summary','home_summary_written')||'',att('sensor.proos_home_summary','env_line')||'',A,_nxhWeather(),empty,M.heroes.map(function(d){ var x=states[d.lead]||{}, xa=x.attributes||{}; return [d.lead,x.state,xa.media_title,xa.media_artist]; }),M.cards.map(function(c){ return c.t==='lights'?['l',c.n,c.of,c.rooms]:[c.t,c.d.lead,c.d.r.word,(states[c.d.lead]||{}).state,((states[c.d.lead]||{}).attributes||{}).media_title]; }),scenes.map(function(s){ return [s.entity,s.name,(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo),lit[s.entity],ran[s.entity]]; }),yw,M.hasLights,xt.join('')]);
     if(p._sig===sig) return; p._sig=sig;
     var hph=CONFIG._homeAreaPhoto||'';   // 1424: the Home photo, clear at the top, as a room's own
     // REGISTER 1620 (Dave 30 Nov 2026 18:21: "New look has missed this home name … it's was supposed to change everywhere it currently says home"):
@@ -25648,7 +25662,8 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     else if(M.heroes.length>1) html+='<div class="nxh-heroes">'+M.heroes.map(function(d,i){ return _hero(d,M.heroRooms[i]); }).join('')+'</div><div class="nxh-dots">'+M.heroes.map(function(d,i){ return '<i'+(i===0?' class="on"':'')+'></i>'; }).join('')+'</div>';
     var onNow=M.cards.length?'<div class="nxr-sec"><b>On Now</b></div>'+
       '<div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+M.cards.map(_nxhCard).join('')+'</div>':'';   // 1499: nothing on — nothing shown
-    var tiles=scenes.map(function(s,i){ return '<button type="button" class="nxr-scn nxh-scn'+(lit[s.entity]?' on':'')+(ran[s.entity]&&Date.now()-ran[s.entity]<1500?' run':'')+'" data-hscene="'+(CONFIG.scenes||[]).indexOf(s)+'" data-pin="sc:'+nxhEsc(s.entity)+'" data-pinpage="home" style="'+(function(u){ return u?"background-image:url('"+String(u).replace(/'/g,'%27')+"')":''; })(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo)+'">'+nxhIc('spark','g')+'<b>'+nxhEsc(s.name)+'</b></button>'; });
+    var tiles=scenes.map(function(s,i){ return '<button type="button" class="nxr-scn nxh-scn'+(lit[s.entity]?' on':'')+(ran[s.entity]&&Date.now()-ran[s.entity]<1500?' run':'')+'" data-hscene="'+(CONFIG.scenes||[]).indexOf(s)+'" data-pin="sc:'+nxhEsc(s.entity)+'" data-pinpage="home" style="'+(function(u){ return u?"background-image:url('"+String(u).replace(/'/g,'%27')+"')":''; })(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo)+'">'+nxhIc('spark','g')+'<b>'+nxhEsc(s.name)+_cap(_roomOf(s.entity))+'</b></button>'; });
+    tiles=tiles.concat(xt);
     if((M.hasLights||M.players.length)&&(!window._nxPinShows||_nxPinShows('home','alloff'))) tiles.push('<button type="button" class="nxr-scn" data-halloff data-pin="alloff" data-pinpage="home">'+nxhIc('pw','g')+'<b>All Off</b></button>');
     // 1548 (Dave 28 Nov 17:31: "can we remove the All Scenes > on all the home and area pages"): the heading alone — Scenes is on the bar
     var sc=tiles.length?'<div class="nxr-sec"><b>Scenes</b></div><div class="nxr-grid">'+tiles.join('')+'</div>':'';   // 1687: nothing pinned — no section
@@ -25677,6 +25692,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       var m={Climate:'climate','Garage & Gates':'security','Locks & Access':'access',Security:'security',Shades:'lights'}[b.dataset.hcat]; if(m){ _nxhLeave(); try{ showPage(m); }catch(x){} } });
     q('[data-hscene]',function(b){ var s=(CONFIG.scenes||[])[+b.dataset.hscene]; if(!s) return; ran[s.entity]=Date.now(); try{ triggerScene(s.entity,+b.dataset.hscene); }catch(x){} p._sig=''; _nxhDraw(); });
     q('[data-halloff]',function(){ window._nxAllOff(); });
+    q('[data-hsc]',function(b){ try{ svc('scene','turn_on',{entity_id:b.dataset.hsc}); }catch(x){} p._sig=''; setTimeout(_nxhDraw,1500); });   // 1692: a room's own scene on Home
   }
   // All Off: every light that is on, and every player that is playing paused — never a switch, never a TV's own power (1 Nov).
   // 1689: one routine, for Home's tile and the Scenes page's.
@@ -27990,6 +28006,7 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
   window._nxPinShows=function(page,id){ var L=raw(page); return Array.isArray(L)?L.indexOf(id)>=0:(page!=='home'||id==='alloff'); };   // 1689: Home begins with All Off
   window._nxPinAdd=function(page,id){ var L=raw(page); if(!Array.isArray(L)){ if(window._nxPinShows(page,id)) return false; L=['alloff']; } if(L.indexOf(id)>=0) return false; L.push(id); save(page,L); return true; };
   window._nxPinDrop=function(page,id,all){ var L=raw(page); if(!Array.isArray(L)) L=page==='home'?[]:(all||[]).slice(); save(page,L.filter(function(x){ return x!==id; })); };
+  window._nxPinList=function(page){ var L=raw(page); return Array.isArray(L)?L.slice():[]; };   // 1692: what a page has pinned, in the order it was added
   /* /NXPIN-STORE */
   var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   function redraw(){ var p=document.getElementById('nx-page'); if(p) p._sig=''; }
@@ -28023,15 +28040,22 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
     if(!t.closest('[data-pinx]')) return;
     var g=c.closest('.nxr-grid'), all=g?[].map.call(g.querySelectorAll('[data-pin]'),function(x){ return x.dataset.pin; }):[];
     _nxPinDrop(c.dataset.pinpage, c.dataset.pin, all); c.remove(); redraw(); toast('Removed — add it back from Scenes'); },true);
+  // 1693: where you came from — Home, or the room whose page you were on — is where a scene is added
+  var from='home';
+  setInterval(function(){ var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')) return;
+    if(p.classList.contains('nx-home-pg')) from='home'; else if(p.classList.contains('nx-room-pg')){ var r=(CONFIG.rooms||[])[window._nxLastRoomIdx]; if(r) from=r.id; } },300);
   // the scene's sheet (held on the Scenes page) carries the Add buttons
   var _open=window.openSceneEdit;
   if(typeof _open==='function') window.openSceneEdit=function(eid, avName, isAv){ var x=_open.apply(this,arguments); try{ pins(eid, isAv); }catch(e){} return x; };
   function pins(eid, isAv){ var h=document.querySelector('#scene-edit .scene-edit-h'); if(!h) return;   // 1688: right under the title — after the styles it stood below the sheet's edge
     var box=document.getElementById('scene-edit-pins'); if(!box){ box=document.createElement('div'); box.id='scene-edit-pins'; h.parentNode.insertBefore(box,h.nextSibling); }
-    var B=[];
-    if(isAv){ (CONFIG.rooms||[]).forEach(function(r){ ((window._nxAvScenesOf&&_nxAvScenesOf(r))||[]).forEach(function(a){ if(a.script===eid) B.push({page:r.id, id:'av:'+a.key, label:'Add to '+r.name+' page'}); }); }); }
-    else { B.push({page:'home', id:'sc:'+eid, label:'Add to Home'});
-      (CONFIG.rooms||[]).forEach(function(r){ var mine=(typeof entityAreaMap!=='undefined'&&entityAreaMap[eid]===r.id)||((window._nxRoomScenesOf&&_nxRoomScenesOf(r))||[]).indexOf(eid)>=0; if(mine) B.push({page:r.id, id:'sc:'+eid, label:'Add to '+r.name+' page'}); }); }
+    // 1693 (Dave 5 Dec 2026 15:12: "if opened when on home page then you are favouriting to the home page, room page to the room
+    // page"): ONE destination — the page you came from. From Home: any scene or activity, to Home. From a room: that room's own.
+    var B=[], here=(CONFIG.rooms||[]).filter(function(r){ return r.id===from; })[0];
+    if(isAv){ (CONFIG.rooms||[]).forEach(function(r){ ((window._nxAvScenesOf&&_nxAvScenesOf(r))||[]).forEach(function(a){ if(a.script!==eid) return;
+      if(!here) B.push({page:'home', id:'av:'+r.id+':'+a.key, label:'Add to Home'}); else if(r.id===here.id) B.push({page:r.id, id:'av:'+a.key, label:'Add to '+r.name+' page'}); }); }); }
+    else if(!here) B.push({page:'home', id:'sc:'+eid, label:'Add to Home'});
+    else { (function(r){ var mine=(typeof entityAreaMap!=='undefined'&&entityAreaMap[eid]===r.id)||((window._nxRoomScenesOf&&_nxRoomScenesOf(r))||[]).indexOf(eid)>=0; if(mine) B.push({page:r.id, id:'sc:'+eid, label:'Add to '+r.name+' page'}); })(here); }
     box.innerHTML=B.map(function(b,i){ return '<button type="button" class="scene-edit-btn" data-pini="'+i+'" style="background:rgba(255,255,255,0.09)">'+esc(b.label)+'</button>'; }).join('');
     box.onclick=function(ev){ var b=ev.target.closest&&ev.target.closest('[data-pini]'); if(!b) return; var x=B[+b.dataset.pini]; if(!x) return;
       toast(_nxPinAdd(x.page,x.id)?x.label.replace(/^Add to/,'Added to'):('Already on '+x.label.replace(/^Add to /,''))); redraw(); };
