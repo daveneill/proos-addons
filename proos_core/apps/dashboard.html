@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120523';
+const PROOS_BUILD='2026120524';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25450,9 +25450,10 @@ body.nx-on #nx-page.open{display:block}
 .nxh-aware.warn{background:rgba(255,181,71,.12)}.nxh-aware.warn i{background:#FFB547;box-shadow:0 0 8px #FFB547}
 .nxh-aware.notice i{background:#8A98FF;box-shadow:0 0 8px #8A98FF}
 .nxh-aware.grey{color:rgba(255,255,255,.62)}.nxh-aware.grey i{background:rgba(255,255,255,.4);box-shadow:none}
-.nxh-hero{position:relative;width:100%;height:208px;margin-top:18px;border-radius:26px;border:0;padding:0;overflow:hidden;background:#1b1c20;color:#fff;cursor:pointer;text-align:left;display:flex;
+/* 1699 (Dave 5 Dec 2026 21:38: "let's try two thirds"): the banner is two thirds of its old height — 139 (was 208), 167 on an iPad (was 250) */
+.nxh-hero{position:relative;width:100%;height:139px;margin-top:18px;border-radius:26px;border:0;padding:0;overflow:hidden;background:#1b1c20;color:#fff;cursor:pointer;text-align:left;display:flex;
   animation:nxrArrive var(--m-page) var(--e-spring)}
-@media (min-width:820px){.nxh-hero{height:250px}}
+@media (min-width:820px){.nxh-hero{height:167px}}
 /* REGISTER 1427 — ARTWORK TAKES ITS OWN SHAPE (Dave, 21 Nov: "needs to size correctly across everything … some are square
    some are a rectangle"). The hero's art was a fixed 58% slice — square on a phone, four times wider than tall on an iPad,
    where a square logo was cut off. Once the picture's own shape is read (_nxArtFit) the art panel IS that shape, full height,
@@ -25476,8 +25477,8 @@ img.nxa-fit-r{object-fit:contain!important;object-position:right center!importan
 img.nxa-fit-c{object-fit:contain!important;object-position:center!important;background:rgba(0,0,0,.28)}
 .nxh-hero .art{position:absolute;right:0;top:0;bottom:0;width:58%;background:#26272d center/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
 .nxh-hero .glow{position:absolute;inset:0;background:center/cover;filter:blur(40px) brightness(.45) saturate(1.3);transform:scale(1.3);opacity:.9}
-.nxh-hero .tx{position:relative;z-index:2;padding:18px;display:flex;flex-direction:column;justify-content:space-between;width:64%}
-.nxh-hero .tt{font-size:22px;font-weight:600;line-height:1.15;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nxh-hero .tx{position:relative;z-index:2;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;width:64%}
+.nxh-hero .tt{font-size:22px;font-weight:600;line-height:1.15;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 /* 1559 (Dave 28 Nov 18:55 "Yes please" to: lines under titles to regular grey — the old look's "bold and non bold"): the small line
    beside a bold title is REGULAR and grey, on the player card, On Now tiles, Devices cards, widgets and a starting scene tile.
    The titles keep their weight. The old look's own figure: .mwc-artist, regular, white at 55 %. */
@@ -25546,8 +25547,9 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var title=HA.media_title||HA.media_channel||(d.r&&d.r.word)||nm, can=(d.k&&d.k.kind==='speaker')||!!HA.media_title;
     return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div>'+'<div class="art"'+(ka?' data-ar="" data-artu="'+nxhEsc(String(art).replace(/'/g,'%27'))+'"':'')+' style="'+(ka?'--ar:'+ka.toFixed(4)+';':'')+'background-image:'+u+'"></div>':'')+
       '<div class="tx"><span class="nxr-pill">'+nxhEsc([room,nm].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+(playing?' <b>PLAYING</b>':paused?' <b>PAUSED</b>':'')+'</span>'+
-      '<div><div class="ar">'+nxhEsc(HA.media_artist||HA.media_album_name||'')+'</div><div class="tt">'+nxhEsc(title)+'</div></div>'+
-      '<div class="ar" style="display:flex;align-items:center">'+(playing?'<span class="nxh-bars"><i></i><i></i><i></i></span>':'')+nxhEsc(HA.app_name||HA.source||nm)+'</div></div>'+
+      // 1699: the title first, the artist and the source on one line under it (the card is two thirds of its old height)
+      '<div><div class="tt">'+nxhEsc(title)+'</div>'+
+      '<div class="ar" style="display:flex;align-items:center;margin-top:3px">'+(playing?'<span class="nxh-bars"><i></i><i></i><i></i></span>':'')+'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+nxhEsc([HA.media_artist||HA.media_album_name||'', HA.app_name||HA.source||nm].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+'</span></div></div></div>'+
       (can?'<span class="nxr-pw play" data-hpp="'+nxhEsc(d.lead)+'">'+nxhIc(playing?'pause':'play')+'</span>':'')+'</button>'; }
   window._nxHeroRow=function(list, rooms){ list=list||[]; if(!list.length) return ''; var rn=function(i){ return rooms?(rooms[i]||''):''; };
     if(list.length===1) return _nxHero(list[0],rn(0));
