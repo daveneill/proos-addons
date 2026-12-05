@@ -316,7 +316,7 @@ def _ext_list(raw):
         if not isinstance(x, dict) or not x.get("id"):
             continue
         st = str(x.get("state") or x.get("status") or "").lower()
-        o = {"id": str(x["id"]), "name": " ".join(str(x.get("name") or x.get("displayName") or x["id"]).split())[:60],
+        o = {"id": str(x["id"]), "name": " ".join(str(x.get("title") or x.get("name") or x.get("displayName") or x["id"]).split())[:60],
              "state": st if st in EXT_STATES else (st[:24] or None)}
         due = x.get("statePromotionDueAt") or x.get("state_promotion_due_at")
         if isinstance(due, (int, float)):

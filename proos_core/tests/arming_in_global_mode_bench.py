@@ -73,4 +73,12 @@ if have:
     c3 = Console("74", refuse="Profile has no alarms"); U._get_client = lambda creds: c3
     st, _ct, d = U.handle("POST", ["protect", "external-arm", "a1", "arm"], {}, {}, None)
     ok(d.get("ok") is False and "no alarms" in str(d.get("why", "")), "6. a refusal is said in the console's own words — %r" % d.get("why"))
+# 7. REGISTER 1703 — MEASURED on Dave's console (Protect 7.4, 6 Dec 2026): a profile's fields are activation_delay, alarm_ids,
+#    arms_without_pin, created_at, has_pin, id, skips_pin_lockout, state, state_set_at, title, updated_at. Its NAME is "title".
+if have:
+    real = [{"id": "01a1e31c-2022", "title": "Away", "state": "disarmed", "has_pin": False, "arms_without_pin": True,
+             "activation_delay": 30, "alarm_ids": ["x"], "skips_pin_lockout": False, "state_set_at": 1, "created_at": 1, "updated_at": 1}]
+    got = U._ext_list(real)
+    ok(got and got[0].get("name") == "Away", "7. the console's own field for a profile's name is 'title' — shown as the name (got %r)" % (got and got[0].get("name")))
+    ok(got and set(got[0]) <= {"id", "name", "state", "due"}, "7. still named fields only")
 print("\n%d passed, %d failed" % (P, F)); sys.exit(1 if F else 0)
