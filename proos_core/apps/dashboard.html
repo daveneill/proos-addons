@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120508';
+const PROOS_BUILD='2026120509';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24826,7 +24826,7 @@ body.nx-on:has(#nx-page.open.nx-home-pg) #nx-avatar,body.nx-on:has(#nx-page.open
 #nx-page{position:fixed;inset:0;z-index:8990;background:#0e0e10;color:#fff;overflow-y:auto;display:none;font-family:Inter,-apple-system,sans-serif;
   padding-left:18px;padding-right:18px;padding-bottom:calc(130px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 body.nx-on #nx-page.open{display:block}
-#nx-page .nx-in{max-width:1180px;margin:0 auto;animation:nxIn var(--m-page) var(--e-spring)}
+#nx-page .nx-in{max-width:var(--pg-max,1330px);margin:0 auto;animation:nxIn var(--m-page) var(--e-spring)}
 @keyframes nxIn{from{opacity:0;transform:translateY(14px)}}
 #nx-page h1{font-size:34px;font-weight:300;letter-spacing:-.025em;line-height:1.05;margin-top:14px}
 #nx-page .nx-sub{font-size:13px;font-weight:500;color:rgba(255,255,255,.62);margin-top:6px}
@@ -25192,7 +25192,7 @@ body.nx-on #nx-page.open{display:block}
 .nxr-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,.15),rgba(14,14,16,.45) 45%,#0e0e10 96%)}
 /* REGISTER 1656 — motion 4 in the New Look: a warm light over the photo, as strong as the level the room's lights report */
 .nxr-glow{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity var(--m-hold) var(--e-standard);background:radial-gradient(120% 95% at 50% 0%,rgba(255,196,120,.34),rgba(255,176,90,.16) 50%,rgba(255,170,80,0) 85%)}   /* plain layer: no blend, no blur (1642) */
-.nxr-body{position:relative;padding:0 18px;max-width:1180px;margin:0 auto}
+.nxr-body{position:relative;padding:0 18px;max-width:calc(var(--pg-max,1330px) + 36px);margin:0 auto}
 .nxr-top{position:absolute;top:calc(24px + var(--proos-sat,0px));left:24px;right:24px;z-index:2;display:flex;justify-content:space-between}
 .nxr-top button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.38);display:grid;place-items:center;cursor:pointer}
 .nxr-top svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -28961,8 +28961,8 @@ body.nx-on[data-page]:not([data-page="home"]) .page.active .page-header{padding-
    title bold and higher, its rows each at an inset of their own and the whole of it edge to edge. It takes the pages' column (1180,
    centred, 18 at the sides), the pages' head (arrow at the column's left 32 down, the title 54 beside it on the same line, 34
    light) and its rows start at the column's edge. Its machinery is not touched. */
-body.nx-on #page-music{padding-left:max(18px,calc((100vw - 1180px) / 2));padding-right:max(18px,calc((100vw - 1180px) / 2))}
-body.nx-on[data-page="music"] #nx-oldback{top:calc(32px + var(--proos-sat,0px));left:max(18px,calc((100vw - 1180px) / 2));margin:0;background:rgba(0,0,0,.38)}   /* 1600: margin 0 — the arrow's own 12 stood it 12 low (measured: 65 against the title's 53) */
+body.nx-on #page-music{padding-left:max(18px,calc((100vw - var(--pg-max)) / 2));padding-right:max(18px,calc((100vw - var(--pg-max)) / 2))}
+body.nx-on[data-page="music"] #nx-oldback{top:calc(32px + var(--proos-sat,0px));left:max(18px,calc((100vw - var(--pg-max)) / 2));margin:0;background:rgba(0,0,0,.38)}   /* 1600: margin 0 — the arrow's own 12 stood it 12 low (measured: 65 against the title's 53) */
 body.nx-on #page-music .page-header{padding:calc(var(--proos-sat,0px) + 35px) 0 18px 54px!important}
 body.nx-on #page-music .page-heading{font-weight:300;letter-spacing:-.025em;line-height:1.05}
 body.nx-on #page-music #nxm-pick{padding:0 0 10px}
@@ -28983,7 +28983,12 @@ body.nx-on #nx-page{--pg-n:2;--pg-g:12px;--pg-half:69px;--pg-std:150px}
    be mobile width when closed and ipad width when open"). Two counts only: 2 (phone, closed Duo) and 5 (iPad both ways, Mac, open
    Duo). 1509's 3 and 4 are gone. docs/ProOS_Tile_Standard_2026-12-05.md */
 @media (min-width:761px){ body.nx-on #nx-page{--pg-n:5} }
-body.nx-on #nx-page .nxr-body{max-width:1216px}
+/* REGISTER 1681 — ONE EDGE (Dave, 5 Dec 2026 11:10: "the portrait and landscape padding to edge they are quite different and if we
+   are standardising this it needs to be fixed first"). The pages' column was 1180, so a 1366-wide iPad on its side stood 93 from
+   each edge against 18 upright. The column is stated once and is 1330: 18 at the edge of an iPad both ways, as on a phone. A
+   window wider than that keeps the column in its middle. The open Duo's own edge (44, register 1575) is not touched. */
+body.nx-on{--pg-max:1330px}
+body.nx-on #nx-page .nxr-body{max-width:calc(var(--pg-max) + 36px)}
 body.nx-on #nx-page .nxr-cols{display:grid;grid-template-columns:repeat(var(--pg-n),minmax(0,1fr));gap:0 var(--pg-g);align-items:start}
 body.nx-on #nx-page .nxr-cols>*{grid-column:1 / -1;min-width:0}
 body.nx-on #nx-page .nxr-cols .nxr-grid{grid-template-columns:repeat(var(--pg-n),minmax(0,1fr));gap:var(--pg-g)}
