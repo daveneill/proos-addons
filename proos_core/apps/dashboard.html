@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120521';
+const PROOS_BUILD='2026120522';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25536,9 +25536,12 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   /* /NXHERO-PICK */
   function _nxHero(d,room){ var hs2=states[d.lead]||{}, HA=hs2.attributes||{}, art=''; try{ var ap=(typeof _artOf==='function')?_artOf(d.lead):HA.entity_picture; art=ap?artSrc(ap):''; }catch(e){}
     var u=art?"url('"+String(art).replace(/'/g,'%27')+"')":'';
+    // 1697 (Dave 5 Dec 2026 19:24: "media seems to move right just after page change"): a picture whose shape 1427 has already
+    // measured is drawn at that shape from the first frame, not at the stock width and re-shaped a moment later
+    var ka=(u&&window._nxArtAR)?_nxArtAR(String(art).replace(/'/g,'%27')):0;
     var nm=(window._pxShown?_pxShown(d):((d)||{}).name||''), playing=hs2.state==='playing', paused=hs2.state==='paused';
     var title=HA.media_title||HA.media_channel||(d.r&&d.r.word)||nm, can=(d.k&&d.k.kind==='speaker')||!!HA.media_title;
-    return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div><div class="art" style="background-image:'+u+'"></div>':'')+
+    return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div>'+'<div class="art"'+(ka?' data-ar="" data-artu="'+nxhEsc(String(art).replace(/'/g,'%27'))+'"':'')+' style="'+(ka?'--ar:'+ka.toFixed(4)+';':'')+'background-image:'+u+'"></div>':'')+
       '<div class="tx"><span class="nxr-pill">'+nxhEsc([room,nm].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+(playing?' <b>PLAYING</b>':paused?' <b>PAUSED</b>':'')+'</span>'+
       '<div><div class="ar">'+nxhEsc(HA.media_artist||HA.media_album_name||'')+'</div><div class="tt">'+nxhEsc(title)+'</div></div>'+
       '<div class="ar" style="display:flex;align-items:center">'+(playing?'<span class="nxh-bars"><i></i><i></i><i></i></span>':'')+nxhEsc(HA.app_name||HA.source||nm)+'</div></div>'+
@@ -33504,6 +33507,7 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
 // picture's natural width/height once it has loaded; until then it is drawn as before.
 (function(){
   var AR={};   // url -> width/height, read once
+  window._nxArtAR=function(u){ return AR[u]||0; };   // 1697: a shape already measured can be drawn straight away
   function url(el){ var m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||''); return m?m[1]:''; }
   function ar(u,cb){ if(AR[u]){ cb(AR[u]); return; } var i=new Image(); i.onload=function(){ if(i.naturalWidth&&i.naturalHeight){ AR[u]=i.naturalWidth/i.naturalHeight; cb(AR[u]); } }; i.src=u; }
   function fit(root){
