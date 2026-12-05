@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120512';
+const PROOS_BUILD='2026120513';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25215,6 +25215,7 @@ body.nx-on #nx-page.open{display:block}
 @media (max-width:640px){.nxr-line{font-size:14px}}   /* 1572 (Dave 29 Nov 11:07: "max 2 lines like everywhere else"): the three lines 1563 gave a phone are taken back */
 .nxr-sec{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 12px}
 .nxr-sec b{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.nxw-gap{height:24px}
 .nxr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:820px){.nxr-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.nxr-cols{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}}
 .nxr-scn{position:relative;height:96px;border-radius:22px;border:0;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;color:#fff;cursor:pointer;background:#1b1c20;overflow:hidden;
@@ -27170,7 +27171,9 @@ body.nx-on #device-chooser{z-index:9380}
     // 1548 (Dave 28 Nov 17:31: "widgets small blue Edit as the add widget is enough but it should disappear after first widget is added
     // as then hold starts edit and arrange"): no Edit link. No widget yet — + Add Widget. One or more — the widgets alone; holding
     // one starts editing, where + Add Widget and Done stand (1011, 1400).
-    return '<div class="nxr-sec"><b>Your Widgets</b></div>'+(html?'<div class="nxw-grid">'+html+'</div>':'<button type="button" class="nxw-add" data-nwadd>+ Add Widget</button>');
+    // 1686 (Dave 5 Dec 2026 12:21: "get rid of the name my widgets, it's just a section … they are really favourites or shortcuts so
+    // just don't have a title"): no title. The section stands 24 below what is above it, as its title's line did.
+    return '<div class="nxw-gap"></div>'+(html?'<div class="nxw-grid">'+html+'</div>':'<button type="button" class="nxw-add" data-nwadd>+ Add Widget</button>');
   };
   window._nxwOne=_nxwOne;
   window._nxwKit={card:_nxwCard, act:act, size:_nxwSize, IC:IC};   // 1401: the card kit, for the widgets redrawn there
