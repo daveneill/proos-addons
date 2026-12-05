@@ -9994,6 +9994,18 @@ class Handler(BaseHTTPRequestHandler):
             # REGISTER 700: TWO-WAY TALK through Ubiquiti's official talkback session
             # (proos/protecttalk.py). Any signed-in member of the household may talk
             # through a camera the installer allowed Talk on (the curation's own word).
+            # REGISTER 1705: ARM / DISARM ONE OF THE CONSOLE'S SECURITY PROFILES from the dashboard (Dave, 6 Dec 2026: "of
+            # course Home owner is the only really using the feature"). Any signed-in member of the household; outside
+            # the installer prefixes like Talk. Only a profile the console lists now is sent, and "confirmed" is the
+            # console's own read-back (proos/unifi.external_arm). Who asked is written to the log.
+            if parts[:2] == ["protect", "security"] and len(parts) == 4 and parts[3] in ("arm", "disarm"):
+                from proos import unifi as _u
+                try:
+                    _who = (getattr(self, "_user", None) or {}).get("name") or (getattr(self, "_user", None) or {}).get("id") or "someone"
+                    print("  unifi · %s asked from the dashboard by %s" % (parts[3], _who), flush=True)
+                    return self._send(200, _u.external_arm(_u._get_client(_creds), parts[2], parts[3] == "arm"))
+                except Exception as _e:                                        # noqa: BLE001
+                    return self._send(200, {"ok": False, "why": str(_e)[:160]})
             if parts[:2] == ["protect", "talk"] and len(parts) == 4:
                 from proos import protecttalk as _pt
                 from proos import unifi as _u

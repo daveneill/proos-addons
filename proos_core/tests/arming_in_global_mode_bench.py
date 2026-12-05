@@ -92,4 +92,17 @@ if have:
     co = Console("old-global"); U._get_client = lambda creds: co
     st, _ct, d = U.handle("GET", ["protect", "security"], {}, None, None)
     ok(st == 200 and d.get("ok") is False and d.get("profiles") == [], "8. an older console: not ok, no profiles — the dashboard then leaves its own tiles alone")
+# 9. REGISTER 1705 — THE HOUSEHOLD DOOR (Dave, 6 Dec 07:24: "of course Home owner is the only really using the feature").
+#    SOURCE: Core's server has POST protect/security/{id}/arm|disarm; it is NOT under an installer-only prefix (so any
+#    signed-in member of the household may use it), it is NOT open without a sign-in, and it goes through the same
+#    external_arm (listed-now only, read-back) as Pro's.
+import re as _re
+_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server.py"), encoding="utf-8").read()
+_m = _re.search(r'if parts\[:2\] == \["protect", "security"\] and len\(parts\) == 4 and parts\[3\] in \("arm", "disarm"\):(.{0,700})', _src, _re.S)
+ok(bool(_m), "9. Core has the household door: POST protect/security/{id}/arm|disarm")
+ok(bool(_m) and "external_arm(" in _m.group(1), "9. it goes through the same road as Pro's (listed-now only, read-back)")
+_inst = _re.search(r"_POST_INSTALLER = \((.*?)\n    \)", _src, _re.S); _open = _re.search(r"_POST_OPEN = \((.*?)\)", _src, _re.S)
+_pre = _re.findall(r'"([^"]+)"', _inst.group(1)) if _inst else None
+ok(_pre is not None and not any("protect/security/x/arm".startswith(x) for x in _pre), "9. not under an installer-only prefix")
+ok(_open is not None and not any(x.startswith("protect") for x in _re.findall(r'"([^"]+)"', _open.group(1))), "9. and not open without a sign-in")
 print("\n%d passed, %d failed" % (P, F)); sys.exit(1 if F else 0)
