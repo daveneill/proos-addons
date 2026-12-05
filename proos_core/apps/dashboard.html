@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120609';
+const PROOS_BUILD='2026120610';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26560,6 +26560,38 @@ body.nx-on #pin-overlay{z-index:9060}
   .nxq2-hero::before{left:-18px;right:-40px}
 }
 @media (min-width:820px) and (max-width:1099px){ .nxq2-groups{grid-template-columns:minmax(0,1fr)} }
+/* REGISTER 1713 — Garage & Gates, its own page */
+.nxg-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+.nxg-card{background:#15151a;border:1px solid rgba(255,255,255,.08);border-radius:26px;overflow:hidden}
+.nxg-pic{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#0e0e11;cursor:pointer;overflow:hidden}
+.nxg-pic.draw{cursor:default;display:grid;place-items:center}
+.nxg-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.nxg-pic img.in{opacity:1}
+.nxg-pic .age{position:absolute;right:12px;top:12px;height:24px;padding:0 9px;border-radius:12px;background:rgba(0,0,0,.5);color:rgba(255,255,255,.85);font:500 11px Inter,-apple-system,sans-serif;display:flex;align-items:center}
+.nxg-pic .age:empty{display:none}
+.nxg-pic .cn{position:absolute;left:14px;bottom:10px;font:500 12.5px Inter,-apple-system,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.nxg-pic.draw svg{height:62%;width:auto;fill:none;stroke-linejoin:round}
+.nxg-pic.draw svg .fr{stroke:rgba(255,255,255,.4);stroke-width:1.5}
+.nxg-pic.draw svg .in{fill:#08080a;stroke:none}
+.nxg-pic.draw svg .pn rect{fill:#26272d;stroke:rgba(255,255,255,.26);stroke-width:1}
+.nxg-pic.draw svg .pn path{stroke:rgba(255,255,255,.26);stroke-width:1}
+.nxg-pic.draw svg .gd{stroke:rgba(255,255,255,.5);stroke-width:2}
+.nxg-pic.draw.open svg .fr{stroke:rgba(255,182,92,.7)}
+.nxg-b{padding:14px 16px 16px}
+.nxg-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nxg-t b{font-size:19px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxg-t .tg{height:24px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);display:flex;align-items:center;font-size:11.5px;font-weight:500;flex:none}
+.nxg-t .tg.ok{background:rgba(87,220,143,.14);color:#6fe3a2}
+.nxg-t .tg.on{background:rgba(255,170,60,.16);color:#ffb65c}
+.nxg-b small{display:block;margin-top:4px;font-size:13px;color:rgba(255,255,255,.62)}
+.nxg-b small.warn{color:#FFB547}
+.nxg-b small.act{color:#8A98FF}
+.nxg-act{display:block;width:100%;height:54px;margin-top:14px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#fff;font:600 15px Inter,-apple-system,sans-serif;cursor:pointer}
+.nxg-act.pri{background:#4D63FF;border-color:#4D63FF}
+.nxg-cam{display:block;width:100%;margin-top:10px;height:36px;border:0;background:none;color:rgba(255,255,255,.62);font:500 13px Inter,-apple-system,sans-serif;cursor:pointer}
+.nxg-card.dead{opacity:.7}
+@media (min-width:700px){ .nxg-grid{grid-template-columns:repeat(auto-fit,minmax(300px,480px))} }
+
 /* REGISTER 1711 — the Security widgets */
 .nxw.nxw-sec{display:block;--o1:#1f5a3c;--o2:#0a2418;--og:rgba(87,220,143,.4);--or:rgba(87,220,143,.1);--os:#6fe3a2;--oh:rgba(87,220,143,.16)}
 .nxw-sec.st-armed,.nxws-cell.st-armed{--o1:#7a2030;--o2:#2a0a12;--og:rgba(255,90,110,.45);--or:rgba(255,90,110,.1);--os:#ff7a8c;--oh:rgba(255,90,110,.2)}
@@ -26673,26 +26705,69 @@ body.nx-on #pin-overlay{z-index:9060}
         return '<div class="nxq-li'+(x.active?' warn':'')+'" data-qz="'+nxqEsc(x.e)+'"><div class="nx-ic">'+svgOfQ(x.kind)+'</div><div class="gr"><b>'+nxqEsc(x.name)+'</b>'+(x.room?'<small>'+nxqEsc(x.room)+'</small>':'')+'</div>'+
           (typeof x.n==='number'&&x.n<1e9?'<span class="zn">'+x.n+'</span>':'')+'<span class="w'+(x.dead?'':x.active?' on':(g[0]==='Doors'?' ok':''))+'">'+nxqEsc(x.dead?'Can’t reach it':x.word)+'</span></div>'; }).join('')+'</div></div>'; }).join('');
   }
-  function _nxqGarage(d){
-    // 974e (Dave, 24 Oct): a garage door's word is its SENSOR'S, never the tap's — a one-button opener goes up, stops,
-    // goes down on successive presses, so "Closing…" after a press can be a lie. 1381 broke this (it borrowed the shades'
-    // sent-words); 1382 restores it: the sensor's word, and "Pressed" for a moment after a press.
+  // ── REGISTER 1713 — GARAGE & GATES IS ITS OWN PAGE (Dave, 6 Dec: "make sure they remain 2 separate device areas"; look B —
+  // "the camera is the picture"; "a way to add a camera to the page"). A card per door or gate: the picture is the camera
+  // chosen for it (by default one in the door's own room), else the door in plain lines; its own word, how long, where;
+  // its ONE action by what it reports (974e: a press is one press). The camera choice is kept on this device.
+  var mode='sec', gGot={}, gIdx=0, gLast=0;
+  function _nxgStore(){ try{ return JSON.parse(localStorage.getItem('nxgcam')||'{}')||{}; }catch(x){ return {}; } }
+  function _nxgCam(d){
+    var cams=(CONFIG.cameras||[]), pick=_nxgStore()[d.lead], i=-1;
+    if(pick==='none') return null;
+    if(pick){ cams.forEach(function(c,n){ if(c&&c.entity===pick) i=n; }); }
+    if(i<0&&!pick&&d.area&&typeof entityAreaMap!=='undefined'){ cams.forEach(function(c,n){ if(i<0&&c&&c.entity&&entityAreaMap[c.entity]===d.area) i=n; }); }
+    return i>=0?{i:i, entity:cams[i].entity, name:cams[i].name||''}:null;
+  }
+  function _nxgDoorSvg(open, moving){   // look A: the door itself, in plain lines — shut, part way, or up
+    var n=moving?2:open?1:4, h='';
+    for(var k=0;k<n;k++){ h+='<rect x="12" y="'+(12+k*23)+'" width="126" height="23"/><path d="M54 '+(12+k*23)+'v23M96 '+(12+k*23)+'v23"/>'; }
+    return '<svg viewBox="0 0 150 116" aria-hidden="true"><rect class="fr" x="6" y="6" width="138" height="104" rx="3"/><rect class="in" x="12" y="12" width="126" height="92"/><g class="pn">'+h+'</g><path class="gd" d="M12 104h126"/></svg>';
+  }
+  function _nxgCard(d){
     var S=states[d.lead]||{}, s=S.state, can=window._nxsCan?_nxsCan(S):{open:true,close:true}, R=window._nxsRead?_nxsRead(d.lead,S,{}):{word:s}, pr=_nxqPressed[d.lead]&&Date.now()-_nxqPressed[d.lead]<8000;
     var open=s==='open'||s==='opening'||s==='closing', moving=s==='opening'||s==='closing', dead=R.gone;
     var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0], where=r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||'';
     var act=dead?'':moving&&can.stop?['stop','Stop']:open&&can.close?['close','Close']:!open&&can.open?['open','Open']:null;
-    return '<div class="nxq-li'+(open&&!dead?' warn':'')+'"><div class="nx-ic">'+svgOfQ('garage')+'</div><div class="gr"><b>'+nxqEsc(d.name)+'</b><small class="'+(pr?'act':open?'warn':'')+'">'+nxqEsc(R.word+(open&&s==='open'&&mins(d.lead)?' · '+mins(d.lead):''))+(where?' · '+nxqEsc(where):'')+(pr?' · Pressed':'')+'</small></div>'+
-      (act?'<button type="button" class="act'+(act[0]==='close'?' pri':'')+'" data-qg="'+nxqEsc(d.lead)+'" data-qc="'+act[0]+'">'+act[1]+'</button>':'')+'</div>';
+    var cam=_nxgCam(d);
+    var pic=cam?'<button type="button" class="nxg-pic cam" data-gcam="'+cam.i+'" data-gce="'+nxqEsc(cam.entity)+'" aria-label="'+nxqEsc(cam.name||'Camera')+'"><img alt=""/><span class="age"></span><span class="cn">'+nxqEsc(cam.name)+'</span></button>'
+      :'<div class="nxg-pic draw'+(open&&!dead?' open':'')+'">'+_nxgDoorSvg(open, moving)+'</div>';
+    return '<div class="nxg-card'+(open&&!dead?' open':'')+(dead?' dead':'')+'" data-gd="'+nxqEsc(d.lead)+'">'+pic+
+      '<div class="nxg-b"><div class="nxg-t"><b>'+nxqEsc(d.name)+'</b><span class="tg'+(dead?'':open?' on':' ok')+'">'+nxqEsc(R.word)+'</span></div>'+
+      '<small class="'+(pr?'act':open?'warn':'')+'">'+nxqEsc(R.word+(open&&s==='open'&&mins(d.lead)?' · '+mins(d.lead):''))+(where?' · '+nxqEsc(where):'')+(pr?' · Pressed':'')+'</small>'+
+      (act?'<button type="button" class="nxg-act'+(act[0]==='close'?' pri':'')+'" data-qg="'+nxqEsc(d.lead)+'" data-qc="'+act[0]+'">'+act[1]+'</button>':'')+
+      ((CONFIG.cameras||[]).length?'<button type="button" class="nxg-cam" data-gpick="'+nxqEsc(d.lead)+'">'+(cam?'Change Camera':'Add Camera')+'</button>':'')+'</div></div><!--/gd-->';
   }
+  function _nxgDraw(p){
+    var gar=(window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='garage'; });
+    var op=0, dd=0; gar.forEach(function(d){ var S=states[d.lead]||{}, R=window._nxsRead?_nxsRead(d.lead,S,{}):{}; if(R.gone) dd++; else if(S.state==='open'||S.state==='opening'||S.state==='closing') op++; });
+    var cl=gar.length-op-dd, sub=[op?op+' open':'', dd?dd+' can’t be reached':'', cl?cl+' closed':''].filter(Boolean).join(' · ');
+    var h='<div class="nx-in"><button type="button" class="nx-back" data-qb>'+BACK+'</button><div class="nx-hd"><div><h1>Garage &amp; Gates</h1><div class="nx-sub">'+nxqEsc(sub)+'</div></div></div>'+
+      (gar.length?'<div class="nxg-grid">'+gar.map(_nxgCard).join('')+'</div>':'<div class="nxr-quiet">No garage doors or gates yet</div>')+'</div>';
+    if(p._sig!==h){ p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
+      p.querySelector('[data-qb]').onclick=function(){ var f=from; _nxqStop(); if(f) f(); else _nxGo('devices'); };
+      p.querySelectorAll('[data-qg]').forEach(function(b){ b.onclick=function(){ _nxqPressed[b.dataset.qg]=Date.now(); svc('cover',b.dataset.qc==='open'?'open_cover':b.dataset.qc==='close'?'close_cover':'stop_cover',{entity_id:b.dataset.qg}); p._sig=''; _nxqDraw(); }; });   // one press (974e)
+      p.querySelectorAll('[data-gcam]').forEach(function(b){ b.onclick=function(){ try{ openProtectCamera(+b.dataset.gcam); }catch(x){} }; });   // the camera's own viewer
+      p.querySelectorAll('[data-gpick]').forEach(function(b){ b.onclick=function(){ var door=b.dataset.gpick;
+        try{ _openRoomChooser([{id:'none',name:'No Camera'}].concat((CONFIG.cameras||[]).filter(function(c){ return c&&c.entity; }).map(function(c){ return {id:c.entity,name:c.name||c.entity}; })), 'Which camera?', function(id){
+          if(!id) return; var m=_nxgStore(); m[door]=id; try{ localStorage.setItem('nxgcam', JSON.stringify(m)); }catch(x){} p._sig=''; _nxqDraw(); }); }catch(x){} }; });
+    }
+    // the pictures: one camera asked at a time, every few seconds; a still wears its age — it is never called live
+    var now=Date.now(), want=[]; p.querySelectorAll('[data-gcam]').forEach(function(b){ var e=b.dataset.gce; if(e&&want.indexOf(e)<0) want.push(e);
+      var g=gGot[e], a=b.querySelector&&b.querySelector('.age'), im=b.querySelector&&b.querySelector('img');
+      if(a) a.textContent=g?(window._nxvAge?_nxvAge(g.t,now):''):''; if(g&&im&&im.dataset&&im.dataset.src!==g.u){ im.dataset.src=g.u; im.onload=function(){ im.classList.add('in'); }; im.src=g.u; } });
+    if(want.length&&now-gLast>4000&&typeof fetchCamWS==='function'){ gLast=now; var e=want[gIdx%want.length]; gIdx++;
+      try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u){ gGot[e]={u:u,t:Date.now()}; } }).catch(function(){}); }catch(x){} }
+  }
+  window._nxGarage=function(back){ return window._nxSecurity('garage', back); };
   function _nxqDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-sec-pg')) return;
+    if(mode==='garage') return _nxgDraw(p);   // 1713: Garage & Gates is its own page
     var panels=[]; try{ panels=_alarmPanels(); }catch(x){}
-    var gar=(window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='garage'; }), sens=_nxqSensors();
+    var gar=[], sens=_nxqSensors();   // 1713: the garage has its own page
     var h='<div class="nx-in"><button type="button" class="nx-back" data-qb>'+BACK+'</button><div class="nx-hd"><div><h1>Security</h1><div class="nx-sub">'+nxqEsc(_nxqLine(sens)||'')+'</div></div></div>';
     if(panels.indexOf(sel)<0) sel=panels[0]||null;
     var pi=panels.indexOf(sel), ar=_nxqAreas(panels, sel), groups=_nxqGroups(sens, pi);
-    var left=(sel?ar.chips+_nxqHero(sel, panels)+ar.list:'')+
-      (gar.length?'<div class="nxl-room" data-qsec="garage"><b>Garage &amp; Gates</b><span></span></div><div class="nxq-list">'+gar.map(_nxqGarage).join('')+'</div>':'');
+    var left=(sel?ar.chips+_nxqHero(sel, panels)+ar.list:'');
     if(!panels.length&&!gar.length&&!sens.length) h+='<div class="nxr-quiet">No alarm, garage or sensors yet</div>';
     else h+='<div class="nxq2'+(sel?' st-'+_nxqCls(sel):'')+'"><div class="nxq2-l">'+left+'</div><div class="nxq2-groups">'+groups+'</div></div>';
     h+='</div>';
@@ -26708,7 +26783,7 @@ body.nx-on #pin-overlay{z-index:9060}
         var i=panels.indexOf(sel)+(dx<0?1:-1); if(i<0||i>=panels.length) return; sel=panels[i]; p._sig=''; _nxqDraw(); }; }
     p.querySelectorAll('[data-qg]').forEach(function(b){ b.onclick=function(){ _nxqPressed[b.dataset.qg]=Date.now(); svc('cover',b.dataset.qc==='open'?'open_cover':b.dataset.qc==='close'?'close_cover':'stop_cover',{entity_id:b.dataset.qg}); p._sig=''; _nxqDraw(); }; });   // one press (974e)
   }
-  function _nxqStop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-sec-pg'); }
+  function _nxqStop(){ clearInterval(timer); timer=null; from=null; mode='sec'; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-sec-pg'); }
   // ── REGISTER 1711 — THE SECURITY WIDGETS (drawings approved 6 Dec). One routine, three sizes on the tile standard:
   // one tile — an area, its state, one button; two wide — every area at a glance; large — the circle with its own ways to arm.
   // An area is the widget's own (w.alarm) or the home's first. Every arm / disarm goes through the pad; where an area has
@@ -26750,6 +26825,7 @@ body.nx-on #pin-overlay{z-index:9060}
     p.classList.remove('nx-room-pg','nx-home-pg','nx-lights-pg','nx-clim-pg','nx-shade-pg','nx-sec-pg','nx-lock-pg','nx-cam-pg','nx-mus-pg','nx-tv-pg','nx-irr-pg','nx-scn-pg','nx-wx-pg','nx-en-pg'); p.classList.add('open','nx-sec-pg'); p._sig=''; p.scrollTop=0;
     p.onscroll=function(){ document.body.classList.toggle('nx-scr', p.scrollTop>40); }; document.body.classList.remove('nx-scr');
     if(area) sel=area;   // 1711: a widget opens the page at its own area
+    mode=(section==='garage')?'garage':'sec';   // 1713
     from=back||null; focus=section||null; _nxqDraw(); clearInterval(timer); timer=setInterval(_nxqDraw, 1000);
   };
 })();
