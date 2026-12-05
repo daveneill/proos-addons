@@ -4222,6 +4222,7 @@ try{var _sb=localStorage.getItem('proos_std_bg');if(_sb){document.documentElemen
     <div id="pin-overlay">
       <div id="pin-bg" onclick="closePinOverlay()"></div>
       <div class="pin-panel">
+        <div class="pin-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <div class="pin-title" id="pin-title">Arm System</div>
         <div class="pin-mode" id="pin-mode-label">AWAY</div>
         <div class="pin-dots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
@@ -5113,7 +5114,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120604';
+const PROOS_BUILD='2026120605';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -14449,24 +14450,33 @@ function openPinOverlay(service, modeLabel, eid){
   pinEntity=eid||(CONFIG.security&&CONFIG.security.alarm); if(!pinEntity) return;
   pinTarget=service; pinCode='';
   pinNeedsCode=_alarmNeedsCode(pinEntity, service);
-  document.getElementById('pin-title').textContent=(service==='alarm_disarm'?'Disarm ':'Arm ')+_alarmName(pinEntity);
-  document.getElementById('pin-mode-label').textContent=String(modeLabel).toUpperCase();
+  // 1708 (the mock's pad): with a code — "Enter your PIN" over whose it is and how it stands; without — what will be done.
+  const dis=service==='alarm_disarm';
+  document.getElementById('pin-title').textContent=pinNeedsCode?'Enter your PIN':((dis?'Disarm ':'Arm ')+_alarmName(pinEntity));
+  document.getElementById('pin-mode-label').textContent=pinNeedsCode?(_alarmName(pinEntity)+' · '+_alarmWord(pinEntity)):_alarmWord(pinEntity);
   const ov=document.getElementById('pin-overlay');
+  ov.classList.remove('done'); ov.classList.toggle('arming', !dis);
   ov.classList.toggle('no-code', !pinNeedsCode);
-  const go=document.getElementById('pin-go'); if(go){ go.textContent=pinNeedsCode?'OK':(service==='alarm_disarm'?'Disarm':(_unisecIs(pinEntity)?'Arm':('Arm '+modeLabel))); go.disabled=false; }
+  const go=document.getElementById('pin-go'); if(go){ go.textContent=dis?'Disarm':(_unisecIs(pinEntity)?'Arm':('Arm '+modeLabel));   /* 1708: the button says what it will do */ go.disabled=false; }
   _pinMsg('');
   updatePinDots();
   ov.classList.add('open');
 }
+// 1708: the pad's last moment — its word, the green glow, then it closes
+function _pinDone(word){
+  const ov=document.getElementById('pin-overlay'), t=document.getElementById('pin-title');
+  if(t) t.textContent=word; if(ov) ov.classList.add('done'); updatePinDots(false,true);
+  setTimeout(closePinOverlay, 750);
+}
 function closePinOverlay(){
-  document.getElementById('pin-overlay').classList.remove('open');
+  document.getElementById('pin-overlay').classList.remove('open','done');
   pinCode=''; pinTarget=null; pinEntity=null;
 }
 function _pinMsg(t){ const m=document.getElementById('pin-msg'); if(m){ m.textContent=t||''; m.style.display=t?'':'none'; } }
-function updatePinDots(error=false){
+function updatePinDots(error=false, done=false){
   const wrap=document.querySelector('#pin-overlay .pin-dots'); if(!wrap) return;
   const n=Math.max(4,pinCode.length);
-  let h=''; for(let i=0;i<n;i++) h+='<div class="pin-dot'+(error?' error':(pinCode.length>i?' filled':''))+'"></div>';
+  let h=''; for(let i=0;i<n;i++) h+='<div class="pin-dot'+(done?' ok':error?' error':(pinCode.length>i?' filled':''))+'"></div>';
   wrap.innerHTML=h;
 }
 function pinKey(k){
@@ -14488,7 +14498,7 @@ async function submitPin(){
       const d=await r.json().catch(()=>({}));
       if(!d.ok){ _pinMsg(String(d.why||d.error||'The alarm refused it').replace(/^upstream \d+: /,'')); }
       else if(!d.confirmed){ _pinMsg('Sent — the alarm still says '+(UW[d.state]||d.state||'nothing')); try{ _unisecRead(); }catch(x){} }
-      else { closePinOverlay(); try{ _unisecRead(); }catch(x){} }
+      else { _pinDone(UW[d.state]||'Done'); try{ _unisecRead(); }catch(x){} }
     }catch(e){ _pinMsg('The alarm didn\'t answer — try again'); }
     finally{ if(go) go.disabled=false; }
     return;
@@ -14500,7 +14510,7 @@ async function submitPin(){
       pinCode=''; updatePinDots(true); _pinMsg(/code/i.test(why)?'That code wasn\'t accepted':why);
       return;
     }
-    closePinOverlay();
+    _pinDone('Sent');   // 1708: the platform took it — the panel's own state shows on its tile when the panel reports it
   }catch(e){ _pinMsg('The alarm didn\'t answer — try again'); }
   finally{ if(go) go.disabled=false; }
 }
@@ -27929,6 +27939,35 @@ body.nx-on #pin-overlay .pin-key.del{grid-column:3;grid-row:4;background:none;fo
 body.nx-on #pin-overlay .pin-go{margin-top:20px;height:52px;border-radius:16px;background:#2139F0;font-size:16px;font-weight:600;font-family:inherit}
 body.nx-on #pin-overlay.no-code .pin-go{margin-top:22px}
 body.nx-on #pin-overlay .pin-cancel{margin-top:8px;font-size:14px;color:rgba(255,255,255,.62);font-family:inherit}
+.pin-shield{display:none}
+/* PINPAD-MOCK */
+/* REGISTER 1708 — the keypad as the mock (set 3, batch 7): the whole screen, a glow behind a shield, the words, four
+   ringed dots, round glass keys, Cancel as words. Red glow to disarm, blue to arm, green when it is done. */
+body.nx-on #pin-overlay{background:#0b0b0d;--pk:min(82px,10.4vh)}
+body.nx-on #pin-overlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 50% at 50% 16%,rgba(255,90,110,.28),rgba(0,0,0,0));transition:background .8s}
+body.nx-on #pin-overlay.arming::before{background:radial-gradient(80% 50% at 50% 16%,rgba(33,57,240,.34),rgba(0,0,0,0))}
+body.nx-on #pin-overlay.done::before{background:radial-gradient(80% 50% at 50% 16%,rgba(87,220,143,.30),rgba(0,0,0,0))}
+body.nx-on #pin-overlay .pin-panel{width:100%;height:100%;background:none;border:0;border-radius:0;box-shadow:none;padding:max(28px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));gap:0;justify-content:center}
+body.nx-on #pin-overlay .pin-shield{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.08);margin-bottom:18px}
+body.nx-on #pin-overlay .pin-shield svg{width:30px;height:30px;fill:none;stroke:#ff7a8c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+body.nx-on #pin-overlay.arming .pin-shield svg{stroke:#8ea0ff}
+body.nx-on #pin-overlay.done .pin-shield svg{stroke:#6fe3a2}
+body.nx-on #pin-overlay .pin-title{font-size:26px;font-weight:300;letter-spacing:-.01em}
+body.nx-on #pin-overlay .pin-mode{margin-top:6px;font-size:14px;color:rgba(255,255,255,.62)}
+body.nx-on #pin-overlay .pin-dots{gap:20px;margin:26px 0 24px}
+body.nx-on #pin-overlay .pin-dot{width:16px;height:16px;background:none;border:2px solid rgba(255,255,255,.6);box-shadow:none;transition:background .2s,transform .3s cubic-bezier(.3,1.7,.5,1),border-color .3s}
+body.nx-on #pin-overlay .pin-dot.filled{background:#fff;border-color:#fff;transform:scale(1.15)}
+body.nx-on #pin-overlay .pin-dot.error{background:#E0564B;border-color:#E0564B}
+body.nx-on #pin-overlay .pin-dot.ok{background:#57dc8f;border-color:#57dc8f}
+body.nx-on #pin-overlay .pin-pad{width:auto;grid-template-columns:repeat(3,var(--pk));gap:min(18px,2.2vh) 24px;padding:0}
+body.nx-on #pin-overlay .pin-key{width:var(--pk);height:var(--pk);border-radius:50%;background:rgba(24,24,29,.58);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);font-size:min(32px,4.2vh);font-weight:300;transition:transform .15s,background .15s}
+body.nx-on #pin-overlay .pin-key:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+body.nx-on #pin-overlay .pin-key.del{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:24px}
+body.nx-on #pin-overlay .pin-go{width:min(294px,100%);margin-top:26px}
+body.nx-on #pin-overlay.no-code .pin-go{margin-top:34px}
+body.nx-on #pin-overlay.done .pin-go,body.nx-on #pin-overlay.done .pin-cancel{visibility:hidden}
+body.nx-on #pin-overlay .pin-cancel{margin-top:14px;font-size:15px;color:rgba(255,255,255,.7)}
+/* /PINPAD-MOCK */
 /* the ring's own view */
 body.nx-on #pa-detail.nxd-ring .pa-fs-tl,body.nx-on #pa-detail.nxd-ring .pa-fs-name,body.nx-on #pa-detail.nxd-ring .pa-fs-livebtn{display:none}
 body.nx-on #pa-detail.nxd-ring .pa-fs-live{flex:1 1 auto;width:100%;height:100%}
