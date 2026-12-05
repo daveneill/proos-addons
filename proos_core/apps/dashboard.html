@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120509';
+const PROOS_BUILD='2026120510';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -24834,9 +24834,9 @@ body.nx-on #nx-page.open{display:block}
 #nx-page .nx-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:#1b1c20;border:0;color:#fff;font:500 13px Inter,-apple-system,sans-serif;cursor:pointer}
 #nx-page .nx-chip svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 /* Rooms */
-.nx-rooms{display:grid;grid-template-columns:1fr;gap:12px}
-@media (min-width:820px){.nx-rooms{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:560px) and (max-width:819px){.nx-rooms{grid-template-columns:repeat(2,1fr)}}
+/* 1682 — Rooms stand on the page's tiles, each two tiles wide: 1 across on a phone, 2 upright, 3 on its side (was 1 · 2 from 560 · 3 from 820) */
+.nx-rooms{display:grid;grid-template-columns:repeat(var(--pg-n,2),minmax(0,1fr));gap:var(--pg-g,12px)}
+.nx-rooms>*{grid-column:span 2}
 .nx-room{position:relative;height:150px;border-radius:24px;overflow:hidden;border:0;padding:0;cursor:pointer;background:#1b1c20 center/cover;text-align:left;color:#fff;transition:filter var(--m-door) var(--e-standard),transform var(--m-tap) var(--e-spring)}
 .nx-room:active{transform:scale(.98)}
 .nx-room.off{filter:brightness(.75)}
@@ -27874,8 +27874,9 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
 #nx-page.nx-scn-pg .nx-in{animation:none}
 .nxs-sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 10px}
 .nxs-sec b{font-size:17px;font-weight:600}.nxs-sec span{font-size:13px;color:rgba(255,255,255,.62)}
-.nxs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media (min-width:900px){.nxs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 1682 — the Scenes page stands on the page's tiles; on an iPad a scene is two tiles wide: 2 across upright, 3 on its side. A phone keeps 2 across (was 2 · 3 from 900) */
+.nxs-grid{display:grid;grid-template-columns:repeat(var(--pg-n,2),minmax(0,1fr));gap:var(--pg-g,12px)}
+@media (min-width:761px){.nxs-grid>*{grid-column:span 2}}
 /* 1438/1439 — a scene card wears its picture. Dave 22 Nov: the All Areas size was "to big now" — 2 across on a phone and
    upright, 3 on an iPad on its side and wider; 130 high (110 on a phone), 20 round */
 .nxs-grid .nxr-scn{height:130px;border-radius:20px;padding:14px}
@@ -28979,10 +28980,12 @@ body.nx-on #page-music .mus-hero{margin-left:0;margin-right:0}
    activity buttons) · Standard 150 · Large 312 — two Halves and a gap are a Standard; two Standards and a gap are a Large.
    Scenes, On Now and Your Widgets stay three areas; all three stand on the same columns. Nothing makes its tile taller. */
 body.nx-on #nx-page{--pg-n:2;--pg-g:12px;--pg-half:69px;--pg-std:150px}
-/* REGISTER 1677 — THE ONE TILE STANDARD, HOME AND ROOM PAGES (Dave, 5 Dec 2026 09:51: "drop the standard width to 5 tiles … duo will
-   be mobile width when closed and ipad width when open"). Two counts only: 2 (phone, closed Duo) and 5 (iPad both ways, Mac, open
-   Duo). 1509's 3 and 4 are gone. docs/ProOS_Tile_Standard_2026-12-05.md */
-@media (min-width:761px){ body.nx-on #nx-page{--pg-n:5} }
+/* REGISTER 1677, re-ruled 1682 — THE ONE TILE STANDARD (docs/ProOS_Tile_Standard_2026-12-05.md). 5 across both ways was built
+   (1677), seen on his iPad and open Duo and found too tight upright (Dave, 5 Dec 2026 10:39: "iPad portrait and Duo portrait open
+   needs to drop to 4 wide"). Three counts: 2 (phone, closed Duo) · 4 (iPad and open Duo upright) · 6 (on its side, Mac) — 6 so
+   that a two-tile picture goes three across and a line halves evenly. */
+@media (min-width:761px){ body.nx-on #nx-page{--pg-n:4} }
+@media (min-width:1101px){ body.nx-on #nx-page{--pg-n:6} }
 /* REGISTER 1681 — ONE EDGE (Dave, 5 Dec 2026 11:10: "the portrait and landscape padding to edge they are quite different and if we
    are standardising this it needs to be fixed first"). The pages' column was 1180, so a 1366-wide iPad on its side stood 93 from
    each edge against 18 upright. The column is stated once and is 1330: 18 at the edge of an iPad both ways, as on a phone. A
@@ -28998,7 +29001,7 @@ body.nx-on #nx-page .nxr-cols .nxr-grid{grid-template-columns:repeat(var(--pg-n)
   body.nx-on #nx-page .nxr-cols>:first-child .nxr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.nx-on #nx-page .nxr-cols>:last-child:not(:first-child) .nxr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media (min-width:761px){ body.nx-on #nx-page .nxr-cols>:first-child .nxr-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (min-width:1101px){ body.nx-on #nx-page .nxr-cols>:first-child .nxr-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
 body.nx-on #nx-page .nxr-cols .nxr-scn{height:var(--pg-half);flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:0 14px}
 body.nx-on #nx-page .nxr-cols .nxr-live,body.nx-on #nx-page .nxr-cols .nxr-live.wide{height:var(--pg-std);min-height:0}
 body.nx-on #nx-page .nxw-grid{grid-template-columns:repeat(var(--pg-n),minmax(0,1fr));gap:var(--pg-g);grid-auto-rows:var(--pg-std)}
