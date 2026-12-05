@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120603';
+const PROOS_BUILD='2026120604';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26508,15 +26508,16 @@ body.nx-on #pin-overlay{z-index:9060}
   // sensor the foundation finds in a room that is not already one of them. Normal is a count of readings, never assumed.
   function _nxqSensors(){
     var out=[], seen={};
-    try{ _alarmPanels().forEach(function(p){ (_alarmZones(p)||[]).forEach(function(z){ if(seen[z]) return; seen[z]=1; var i=_zoneInfo(z);
-      out.push({e:z, name:i.name, word:i.word, active:i.active||i.cls==='alarm', dead:i.cls==='dead', kind:(i.kind==='motion'?'motion':i.kind==='leak'||i.kind==='moisture'?'water':i.kind==='smoke'?'smoke':'door'), room:''}); }); }); }catch(x){}
+    try{ _alarmPanels().forEach(function(p,pi){ (_alarmZones(p)||[]).forEach(function(z){ if(seen[z]) return; seen[z]=1; var i=_zoneInfo(z), _zn=att(z,'index');   /* 1707: the zone's own number */
+      out.push({p:pi, n:(typeof _zn==='number'?_zn:1e9), e:z, name:i.name, word:i.word, active:i.active||i.cls==='alarm', dead:i.cls==='dead', kind:(i.kind==='motion'?'motion':i.kind==='leak'||i.kind==='moisture'?'water':i.kind==='smoke'?'smoke':'door'), room:''}); }); }); }catch(x){}
     (window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='sensor' && SEC_CLASSES[d.k.sub]; }).forEach(function(d){
       if(d.ents.some(function(e){ return seen[e]; })) return; seen[d.lead]=1; var s=(states[d.lead]||{}).state;
       var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0];
-      out.push({e:d.lead, name:d.name, word:d.r.word, active:s==='on', dead:!s||s==='unavailable'||s==='unknown', kind:SEC_CLASSES[d.k.sub], room:r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||''}); });
+      out.push({p:999, n:1e9, e:d.lead, name:d.name, word:d.r.word, active:s==='on', dead:!s||s==='unavailable'||s==='unknown', kind:SEC_CLASSES[d.k.sub], room:r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||''}); });
     // 1706 (Dave, 6 Dec: "the zone jumps to the top … have them laid out in order and only the statuses change"): by name,
     // the same every time — a sensor that trips changes its word and colour, never its place.
-    out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
+    // 1707 (his answer, 08:11: "own zone numbers"): a panel's zones in the panel's own zone numbers, panel by panel; the rest by name.
+    out.sort(function(a,b){ return ((a.p||0)-(b.p||0))||((a.n||0)-(b.n||0))||String(a.name).localeCompare(String(b.name)); });
     return out;
   }
   // the earned line: how many were read and are normal; anything open, wet or unreachable named by count
