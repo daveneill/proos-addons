@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120516';
+const PROOS_BUILD='2026120517';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25332,7 +25332,7 @@ body.nx-on #nx-page.open{display:block}
     // the line under the name: where the room IS (30 Oct) — what is on, by name; else Off
     var named=on.filter(function(d){ return d.k.kind!=='light'; }).map(function(d){ return (window._pxShown?_pxShown(d):((d)||{}).name||'')||d.r.word; });   // 1443
     if(litN) named.push(litN+' of '+lights.length+' lights');
-    var line=on.length||litN?named.join(' · '):(L.length?'':'Nothing here yet');   // 1499: a room that is off does not say so
+    var line=on.length||litN?named.join(' · '):(L.length?(window._nxWxLine?_nxWxLine():''):'Nothing here yet');   // 1499: a room that is off does not say so — 1690: it shows the weather, as Home does
     var sensors=L.filter(function(d){ return d.k.kind==='sensor'; }), open=sensors.filter(function(d){ return /Open|Motion|Wet|Smoke|CO detected|Gas/.test(d.r.word); });
     var _aw='All normal · '+sensors.length+(sensors.length===1?' sensor':' sensors')+' checked';   // 1442: all normal is the dot alone
     var aware=sensors.length?(open.length?'<span class="nx-aware" style="margin:0;background:rgba(255,181,71,.12)"><span class="nx-dot" style="background:#FFB547;box-shadow:none"></span>'+
@@ -25563,6 +25563,12 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     return '<button type="button" class="nxr-live'+(d.r.warn?' warn':'')+'" data-hcat="'+nxhEsc(d.cat)+'" data-hlead="'+nxhEsc(d.lead)+'"><div class="nxr-row"><div class="nx-ic"'+(d.r.warn?' style="background:rgba(255,181,71,.18)"':'')+'>'+nxhIc(ic).replace('<svg','<svg style="stroke:'+(d.r.warn?'#FFB547':'#fff')+';width:20px;height:20px;fill:none;stroke-width:1.8"')+'</div>'+
       (d.r.warn?'<span style="font-size:13px;font-weight:600;color:#FFB547">'+nxhEsc(d.r.word)+'</span>':'')+'</div><div><div class="k">'+nxhEsc(c.room||'Around the House')+'</div><div class="n">'+(function(nm){ return nm?nxhEsc(nm)+(d.r.warn?'':' · '+nxhEsc(d.r.word)):nxhEsc(d.r.word); })((window._pxShown?_pxShown(d):d.name))+'</div></div></button>';
   }
+  // 1690 (Dave 5 Dec 2026 14:13: an area page "when all off needs to show weather like the home page"): the weather words, once —
+  // Core's own line for the home (env_line, "24.2° and partly cloudy outside"), else the weather entity read here, else nothing.
+  /* NXWX-LINE */
+  window._nxWxLine=function(){ try{ var _el=String(att('sensor.proos_home_summary','env_line')||'').trim(); if(_el) return _el.charAt(0).toUpperCase()+_el.slice(1);
+    var _w=CONFIG.weather, _t=_w?att(_w,'temperature'):null, _c=_w?String(st(_w)||''):''; if(_t!=null&&_t!==''&&isFinite(+_t)) return Math.round(+_t)+'°'+(_c&&_c!=='unknown'&&_c!=='unavailable'?' '+String(wxLabel(_c)).toLowerCase():''); }catch(e){} return ''; };
+  /* /NXWX-LINE */
   function _nxhWeather(){
     var w=CONFIG.weather; if(!w||!states[w]) return '';
     var c=String(st(w)||''), t=att(w,'temperature'); if(!c||c==='unknown'||c==='unavailable') return '';
@@ -25628,8 +25634,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // 1504 (Dave 26 Nov 20:30: "remove greeting on home page word summary when something on just have the weather forecast when nothing
     // on"): no greeting. Something on — the sentence alone. Nothing on — the weather alone: Core's own line for the home
     // (env_line, "24.2° and partly cloudy outside"), else the weather entity read here.
-    if(!_ln.length){ try{ var _el=String(att('sensor.proos_home_summary','env_line')||'').trim(); if(_el) _ln.push(_el.charAt(0).toUpperCase()+_el.slice(1));
-      else { var _w=CONFIG.weather, _t=_w?att(_w,'temperature'):null, _c=_w?String(st(_w)||''):''; if(_t!=null&&_t!==''&&isFinite(+_t)) _ln.push(Math.round(+_t)+'°'+(_c&&_c!=='unknown'&&_c!=='unavailable'?' '+String(wxLabel(_c)).toLowerCase():'')); } }catch(e){} }
+    if(!_ln.length){ var _wl=window._nxWxLine(); if(_wl) _ln.push(_wl); }   // 1690: one routine — a room that is off shows the same words
     html=html.replace('<div class="nxh-h1 nxr-name">'+_hn+'</div>','<div class="nxh-h1 nxr-name">'+_hn+'</div><div class="nxr-line nxh-sum">'+nxhEsc(_ln.join(' · '))+'</div>');
     var _hero=function(d,room){ var hs2=states[d.lead]||{}, HA=hs2.attributes||{}, art=''; try{ var ap=(typeof _artOf==='function')?_artOf(d.lead):HA.entity_picture; art=ap?artSrc(ap):''; }catch(e){}
       var u=art?"url('"+String(art).replace(/'/g,'%27')+"')":'';
