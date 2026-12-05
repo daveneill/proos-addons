@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120513';
+const PROOS_BUILD='2026120514';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25338,13 +25338,14 @@ body.nx-on #nx-page.open{display:block}
     var aware=sensors.length?(open.length?'<span class="nx-aware" style="margin:0;background:rgba(255,181,71,.12)"><span class="nx-dot" style="background:#FFB547;box-shadow:none"></span>'+
       open.map(function(d){ return d.name+' '+d.r.word.toLowerCase(); }).join(' · ')+'</span>'
       :'<span class="nx-aware" style="margin:0;padding:0;width:22px;height:22px;justify-content:center;gap:0;background:none" title="'+_aw+'" aria-label="'+_aw+'"><span class="nx-dot"></span></span>'):'';
-    // scenes row
-    var tiles=av.map(function(a){ var s=_nxrAvState(r,a.key), R=s==='starting'?_nxrRing(r):null; var u=window._nxScenePic?_nxScenePic(a.script,String(a.label||a.key)):''; return '<button type="button" class="nxr-scn nxh-scn'+(s==='on'?' on':'')+(R?' go':'')+'" data-av="'+nxrEsc(a.key)+'" data-script="'+nxrEsc(a.script)+'"'+(u?' style="background-image:url(\''+nxrEsc(String(u).replace(/'/g,'%27'))+'\')"':'')+'>'+gi('tv','g')+
+    // scenes row — 1687: only what is pinned to this room (a room nobody has changed: all its own)
+    var _pin=function(id){ return !window._nxPinShows||_nxPinShows(r.id,id); }, _pa=function(id){ return ' data-pin="'+nxrEsc(id)+'" data-pinpage="'+nxrEsc(r.id)+'"'; };
+    var tiles=av.filter(function(a){ return _pin('av:'+a.key); }).map(function(a){ var s=_nxrAvState(r,a.key), R=s==='starting'?_nxrRing(r):null; var u=window._nxScenePic?_nxScenePic(a.script,String(a.label||a.key)):''; return '<button type="button" class="nxr-scn nxh-scn'+(s==='on'?' on':'')+(R?' go':'')+'" data-av="'+nxrEsc(a.key)+'" data-script="'+nxrEsc(a.script)+'"'+_pa('av:'+a.key)+(u?' style="background-image:url(\''+nxrEsc(String(u).replace(/'/g,'%27'))+'\')"':'')+'>'+gi('tv','g')+
         (R?R.svg:(s==='on'?'<span class="tag on">ON</span>':'<span class="tag">AV</span>'))+
         '<b>'+nxrEsc(String(a.label||a.key).replace(/^Watch\s+/i,'Watch '))+(R&&R.cap?'<small class="nxr-cap'+(R.bad?' bad':R.cap==='Ready'?' ok':'')+'">'+nxrEsc(R.cap)+'</small>':'')+'</b></button>'; })
-      .concat(sc.map(function(e){ var nm=_pxName({lead:e,devName:att(e,'friendly_name')},{kind:'other'},r,states), u=window._nxScenePic?_nxScenePic(e,nm):'';
-        return '<button type="button" class="nxr-scn nxh-scn'+(_nxrSceneOn(e)?' on':'')+'" data-scene="'+nxrEsc(e)+'"'+(u?' style="background-image:url(\''+nxrEsc(String(u).replace(/'/g,'%27'))+'\')"':'')+'>'+gi('spark','g')+'<b>'+nxrEsc(nm)+'</b></button>'; }))
-      .concat((off||lights.length||L.some(function(d){ return d.k.kind==='speaker'; }))?['<button type="button" class="nxr-scn" data-off="1">'+gi('pw','g')+'<b>Room Off</b></button>']:[]);
+      .concat(sc.filter(function(e){ return _pin('sc:'+e); }).map(function(e){ var nm=_pxName({lead:e,devName:att(e,'friendly_name')},{kind:'other'},r,states), u=window._nxScenePic?_nxScenePic(e,nm):'';
+        return '<button type="button" class="nxr-scn nxh-scn'+(_nxrSceneOn(e)?' on':'')+'" data-scene="'+nxrEsc(e)+'"'+_pa('sc:'+e)+(u?' style="background-image:url(\''+nxrEsc(String(u).replace(/'/g,'%27'))+'\')"':'')+'>'+gi('spark','g')+'<b>'+nxrEsc(nm)+'</b></button>'; }))
+      .concat(((off||lights.length||L.some(function(d){ return d.k.kind==='speaker'; }))&&_pin('off'))?['<button type="button" class="nxr-scn" data-off="1"'+_pa('off')+'>'+gi('pw','g')+'<b>Room Off</b></button>']:[]);
     // on now: the lights as one _nxrCard, every other device that is on as its own
     var cards=[];
     on.filter(function(d){ return d.k.kind!=='light'; }).forEach(function(d){ cards.push(_nxrCard(d,r)); });
@@ -25356,7 +25357,7 @@ body.nx-on #nx-page.open{display:block}
     var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+G.f+'"><i class="nxr-glow" style="opacity:'+G.o+'"></i>'+'</div>'+
       '<div class="nxr-top"><button type="button" data-back aria-label="Rooms">'+gi('back')+'</button><span></span></div><div class="nxr-body">'+
       '<div class="nxr-name">'+nxrEsc(r.name)+'</div><div class="nxr-line">'+nxrEsc(line)+'</div>'+aware+
-      '<div class="nxr-cols"><div><div class="nxr-sec"><b>Scenes</b></div>'+(tiles.length?'<div class="nxr-grid">'+tiles.join('')+'</div>':'<div class="nxr-quiet">No scenes in the '+nxrEsc(r.name)+' yet</div>')+
+      '<div class="nxr-cols"><div>'+(tiles.length?'<div class="nxr-sec"><b>Scenes</b></div><div class="nxr-grid">'+tiles.join('')+'</div>':'')+
       '</div><div>'+(cards.length?'<div class="nxr-sec"><b>On Now</b></div><div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+cards.join('')+'</div>':'')+'</div></div>'+wids+'</div>';   // 1499: nothing on — nothing shown   // 1387a: widgets full width
     var y=p.scrollTop; if(window._nxMorph) _nxMorph(p,html); else p.innerHTML=html; p.scrollTop=y; _nxrWire(p,r,lights);
   }
@@ -25593,7 +25594,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // draws its cards (up to 3s — offline, the saved copy is shown then), and "known" only counts while Home is empty.
     var waiting=!_pr.live&&(typeof performance!=='undefined'?performance.now():0)<3000;
     if(waiting&&!p._nxWaitT){ p._nxWaitT=setTimeout(function(){ p._nxWaitT=null; try{ _nxhDraw(); }catch(e){} }, 3100); }
-    var scenes=(CONFIG.scenes||[]).slice(0,7), lit={};
+    var scenes=(CONFIG.scenes||[]).filter(function(s){ return !!window._nxPinShows&&_nxPinShows('home','sc:'+s.entity); }), lit={};   // 1687: the scenes pinned to Home (was the first seven)
     scenes.forEach(function(s){ lit[s.entity]=(typeof _nxSceneOn==='function')&&_nxSceneOn(s.entity); });
     var yw=window._nxWidgets?_nxWidgets(null):'';   // 1387: every widget Home has, in the New Look
     var hs=M.hero?states[M.hero.lead]||{}:null;
@@ -25642,11 +25643,10 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     else if(M.heroes.length>1) html+='<div class="nxh-heroes">'+M.heroes.map(function(d,i){ return _hero(d,M.heroRooms[i]); }).join('')+'</div><div class="nxh-dots">'+M.heroes.map(function(d,i){ return '<i'+(i===0?' class="on"':'')+'></i>'; }).join('')+'</div>';
     var onNow=M.cards.length?'<div class="nxr-sec"><b>On Now</b></div>'+
       '<div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+M.cards.map(_nxhCard).join('')+'</div>':'';   // 1499: nothing on — nothing shown
-    var tiles=scenes.map(function(s,i){ return '<button type="button" class="nxr-scn nxh-scn'+(lit[s.entity]?' on':'')+(ran[s.entity]&&Date.now()-ran[s.entity]<1500?' run':'')+'" data-hscene="'+i+'" style="'+(function(u){ return u?"background-image:url('"+String(u).replace(/'/g,'%27')+"')":''; })(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo)+'">'+nxhIc('spark','g')+'<b>'+nxhEsc(s.name)+'</b></button>'; });
+    var tiles=scenes.map(function(s,i){ return '<button type="button" class="nxr-scn nxh-scn'+(lit[s.entity]?' on':'')+(ran[s.entity]&&Date.now()-ran[s.entity]<1500?' run':'')+'" data-hscene="'+(CONFIG.scenes||[]).indexOf(s)+'" data-pin="sc:'+nxhEsc(s.entity)+'" data-pinpage="home" style="'+(function(u){ return u?"background-image:url('"+String(u).replace(/'/g,'%27')+"')":''; })(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo)+'">'+nxhIc('spark','g')+'<b>'+nxhEsc(s.name)+'</b></button>'; });
     if(M.hasLights||M.players.length) tiles.push('<button type="button" class="nxr-scn" data-halloff>'+nxhIc('pw','g')+'<b>All Off</b></button>');
     // 1548 (Dave 28 Nov 17:31: "can we remove the All Scenes > on all the home and area pages"): the heading alone — Scenes is on the bar
-    var sc='<div class="nxr-sec"><b>Scenes</b></div>'+
-      (tiles.length?'<div class="nxr-grid">'+tiles.join('')+'</div>':'<div class="nxr-quiet">No scenes yet</div>');
+    var sc=tiles.length?'<div class="nxr-sec"><b>Scenes</b></div><div class="nxr-grid">'+tiles.join('')+'</div>':'';   // 1687: nothing pinned — no section
     html+='<div class="nxr-cols nxh-cols"><div>'+sc+'</div><div>'+onNow+'</div></div>'+yw+'</div>';   // 1498: Scenes left, On Now right, as a room   // 1387a: widgets full width under both columns
     var y=p.scrollTop, _hx=(p.querySelector('.nxh-heroes')||{}).scrollLeft||0; if(window._nxMorph) _nxMorph(p,html); else p.innerHTML=html; p.scrollTop=y; var _hr=p.querySelector('.nxh-heroes'); if(_hr&&_hx) _hr.scrollLeft=_hx; _nxhWire(p,M);
   }
@@ -27957,6 +27957,70 @@ body.nx-on #pa-detail.nxd-ring .pa-fs-pip{top:156px;right:16px;left:auto;bottom:
     p.classList.remove.apply(p.classList, OTHER); p.classList.add('open','nx-scn-pg'); p._sig=''; p.scrollTop=0; document.body.classList.remove('nx-scr');
     p.onscroll=function(){ document.body.classList.toggle('nx-scr', p.scrollTop>40); };
     _nxScDraw(); clearInterval(timer); timer=setInterval(_nxScDraw,1000); };
+})();
+</script>
+<!-- ══ REGISTER 1687 — SCENES ON HOME AND ROOM PAGES ARE PINNED (Dave, 5 Dec 2026 12:10–13:14). The Scenes section stays a section;
+     it shows what is pinned to that page and is not drawn when nothing is. A room nobody has changed shows all its own scenes;
+     Home starts with none. REMOVE: hold a scene on the page (editing starts, as holding a widget does) and tap its ×.
+     ADD: on the Scenes page hold the scene — its sheet carries Add to Home / Add to its room's page; hold Room Off to put it
+     back on its room. Kept per screen, like a widget layout (this device's own store). All Off stands on Home as it did (a standing
+     ruling, not a pin) — so Home's section is there while the house has lights. An activity added to Home is still a widget
+     (1091) — not changed here. -->
+<style>
+#nx-page .nxr-scn>.nxe-x{top:5px;left:auto;right:5px;width:24px;height:24px;font-size:15px}
+#scene-edit-pins{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#scene-edit-pins:empty{display:none}
+</style>
+<script>
+(function(){
+  /* NXPIN-STORE */
+  function raw(page){ try{ var v=localStorage.getItem('nxpins_'+page); return v==null?null:JSON.parse(v); }catch(e){ return null; } }
+  function save(page,L){ try{ localStorage.setItem('nxpins_'+page, JSON.stringify(L)); }catch(e){} }
+  window._nxPinShows=function(page,id){ var L=raw(page); return Array.isArray(L)?L.indexOf(id)>=0:page!=='home'; };
+  window._nxPinAdd=function(page,id){ var L=raw(page); if(!Array.isArray(L)){ if(page!=='home') return false; L=[]; } if(L.indexOf(id)>=0) return false; L.push(id); save(page,L); return true; };
+  window._nxPinDrop=function(page,id,all){ var L=raw(page); if(!Array.isArray(L)) L=page==='home'?[]:(all||[]).slice(); save(page,L.filter(function(x){ return x!==id; })); };
+  /* /NXPIN-STORE */
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  function redraw(){ var p=document.getElementById('nx-page'); if(p) p._sig=''; }
+  function toast(t){ try{ showToast(t); }catch(e){} }
+  function editing(){ return document.body.classList.contains('nxe-edit'); }
+  // while editing, every pinned scene carries a ×
+  setInterval(function(){ if(!editing()) return;
+    document.querySelectorAll('#nx-page [data-pin]').forEach(function(c){ if(c.querySelector(':scope > .nxe-x')) return;
+      c.insertAdjacentHTML('beforeend','<span class="nxe-x" role="button" aria-label="Remove" data-pinx="1">×</span>'); }); },300);
+  // hold: a pinned scene starts editing; Room Off on the Scenes page goes back on its room
+  var hold=null, swallow=false, at=null;
+  function drop(){ clearTimeout(hold); hold=null; }
+  window.addEventListener('pointerdown',function(ev){ var t=ev.target; if(!t||!t.closest||editing()) return;
+    var c=t.closest('#nx-page [data-pin]'), o=!c&&t.closest('#nx-page.nx-scn-pg [data-off]'); if(!c&&!o) return;
+    drop(); at={x:ev.clientX,y:ev.clientY};
+    hold=setTimeout(function(){ hold=null; swallow=true; setTimeout(function(){ swallow=false; },1500);
+      if(c){ try{ window._nxEditOn&&_nxEditOn(); }catch(e){} return; }
+      var r=(CONFIG.rooms||[])[+o.dataset.off]; if(!r) return;
+      toast(_nxPinAdd(r.id,'off')?('Added to '+r.name+' page'):('Already on '+r.name+' page')); },600); },true);
+  window.addEventListener('pointermove',function(ev){ if(hold&&at&&(Math.abs(ev.clientX-at.x)>8||Math.abs(ev.clientY-at.y)>8)) drop(); },true);
+  window.addEventListener('pointerup',drop,true); window.addEventListener('pointercancel',drop,true);
+  window.addEventListener('click',function(ev){ var t=ev.target; if(!t||!t.closest) return;
+    var c=t.closest('#nx-page [data-pin]'), o=t.closest('#nx-page.nx-scn-pg [data-off]');
+    if(swallow&&(c||o)){ swallow=false; ev.stopPropagation(); ev.preventDefault(); return; }   // the hold's own release never runs the scene
+    if(!editing()||!c) return;
+    ev.stopPropagation(); ev.preventDefault();   // while editing a tap never runs a scene
+    if(!t.closest('[data-pinx]')) return;
+    var g=c.closest('.nxr-grid'), all=g?[].map.call(g.querySelectorAll('[data-pin]'),function(x){ return x.dataset.pin; }):[];
+    _nxPinDrop(c.dataset.pinpage, c.dataset.pin, all); c.remove(); redraw(); toast('Removed — add it back from Scenes'); },true);
+  // the scene's sheet (held on the Scenes page) carries the Add buttons
+  var _open=window.openSceneEdit;
+  if(typeof _open==='function') window.openSceneEdit=function(eid, avName, isAv){ var x=_open.apply(this,arguments); try{ pins(eid, isAv); }catch(e){} return x; };
+  function pins(eid, isAv){ var res=document.getElementById('scene-edit-results'); if(!res) return;
+    var box=document.getElementById('scene-edit-pins'); if(!box){ box=document.createElement('div'); box.id='scene-edit-pins'; res.parentNode.insertBefore(box,res.nextSibling); }
+    var B=[];
+    if(isAv){ (CONFIG.rooms||[]).forEach(function(r){ ((window._nxAvScenesOf&&_nxAvScenesOf(r))||[]).forEach(function(a){ if(a.script===eid) B.push({page:r.id, id:'av:'+a.key, label:'Add to '+r.name+' page'}); }); }); }
+    else { B.push({page:'home', id:'sc:'+eid, label:'Add to Home'});
+      (CONFIG.rooms||[]).forEach(function(r){ var mine=(typeof entityAreaMap!=='undefined'&&entityAreaMap[eid]===r.id)||((window._nxRoomScenesOf&&_nxRoomScenesOf(r))||[]).indexOf(eid)>=0; if(mine) B.push({page:r.id, id:'sc:'+eid, label:'Add to '+r.name+' page'}); }); }
+    box.innerHTML=B.map(function(b,i){ return '<button type="button" class="scene-edit-btn" data-pini="'+i+'" style="background:rgba(255,255,255,0.09)">'+esc(b.label)+'</button>'; }).join('');
+    box.onclick=function(ev){ var b=ev.target.closest&&ev.target.closest('[data-pini]'); if(!b) return; var x=B[+b.dataset.pini]; if(!x) return;
+      toast(_nxPinAdd(x.page,x.id)?x.label.replace(/^Add to/,'Added to'):('Already on '+x.label.replace(/^Add to /,''))); redraw(); };
+  }
 })();
 </script>
 <!-- ══ REGISTER 1397 — REBUILD STEP 5, THE MUSIC PAGE IN THE NEW LOOK (Dave 17 Nov 07:17 "okay go"; mock S.music). The
