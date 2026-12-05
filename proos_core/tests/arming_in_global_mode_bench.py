@@ -80,5 +80,16 @@ if have:
              "activation_delay": 30, "alarm_ids": ["x"], "skips_pin_lockout": False, "state_set_at": 1, "created_at": 1, "updated_at": 1}]
     got = U._ext_list(real)
     ok(got and got[0].get("name") == "Away", "7. the console's own field for a profile's name is 'title' — shown as the name (got %r)" % (got and got[0].get("name")))
-    ok(got and set(got[0]) <= {"id", "name", "state", "due"}, "7. still named fields only")
+    # RE-PINNED WITH CAUSE (register 1704 — Dave, 6 Dec 07:11: "want all the arming and disarming delays and pin … show in
+    # dashboard"): the PIN flags, the delay and when the state was set now leave Core too. Still a NAMED list — nothing else.
+    ok(got and set(got[0]) == {"id", "name", "state", "has_pin", "arms_without_pin", "delay", "set_at"}, "7. named fields only — now with the PIN flags, the delay and when the state was set (got %r)" % (got and sorted(got[0])))
+    ok(got and got[0]["has_pin"] is False and got[0]["arms_without_pin"] is True and got[0]["delay"] == 30 and got[0]["set_at"] == 1, "7. … each as the console said it")
+    # 8. REGISTER 1704 — the dashboard's read: GET protect/security, the profiles and nothing else
+    cs = Console("74"); U._get_client = lambda creds: cs
+    st, _ct, d = U.handle("GET", ["protect", "security"], {}, None, None)
+    ok(st == 200 and d.get("ok") is True and [x["name"] for x in d.get("profiles", [])] == ["Away", "Night"], "8. the dashboard's read lists the profiles — %r" % (d,))
+    ok(set(d) <= {"ok", "profiles"} and "SECRET" not in repr(d), "8. the profiles and nothing else")
+    co = Console("old-global"); U._get_client = lambda creds: co
+    st, _ct, d = U.handle("GET", ["protect", "security"], {}, None, None)
+    ok(st == 200 and d.get("ok") is False and d.get("profiles") == [], "8. an older console: not ok, no profiles — the dashboard then leaves its own tiles alone")
 print("\n%d passed, %d failed" % (P, F)); sys.exit(1 if F else 0)

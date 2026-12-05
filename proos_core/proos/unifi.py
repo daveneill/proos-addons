@@ -321,6 +321,11 @@ def _ext_list(raw):
         due = x.get("statePromotionDueAt") or x.get("state_promotion_due_at")
         if isinstance(due, (int, float)):
             o["due"] = due
+        # REGISTER 1704 (measured field names, 1703): the PIN flags, the exit delay, when the state was set
+        o["has_pin"] = x.get("has_pin") is True
+        o["arms_without_pin"] = x.get("arms_without_pin") is not False
+        o["delay"] = x.get("activation_delay") if isinstance(x.get("activation_delay"), (int, float)) else None
+        o["set_at"] = x.get("state_set_at") if isinstance(x.get("state_set_at"), (int, float, str)) else None
         out.append(o)
     return out
 
@@ -367,7 +372,9 @@ def alarm_view(client) -> dict:
         out["mode"], out["profiles"] = "external", _ext_list(raw)
         first = (raw if isinstance(raw, list) else []) [:1]
         print("  unifi · external arm profiles: %d — %s · fields: %s" % (
-            len(out["profiles"]), ", ".join("%s %s" % (x["name"], x["state"]) for x in out["profiles"]) or "none",
+            len(out["profiles"]), ", ".join("%s %s (pin %s · arms without pin %s · delay %r · set at %r)" % (
+                x["name"], x["state"], "yes" if x["has_pin"] else "no", "yes" if x["arms_without_pin"] else "no",
+                x["delay"], x["set_at"]) for x in out["profiles"]) or "none",
             ", ".join(sorted(first[0].keys())) if first and isinstance(first[0], dict) else type(raw).__name__ +
             (" " + ", ".join(sorted(raw.keys())) if isinstance(raw, dict) else "")), flush=True)
     except ProtectError as e:
@@ -512,6 +519,13 @@ def handle(method, parts, qs, body, creds, layer=None):
                 return 404, "application/json", {"errorMessage": "that trigger is not one of this site's saved triggers"}
             client.alarm_webhook(p[2])
             return 200, "application/json", {"ok": True, "fired": p[2]}
+
+        # REGISTER 1704 — the DASHBOARD's read: the console's security profiles and nothing else (no hubs, no triggers)
+        if p == ["security"] and method == "GET":
+            try:
+                return 200, "application/json", {"ok": True, "profiles": _ext_list(client.external_arm_profiles())}
+            except ProtectError:
+                return 200, "application/json", {"ok": False, "profiles": []}
 
         # REGISTER 1702 — arm / disarm one external profile (Global mode, Protect 7.4)
         if len(p) == 3 and p[0] == "external-arm" and p[2] in ("arm", "disarm") and method == "POST":

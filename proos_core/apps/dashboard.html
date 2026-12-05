@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120524';
+const PROOS_BUILD='2026120601';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -14046,10 +14046,50 @@ const ALARM_MODES = [
 const ALARM_WORDS = { disarmed:'Disarmed', armed_away:'Armed Away', armed_home:'Armed Home', armed_night:'Armed Night',
   armed_vacation:'Armed Vacation', armed_custom_bypass:'Armed Custom', arming:'Arming…', disarming:'Disarming…',
   pending:'Entry Delay', triggered:'Alarm Triggered' };
+/* UNISEC */
+// REGISTER 1704 — UNIFI'S SECURITY PROFILES ARE ALARM PANELS HERE (Dave, 6 Dec 2026: "show in dashboard as another or the
+// only security system .. be able to arm and disarm all the profiles"). Core reads the console's profiles (Protect 7.4);
+// each becomes a panel of this page's own kind, so every alarm drawing serves it unchanged, beside another brand's panels
+// or alone. While Core has them, the platform's single UniFi panel steps aside (it is the whole console, not a profile).
+// STEP 1 — READ ONLY: state, name, the exit-delay countdown; no arm or disarm from here yet.
+const UNISEC_STATE={disarmed:'disarmed',arming:'arming',armed:'armed_away',breaching:'pending',breached:'triggered'};
+let _unisecIds=[], _unisecTimer=null;
+function _unisecEid(id){ return 'alarm_control_panel.proos_unifi_'+String(id).toLowerCase().replace(/[^a-z0-9]+/g,'_'); }
+function _unisecIs(eid){ return !!eid&&_unisecIds.indexOf(eid)>=0; }
+function _unisecApply(list){
+  const want=[], touched=[];
+  (Array.isArray(list)?list:[]).forEach(function(p){
+    if(!p||!p.id) return; const eid=_unisecEid(p.id), was=states[eid];
+    const next={entity_id:eid, state:UNISEC_STATE[p.state]||'unknown', attributes:{friendly_name:p.name||'Security', supported_features:0, proos_unifi:String(p.id),
+      unifi_state:p.state||null, has_pin:p.has_pin===true, arms_without_pin:p.arms_without_pin!==false, delay:(typeof p.delay==='number'?p.delay:null), set_at:(p.set_at==null?null:p.set_at), due:(p.due==null?null:p.due)}};
+    states[eid]=next; want.push(eid);
+    if(!was||was.state!==next.state||JSON.stringify(was.attributes)!==JSON.stringify(next.attributes)) touched.push(eid);
+  });
+  _unisecIds.filter(function(e){ return want.indexOf(e)<0; }).forEach(function(e){ delete states[e]; touched.push(e); });
+  _unisecIds=want;
+  if(CONFIG&&CONFIG.security){ CONFIG.security.alarms=(CONFIG.security.alarms||[]).filter(function(e){ return e.indexOf('alarm_control_panel.proos_unifi_')!==0; }).concat(want); }
+  touched.forEach(function(e){ try{ onStateChange(e); }catch(x){} });
+}
+// the seconds left of an exit delay, from what the console said (when the state was set + its delay, or when it is due)
+function _unisecLeft(eid){
+  const A=(states[eid]||{}).attributes||{}; if(A.unifi_state!=='arming') return null;
+  const ms=function(v){ if(v==null) return null; if(typeof v==='string'){ const t=Date.parse(v); return isNaN(t)?null:t; } return v>1e12?v:(v>1e9?v*1000:null); };
+  let due=ms(A.due); if(due==null){ const t=ms(A.set_at), d=A.delay; if(t!=null&&typeof d==='number'&&d>0) due=t+(d>600?d:d*1000); }
+  if(due==null) return null; const left=Math.round((due-Date.now())/1000); return left>0&&left<3600?left:null;
+}
+async function _unisecRead(){
+  let d=null; try{ const r=await fetch(proosCoreBase()+'/unifi/protect/security'); d=r.ok?await r.json():null; }catch(e){ d=null; }
+  if(d&&d.ok) _unisecApply(d.profiles); else if(d) _unisecApply(null);      // Core unreachable: keep what was last read
+  const busy=_unisecIds.some(function(e){ const u=((states[e]||{}).attributes||{}).unifi_state; return u==='arming'||u==='breaching'; });
+  clearTimeout(_unisecTimer); _unisecTimer=setTimeout(_unisecRead, busy?2000:15000);
+}
+function _unisecStart(){ clearTimeout(_unisecTimer); _unisecTimer=setTimeout(_unisecRead,4000); }
+_unisecStart();
+/* /UNISEC */
 function _alarmPanels(){ const a=(CONFIG.security&&CONFIG.security.alarms)||[]; return (a.length?a:((CONFIG.security&&CONFIG.security.alarm)?[CONFIG.security.alarm]:[])).filter(_alarmShown); }
 function _alarmModes(eid){ const f=Number(att(eid,'supported_features'))||0; return ALARM_MODES.filter(m=>f&m.bit); }
 function _alarmDead(v){ return !v||v==='unavailable'||v==='unknown'; }
-function _alarmWord(eid){ const v=st(eid); if(_alarmDead(v)) return 'No Signal'; return ALARM_WORDS[v]||cap(String(v).replace(/_/g,' ')); }
+function _alarmWord(eid){ const v=st(eid); if(_alarmDead(v)) return 'No Signal'; const left=(typeof _unisecLeft==='function')?_unisecLeft(eid):null; if(left) return 'Arming… '+left+' s';   /* 1704 */ return ALARM_WORDS[v]||cap(String(v).replace(/_/g,' ')); }
 // A code is asked for only when the panel says it needs one: always to disarm when it has a code format,
 // to arm only when code_arm_required is not false.
 function _alarmNeedsCode(eid, service){
@@ -14120,6 +14160,7 @@ function _alarmZones(eid){
 // Shown to the homeowner unless the integration links zones to areas and this area has none.
 function _alarmShown(eid){
   const p=entityPlatformMap[eid];
+  if(p==='unifiprotect'&&_unisecIds.length) return false;   // 1704: Core has the console's profiles — its single panel steps aside
   return !(p && _alarmLinksZones(p) && !_alarmZones(eid).length);
 }
 // 706 · EVERY ZONE, WITH A LIVE ICON FOR ITS KIND (Dave, 7 Oct 2026: "all the zones need to be shown than have an animated
@@ -14405,6 +14446,7 @@ function updateSecurity(){
 // the sheet stays open. The credential is never bypassed and never kept.
 let pinTarget=null, pinCode='', pinEntity=null, pinNeedsCode=false;
 function openPinOverlay(service, modeLabel, eid){
+  if(_unisecIs(eid)) return;   // 1704, step 1: a UniFi profile is read only from here
   pinEntity=eid||(CONFIG.security&&CONFIG.security.alarm); if(!pinEntity) return;
   pinTarget=service; pinCode='';
   pinNeedsCode=_alarmNeedsCode(pinEntity, service);
@@ -26479,6 +26521,7 @@ body.nx-on #pin-overlay{z-index:9060}
     var btns='';
     if(!dead){ if(armed||trig||busy) btns='<button type="button" class="dis" data-qarm="alarm_disarm" data-ql="Disarm" data-qe="'+nxqEsc(eid)+'">'+SHIELD+'Disarm</button>';
       else btns=modes.map(function(m){ return '<button type="button" data-qarm="'+m.service+'" data-ql="'+nxqEsc(m.label)+'" data-qe="'+nxqEsc(eid)+'">'+m.icon+nxqEsc(m.label)+'</button>'; }).join(''); }
+    if(att(eid,'proos_unifi')) btns='';   // 1704, step 1: read only
     return '<div class="nxq-alarm'+(trig?' trig':armed?' armed':busy?' busy':'')+(dead?' dead':'')+'"><div class="tp"><div class="ic">'+SHIELD+'</div><div><div class="st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nm">'+nxqEsc(_alarmName(eid))+(by&&!dead?' · by '+nxqEsc(by):'')+'</div></div></div>'+
       (zl&&!/^All /.test(zl)?'<div class="zl warn">'+nxqEsc(zl)+'</div>':'')   /* 1381a: the all-clear is said once, at the top */+(btns?'<div class="nxq-modes">'+btns+'</div>':'')+'</div>';
   }
