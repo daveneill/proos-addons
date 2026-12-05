@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120610';
+const PROOS_BUILD='2026120612';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10497,7 +10497,8 @@ function _wlPreview(def, sz){
   if(def.id==='camera') inst.cam=_nextCameraIdx(loadWidgetLayout());
   if(def.id==='act1'){ inst.room=(r&&r.id)||((CONFIG.rooms.find(x=>_roomHasActivities(x))||{}).id); inst.key='watch'; inst.label='Watch'; }
   // REGISTER 1640 (Dave 2 Dec 2026 17:52: "Widget previews look completley differnet"): Climate wears the orb (1638), so its preview does too
-  if(def.id==='climate'&&document.body.classList.contains('nx-on')&&typeof window._nxwOne==='function'){
+  // 1714 (Dave, 6 Dec: "previews and widgets still the old look"): Security and Garage Doors draw their own New Look widgets — so do their previews
+  if((def.id==='climate'||def.id==='security'||def.id==='garage')&&document.body.classList.contains('nx-on')&&typeof window._nxwOne==='function'){
     let h=''; try{ h=window._nxwOne(inst, r)||''; }catch(e){}
     if(h){ const W=sz[0]*193+(sz[0]-1)*12, H=sz[1]*150+(sz[1]-1)*12;
       return `<div class="wl-pv-in" data-w="${W}" data-h="${H}" style="width:${W}px;height:${H}px"><div class="nxw-grid" style="display:grid;grid-template-columns:repeat(${sz[0]},193px);grid-auto-rows:150px;gap:12px;pointer-events:none">${h}</div></div>`; } }
@@ -26592,6 +26593,47 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxg-card.dead{opacity:.7}
 @media (min-width:700px){ .nxg-grid{grid-template-columns:repeat(auto-fit,minmax(300px,480px))} }
 
+/* REGISTER 1715 — the Garage widgets */
+.nxw.nxw-gar{display:block;padding:0}
+.nxw.nxw-gar .nxwg-pic{position:absolute;inset:0;background:#0e0e11 center/cover}
+.nxw.nxw-gar .nxwg-pic.draw{display:grid;place-items:center;padding-bottom:44px;background:none}
+.nxw.nxw-gar .nxwg-pic.draw svg{height:58%;width:auto;fill:none;stroke-linejoin:round}
+.nxw.nxw-gar .nxwg-pic.draw svg .fr{stroke:rgba(255,255,255,.4);stroke-width:1.5}
+.nxw.nxw-gar .nxwg-pic.draw svg .in{fill:#08080a;stroke:none}
+.nxw.nxw-gar .nxwg-pic.draw svg .pn rect{fill:#26272d;stroke:rgba(255,255,255,.26);stroke-width:1}
+.nxw.nxw-gar .nxwg-pic.draw svg .pn path{stroke:rgba(255,255,255,.26);stroke-width:1}
+.nxw.nxw-gar .nxwg-pic.draw svg .gd{stroke:rgba(255,255,255,.5);stroke-width:2}
+.nxw.nxw-gar .nxwg-pic.draw.open svg .fr{stroke:rgba(255,182,92,.7)}
+.nxw.nxw-gar .nxwg-pic.cam::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.05) 30%,rgba(8,8,10,.88) 100%)}
+.nxw.nxw-gar .nxwg-tx{position:absolute;left:16px;right:16px;bottom:14px}
+.nxw.nxw-gar .nxwg-tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-gar .nxwg-tx span{display:block;margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-gar .nxwg-tx span.warn{color:#FFB547}
+.nxw.nxw-gar .nxwg-tx span.act{color:#8A98FF}
+.nxw.nxw-gar.w2.one .nxwg-pic{right:50%}
+.nxw.nxw-gar.w2.one .nxwg-pic.draw{padding-bottom:0}
+.nxw.nxw-gar.w2.one .nxwg-pic.cam::after{background:none}
+.nxw.nxw-gar.w2.one .nxwg-tx{left:calc(50% + 14px);top:16px;bottom:14px}
+.nxw.nxw-gar .nxwg-act{position:absolute;left:0;right:0;bottom:0;height:44px;border-radius:15px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#fff;font:600 14px Inter,-apple-system,sans-serif;cursor:pointer}
+.nxw.nxw-gar .nxwg-act.pri{background:#4D63FF;border-color:#4D63FF}
+.nxw.nxw-gar.all{padding:16px}
+.nxw.nxw-gar .nxwg-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.07)}
+.nxw.nxw-gar.all.open .nxwg-ic{background:rgba(255,181,71,.18)}
+.nxw.nxw-gar .nxwg-ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nxw.nxw-gar.all.open .nxwg-ic svg{stroke:#FFB547}
+.nxw.nxw-gar.all.w2{padding:14px}
+.nxw.nxw-gar .nxwg-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 2px}
+.nxw.nxw-gar .nxwg-hd b{font-size:15px;font-weight:600}
+.nxw.nxw-gar .nxwg-hd span{font-size:12.5px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-gar .nxwg-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.nxw.nxw-gar .nxwg-cell{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:14px;background:rgba(255,255,255,.06);min-width:0}
+.nxw.nxw-gar .nxwg-cell i{width:8px;height:8px;border-radius:50%;background:#6fe3a2;flex:none}
+.nxw.nxw-gar .nxwg-cell.on i{background:#ffb65c}
+.nxw.nxw-gar .nxwg-cell.dead i{background:#8b8d98}
+.nxw.nxw-gar .nxwg-cell div{min-width:0}
+.nxw.nxw-gar .nxwg-cell b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-gar .nxwg-cell span{display:block;font-size:11px;color:rgba(255,255,255,.6)}
+
 /* REGISTER 1711 — the Security widgets */
 .nxw.nxw-sec{display:block;--o1:#1f5a3c;--o2:#0a2418;--og:rgba(87,220,143,.4);--or:rgba(87,220,143,.1);--os:#6fe3a2;--oh:rgba(87,220,143,.16)}
 .nxw-sec.st-armed,.nxws-cell.st-armed{--o1:#7a2030;--o2:#2a0a12;--og:rgba(255,90,110,.45);--or:rgba(255,90,110,.1);--os:#ff7a8c;--oh:rgba(255,90,110,.2)}
@@ -26759,6 +26801,39 @@ body.nx-on #pin-overlay{z-index:9060}
       try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u){ gGot[e]={u:u,t:Date.now()}; } }).catch(function(){}); }catch(x){} }
   }
   window._nxGarage=function(back){ return window._nxSecurity('garage', back); };
+  // ── REGISTER 1715 — THE GARAGE WIDGETS IN THE NEW LOOK (Dave, 6 Dec: "widgets still the old look"; "a way to add a camera
+  // to the page and widget"). A widget for ONE door wears that door's picture — the camera chosen on the Garage page (one
+  // choice for both), else the door in plain lines — with its name and its own word; two wide it also has the door's ONE
+  // action. A widget for ALL doors counts them, and two wide names each. The small tile has no button: a garage door is
+  // not opened by a stray tap.
+  function _nxgAsk(e){ var g=gGot[e], now=Date.now(); if((g&&now-g.t<20000)||(gAsk[e]&&now-gAsk[e]<8000)||typeof fetchCamWS!=='function') return; gAsk[e]=now;
+    try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u) gGot[e]={u:u,t:Date.now()}; }).catch(function(){}); }catch(x){} }
+  var gAsk={};
+  function _nxgRead(d){
+    var S=states[d.lead]||{}, s=S.state, can=window._nxsCan?_nxsCan(S):{open:true,close:true}, R=window._nxsRead?_nxsRead(d.lead,S,{}):{word:s}, pr=_nxqPressed[d.lead]&&Date.now()-_nxqPressed[d.lead]<8000;
+    var open=s==='open'||s==='opening'||s==='closing', moving=s==='opening'||s==='closing', dead=!!R.gone;
+    var act=dead?null:moving&&can.stop?['stop','Stop']:open&&can.close?['close','Close']:!open&&can.open?['open','Open']:null;
+    return {open:open&&!dead, moving:moving, dead:dead, word:R.word, act:act, pr:pr, line:R.word+(open&&s==='open'&&mins(d.lead)?' · '+mins(d.lead):'')+(pr?' · Pressed':'')};
+  }
+  window._nxGarWidget=function(w, dm, act, back){
+    var all=(window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='garage'; }); if(!all.length) return null;
+    var G=(w&&w.entity)?all.filter(function(d){ return d.ents.indexOf(w.entity)>=0; }):all; if(!G.length) G=all;
+    var uid=(w&&(w.uid||w.id))||'garage', size=' w'+Math.min(3,(dm&&dm.w)||1)+((dm&&dm.h)===2?' h2':''), wide=dm&&dm.w>=2;
+    var go=act(function(){ window._nxSecurity('garage', back); },'gar:'+uid+':o'), tail=' data-nwuid="'+nxqEsc((w&&w.uid)||'')+'"';
+    if(G.length===1){
+      var d=G[0], r=_nxgRead(d), cam=_nxgCam(d), got=cam&&gGot[cam.entity]; if(cam) _nxgAsk(cam.entity);
+      var pic=(cam&&got)?'<div class="nxwg-pic cam" style="background-image:url(\''+String(got.u).replace(/'/g,'%27')+'\')"></div>':'<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>';
+      var press=(wide&&r.act)?'<button type="button" class="nxwg-act'+(r.act[0]==='close'?' pri':'')+'" data-nwu="'+act(function(){ _nxqPressed[d.lead]=Date.now(); svc('cover',r.act[0]==='open'?'open_cover':r.act[0]==='close'?'close_cover':'stop_cover',{entity_id:d.lead}); },'gar:'+uid+':'+r.act[0])+'">'+r.act[1]+'</button>':'';
+      return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
+    }
+    var R=G.map(function(d){ return {d:d, r:_nxgRead(d)}; }), op=R.filter(function(x){ return x.r.open; }).length, dd=R.filter(function(x){ return x.r.dead; }).length, cl=R.length-op-dd;
+    var line=[op?op+' open':'', dd?dd+' can’t be reached':'', cl?cl+' closed':''].filter(Boolean).join(' · ');
+    if(wide){ var show=R.slice(0, R.length>4?3:4), more=R.length-show.length;
+      return '<div class="nxw nxw-gar'+size+' all'+(op?' open':'')+'" data-nwu="'+go+'"'+tail+'><div class="nxwg-hd"><b>Garage &amp; Gates</b><span>'+nxqEsc(line)+'</span></div><div class="nxwg-cells">'+
+        show.map(function(x){ return '<div class="nxwg-cell'+(x.r.open?' on':'')+(x.r.dead?' dead':'')+'"><i></i><div><b>'+nxqEsc(x.d.name)+'</b><span>'+nxqEsc(x.r.word)+'</span></div></div>'; }).join('')+
+        (more>0?'<div class="nxwg-cell more"><div><b>+'+more+' more</b></div></div>':'')+'</div></div>'; }
+    return '<div class="nxw nxw-gar'+size+' all'+(op?' open':'')+'" data-nwu="'+go+'"'+tail+'><div class="nxwg-ic">'+svgOfQ('garage')+'</div><div class="nxwg-tx"><b>Garage &amp; Gates</b><span class="'+(op?'warn':'')+'">'+nxqEsc(line)+'</span></div></div>';
+  };
   function _nxqDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-sec-pg')) return;
     if(mode==='garage') return _nxgDraw(p);   // 1713: Garage & Gates is its own page
@@ -27219,7 +27294,7 @@ body.nx-on #player-apps-sheet,body.nx-on #player-group-sheet,body.nx-on #music-q
 body.nx-on #awareness-overlay,body.nx-on #proos-inst-overlay,body.nx-on #proos-req-overlay{z-index:9300}
 body.nx-on .pe-ov{z-index:9350}
 body.nx-on #people-map-ov{z-index:9360}
-body.nx-on #device-chooser{z-index:9380}
+body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks stands in front of the widget library (9400) */
 </style>
 <script>
 (function(){
@@ -27463,6 +27538,8 @@ body.nx-on #device-chooser{z-index:9380}
   function _nxwOne(w, room){
     var D=(window._nxAll?_nxAll():[]), r=room||null, lib=(typeof WIDGET_LIBRARY!=='undefined'?WIDGET_LIBRARY:[]).filter(function(x){ return x.id===w.id; })[0]||{};
     var areaLights=function(a){ return D.filter(function(d){ return d.k.kind==='light'&&(a==null||d.area===a); }); };
+    // 1715: Garage Doors draws its own widgets too
+    if(w.id==='garage'&&window._nxGarWidget){ var _dmG={w:1,h:1}; try{ _dmG=_widgetDims(w); }catch(x){} var _hg=null; try{ _hg=_nxGarWidget(w,_dmG,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hg=null; } if(_hg!=null) return _hg; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
     if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
