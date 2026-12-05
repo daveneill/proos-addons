@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120602';
+const PROOS_BUILD='2026120603';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26514,7 +26514,9 @@ body.nx-on #pin-overlay{z-index:9060}
       if(d.ents.some(function(e){ return seen[e]; })) return; seen[d.lead]=1; var s=(states[d.lead]||{}).state;
       var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0];
       out.push({e:d.lead, name:d.name, word:d.r.word, active:s==='on', dead:!s||s==='unavailable'||s==='unknown', kind:SEC_CLASSES[d.k.sub], room:r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||''}); });
-    out.sort(function(a,b){ return (b.active-a.active)||(b.dead-a.dead)||a.name.localeCompare(b.name); });
+    // 1706 (Dave, 6 Dec: "the zone jumps to the top … have them laid out in order and only the statuses change"): by name,
+    // the same every time — a sensor that trips changes its word and colour, never its place.
+    out.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
     return out;
   }
   // the earned line: how many were read and are normal; anything open, wet or unreachable named by count
