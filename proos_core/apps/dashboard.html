@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120606';
+const PROOS_BUILD='2026120607';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26501,7 +26501,50 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxq-li .w.on{color:#FFB547;font-weight:600}
 .nxq-li button.act{height:40px;padding:0 16px;border-radius:12px;border:0;background:#33343b;color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;flex:none}
 .nxq-li button.act.pri{background:#4D63FF}
-@media (min-width:820px){.nxq-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}}
+@media (min-width:820px){.nxq-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+}
+/* REGISTER 1710 — the mock's Security page */
+.nxq2{position:relative;--o1:#1f5a3c;--o2:#0a2418;--og:rgba(87,220,143,.4);--or:rgba(87,220,143,.1);--os:#6fe3a2;--oh:rgba(87,220,143,.16)}
+.nxq2 .st-armed,.nxq2.st-armed{--o1:#7a2030;--o2:#2a0a12;--og:rgba(255,90,110,.45);--or:rgba(255,90,110,.1);--os:#ff7a8c;--oh:rgba(255,90,110,.2)}
+.nxq2 .st-busy,.nxq2.st-busy{--o1:#7a5a16;--o2:#2a1e06;--og:rgba(255,182,92,.42);--or:rgba(255,182,92,.1);--os:#ffb65c;--oh:rgba(255,182,92,.18)}
+.nxq2 .st-trig,.nxq2.st-trig{--o1:#a01c2c;--o2:#3a0810;--og:rgba(255,70,90,.6);--or:rgba(255,70,90,.18);--os:#ff9aa8;--oh:rgba(255,70,90,.3)}
+.nxq2 .st-dead,.nxq2.st-dead{--o1:#2e2f36;--o2:#16161a;--og:rgba(0,0,0,0);--or:rgba(255,255,255,.05);--os:#8b8d98;--oh:rgba(0,0,0,0)}
+.nxq2 .st-ok{--o1:#1f5a3c;--o2:#0a2418;--og:rgba(87,220,143,.4);--or:rgba(87,220,143,.1);--os:#6fe3a2;--oh:rgba(87,220,143,.16)}
+.nxq2-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}
+.nxq2-chips::-webkit-scrollbar{display:none}
+.nxq2-chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:rgba(24,24,29,.58);color:#fff;font:500 13px Inter,-apple-system,sans-serif;display:flex;align-items:center;gap:7px;white-space:nowrap;flex:none;cursor:pointer}
+.nxq2-chip.on{background:#fff;color:#111;border-color:#fff}
+.nxq2-chip i,.nxq2-area i{width:8px;height:8px;border-radius:50%;background:var(--os);flex:none}
+.nxq2-hero{position:relative;padding:22px 0 6px;text-align:center}
+.nxq2-hero::before{content:"";position:absolute;left:-18px;right:-18px;top:-150px;height:520px;pointer-events:none;background:radial-gradient(70% 60% at 50% 52%,var(--oh),rgba(0,0,0,0));z-index:-1}
+.nxq2-orb{width:190px;height:190px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,var(--o1),var(--o2) 70%);box-shadow:0 0 0 14px var(--or),0 0 70px 10px var(--og),inset 0 2px 1px rgba(255,255,255,.35)}
+.nxq2-orb svg{width:86px;height:86px;fill:none;stroke:var(--os);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.nxq2-hero .st{margin-top:26px;font-size:30px;font-weight:300;letter-spacing:-.01em}
+.nxq2-hero .nm{margin-top:4px;font-size:13px;color:rgba(255,255,255,.62)}
+.nxq2-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.nxq2-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.28)}
+.nxq2-dots i.on{background:#fff}
+.nxq2 .nxq2-modes button{border-radius:20px;background:rgba(24,24,29,.58);border:1px solid rgba(255,255,255,.1);height:74px}
+.nxq2 .nxq2-modes button.dis{background:#4D63FF;border-color:#4D63FF;height:56px}
+.nxq2-areas{display:none}
+.nxq2-area{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 16px;border:0;border-top:1px solid rgba(255,255,255,.06);background:none;color:#fff;font:500 15px Inter,-apple-system,sans-serif;text-align:left;cursor:pointer}
+.nxq2-area:first-child{border-top:0}
+.nxq2-area.on{background:rgba(255,255,255,.08)}
+.nxq2-area span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxq2-area em{font-style:normal;font-size:13px;font-weight:400;color:rgba(255,255,255,.62)}
+.nxq2 .nxq-li .zn{font-size:12.5px;color:rgba(255,255,255,.5);min-width:22px;text-align:right;flex:none}
+.nxq2 .nxq-li .w{height:24px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);display:flex;align-items:center;font-size:11.5px;font-weight:500}
+.nxq2 .nxq-li .w.ok{background:rgba(87,220,143,.14);color:#6fe3a2}
+.nxq2 .nxq-li .w.on{background:rgba(255,170,60,.16);color:#ffb65c}
+@media (min-width:820px){
+  .nxq2{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:34px;align-items:start}
+  .nxq2-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+  .nxq2-groups .nxq2-grp>.nxl-room:first-child{margin-top:0}
+  .nxq2-chips,.nxq2-dots{display:none}
+  .nxq2-areas{display:block;margin-top:22px;background:#1b1c20;border-radius:22px;overflow:hidden}
+  .nxq2-hero::before{left:-18px;right:-40px}
+}
+@media (min-width:820px) and (max-width:1099px){ .nxq2-groups{grid-template-columns:minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){.nxq-modes button{transition:none}}
 </style>
 <script>
@@ -26541,17 +26584,44 @@ body.nx-on #pin-overlay{z-index:9060}
     return parts.join(' · ')+(ok?' · '+ok+' normal':'');
   }
   window._nxqLine=_nxqLine;
-  function _nxqAlarm(eid){
-    var v=st(eid), dead=_alarmDead(v), armed=!dead&&String(v).indexOf('armed')===0, trig=v==='triggered', busy=v==='arming'||v==='disarming'||v==='pending';
-    var by=att(eid,'changed_by'), modes=_alarmModes(eid), zones=[]; try{ zones=(_alarmZones(eid)||[]).map(_zoneInfo); }catch(x){}
-    var zl=zones.length?_nxqLine(zones.map(function(i){ return {name:i.name, word:i.word, active:i.active||i.cls==='alarm', dead:i.cls==='dead'}; })):'';
-    var btns='';
-    if(!dead){ if(armed||trig||busy) btns='<button type="button" class="dis" data-qarm="alarm_disarm" data-ql="Disarm" data-qe="'+nxqEsc(eid)+'">'+SHIELD+'Disarm</button>';
-      else btns=modes.map(function(m){ return '<button type="button" data-qarm="'+m.service+'" data-ql="'+nxqEsc(m.label)+'" data-qe="'+nxqEsc(eid)+'">'+m.icon+nxqEsc(m.label)+'</button>'; }).join(''); }
+  // ── REGISTER 1710 — THE MOCK'S SECURITY PAGE, FOR EVERY KIND OF ALARM (drawings approved 6 Dec 08:47). One area at a
+  // time: a chip per area (a list on iPad), the mock's circle for the chosen one with ITS OWN ways to arm, then its zones
+  // in two fixed groups. A press still goes through the alarm's own step (698).
+  var sel=null;
+  var MARKS={ok:'M9 12l2.2 2.2L15.2 10', armed:'M12 9v4M12 15.5v.1', busy:'M12 8v4l2.5 1.5', trig:'M12 9v4M12 15.5v.1', dead:'M9.5 9.5l5 5M14.5 9.5l-5 5'};
+  function _nxqCls(eid){ var v=st(eid); return _alarmDead(v)?'dead':v==='triggered'||v==='pending'?'trig':(v==='arming'||v==='disarming')?'busy':String(v).indexOf('armed')===0?'armed':'ok'; }
+  function _nxqBtns(eid){
+    var v=st(eid), dead=_alarmDead(v), armed=!dead&&String(v).indexOf('armed')===0, trig=v==='triggered', busy=v==='arming'||v==='disarming'||v==='pending', modes=_alarmModes(eid), btns='';
+    if(dead) return '';
+    if(armed||trig||busy) btns='<button type="button" class="dis" data-qarm="alarm_disarm" data-ql="Disarm" data-qe="'+nxqEsc(eid)+'">'+SHIELD+'Disarm</button>';
+      else btns=modes.map(function(m){ return '<button type="button" data-qarm="'+m.service+'" data-ql="'+nxqEsc(m.label)+'" data-qe="'+nxqEsc(eid)+'">'+m.icon+nxqEsc(m.label)+'</button>'; }).join('');
     // 1705: a UniFi profile has no modes — disarmed, it offers one button, Arm
     if(att(eid,'proos_unifi')&&!dead&&!(armed||trig||busy)) btns='<button type="button" data-qarm="alarm_arm_away" data-ql="Arm" data-qe="'+nxqEsc(eid)+'">'+SHIELD+'Arm</button>';
-    return '<div class="nxq-alarm'+(trig?' trig':armed?' armed':busy?' busy':'')+(dead?' dead':'')+'"><div class="tp"><div class="ic">'+SHIELD+'</div><div><div class="st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nm">'+nxqEsc(_alarmName(eid))+(by&&!dead?' · by '+nxqEsc(by):'')+'</div></div></div>'+
-      (zl&&!/^All /.test(zl)?'<div class="zl warn">'+nxqEsc(zl)+'</div>':'')   /* 1381a: the all-clear is said once, at the top */+(btns?'<div class="nxq-modes">'+btns+'</div>':'')+'</div>';
+    return btns;
+  }
+  function _nxqHero(eid, panels){
+    var c=_nxqCls(eid), by=att(eid,'changed_by'), btns=_nxqBtns(eid), many=panels.length>1;
+    var dots=many?'<div class="nxq2-dots">'+panels.map(function(p){ return '<i'+(p===eid?' class="on"':'')+'></i>'; }).join('')+'</div>':'';
+    return '<div class="nxq2-hero st-'+c+'" data-qsec="alarm"><div class="nxq2-orb"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="'+MARKS[c]+'"/></svg></div>'+
+      '<div class="st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nm">'+nxqEsc(_alarmName(eid))+(by&&c!=='dead'?' · by '+nxqEsc(by):'')+'</div>'+dots+'</div>'+
+      (btns?'<div class="nxq-modes nxq2-modes">'+btns+'</div>':'');
+  }
+  function _nxqAreas(panels, eid){
+    if(panels.length<2) return {chips:'', list:''};
+    var one=function(p, cls, more){ return '<button type="button" class="'+cls+(p===eid?' on':'')+'" data-qp="'+nxqEsc(p)+'"><i class="st-'+_nxqCls(p)+'"></i><span>'+nxqEsc(_alarmName(p))+'</span>'+(more?'<em>'+nxqEsc(_alarmWord(p))+'</em>':'')+'</button>'; };
+    return {chips:'<div class="nxq2-chips">'+panels.map(function(p){ return one(p,'nxq2-chip',false); }).join('')+'</div>',
+            list:'<div class="nxq2-areas">'+panels.map(function(p){ return one(p,'nxq2-area',true); }).join('')+'</div>'};
+  }
+  // the chosen area's zones (in their zone numbers) and the sensors of no alarm, in fixed named groups
+  function _nxqGroups(sens, pi){
+    var mine=sens.filter(function(x){ return x.p===pi||x.p===999||x.p==null; });
+    var G=[['Doors',function(k){ return k==='door'||k==='garage'; },'open','closed'],['Movement',function(k){ return k==='motion'; },'moving','clear'],['Other Sensors',function(k){ return k!=='door'&&k!=='garage'&&k!=='motion'; },'not normal','normal']];
+    return G.map(function(g){ var L=mine.filter(function(x){ return g[1](x.kind); }); if(!L.length) return '';
+      var act=L.filter(function(x){ return x.active&&!x.dead; }).length, dead=L.filter(function(x){ return x.dead; }).length, rest=L.length-act-dead;
+      var cnt=[act?act+' '+g[2]:'', dead?dead+' can’t be reached':'', rest?rest+' '+g[3]:''].filter(Boolean).join(' · ');
+      return '<div class="nxq2-grp"><div class="nxl-room" data-qsec="sensors"><b>'+g[0]+'</b><span>'+nxqEsc(cnt)+'</span></div><div class="nxq-list">'+L.map(function(x){
+        return '<div class="nxq-li'+(x.active?' warn':'')+'" data-qz="'+nxqEsc(x.e)+'"><div class="nx-ic">'+svgOfQ(x.kind)+'</div><div class="gr"><b>'+nxqEsc(x.name)+'</b>'+(x.room?'<small>'+nxqEsc(x.room)+'</small>':'')+'</div>'+
+          (typeof x.n==='number'&&x.n<1e9?'<span class="zn">'+x.n+'</span>':'')+'<span class="w'+(x.dead?'':x.active?' on':(g[0]==='Doors'?' ok':''))+'">'+nxqEsc(x.dead?'Can’t reach it':x.word)+'</span></div>'; }).join('')+'</div></div>'; }).join('');
   }
   function _nxqGarage(d){
     // 974e (Dave, 24 Oct): a garage door's word is its SENSOR'S, never the tap's — a one-button opener goes up, stops,
@@ -26569,17 +26639,23 @@ body.nx-on #pin-overlay{z-index:9060}
     var panels=[]; try{ panels=_alarmPanels(); }catch(x){}
     var gar=(window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='garage'; }), sens=_nxqSensors();
     var h='<div class="nx-in"><button type="button" class="nx-back" data-qb>'+BACK+'</button><div class="nx-hd"><div><h1>Security</h1><div class="nx-sub">'+nxqEsc(_nxqLine(sens)||'')+'</div></div></div>';
-    var left=(panels.length?'<div data-qsec="alarm">'+panels.map(_nxqAlarm).join('')+'</div>':'')+
+    if(panels.indexOf(sel)<0) sel=panels[0]||null;
+    var pi=panels.indexOf(sel), ar=_nxqAreas(panels, sel), groups=_nxqGroups(sens, pi);
+    var left=(sel?ar.chips+_nxqHero(sel, panels)+ar.list:'')+
       (gar.length?'<div class="nxl-room" data-qsec="garage"><b>Garage &amp; Gates</b><span></span></div><div class="nxq-list">'+gar.map(_nxqGarage).join('')+'</div>':'');
-    var right=sens.length?'<div class="nxl-room" data-qsec="sensors" style="margin-top:'+(panels.length||gar.length?'':'0')+'"><b>Sensors</b><span></span></div><div class="nxq-list">'+sens.map(function(x){
-        return '<div class="nxq-li'+(x.active?' warn':'')+'"><div class="nx-ic">'+svgOfQ(x.kind)+'</div><div class="gr"><b>'+nxqEsc(x.name)+'</b>'+(x.room?'<small>'+nxqEsc(x.room)+'</small>':'')+'</div><span class="w'+(x.active?' on':'')+'">'+nxqEsc(x.dead?'Can’t reach it':x.word)+'</span></div>'; }).join('')+'</div>':'';
     if(!panels.length&&!gar.length&&!sens.length) h+='<div class="nxr-quiet">No alarm, garage or sensors yet</div>';
-    else h+='<div class="nxq-cols"><div>'+left+'</div><div>'+right+'</div></div>';
+    else h+='<div class="nxq2'+(sel?' st-'+_nxqCls(sel):'')+'"><div class="nxq2-l">'+left+'</div><div class="nxq2-groups">'+groups+'</div></div>';
     h+='</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
     if(focus){ var t=p.querySelector('[data-qsec="'+focus+'"]'); if(t&&window.innerWidth<820) p.scrollTop=window._nxTopOr(p,t); focus=null; }
     p.querySelector('[data-qb]').onclick=function(){ var f=from; _nxqStop(); if(f) f(); else _nxGo('devices'); };
     p.querySelectorAll('[data-qarm]').forEach(function(b){ b.onclick=function(){ try{ openPinOverlay(b.dataset.qarm, b.dataset.ql, b.dataset.qe); }catch(x){} }; });   // the alarm's own step (698)
+    p.querySelectorAll('[data-qp]').forEach(function(b){ b.onclick=function(){ sel=b.dataset.qp; p._sig=''; _nxqDraw(); }; });   // 1710: choose the area
+    var chOn=p.querySelector('.nxq2-chip.on'); if(chOn&&chOn.scrollIntoView&&window.innerWidth<820){ try{ chOn.scrollIntoView({block:'nearest',inline:'center'}); }catch(x){} }   // the chosen chip is never off the edge
+    var hz=p.querySelector('.nxq2-hero'), sx=null;   // 1710: swipe the circle to the next area
+    if(hz&&panels.length>1){ hz.ontouchstart=function(ev){ sx=ev.touches&&ev.touches[0]?ev.touches[0].clientX:null; };
+      hz.ontouchend=function(ev){ if(sx==null) return; var t=ev.changedTouches&&ev.changedTouches[0], dx=t?t.clientX-sx:0; sx=null; if(Math.abs(dx)<44) return;
+        var i=panels.indexOf(sel)+(dx<0?1:-1); if(i<0||i>=panels.length) return; sel=panels[i]; p._sig=''; _nxqDraw(); }; }
     p.querySelectorAll('[data-qg]').forEach(function(b){ b.onclick=function(){ _nxqPressed[b.dataset.qg]=Date.now(); svc('cover',b.dataset.qc==='open'?'open_cover':b.dataset.qc==='close'?'close_cover':'stop_cover',{entity_id:b.dataset.qg}); p._sig=''; _nxqDraw(); }; });   // one press (974e)
   }
   function _nxqStop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-sec-pg'); }
