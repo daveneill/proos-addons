@@ -69,15 +69,28 @@ def _http(method, url, body=None, headers=None, timeout=TIMEOUT):
     req = urllib.request.Request(url, data=data, headers=h, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout, context=_ssl) as r:
-            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+            return r.status, _headers(r.headers), r.read()
     except urllib.error.HTTPError as e:
         try:
             raw = e.read()
         except Exception:                                        # noqa: BLE001
             raw = b""
-        return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, raw
+        return e.code, _headers(e.headers), raw
     except Exception as e:                                       # noqa: BLE001
         return 0, {}, str(e)[:200].encode()
+
+
+def _headers(msg):
+    """The answer's headers as a dict — and EVERY Set-Cookie line under "set-cookie-all" (register 1701: a dict keeps only
+    the last of a repeated header, so a console that sent two cookies at sign-in left ProOS holding the wrong one)."""
+    out = {k.lower(): v for k, v in (msg.items() if msg else [])}
+    try:
+        allc = msg.get_all("Set-Cookie") if msg else None
+    except Exception:                                            # noqa: BLE001
+        allc = None
+    if allc:
+        out["set-cookie-all"] = list(allc)
+    return out
 
 
 HTTP = _http                                                     # benches swap this
@@ -140,7 +153,42 @@ def _login(h, user, pw, http=None):
                        {"username": user, "password": pw, "rememberMe": False})
     if st != 200:
         return False, _why_refused(st, raw), None
-    return True, None, {"cookie": (hd.get("set-cookie") or "").split(";")[0], "csrf": hd.get("x-csrf-token")}
+    # REGISTER 1701 — keep EVERY cookie the console gave at sign-in (name=value of each, a later one of the same name
+    # replacing an earlier), not one line; and take the CSRF token from its header, or from inside the sign-in cookie
+    # where the console keeps it when it sends no header.
+    lines = hd.get("set-cookie-all") or ([hd["set-cookie"]] if hd.get("set-cookie") else [])
+    jar = {}
+    for ln in lines:
+        pair = str(ln).split(";")[0].strip()
+        if "=" in pair:
+            k, v = pair.split("=", 1)
+            if k.strip() and v.strip():
+                jar[k.strip()] = v.strip()
+    csrf = hd.get("x-csrf-token") or hd.get("x-updated-csrf-token") or _csrf_inside(jar.get("TOKEN"))
+    print("  unifi · console sign-in accepted: %d cookie(s) [%s] · csrf %s"
+          % (len(jar), ", ".join(sorted(jar)), "from its header" if (hd.get("x-csrf-token") or hd.get("x-updated-csrf-token"))
+             else ("from the sign-in cookie" if csrf else "none")), flush=True)   # names only — never a value
+    return True, None, {"cookie": "; ".join("%s=%s" % kv for kv in jar.items()), "csrf": csrf}
+
+
+def _csrf_inside(token):
+    """The CSRF token a UniFi OS sign-in cookie carries in its own middle part, or None. Read, never checked or kept apart."""
+    try:
+        import base64
+        mid = str(token).split(".")[1]
+        j = json.loads(base64.urlsafe_b64decode(mid + "=" * (-len(mid) % 4)).decode("utf-8", "ignore"))
+        v = j.get("csrfToken") if isinstance(j, dict) else None
+        return v if isinstance(v, str) and v else None
+    except Exception:                                            # noqa: BLE001
+        return None
+
+
+def _hdr(cookie, csrf):
+    """What a signed-in ask carries. 1701: no CSRF token to send — none is sent, never an empty one."""
+    h = {"cookie": cookie}
+    if csrf:
+        h["x-csrf-token"] = csrf
+    return h
 
 
 def signin(creds, address, username, password, platform_host=None, http=None):
@@ -163,7 +211,7 @@ def signin(creds, address, username, password, platform_host=None, http=None):
 def _session(creds, h, http=None):
     """A live sign-in, reused for SESSION_SECONDS; (headers, why-not)."""
     if _SESSION["host"] == h and _SESSION["cookie"] and time.time() - _SESSION["at"] < SESSION_SECONDS:
-        return {"cookie": _SESSION["cookie"], "x-csrf-token": _SESSION["csrf"] or ""}, None
+        return _hdr(_SESSION["cookie"], _SESSION["csrf"]), None
     pw = creds.get(SVC_LOGIN)
     user = (creds.meta(SVC_LOGIN) or {}).get("user")
     if not (pw and user):
@@ -172,7 +220,7 @@ def _session(creds, h, http=None):
     if not ok:
         return None, why
     _SESSION.update({"host": h, "cookie": sess["cookie"], "csrf": sess["csrf"], "at": time.time()})
-    return {"cookie": sess["cookie"], "x-csrf-token": sess["csrf"] or ""}, None
+    return _hdr(sess["cookie"], sess["csrf"]), None
 
 
 def create_key(creds, platform_host=None, http=None):
@@ -274,7 +322,9 @@ def get_json(creds, platform_host, path, http=None):
             _SESSION.update({"cookie": None, "at": 0.0})
             continue
         if st != 200 or _is_web_page(rh, raw):
-            return None, "the console answered %s for %s" % (st if st else "nothing", path)
+            why = "the console answered %s for %s%s" % (st if st else "nothing", path, _reason(raw) if not _is_web_page(rh, raw) else "")
+            print("  unifi · console read refused: " + why, flush=True)        # 1701: the console's own reason, in the log
+            return None, why
         d = _json(raw)
         return (d, None) if d is not None else (None, "the console's answer for %s was not readable" % path)
     return None, "the console refused ProOS's sign-in"
