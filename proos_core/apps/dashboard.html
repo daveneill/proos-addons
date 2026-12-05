@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120607';
+const PROOS_BUILD='2026120608';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9939,7 +9939,7 @@ const WIDGET_LIBRARY = [
   {id:'weather',   name:'Weather',     size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>!!CONFIG.weather, desc:'Outside, now and next'},
   {id:'sun',       name:'Sun',         size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>true,                           desc:'Sunrise, sunset and daylight'},
   {id:'people',    name:'People',      size:2, phone:['M'], single:true, sizes:[[2,1]], requires:()=>_peopleList().length>0, desc:'Who\'s home and where'},
-  {id:'security',  name:'Security',    size:1, phone:['S','M'], sizes:[[1,1],[2,1],[2,2]], requires:()=>!!CONFIG.security.alarm, desc:'The alarm and its sensors'},
+  {id:'security',  name:'Security',    size:1, phone:['S','M'], sizes:[[1,1],[2,1],[2,2]], requires:()=>{ try{ return _alarmPanels().length>0; }catch(e){ return !!CONFIG.security.alarm; } }, desc:'The alarm and its sensors'},
   {id:'garage',    name:'Garage Doors', size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>_garageDoors().length>0, desc:'Garage doors and gates, read from their sensors'},   // register 974
   {id:'covers',    name:'Covers',      size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:r=>r&&r.covers&&r.covers.length>0,  desc:'Blinds & shutters'},
   {id:'media',     name:'Now Playing', size:2, phone:['M','L'], min:2, sizes:[[2,1],[2,2]], requires:r=>true, desc:'Music and TV playing in the house'},
@@ -26545,6 +26545,41 @@ body.nx-on #pin-overlay{z-index:9060}
   .nxq2-hero::before{left:-18px;right:-40px}
 }
 @media (min-width:820px) and (max-width:1099px){ .nxq2-groups{grid-template-columns:minmax(0,1fr)} }
+/* REGISTER 1711 — the Security widgets */
+.nxw.nxw-sec{display:block;--o1:#1f5a3c;--o2:#0a2418;--og:rgba(87,220,143,.4);--or:rgba(87,220,143,.1);--os:#6fe3a2;--oh:rgba(87,220,143,.16)}
+.nxw-sec.st-armed,.nxws-cell.st-armed{--o1:#7a2030;--o2:#2a0a12;--og:rgba(255,90,110,.45);--or:rgba(255,90,110,.1);--os:#ff7a8c;--oh:rgba(255,90,110,.2)}
+.nxw-sec.st-busy,.nxws-cell.st-busy{--o1:#7a5a16;--o2:#2a1e06;--og:rgba(255,182,92,.42);--or:rgba(255,182,92,.1);--os:#ffb65c;--oh:rgba(255,182,92,.18)}
+.nxw-sec.st-trig,.nxws-cell.st-trig{--o1:#a01c2c;--o2:#3a0810;--og:rgba(255,70,90,.6);--or:rgba(255,70,90,.18);--os:#ff9aa8;--oh:rgba(255,70,90,.3)}
+.nxw-sec.st-dead,.nxws-cell.st-dead{--o1:#2e2f36;--o2:#16161a;--og:rgba(0,0,0,0);--or:rgba(255,255,255,.05);--os:#8b8d98;--oh:rgba(0,0,0,0)}
+.nxw.nxw-sec .nxws-cell.st-ok{--os:#6fe3a2}
+.nxw.nxw-sec .nxws-orb{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,var(--o1),var(--o2) 70%);box-shadow:0 0 0 4px var(--or)}
+.nxw.nxw-sec .nxws-orb svg{width:22px;height:22px;fill:none;stroke:var(--os);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nxw-sec .nxws-tx{position:absolute;left:16px;right:16px;bottom:52px}
+.nxw-sec .nxws-st{font-size:17px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw-sec .nxws-nm{font-size:12.5px;color:rgba(255,255,255,.62);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw-sec:not(:has(.nxws-btn)) .nxws-tx{bottom:16px}
+.nxw.nxw-sec .nxws-btn{position:absolute;left:14px;right:14px;bottom:12px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);color:#fff;font:500 13px Inter,-apple-system,sans-serif;text-align:center;cursor:pointer}
+.nxw-sec.glance{padding:14px}
+.nxw.nxw-sec .nxws-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 2px}
+.nxw.nxw-sec .nxws-hd b{font-size:15px;font-weight:600}
+.nxw.nxw-sec .nxws-hd span{font-size:12.5px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-sec .nxws-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.nxw.nxw-sec .nxws-cell{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:14px;background:rgba(255,255,255,.06);min-width:0}
+.nxw.nxw-sec .nxws-cell i{width:8px;height:8px;border-radius:50%;background:var(--os);flex:none}
+.nxw.nxw-sec .nxws-cell div{min-width:0}
+.nxw.nxw-sec .nxws-cell b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-sec .nxws-cell span{display:block;font-size:11px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw-sec.large{text-align:center;padding:18px 12px 14px}
+.nxw-sec.large::before{content:"";position:absolute;left:0;right:0;top:0;height:230px;pointer-events:none;background:radial-gradient(70% 70% at 50% 40%,var(--oh),rgba(0,0,0,0))}
+.nxw.nxw-sec .nxws-orb.big{position:relative;width:112px;height:112px;margin:8px auto 0;box-shadow:0 0 0 9px var(--or),0 0 46px 6px var(--og),inset 0 2px 1px rgba(255,255,255,.35)}
+.nxw.nxw-sec .nxws-orb.big svg{width:52px;height:52px;stroke-width:1.3}
+.nxw-sec.large .nxws-st{position:relative;margin-top:16px;font-size:22px;font-weight:300}
+.nxw-sec.large .nxws-nm{position:relative;margin-top:3px}
+.nxw.nxw-sec .nxws-mds{position:absolute;left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
+.nxw.nxw-sec .nxws-md{height:62px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(24,24,29,.58);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 12.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:0}
+.nxw.nxw-sec .nxws-md svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nxw.nxw-sec .nxws-mds.one .nxws-md{flex-direction:row;height:52px;font-size:15px;background:#4D63FF;border-color:#4D63FF}
+
 @media (prefers-reduced-motion:reduce){.nxq-modes button{transition:none}}
 </style>
 <script>
@@ -26659,10 +26694,47 @@ body.nx-on #pin-overlay{z-index:9060}
     p.querySelectorAll('[data-qg]').forEach(function(b){ b.onclick=function(){ _nxqPressed[b.dataset.qg]=Date.now(); svc('cover',b.dataset.qc==='open'?'open_cover':b.dataset.qc==='close'?'close_cover':'stop_cover',{entity_id:b.dataset.qg}); p._sig=''; _nxqDraw(); }; });   // one press (974e)
   }
   function _nxqStop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-sec-pg'); }
-  window._nxSecurity=function(section, back){
+  // ── REGISTER 1711 — THE SECURITY WIDGETS (drawings approved 6 Dec). One routine, three sizes on the tile standard:
+  // one tile — an area, its state, one button; two wide — every area at a glance; large — the circle with its own ways to arm.
+  // An area is the widget's own (w.alarm) or the home's first. Every arm / disarm goes through the pad; where an area has
+  // several ways to arm, the one-tile button opens the Security page at that area to choose — never a guess.
+  function _nxqActs(eid){
+    var v=st(eid), dead=_alarmDead(v), armed=!dead&&String(v).indexOf('armed')===0, trig=v==='triggered', busy=v==='arming'||v==='disarming'||v==='pending';
+    if(dead) return [];
+    if(armed||trig||busy) return [{svc:'alarm_disarm', label:'Disarm', icon:SHIELD, dis:true}];
+    if(att(eid,'proos_unifi')) return [{svc:'alarm_arm_away', label:'Arm', icon:SHIELD}];
+    return _alarmModes(eid).map(function(m){ return {svc:m.service, label:m.label, icon:m.icon}; });
+  }
+  window._nxSecWidget=function(w, dm, act, back){
+    var panels=[]; try{ panels=_alarmPanels(); }catch(x){} if(!panels.length) return null;
+    var eid=(w&&w.alarm&&panels.indexOf(w.alarm)>=0)?w.alarm:panels[0], c=_nxqCls(eid), uid=(w&&(w.uid||w.id))||'security';
+    var size=' w'+Math.min(3,(dm&&dm.w)||1)+((dm&&dm.h)===2?' h2':'');
+    var open=function(p){ return act(function(){ window._nxSecurity('alarm', back, p); },'sec:'+uid+':o:'+p); };
+    var pad=function(a){ return act(function(){ try{ openPinOverlay(a.svc, a.label, eid); }catch(x){} },'sec:'+uid+':'+a.svc); };
+    var orb=function(cls){ return '<div class="nxws-orb'+(cls?' '+cls:'')+'"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="'+MARKS[c]+'"/></svg></div>'; };
+    var A=_nxqActs(eid), tail=' data-nwuid="'+nxqEsc((w&&w.uid)||'')+'"';
+    if(dm&&dm.h===2){   // large
+      return '<div class="nxw nxw-sec'+size+' st-'+c+' large" data-nwu="'+open(eid)+'"'+tail+'>'+orb('big')+'<div class="nxws-st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nxws-nm">'+nxqEsc(_alarmName(eid))+'</div>'+
+        (A.length?'<div class="nxws-mds'+(A.length===1?' one':'')+'">'+A.map(function(a){ return '<button type="button" class="nxws-md" data-nwu="'+pad(a)+'">'+a.icon+nxqEsc(a.label)+'</button>'; }).join('')+'</div>':'')+'</div>';
+    }
+    if(dm&&dm.w>=2){   // two wide: every area at a glance
+      var armed=panels.filter(function(p){ var k=_nxqCls(p); return k==='armed'||k==='trig'; }).length, arming=panels.filter(function(p){ return _nxqCls(p)==='busy'; }).length, dead=panels.filter(function(p){ return _nxqCls(p)==='dead'; }).length;
+      var line=[armed?armed+' armed':'', arming?arming+' arming':'', dead?dead+' can’t be reached':''].filter(Boolean).join(' · ')||(panels.length===1?_alarmWord(panels[0]):'All disarmed');
+      var show=panels.slice(0, panels.length>4?3:4), more=panels.length-show.length;
+      return '<div class="nxw nxw-sec'+size+' glance" data-nwu="'+open(eid)+'"'+tail+'><div class="nxws-hd"><b>Security</b><span>'+nxqEsc(line)+'</span></div><div class="nxws-cells">'+
+        show.map(function(p){ return '<div class="nxws-cell st-'+_nxqCls(p)+'" data-nwu="'+open(p)+'"><i></i><div><b>'+nxqEsc(_alarmName(p))+'</b><span>'+nxqEsc(_alarmWord(p))+'</span></div></div>'; }).join('')+
+        (more>0?'<div class="nxws-cell more"><div><b>+'+more+' more</b></div></div>':'')+'</div></div>';
+    }
+    // one tile
+    var one=A.length===1?A[0]:null, btn=!A.length?'':one?'<button type="button" class="nxws-btn" data-nwu="'+pad(one)+'">'+nxqEsc(one.label)+'</button>'
+      :'<button type="button" class="nxws-btn" data-nwu="'+open(eid)+'">Arm</button>';
+    return '<div class="nxw nxw-sec'+size+' st-'+c+'" data-nwu="'+open(eid)+'"'+tail+'>'+orb('')+'<div class="nxws-tx"><div class="nxws-st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nxws-nm">'+nxqEsc(_alarmName(eid))+'</div></div>'+btn+'</div>';
+  };
+  window._nxSecurity=function(section, back, area){
     var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
     p.classList.remove('nx-room-pg','nx-home-pg','nx-lights-pg','nx-clim-pg','nx-shade-pg','nx-sec-pg','nx-lock-pg','nx-cam-pg','nx-mus-pg','nx-tv-pg','nx-irr-pg','nx-scn-pg','nx-wx-pg','nx-en-pg'); p.classList.add('open','nx-sec-pg'); p._sig=''; p.scrollTop=0;
     p.onscroll=function(){ document.body.classList.toggle('nx-scr', p.scrollTop>40); }; document.body.classList.remove('nx-scr');
+    if(area) sel=area;   // 1711: a widget opens the page at its own area
     from=back||null; focus=section||null; _nxqDraw(); clearInterval(timer); timer=setInterval(_nxqDraw, 1000);
   };
 })();
@@ -27300,6 +27372,8 @@ body.nx-on #device-chooser{z-index:9380}
   function _nxwOne(w, room){
     var D=(window._nxAll?_nxAll():[]), r=room||null, lib=(typeof WIDGET_LIBRARY!=='undefined'?WIDGET_LIBRARY:[]).filter(function(x){ return x.id===w.id; })[0]||{};
     var areaLights=function(a){ return D.filter(function(d){ return d.k.kind==='light'&&(a==null||d.area===a); }); };
+    // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
+    if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
     var x2=window._nxw2?_nxw2(w,r):null; if(x2!=null) return x2;   // 1401: the six that borrowed today's words
     switch(w.id){
