@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120608';
+const PROOS_BUILD='2026120609';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10240,6 +10240,21 @@ function addWidget(widgetId, sz){
       _openRoomChooser([{id:'all',name:'All Garage Doors and Gates'}].concat(gd.map(d=>({id:d.entity,name:d.name}))), 'Which door?', id=>{
         if(!id) return;
         if(id!=='all') inst.entity=id;
+        const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+        closeWidgetPicker(); renderWidgetGrid();
+      });
+      return;
+    }
+  }
+  // A SECURITY WIDGET IS POINTED AT ONE ALARM AREA (1712) — asked only when there is more than one, and not for the
+  // two-wide tile, which shows every area. Backing out adds nothing.
+  if(widgetId==='security'){
+    let pn=[]; try{ pn=_alarmPanels(); }catch(e){ pn=[]; }
+    let dm={w:1,h:1}; try{ dm=_widgetDims(inst); }catch(e){}
+    if(pn.length>1 && !(dm.w>=2&&dm.h!==2)){
+      _openRoomChooser(pn.map(e=>({id:e,name:_alarmName(e)})), 'Which area?', id=>{
+        if(!id) return;
+        inst.alarm=id;
         const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
         closeWidgetPicker(); renderWidgetGrid();
       });
