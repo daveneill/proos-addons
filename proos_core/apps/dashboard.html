@@ -5113,7 +5113,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120520';
+const PROOS_BUILD='2026120521';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25347,19 +25347,23 @@ body.nx-on #nx-page.open{display:block}
         return '<button type="button" class="nxr-scn nxh-scn'+(_nxrSceneOn(e)?' on':'')+'" data-scene="'+nxrEsc(e)+'"'+_pa('sc:'+e)+(u?' style="background-image:url(\''+nxrEsc(String(u).replace(/'/g,'%27'))+'\')"':'')+'>'+gi('spark','g')+'<b>'+nxrEsc(nm)+'</b></button>'; }))
       .concat(((off||lights.length||L.some(function(d){ return d.k.kind==='speaker'; }))&&_pin('off'))?['<button type="button" class="nxr-scn" data-off="1"'+_pa('off')+'>'+gi('pw','g')+'<b>Room Off</b></button>']:[]);
     // on now: the lights as one _nxrCard, every other device that is on as its own
+    // 1696: this room's media is the banner (the one Home draws); On Now is everything else that is on
+    var _MED={tv:1,source:1,receiver:1,speaker:1};
+    var heroL=window._nxHeroPick?_nxHeroPick(on,states):[], banner=window._nxHeroRow?_nxHeroRow(heroL,null):'';
     var cards=[];
-    on.filter(function(d){ return d.k.kind!=='light'; }).forEach(function(d){ cards.push(_nxrCard(d,r)); });
+    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn); }).forEach(function(d){ cards.push(_nxrCard(d,r)); });
     if(window.NX_ON_NOW_LIGHTS&&litN) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
     // your widgets: the favourites pinned to this room
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
-    var sig=JSON.stringify([line,aware,tiles,cards,wids,lv]); if(p._sig===sig) return; p._sig=sig;
+    var sig=JSON.stringify([line,aware,tiles,cards,wids,lv,banner]); if(p._sig===sig) return; p._sig=sig;
     var hero=document.querySelector('#nx-page .nxr-hero'), G=_nxrGlow(lv, !!on.length);
     var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+G.f+'"><i class="nxr-glow" style="opacity:'+G.o+'"></i>'+'</div>'+
       '<div class="nxr-top"><button type="button" data-back aria-label="Rooms">'+gi('back')+'</button><span></span></div><div class="nxr-body">'+
-      '<div class="nxr-name">'+nxrEsc(r.name)+'</div><div class="nxr-line">'+nxrEsc(line)+'</div>'+aware+
+      '<div class="nxr-name">'+nxrEsc(r.name)+'</div><div class="nxr-line">'+nxrEsc(line)+'</div>'+aware+banner+
       '<div class="nxr-cols"><div>'+(tiles.length?'<div class="nxr-sec"><b>Scenes</b></div><div class="nxr-grid">'+tiles.join('')+'</div>':'')+
       '</div><div>'+(cards.length?'<div class="nxr-sec"><b>On Now</b></div><div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+cards.join('')+'</div>':'')+'</div></div>'+wids+'</div>';   // 1499: nothing on — nothing shown   // 1387a: widgets full width
-    var y=p.scrollTop; if(window._nxMorph) _nxMorph(p,html); else p.innerHTML=html; p.scrollTop=y; _nxrWire(p,r,lights);
+    var y=p.scrollTop, _hx=(p.querySelector('.nxh-heroes')||{}).scrollLeft||0; if(window._nxMorph) _nxMorph(p,html); else p.innerHTML=html; p.scrollTop=y; var _hr=p.querySelector('.nxh-heroes'); if(_hr&&_hx) _hr.scrollLeft=_hx; _nxrWire(p,r,lights);
+    if(window._nxHeroWire) _nxHeroWire(p);
   }
   function _nxrWire(p,r,lights){
     p.querySelector('[data-back]').onclick=function(){ _nxrStop(); _nxGo('rooms'); };
@@ -25515,15 +25519,47 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   // hero: the first thing PLAYING in the house that reports a title; paused stays an On Now card.
   // on now: what needs a look first (a garage open, a door unlocked), then what is playing, then each room's lights as one
   // card, then everything else that is on. The hero is not repeated below it.
+  // ══ REGISTER 1696 — MEDIA STANDS IN THE BANNER, ON HOME AND IN EVERY ROOM (Dave, 5 Dec 2026 19:10: "all home and area pages need the
+  // large banner for the media like the home page, but home page swipes between all rooms and area page has just the room media, and
+  // On Now … is for everything other than the media or audio"; 19:15: "Same size in all rooms as home"). One pick, one card, one row.
+  /* NXHERO-PICK */
+  window._nxHeroPick=function(on, S){
+    var MED={tv:1,source:1,receiver:1,speaker:1}, A=function(d){ return ((S[d.lead]||{}).attributes)||{}; }, stt=function(d){ return (S[d.lead]||{}).state; };
+    var med=(on||[]).filter(function(d){ return d&&d.k&&MED[d.k.kind]&&d.r&&d.r.now&&!d.r.warn; });
+    var said=function(d){ var a=A(d); return !!(a.media_title||a.media_channel); };
+    var a=med.filter(function(d){ return said(d)&&stt(d)==='playing'; }), b=med.filter(function(d){ return said(d)&&stt(d)!=='playing'; });
+    var has={}; a.concat(b).forEach(function(d){ has[d.area||'']=1; });
+    // a thing merely on, with nothing to say: one per room, and only where the room has nothing else in the banner (a TV and amp
+    // playing the Apple TV are not two more banners)
+    var c=med.filter(function(d){ if(said(d)||has[d.area||'']) return false; has[d.area||'']=1; return true; });
+    return a.concat(b).concat(c); };
+  /* /NXHERO-PICK */
+  function _nxHero(d,room){ var hs2=states[d.lead]||{}, HA=hs2.attributes||{}, art=''; try{ var ap=(typeof _artOf==='function')?_artOf(d.lead):HA.entity_picture; art=ap?artSrc(ap):''; }catch(e){}
+    var u=art?"url('"+String(art).replace(/'/g,'%27')+"')":'';
+    var nm=(window._pxShown?_pxShown(d):((d)||{}).name||''), playing=hs2.state==='playing', paused=hs2.state==='paused';
+    var title=HA.media_title||HA.media_channel||(d.r&&d.r.word)||nm, can=(d.k&&d.k.kind==='speaker')||!!HA.media_title;
+    return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div><div class="art" style="background-image:'+u+'"></div>':'')+
+      '<div class="tx"><span class="nxr-pill">'+nxhEsc([room,nm].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+(playing?' <b>PLAYING</b>':paused?' <b>PAUSED</b>':'')+'</span>'+
+      '<div><div class="ar">'+nxhEsc(HA.media_artist||HA.media_album_name||'')+'</div><div class="tt">'+nxhEsc(title)+'</div></div>'+
+      '<div class="ar" style="display:flex;align-items:center">'+(playing?'<span class="nxh-bars"><i></i><i></i><i></i></span>':'')+nxhEsc(HA.app_name||HA.source||nm)+'</div></div>'+
+      (can?'<span class="nxr-pw play" data-hpp="'+nxhEsc(d.lead)+'">'+nxhIc(playing?'pause':'play')+'</span>':'')+'</button>'; }
+  window._nxHeroRow=function(list, rooms){ list=list||[]; if(!list.length) return ''; var rn=function(i){ return rooms?(rooms[i]||''):''; };
+    if(list.length===1) return _nxHero(list[0],rn(0));
+    return '<div class="nxh-heroes">'+list.map(function(d,i){ return _nxHero(d,rn(i)); }).join('')+'</div><div class="nxh-dots">'+list.map(function(d,i){ return '<i'+(i===0?' class="on"':'')+'></i>'; }).join('')+'</div>'; };
+  window._nxHeroWire=function(p){ if(!p) return;
+    p.querySelectorAll('.nxh-hero[data-hopen]').forEach(function(b){ b.onclick=function(e){ if(e.target.closest('[data-hpp]')) return; try{ openPlayer(b.dataset.hopen); }catch(x){} }; });
+    p.querySelectorAll('.nxh-hero [data-hpp]').forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); svc('media_player','media_play_pause',{entity_id:b.dataset.hpp}); }; });
+    var hr=p.querySelector('.nxh-heroes'); if(!hr) return; var dots=p.querySelectorAll('.nxh-dots i'); var mark=function(){ var i=Math.round(hr.scrollLeft/Math.max(1,hr.clientWidth)); dots.forEach(function(d,k){ d.classList.toggle('on',k===i); }); }; hr.onscroll=mark; mark(); };
   function _nxhModel(devs, rooms, S){
     var roomOf={}; (rooms||[]).forEach(function(r,i){ roomOf[r.id]={name:r.name,i:i}; });
     var att=function(d){ return ((S[d.lead]||{}).attributes)||{}; }, stOf=function(d){ return (S[d.lead]||{}).state; };
     var on=devs.filter(function(d){ return d.r&&d.r.now; });
     // 1498: everything PLAYING is the large card (swiped through when there is more than one); hero is the first of them
-    var heroes=on.filter(function(d){ return MEDIA[d.k.kind] && stOf(d)==='playing' && att(d).media_title; }), hero=heroes[0]||null;
+    // 1696: every room's media stands in the banner (what is playing, then what is paused, then a thing merely on in a room with nothing else to show)
+    var heroes=window._nxHeroPick(on,S), hero=heroes[0]||null;
     var cards=[];
     on.filter(function(d){ return d.r.warn; }).forEach(function(d){ cards.push({t:'dev',d:d}); });
-    on.filter(function(d){ return !d.r.warn && MEDIA[d.k.kind] && heroes.indexOf(d)<0; }).forEach(function(d){ cards.push({t:'media',d:d}); });
+    // 1696 (Dave 5 Dec 2026 19:10: On Now "is for everything other than the media or audio"): no media card here — media is the banner
     var byRoom={}, order=[];
     devs.filter(function(d){ return d.k.kind==='light'; }).forEach(function(d){ var a=d.area||''; if(!byRoom[a]){ byRoom[a]={area:a,all:0,on:[]}; order.push(a); } byRoom[a].all++; if(d.r.now) byRoom[a].on.push(d.lead); });
     // 1498 (Dave 26 Nov: "a tile that just gives home summary of lights … a home with 20 rooms the home page would be full of
@@ -25650,16 +25686,9 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // (env_line, "24.2° and partly cloudy outside"), else the weather entity read here.
     if(!_ln.length){ var _wl=window._nxWxLine(); if(_wl) _ln.push(_wl); }   // 1690: one routine — a room that is off shows the same words
     html=html.replace('<div class="nxh-h1 nxr-name">'+_hn+'</div>','<div class="nxh-h1 nxr-name">'+_hn+'</div><div class="nxr-line nxh-sum">'+nxhEsc(_ln.join(' · '))+'</div>');
-    var _hero=function(d,room){ var hs2=states[d.lead]||{}, HA=hs2.attributes||{}, art=''; try{ var ap=(typeof _artOf==='function')?_artOf(d.lead):HA.entity_picture; art=ap?artSrc(ap):''; }catch(e){}
-      var u=art?"url('"+String(art).replace(/'/g,'%27')+"')":'';
-      return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div><div class="art" style="background-image:'+u+'"></div>':'')+
-        '<div class="tx"><span class="nxr-pill">'+nxhEsc([room,(window._pxShown?_pxShown(d):((d)||{}).name||'')].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+' <b>PLAYING</b></span>'+
-        '<div><div class="ar">'+nxhEsc(HA.media_artist||HA.media_album_name||'')+'</div><div class="tt">'+nxhEsc(HA.media_title)+'</div></div>'+
-        '<div class="ar" style="display:flex;align-items:center"><span class="nxh-bars"><i></i><i></i><i></i></span>'+nxhEsc(HA.app_name||HA.source||(window._pxShown?_pxShown(d):((d)||{}).name||''))+'</div></div>'+
-        '<span class="nxr-pw play" data-hpp="'+nxhEsc(d.lead)+'">'+nxhIc('pause')+'</span></button>'; };
-    // 1498 (Dave: "if it has more than one thing playing you can swipe to go through them"): one card as before; more — a row that is swiped, with its dots
-    if(M.heroes.length===1) html+=_hero(M.heroes[0],M.heroRooms[0]);
-    else if(M.heroes.length>1) html+='<div class="nxh-heroes">'+M.heroes.map(function(d,i){ return _hero(d,M.heroRooms[i]); }).join('')+'</div><div class="nxh-dots">'+M.heroes.map(function(d,i){ return '<i'+(i===0?' class="on"':'')+'></i>'; }).join('')+'</div>';
+    // 1498 (Dave: "if it has more than one thing playing you can swipe to go through them"): one card; more — a row that is swiped, with its dots.
+    // 1696: drawn by the one routine a room's page uses too.
+    html+=window._nxHeroRow(M.heroes,M.heroRooms);
     var onNow=M.cards.length?'<div class="nxr-sec"><b>On Now</b></div>'+
       '<div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+M.cards.map(_nxhCard).join('')+'</div>':'';   // 1499: nothing on — nothing shown
     var tiles=scenes.map(function(s,i){ return '<button type="button" class="nxr-scn nxh-scn'+(lit[s.entity]?' on':'')+(ran[s.entity]&&Date.now()-ran[s.entity]<1500?' run':'')+'" data-hscene="'+(CONFIG.scenes||[]).indexOf(s)+'" data-pin="sc:'+nxhEsc(s.entity)+'" data-pinpage="home" style="'+(function(u){ return u?"background-image:url('"+String(u).replace(/'/g,'%27')+"')":''; })(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo)+'">'+nxhIc('spark','g')+'<b>'+nxhEsc(s.name)+_cap(_roomOf(s.entity))+'</b></button>'; });
