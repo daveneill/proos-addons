@@ -4679,7 +4679,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120607';
+const PROOS_BUILD='2026120608';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -14258,6 +14258,11 @@ function renderGate(view, err){
     setHTML(g, '<div class="landing-heading">Setting Up This Box</div>'+_dots);
     return;
   }
+  if(view==='unreachable'){   // 1730: four looks, no answer — said, with the one thing to do
+    setHTML(g, '<div class="landing-heading">Can\u2019t Reach This Home</div>'
+      +'<button class="btn-primary" style="margin-top:18px" onclick="_gateTries=0;gateDetect()">Try Again</button>');
+    return;
+  }
   if(view==='create'){
     setHTML(g, '<div class="landing-eyebrow">New installation</div>'
       +'<div class="landing-heading">Set Up This Home</div>'
@@ -14300,6 +14305,7 @@ function renderGate(view, err){
     +'<button class="gate-link" onclick="gateDetect()">← Set up or log in instead</button>');
 }
 
+var _gateTries=0;   // 1730: failed looks for the home in a row
 async function gateDetect(){
   renderGate('detect');
   // Reachability first: is HA's HTTP server actually up? A resolved fetch (any
@@ -14310,7 +14316,20 @@ async function gateDetect(){
   let up=false;
   try{ await fetch(_origin()+'/manifest.json?_='+Date.now(),{cache:'no-store',mode:'no-cors'}); up=true; }
   catch(e){ up=false; }
-  if(!up){ renderGate('provisioning'); setTimeout(gateDetect, 3000); return; }   // box still booting — wait, don't flash login
+  if(!up){
+    // REGISTER 1730 (7 Dec 2026) — NEVER WAIT FOREVER AT THE DOOR. Read on Dave's box: opened at the box's :8770 address, Pro
+    // sat on "Setting Up This Box" for good — the platform's own door beside it (:8123) does not exist on a ProOS box, where
+    // the platform is kept inside and the box's front door (port 80) is the way in. So, from :8770: if the front door answers
+    // AS PROOS (its own /health, read), go there, where sign-in works. And anywhere: after four failed looks, say so and stop.
+    if(location.port==='8770'){
+      try{ const fd=location.protocol+'//'+location.hostname;
+        const hr=await fetch(fd+'/health?_='+Date.now(),{cache:'no-store'}); const hj=hr.ok?await hr.json():null;
+        if(hj && hj.ok===true && hj.version){ location.replace(fd+'/pro'); return; } }catch(e){}
+    }
+    _gateTries++;
+    if(_gateTries>=4){ renderGate('unreachable'); return; }
+    renderGate('provisioning'); setTimeout(gateDetect, 3000); return; }   // box still booting — wait, don't flash login
+  _gateTries=0;
   const st=await obState();
   if(st && st.fresh){ renderGate('provisioning'); setTimeout(gateDetect, 5000); return; }   // mid-onboarding
   renderGate('login');   // up (and onboarded, or endpoint uninformative) → show login once
