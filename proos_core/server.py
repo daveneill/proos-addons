@@ -9282,6 +9282,11 @@ class Handler(BaseHTTPRequestHandler):
                 if _r.get("jpeg"):
                     return self._send_bytes(200, "image/jpeg", _r["jpeg"])
                 return self._send(200, {"why": _r.get("why") or "no picture"})
+            if parts == ["security", "view"]:
+                # REGISTER 1717: which alarm areas the dashboard shows and in what order — the installer's choice, read
+                # by every screen in the home.
+                from proos import securityview as _sv
+                return self._send(200, _sv.load())
             if parts == ["room_order"]:
                 # Dashboard room order for THIS screen: its device override if any,
                 # else the home default, else nothing (natural order). Homeowner
@@ -9925,6 +9930,7 @@ class Handler(BaseHTTPRequestHandler):
         "remotes",               # accepting, setting up or forgetting a ProOS Remote (register 969j)
         "network/",              # changing the box's own network ports, keeping or putting back (register 969z)
         "share/",                # sharing with another control system, and its MQTT login (register 1311)
+        "security/view",         # which alarm areas the dashboard shows, and their order — the installer's (register 1717)
     )
     # Homeowner actions that sit UNDER an installer prefix but are reads in
     # disguise — a POST only because they carry a body, not a config write.
@@ -13466,6 +13472,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, _layouts.save(b.get("kind"), b.get("screen"), b.get("page"), b.get("widgets"),
                                                      "default" if b.get("scope") == "default" else "screen",
                                                      b.get("name") or ""))
+            if parts == ["security", "view"]:
+                # REGISTER 1717: saved from Pro only (the floor above holds this path to the installer).
+                from proos import securityview as _sv
+                _doc = _sv.save(self._body() or {})
+                print("  security · the areas' view saved: %d ordered · %d shown on purpose · %d hidden" % (
+                    len(_doc["order"]), len(_doc["show"]), len(_doc["hide"])), flush=True)
+                return self._send(200, _doc)
             if parts == ["room_order"]:
                 # Save dashboard room order. Body: {device, order, scope, clear}.
                 #   scope "device" (default) -> this screen's override

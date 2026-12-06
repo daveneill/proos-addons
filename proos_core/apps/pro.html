@@ -4679,7 +4679,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120601';
+const PROOS_BUILD='2026120602';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -14980,6 +14980,44 @@ function dashSend(cmd, arg){
   try{ snd({type:'call_service',domain:'input_text',service:'set_value',target:{entity_id:'input_text.proos_dashboard_cmd'},service_data:{value:v}}); toast('Sent to dashboard'); }
   catch(e){ toast('Could not send'); }
 }
+// REGISTER 1717 — SECURITY AREAS: which alarm areas (and UniFi security profiles) the dashboards show, and in what order.
+// The installer's, set here, kept on the box (Core's /security/view), read by every screen. Auto = the dashboard's own rule
+// (an area with no zones is left out); Show and Hide are on purpose. Dave, 6 Dec 2026: "rearranging … by the installer only so in Pro".
+let _secAreas=[];
+function _secAreaEid(id){ return 'alarm_control_panel.proos_unifi_'+String(id).toLowerCase().replace(/[^a-z0-9]+/g,'_'); }
+function _secAreasList(ents,prof,v){
+  prof=prof||[]; v=v||{}; const O=v.order||[], S=v.show||[], H=v.hide||[];
+  const L=(ents||[]).filter(e=>e&&String(e.entity_id||'').indexOf('alarm_control_panel.')===0&&!e.disabled_by&&!(prof.length&&e.platform==='unifiprotect'))
+    .map(e=>{ const st=stOf(e.entity_id); return {id:e.entity_id,name:(st&&st.attributes&&st.attributes.friendly_name)||e.name||e.original_name||'Alarm'}; });
+  prof.forEach(p=>{ if(p&&p.id) L.push({id:_secAreaEid(p.id),name:p.name||'Security'}); });
+  L.forEach((x,i)=>{ x.mode=H.indexOf(x.id)>=0?'hide':(S.indexOf(x.id)>=0?'show':'auto'); const k=O.indexOf(x.id); x._at=k<0?1e6+i:k; });
+  return L.sort((a,b)=>a._at-b._at);
+}
+function _secAreasBody(L){ return {order:L.map(x=>x.id),show:L.filter(x=>x.mode==='show').map(x=>x.id),hide:L.filter(x=>x.mode==='hide').map(x=>x.id)}; }
+async function _secAreasLoad(){
+  let v={}, prof=[];
+  try{ const r=await fetch(proCoreUrl()+'/security/view',{cache:'no-store'}); if(r.ok) v=await r.json(); }catch(e){}
+  try{ const r=await fetch(proCoreUrl()+'/unifi/protect/security'); const d=r.ok?await r.json():null; if(d&&d.ok&&Array.isArray(d.profiles)) prof=d.profiles; }catch(e){}
+  _secAreas=_secAreasList(_ents,prof,v); _secAreasDraw();
+}
+function _secAreasDraw(){
+  const el=document.getElementById('sa-rows'); if(!el) return;
+  if(!_secAreas.length){ el.innerHTML='<div class="cred-meta">No alarm areas</div>'; return; }
+  const b=(id,m,on,t)=>'<button class="btn-ghost" style="padding:6px 12px;font-size:13px;'+(on?'background:var(--accent);color:#fff;border-color:var(--accent)':'')+'" onclick="secAreaMode(\''+id+'\',\''+m+'\')">'+t+'</button>';
+  const a=(id,d,off,t)=>'<button class="btn-ghost" style="padding:6px 11px;font-size:13px;'+(off?'opacity:.3;pointer-events:none':'')+'" onclick="secAreaMove(\''+id+'\','+d+')">'+t+'</button>';
+  el.innerHTML=_secAreas.map((x,i)=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:0.5px solid var(--line)">'
+    +'<span style="flex:1;min-width:120px;font-size:14px;color:var(--t1);'+(x.mode==='hide'?'opacity:.45':'')+'">'+esc(x.name)+'</span>'
+    +'<span style="display:flex;gap:4px">'+b(x.id,'auto',x.mode==='auto','Auto')+b(x.id,'show',x.mode==='show','Show')+b(x.id,'hide',x.mode==='hide','Hide')+'</span>'
+    +'<span style="display:flex;gap:4px;margin-left:auto">'+a(x.id,-1,i===0,'\u25B2')+a(x.id,1,i===_secAreas.length-1,'\u25BC')+'</span></div>').join('');
+}
+function secAreaMode(id,m){ const x=_secAreas.find(y=>y.id===id); if(!x||x.mode===m) return; x.mode=m; _secAreasDraw(); _secAreasSave(); }
+function secAreaMove(id,d){ const i=_secAreas.findIndex(y=>y.id===id), j=i+d; if(i<0||j<0||j>=_secAreas.length) return;
+  const t=_secAreas[i]; _secAreas[i]=_secAreas[j]; _secAreas[j]=t; _secAreasDraw(); _secAreasSave(); }
+async function _secAreasSave(){
+  try{ const r=await fetch(proCoreUrl()+'/security/view',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_secAreasBody(_secAreas))});
+    toast(r.ok?'Saved':('Not saved — Core answered '+r.status)); if(!r.ok) _secAreasLoad();
+  }catch(e){ toast(_coreFailWords('',e)); }
+}
 let _dashRemotePoll=null;
 function openDashRemote(){ show('dashremote'); renderDashRemote(); }
 function renderDashRemote(){
@@ -15002,9 +15040,11 @@ function renderDashRemote(){
       +'<div style="display:flex;gap:8px;margin-top:8px"><input id="dashremote-msg" type="text" placeholder="Show a message — e.g. Commissioning complete" style="flex:1;min-width:0;'+fld+'"/><button class="btn-ghost" onclick="var m=document.getElementById(\'dashremote-msg\');dashSend(\'message\',m.value);m.value=\'\'">Send</button></div>'
       +'<div class="cred-actions" style="margin-top:12px"><button class="btn-ghost" onclick="dashSend(\'reload\')">Reload the dashboard app</button></div>'
     +'</div>'
+    +'<div class="cred-card" id="sa-card"><div class="cred-top"><span class="cred-name">Security Areas</span></div><div id="sa-rows" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div></div>'
     +'<div class="cred-card"><div class="cred-top"><span class="cred-name">Re-discover Devices</span></div><div class="cred-actions"><button class="btn-ghost" onclick="dashSend(\'rediscover\')">Send</button></div></div>'
     +'<div class="cred-card" onclick="openNavLayout()" style="cursor:pointer"><div class="cred-top"><span class="cred-name">Nav Layout</span></div><div class="cred-actions"><button class="btn-ghost" onclick="openNavLayout()">Open</button></div></div>';
   _dashRemoteRefresh();
+  _secAreasLoad();   // 1717: which alarm areas the dashboards show, and their order
   if(typeof _wpCardRender==='function') _wpCardRender(true);   // 963–964: the wall panels, each with a NEW picture of its screen
   if(typeof _rmCardRender==='function') _rmCardRender();        // 969j: the remotes, and any remote waiting to be accepted
   if(_dashRemotePoll) clearInterval(_dashRemotePoll);
