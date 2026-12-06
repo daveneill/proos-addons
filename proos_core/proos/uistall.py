@@ -48,7 +48,7 @@ def record(body, user_agent="", path=None):
                      "ua": _clean(user_agent, 160), "at": _clean(s.get("at"), 30), "ms": ms,
                      "page": _clean(s.get("page"), 60), "last": _clean(s.get("last"), 80),
                      "since_click": s.get("since_click") if isinstance(s.get("since_click"), (int, float)) else None,
-                     "work": _clean(s.get("work"), 300)})   # 1118: Pro's own steps that ran during the freeze
+                     "work": _clean(s.get("work"), 700)})   # 1118: Pro's own steps that ran during the freeze
     if not rows:
         return 0
     with _LOCK:
