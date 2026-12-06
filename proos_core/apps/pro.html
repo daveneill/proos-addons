@@ -4679,13 +4679,31 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120603';
+const PROOS_BUILD='2026120604';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
 // screen. Remove with Core's half once the answer is in.
 (function(){ try{
   var last='', lastAt=0, buf=[], prev=performance.now(), slow=[];
+  // 1724 — THE FREEZE, TRIED WITH ONE THING SWITCHED OFF AT A TIME (Dave, 6 Dec 2026: "Sure"). Core holds a word list
+  // (/ui/trial, memory only); while it is empty NOTHING here changes the page. Words: noblur (no frosted glass), nophoto
+  // (no blurred photo behind), noanim, noshadow, nofilter, nohas (drop the :has() rules — a reload brings them back), base.
+  // Each freeze note carries the words; with a trial on, a stall of a quarter second is noted (half a second otherwise).
+  var dx='';
+  try{ var dxs=document.createElement('style'); dxs.textContent='html[data-dx~="noblur"] *,html[data-dx~="noblur"] *::before,html[data-dx~="noblur"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
+    +'html[data-dx~="nophoto"] #pro-glass{display:none!important}'
+    +'html[data-dx~="noanim"] *,html[data-dx~="noanim"] *::before,html[data-dx~="noanim"] *::after{animation:none!important;transition:none!important}'
+    +'html[data-dx~="noshadow"] *,html[data-dx~="noshadow"] *::before,html[data-dx~="noshadow"] *::after{box-shadow:none!important}'
+    +'html[data-dx~="nofilter"] *,html[data-dx~="nofilter"] *::before,html[data-dx~="nofilter"] *::after{filter:none!important}';
+    (document.head||document.documentElement).appendChild(dxs); }catch(_){ }
+  var dxHas=function(){ var n=0; try{ [].forEach.call(document.styleSheets,function(sh){ var walk=function(owner){ var rs; try{ rs=owner.cssRules; }catch(_){ return; }
+      for(var i=rs.length-1;i>=0;i--){ var r=rs[i]; if(r.cssRules&&r.type!==1){ walk(r); continue; } if(r.selectorText&&r.selectorText.indexOf(':has(')>=0){ try{ owner.deleteRule(i); n++; }catch(_){ } } } }; walk(sh); }); }catch(_){ } return n; };
+  var dxApply=function(t){ t=String(t||'').replace(/[^a-z ]/g,'').trim(); if(t===dx) return; dx=t;
+    try{ if(t) document.documentElement.setAttribute('data-dx',t); else document.documentElement.removeAttribute('data-dx'); }catch(_){ }
+    var dropped=/(^| )nohas( |$)/.test(t)?dxHas():0;
+    buf.push({at:new Date().toISOString(), ms:1, page:'TRIAL', last:t||'off', since_click:null, work:'TRIAL '+(t||'off')+(dropped?' · '+dropped+' :has rules dropped':'')}); };
+  setInterval(function(){ try{ if(document.visibilityState!=='visible') return; fetch(proCoreUrl()+'/ui/trial').then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(d) dxApply(d.trial); }).catch(function(){}); }catch(_){ } },5000);
   // 1118: WHICH OF PRO'S OWN STEPS RAN during a freeze. Chrome builds a Devices page in ~0.27 s; the Mac app froze 2–6 s
   // on the same clicks (1117's fix did not help). Each named step is timed (the part that holds the page, before any
   // wait); any over 50 ms is kept briefly and named in the freeze note. Steps that add up to the freeze = Pro's script;
@@ -4701,11 +4719,11 @@ const PROOS_BUILD='2026120603';
     last=String((b&&b.getAttribute&&b.getAttribute('aria-label'))||(b&&b.textContent)||(b&&b.tagName)||'').replace(/\s+/g,' ').trim().slice(0,60);
     lastAt=performance.now(); }catch(_){ } },true);
   setInterval(function(){ var n=performance.now(), g=n-prev; prev=n;
-    if(g>600 && g<120000 && document.visibilityState==='visible'){
+    if(g>(dx?350:600) && g<120000 && document.visibilityState==='visible'){
       var pg=''; try{ pg=((document.querySelector('.v2item.on')||{}).textContent||'').trim(); }catch(_){ }
       buf.push({at:new Date().toISOString(), ms:Math.round(g-100), page:String(pg||'').slice(0,60), last:last,
                 since_click: lastAt ? Math.round((n-g)-lastAt) : null,
-                work: slow.filter(function(x){ return x[0]>=n-g-100; }).map(function(x){ return x[1]+' '+x[2]; }).join(', ').slice(0,300)}); if(buf.length>50) buf.shift(); } },100);
+                work: (dx?'DX='+dx+' ':'')+slow.filter(function(x){ return x[0]>=n-g-100; }).map(function(x){ return x[1]+' '+x[2]; }).join(', ').slice(0,300)}); if(buf.length>50) buf.shift(); } },100);
   // 1249 — WHERE A TAP DIES ON THE UNIFI PAGES (Dave, 8 Nov, Mac app: "this list popup does not change the device you select",
   // "press on device does nothing" — both work in Chrome, measured with real clicks). Each press on a UniFi page is followed:
   // did the CLICK arrive, did a picker CHANGE arrive, did Pro's own step RUN, and how long until the page next drew (two
