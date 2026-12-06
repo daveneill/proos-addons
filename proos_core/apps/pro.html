@@ -3574,6 +3574,14 @@ html.pnx.duo-open .px-me b{font-size:17px}
 .dcam-b{position:absolute;left:10px;bottom:10px;min-width:26px;text-align:center;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:500;letter-spacing:.02em;line-height:16px;pointer-events:none}
 .dcam-b.on{background:var(--accent)}
 </style>
+<style>
+/* REGISTER 1735 (7 Dec 2026) — NO SCROLL BARS. Dave's picture of the Mac app: a grey bar standing down the menu. A Mac
+   draws a standing bar on anything that scrolls; an iPad shows none. The pages hid it part by part and missed some.
+   One rule for everything; the UniFi switch faceplate's thin bar (there on purpose) is left. */
+html,html *{scrollbar-width:none}
+.unp-faceplate{scrollbar-width:thin}
+*:not(.unp-faceplate)::-webkit-scrollbar{display:none}
+</style>
 </head>
 <body>
 
@@ -4679,7 +4687,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120608';
+const PROOS_BUILD='2026120609';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the

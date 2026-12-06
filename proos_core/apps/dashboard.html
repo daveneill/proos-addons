@@ -3662,6 +3662,14 @@ html[data-link="remote"]{--m-tap:90ms;--m-move:200ms;--m-page:300ms}
 #atv-page .atv-holdb .ghost{background:var(--atv-glass2)!important;color:#fff!important;font-weight:500}
 @media (prefers-reduced-motion: reduce){#atv-page .atv-toast,#atv-page .atv-sw,#atv-page .atv-sw i{transition:none}}
 </style>
+<style>
+/* REGISTER 1735 (7 Dec 2026) — NO SCROLL BARS. Dave's picture of the Mac app: a grey bar standing down the menu. A Mac
+   draws a standing bar on anything that scrolls; an iPad shows none. The pages hid it part by part and missed some.
+   One rule for everything; the UniFi switch faceplate's thin bar (there on purpose) is left. */
+html,html *{scrollbar-width:none}
+.unp-faceplate{scrollbar-width:thin}
+*:not(.unp-faceplate)::-webkit-scrollbar{display:none}
+</style>
 </head>
 <body data-page="home">
   <div id="rotate-overlay">
@@ -5115,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120618';
+const PROOS_BUILD='2026120701';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
