@@ -23,5 +23,6 @@ def ok(c, m):
     if c: p += 1; print('  ok  ' + m)
     else: f += 1; print('  FAIL ' + m)
 ok(not bad, '1. no route imports a module under the name of a Core function it also calls' + (' — ' + ' | '.join(bad) if bad else ''))
-ok('securityview' in src and "parts == [\"security\", \"view\"]" in src, '2. the Security Areas routes are still there')
+# RE-PINNED 1721, with cause: Dave had the Security Areas section removed, so its routes are gone; the rule above stands for every route.
+ok(len(top) > 50, '2. the bench read Core (%d functions)' % len(top))
 print('\n%d passed, %d failed' % (p, f)); sys.exit(1 if f else 0)

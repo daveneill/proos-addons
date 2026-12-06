@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120616';
+const PROOS_BUILD='2026120617';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -14123,29 +14123,7 @@ async function _unisecRead(){
 function _unisecStart(){ clearTimeout(_unisecTimer); _unisecTimer=setTimeout(_unisecRead,4000); }
 _unisecStart();
 /* /UNISEC */
-// REGISTER 1717 — WHICH AREAS SHOW, AND THEIR ORDER, ARE THE INSTALLER'S (set in Pro, kept on the box, read by every screen).
-// Hide takes an area off; Show puts on one the page's own rule would leave out (an area with no zones); an area in neither
-// is "automatic". The order names areas first-to-last; any it does not name follow in their own order.
-let _secView={order:[],show:[],hide:[]}, _secViewT=null;
-async function _secViewLoad(){
-  try{ const r=await fetch(proosCoreBase()+'/security/view'); if(r.ok){ const d=await r.json(); const L=x=>Array.isArray(x)?x:[];
-    const nv={order:L(d.order),show:L(d.show),hide:L(d.hide)}, ch=JSON.stringify(nv)!==JSON.stringify(_secView); _secView=nv;
-    if(ch){ try{ _alarmPanels().forEach(e=>onStateChange(e)); }catch(e){} } } }catch(e){}
-  clearTimeout(_secViewT); _secViewT=setTimeout(_secViewLoad, 60000);
-}
-setTimeout(_secViewLoad, 3000);
-function _alarmPanels(){ const a=(CONFIG.security&&CONFIG.security.alarms)||[];
-  let base=(a.length?a:((CONFIG.security&&CONFIG.security.alarm)?[CONFIG.security.alarm]:[]));
-  const V=(typeof _secView!=='undefined'&&_secView)||{}, H=V.hide||[], S=V.show||[], O=V.order||[];
-  // 1719: discovery leaves an area with no zones out of the list above, so Show has to bring it in from the live states
-  // (never one that is not there). 1720: Show is the installer's own word, so it also wins over "hidden in the device
-  // list" — read on Dave's box: Garage and Granny Flat were hidden there, and Show did nothing.
-  const more=S.filter(e=>base.indexOf(e)<0&&String(e).indexOf('alarm_control_panel.')===0&&states[e]);
-  if(more.length) base=base.concat(more);
-  const L=base.filter(e=>H.indexOf(e)>=0?false:(S.indexOf(e)>=0?!(entityPlatformMap[e]==='unifiprotect'&&_unisecIds.length):_alarmShown(e)));
-  if(!O.length) return L;
-  const at=e=>{ const i=O.indexOf(e); return i<0?1e6+L.indexOf(e):i; };
-  return L.slice().sort((x,y)=>at(x)-at(y)); }
+function _alarmPanels(){ const a=(CONFIG.security&&CONFIG.security.alarms)||[]; return (a.length?a:((CONFIG.security&&CONFIG.security.alarm)?[CONFIG.security.alarm]:[])).filter(_alarmShown); }
 function _alarmModes(eid){ const f=Number(att(eid,'supported_features'))||0; return ALARM_MODES.filter(m=>f&m.bit); }
 function _alarmDead(v){ return !v||v==='unavailable'||v==='unknown'; }
 function _alarmWord(eid){ const v=st(eid); if(_alarmDead(v)) return 'No Signal'; const left=(typeof _unisecLeft==='function')?_unisecLeft(eid):null; if(left) return 'Arming… '+left+' s';   /* 1704 */ return ALARM_WORDS[v]||cap(String(v).replace(/_/g,' ')); }
@@ -26941,7 +26919,6 @@ body.nx-on #pin-overlay{z-index:9060}
     p.classList.remove('nx-room-pg','nx-home-pg','nx-lights-pg','nx-clim-pg','nx-shade-pg','nx-sec-pg','nx-lock-pg','nx-cam-pg','nx-mus-pg','nx-tv-pg','nx-irr-pg','nx-scn-pg','nx-wx-pg','nx-en-pg'); p.classList.add('open','nx-sec-pg'); p._sig=''; p.scrollTop=0;
     p.onscroll=function(){ document.body.classList.toggle('nx-scr', p.scrollTop>40); }; document.body.classList.remove('nx-scr');
     if(area) sel=area;   // 1711: a widget opens the page at its own area
-    try{ if(typeof _secViewLoad==='function') _secViewLoad(); }catch(x){}   // 1717: the installer's view, fresh as the page opens
     mode=(section==='garage')?'garage':'sec';   // 1713
     from=back||null; focus=section||null; _nxqDraw(); clearInterval(timer); timer=setInterval(_nxqDraw, 1000);
   };
