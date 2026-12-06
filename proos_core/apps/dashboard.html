@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120614';
+const PROOS_BUILD='2026120615';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -14135,8 +14135,12 @@ async function _secViewLoad(){
 }
 setTimeout(_secViewLoad, 3000);
 function _alarmPanels(){ const a=(CONFIG.security&&CONFIG.security.alarms)||[];
-  const base=(a.length?a:((CONFIG.security&&CONFIG.security.alarm)?[CONFIG.security.alarm]:[]));
+  let base=(a.length?a:((CONFIG.security&&CONFIG.security.alarm)?[CONFIG.security.alarm]:[]));
   const V=(typeof _secView!=='undefined'&&_secView)||{}, H=V.hide||[], S=V.show||[], O=V.order||[];
+  // 1719: discovery leaves an area with no zones out of the list above, so Show has to bring it in from the live states
+  // (never one hidden in the device list, never one that is not there).
+  const more=S.filter(e=>base.indexOf(e)<0&&String(e).indexOf('alarm_control_panel.')===0&&states[e]&&!(typeof hiddenEntities!=='undefined'&&hiddenEntities.has(e)));
+  if(more.length) base=base.concat(more);
   const L=base.filter(e=>H.indexOf(e)>=0?false:(S.indexOf(e)>=0?!(entityPlatformMap[e]==='unifiprotect'&&_unisecIds.length):_alarmShown(e)));
   if(!O.length) return L;
   const at=e=>{ const i=O.indexOf(e); return i<0?1e6+L.indexOf(e):i; };
