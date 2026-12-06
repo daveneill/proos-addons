@@ -4679,7 +4679,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120606';
+const PROOS_BUILD='2026120607';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -5040,7 +5040,7 @@ async function connect(){
       let me=null; try{ const rr=await snd({type:'auth/current_user'}); me=rr&&rr.result; }catch(e){}
       if(me && !me.is_admin && !me.is_owner){ rejectHomeowner(); return; }
       showApp();
-      loadSite();
+      Promise.resolve(loadSite()).then(function(){ try{ _bootSiteDone(); }catch(e){} },function(){ try{ _bootSiteDone(); }catch(e){} });   // 1729
       refreshWhoami();
       _liveSubscribe();   // registry events → cross-device live refresh
       // A NEW SOCKET MEANS THE PAGE'S SUBSCRIPTION IS DEAD (the same reason
@@ -14085,9 +14085,35 @@ function showLanding(err){
   if(err){ renderGate('manual', err); }
   else { gateDetect(); }
 }
+// REGISTER 1729 (7 Dec 2026) — PRO OPENS ON A HOME THAT IS ALREADY WHOLE. Watched on Dave's Mac: Home appeared, dropped
+// 21 px within a second, then "Home" was put in at the top of On Now 1.5 s later ("things move on the page really annoying").
+// The first time the console opens, the opening screen stays up while Pro is laid out underneath; it lifts when the site
+// has been read, Home's rooms have been read in full once, and Home has stopped changing for 0.7 s — and at 5 s whatever
+// has or has not arrived. A reconnect later never brings it back.
+var _bootHold=0;   // 0 not yet · 1 holding · 2 lifted
+function _bootRelease(){
+  if(_bootHold!==1) return; _bootHold=2;
+  try{ document.getElementById('landing').style.display='none'; }catch(e){}
+  try{ document.getElementById('app').style.visibility=''; }catch(e){}
+  try{ _proosAppPost('load:done'); }catch(e){}
+}
+function _bootHoldStart(){
+  _bootHold=1;
+  var A=document.getElementById('app'), L=document.getElementById('landing');
+  try{ A.style.visibility='hidden'; L.style.display='flex'; renderGate('detect'); }catch(e){}
+  try{ _proosAppPost('load:Opening Pro'); }catch(e){}
+  var t0=performance.now(), last=t0, health=false, mo=null;
+  try{ var p=document.getElementById('panel-home'); if(p){ mo=new MutationObserver(function(){ last=performance.now(); }); mo.observe(p,{childList:true,subtree:true,characterData:true}); } }catch(e){}
+  _bootSiteDone=function(){ _bootSiteDone=function(){};
+    try{ Promise.resolve(renderHealth()).then(function(){ health=true; last=performance.now(); },function(){ health=true; }); }catch(e){ health=true; } };
+  var iv=setInterval(function(){ var n=performance.now();
+    if((health && n-last>=700) || n-t0>=5000){ clearInterval(iv); try{ if(mo) mo.disconnect(); }catch(e){} _bootRelease(); } },100);
+}
+var _bootSiteDone=function(){};
 function showApp(){
-  document.getElementById('landing').style.display='none';
   document.getElementById('app').style.display='flex';
+  if(_bootHold===0) _bootHoldStart();
+  else if(_bootHold===2) document.getElementById('landing').style.display='none';
   // First boot lands on Home without show() ever running, and .hdr-home is
   // hidden by base CSS — reveal the header's Home name straight away.
   try{ const hh=document.getElementById('hdr-home'); if(hh) hh.style.display='flex';
