@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120617';
+const PROOS_BUILD='2026120618';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26551,7 +26551,7 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxq2-chip.on{background:#fff;color:#111;border-color:#fff}
 .nxq2-chip i,.nxq2-area i{width:8px;height:8px;border-radius:50%;background:var(--os);flex:none}
 .nxq2-hero{position:relative;padding:22px 0 6px;text-align:center}
-.nxq2-hero::before{content:"";position:absolute;left:-18px;right:-18px;top:-150px;height:520px;pointer-events:none;background:radial-gradient(70% 60% at 50% 52%,var(--oh),rgba(0,0,0,0));z-index:-1}
+.nxq2-hero::before{content:"";position:absolute;left:-18px;right:-18px;top:-150px;height:520px;pointer-events:none;background:radial-gradient(50% 48% at 50% 52%,var(--oh),rgba(0,0,0,0));z-index:-1}
 .nxq2-orb{width:190px;height:190px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,var(--o1),var(--o2) 70%);box-shadow:0 0 0 14px var(--or),0 0 70px 10px var(--og),inset 0 2px 1px rgba(255,255,255,.35)}
 .nxq2-orb svg{width:86px;height:86px;fill:none;stroke:var(--os);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
 .nxq2-hero .st{margin-top:26px;font-size:30px;font-weight:300;letter-spacing:-.01em}
