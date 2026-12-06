@@ -5115,7 +5115,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120612';
+const PROOS_BUILD='2026120613';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9997,12 +9997,31 @@ function _wFF(){
 // carry a stable uid, and folds the old per-page camera index onto each camera
 // instance). First load per form factor SEEDS from the legacy shared key, then
 // the layouts diverge — nothing existing is lost on upgrade.
+// REGISTER 1716 — A FOLDING PHONE KEEPS ONE LAYOUT (Dave, 6 Dec 2026: a widget added with the Duo closed "is not there"
+// when it is opened). A layout is kept per kind of screen, by the screen's long side — so a folding phone was a "phone"
+// closed and a "tablet" open, with two layouts it swapped between. It is ONE device: once this page has seen the fold
+// (closed with its side bar, or open), it keeps one layout, "duo", closed, open or on its side. The first time, that
+// layout is BOTH of the old ones (his ruling, "3."): the open one, then whatever only the closed one had. The two old
+// layouts are left as they were. Phones, iPads and panels are untouched. How a widget is DRAWN still goes by _wFF().
+function _wIsDuo(){
+  try{ const H=document.documentElement;
+    if(H.classList.contains('duo-open')||H.classList.contains('duo-rail')){ if(localStorage.getItem('proos_duo')!=='1') localStorage.setItem('proos_duo','1'); return true; }
+    return localStorage.getItem('proos_duo')==='1';
+  }catch(e){ return false; }
+}
+function _wLayoutFF(){ return _wIsDuo()?'duo':_wFF(); }
 function loadWidgetLayout(){
   const legacyKey=`widgets_${widgetPageKey()}`;
-  const key=legacyKey+'_'+_wFF();
+  const key=legacyKey+'_'+_wLayoutFF();
   let widgets;
   try {
     let raw=localStorage.getItem(key);
+    if(raw==null && _wLayoutFF()==='duo'){   // 1716: the first time — the open layout, then what only the closed one had
+      const rd=k=>{ try{ const v=JSON.parse(localStorage.getItem(legacyKey+'_'+k)||'null'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
+      const same=(a,b)=>{ const strip=w=>{ const o={}; Object.keys(w||{}).sort().forEach(k2=>{ if(k2!=='uid'&&k2!=='size'&&k2!=='rows') o[k2]=w[k2]; }); return JSON.stringify(o); }; return strip(a)===strip(b); };
+      const T=rd('tablet'), P=rd('phone'), M=T.concat(P.filter(w=>!T.some(t=>same(t,w))));
+      if(M.length){ raw=JSON.stringify(M); localStorage.setItem(key, raw); }
+    }
     // 968o: a page nobody has laid out draws what it has (_wDefaultLayout) and writes NOTHING; an empty page
     // somebody emptied on purpose (saveWidgetLayout marks it) stays empty — register 440 kept.
     if(raw==null){ const _leg=localStorage.getItem(legacyKey); if(_leg==null) return _wDefaultLayout(); raw=_leg; localStorage.setItem(key, raw); }
@@ -10082,8 +10101,8 @@ function _wDefaultLayout(){
 }
 // Save widget layout (to this form factor's key)
 function saveWidgetLayout(widgets){
-  localStorage.setItem(`widgets_${widgetPageKey()}_${_wFF()}`, JSON.stringify(widgets));
-  try{ const _ck='wchosen_widgets_'+widgetPageKey()+'_'+_wFF(); if(Array.isArray(widgets)&&!widgets.length) localStorage.setItem(_ck,'1'); else localStorage.removeItem(_ck); }catch(e){}   // 968o
+  localStorage.setItem(`widgets_${widgetPageKey()}_${_wLayoutFF()}`, JSON.stringify(widgets));   // 1716: a folding phone's one layout
+  try{ const _ck='wchosen_widgets_'+widgetPageKey()+'_'+_wLayoutFF(); if(Array.isArray(widgets)&&!widgets.length) localStorage.setItem(_ck,'1'); else localStorage.removeItem(_ck); }catch(e){}   // 968o
   if(typeof _layoutToBox==='function') _layoutToBox(widgetPageKey(), widgets);   // 960: and on the box, as this screen's own
 }
 /* LAYOUTS ON THE BOX (register 960). Dave, 19 Oct: the wall panel is edited from the app or Pro, and ProOS's own PoE
