@@ -4679,7 +4679,7 @@ html.pnx.duo-open .px-me b{font-size:17px}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120605';
+const PROOS_BUILD='2026120606';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -4711,7 +4711,8 @@ const PROOS_BUILD='2026120605';
       var R=0; rafGaps.forEach(function(x){ if(x[0]>=S && x[0]<=E+400 && x[1]>R) R=x[1]; });
       var A=asy.filter(function(x){ return x[0]<E && (x[1]===0||x[1]>S); }).slice(-8).map(function(x){ return x[2]+' '+(x[1]?Math.round(x[1]-x[0])+' end@'+Math.round(x[1]-E):'open'); });
       var foc='?'; try{ foc=document.hasFocus()?'1':'0'; }catch(_){ }
-      o=' F:'+F.join(',')+' WS:'+W.length+'/'+wc+'ch/max'+Math.round(wm)+' RAF:'+Math.round(R)+' FOC:'+foc+' A:'+A.join(',');
+      var sel='?'; try{ var gs=window.getSelection(), ae=document.activeElement; sel=(gs&&gs.rangeCount?gs.type:'None')+'/'+((ae&&ae.tagName)||'-'); }catch(_){ }
+      o=' SEL:'+sel+' F:'+F.join(',')+' WS:'+W.length+'/'+wc+'ch/max'+Math.round(wm)+' RAF:'+Math.round(R)+' FOC:'+foc+' A:'+A.join(',');
     }catch(_){ } return o; };
   try{ var dxs=document.createElement('style'); dxs.textContent='html[data-dx~="noblur"] *,html[data-dx~="noblur"] *::before,html[data-dx~="noblur"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}'
     +'html[data-dx~="nophoto"] #pro-glass{display:none!important}'
@@ -21234,7 +21235,23 @@ function ahRemove(){
 }
 
 const PANELS=['home','library','manage','backups','channels','maintenance','site','credentials','unifi-suite','unifi','unifi-net','unifi-connect','unifi-access','users','room','integration','rooms','activities','automations','scripts','irrigation','savant','share','rack','helpers','blueprints','labels','tech','music','applehome','dashremote','wallpanel','remotecfg','wpedit','navlayout','hub','assist2','systems','toolbox','device','history'];
+// REGISTER 1728 (7 Dec 2026) — A CLICK LEAVES NO TEXT CARET ON THE PAGE. Measured on Dave's Mac during 8.7 s and 6.7 s
+// freezes of the Pro app: the page was answering the app's "what is under the pointer?" and each time working out the word
+// around a text caret, by searching backwards through the page's text — seconds of it. A mouse click on Pro's text puts
+// that caret there. (The dashboard forbids text selection on its page and never froze; Safari and a finger never ask.)
+// So a bare caret outside a typing field is taken away after each press and as each page opens. Typing is untouched,
+// and text dragged over to copy it stays selected.
+function _proNoCaret(){
+  try{ var s=window.getSelection&&window.getSelection(); if(!s||!s.rangeCount||!s.isCollapsed) return false;
+    var a=document.activeElement, t=a&&a.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||(a&&a.isContentEditable)) return false;
+    s.removeAllRanges(); return true;
+  }catch(e){ return false; }
+}
+try{ document.addEventListener('mouseup',function(){ setTimeout(_proNoCaret,0); },true);
+     document.addEventListener('click',function(){ setTimeout(_proNoCaret,0); },true); }catch(e){}
 function show(panel){
+  _proNoCaret();
   PANELS.forEach(p=>{ const el=document.getElementById('panel-'+p); if(el) el.classList.toggle('active', p===panel); });
   // One-shot entrance arm: content pops in on panel ENTRY, then disarms so
   // poll-driven re-renders can't retrigger it (flicker-safe).
