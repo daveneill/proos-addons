@@ -9285,8 +9285,8 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["security", "view"]:
                 # REGISTER 1717: which alarm areas the dashboard shows and in what order — the installer's choice, read
                 # by every screen in the home.
-                from proos import securityview as _sv
-                return self._send(200, _sv.load())
+                from proos import securityview as _secview
+                return self._send(200, _secview.load())
             if parts == ["room_order"]:
                 # Dashboard room order for THIS screen: its device override if any,
                 # else the home default, else nothing (natural order). Homeowner
@@ -13474,8 +13474,8 @@ class Handler(BaseHTTPRequestHandler):
                                                      b.get("name") or ""))
             if parts == ["security", "view"]:
                 # REGISTER 1717: saved from Pro only (the floor above holds this path to the installer).
-                from proos import securityview as _sv
-                _doc = _sv.save(self._body() or {})
+                from proos import securityview as _secview
+                _doc = _secview.save(self._body() or {})
                 print("  security · the areas' view saved: %d ordered · %d shown on purpose · %d hidden" % (
                     len(_doc["order"]), len(_doc["show"]), len(_doc["hide"])), flush=True)
                 return self._send(200, _doc)
