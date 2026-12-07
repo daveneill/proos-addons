@@ -7523,7 +7523,9 @@ class Handler(BaseHTTPRequestHandler):
                 # match the words (proos/picturefind.py). The stock-photo search (1281/1282, 1744) is no longer asked.
                 from proos import picturefind as _pf
                 q = parse_qs(urlparse(self.path).query)
-                return self._send(200, _pf.find((q.get("q") or [""])[0]))
+                _found = _pf.find((q.get("q") or [""])[0])
+                _found["in_use"] = _pictures_in_use("areas")     # 1749: below what matched, every picture the home uses
+                return self._send(200, _found)
             if parts == ["rooms", "art", "styles"]:
                 # curated backgrounds offered in Edit Room, matched to the
                 # room's kind first, then the general pool

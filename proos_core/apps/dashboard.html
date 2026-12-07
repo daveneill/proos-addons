@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120704';
+const PROOS_BUILD='2026120705';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -13860,6 +13860,17 @@ function _psEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&am
 // (GET /photos/search — the source's name and links come from Core, so no page names it). The results take the styles
 // strip's place, each with its photographer. A picked photo goes through the editor's own pick, so
 // Save is what keeps it, exactly as a style.
+// REGISTER 1749 (Dave 7 Dec 2026 17:52: "Can we not have generating in 2 spots keep it on the larger main preview and
+// below should be all the current all ready used backgrounds"). The row Find shows: an unseen place for the made picture
+// (it joins as the first tile when it lands — until then only the big preview says "Creating your picture…"), what matched
+// the words, then every picture the home already uses.
+function _psFoundRow(d, pickFn){
+  const ph=(d&&d.photos)||[], have={}; ph.forEach(p=>{ have[String(p.url).split('?')[0]]=1; });
+  const used=(d&&Array.isArray(d.in_use)?d.in_use:[]).filter(x=>x&&x.url&&!have[String(x.url).split('?')[0]]);
+  return '<span id="ps-created" style="display:none"></span>'
+    + ph.map((p,i)=>'<button type="button" class="scene-edit-thumb ps-photo" title="'+_psEsc(p.alt||'')+'" style="background-image:url(\''+_psEsc(p.thumb)+'\')" onclick="_psPick('+i+')"><span class="ps-credit">'+_psEsc(p.credit||'')+'</span></button>').join('')
+    + used.map(x=>'<button type="button" class="scene-edit-thumb ps-photo" title="Already used in this home" style="background-image:url(\''+_psEsc(_psThumb(x.thumb||x.url))+'\')" onclick="window._psPicked=true;'+pickFn+'(\''+_psEsc(x.url)+'\')"></button>').join('');
+}
 async function proosPhotoSearch(inputId, hostId, noteId, pickFn, btnId, genFn){
   const q=((document.getElementById(inputId)||{}).value||'').trim();
   const host=document.getElementById(hostId), note=document.getElementById(noteId), btn=document.getElementById(btnId);
@@ -13870,7 +13881,7 @@ async function proosPhotoSearch(inputId, hostId, noteId, pickFn, btnId, genFn){
   // picture when it arrives unless a photo was picked first.
   if(!q){ if(note) note.textContent='Type what you are looking for first — anything: a room, a view, a car.'; return; }
   const tok=(window._psTok=(window._psTok||0)+1); window._psPicked=false;
-  const wait='<div class="scene-edit-thumb ps-made-wait" id="ps-created"><span>Creating…</span></div>';
+  const wait='<span id="ps-created" style="display:none"></span>';   // 1749: no "Creating…" tile — the big preview says it
   if(host) host.innerHTML=(wait);
   _psMake(genFn);                                   // not awaited — the photos do not wait for it
   if(btn){ btn.disabled=true; btn.textContent='Finding…'; }
@@ -13878,16 +13889,12 @@ async function proosPhotoSearch(inputId, hostId, noteId, pickFn, btnId, genFn){
     const r=await fetch(proosCoreBase()+'/photos/search?q='+encodeURIComponent(q));
     const d=await r.json().catch(()=>({}));
     if(tok!==window._psTok) return;                 // a newer Find has started
-    const made=(document.getElementById('ps-created')||{}).outerHTML||wait;
+    const made=document.getElementById('ps-created'), landed=(made&&made.tagName==='BUTTON')?made.outerHTML:'';   // the made picture may already be here
     const ph=d.photos||[];
-    if(d.error || !ph.length){
-      if(host) host.innerHTML=(made);
-      if(note) note.textContent=(d.error?(d.error+' '):'')+'Your picture is being created — first tile.';   // 1748: no stock photos to "not find"
-      return;
-    }
     window._psLast={photos:ph, source:d.source||{}, pick:pickFn, note:noteId};
-    if(host) host.innerHTML=(made+ph.map((p,i)=>'<button type="button" class="scene-edit-thumb ps-photo" title="'+_psEsc(p.alt||'')+'" style="background-image:url(\''+_psEsc(p.thumb)+'\')" onclick="_psPick('+i+')"><span class="ps-credit">'+_psEsc(p.credit||'')+'</span></button>').join(''));
-    if(note) note.textContent='Tap one, then Save. The first tile is being created just for you.';   // 1748: ProOS's own pictures — no photo library to name
+    const row=_psFoundRow(d, pickFn);
+    if(host) host.innerHTML=(landed?row.replace('<span id="ps-created" style="display:none"></span>',landed):row);
+    if(note && !landed) note.textContent=(d.error?(d.error+' '):'')+((ph.length||(d.in_use||[]).length)?'Tap one, then Save — or wait for the picture being created for you.':'Your picture is being created.');
   }catch(e){ if(note) note.textContent=_coreFailWords('/photos/search',e); }
   finally{ if(btn){ btn.disabled=false; btn.textContent='Find'; } }
 }
@@ -13915,11 +13922,11 @@ async function _psCreate(o){
     } else if(d.url){
       thumb=d.url; use=()=>{ o.applyUrl(d.url); if(note) note.textContent='No image key — applied a matched style. Press Save to keep it.'; };
     }
-    if(!use){ if(slot) slot.textContent='Couldn’t create one'; return; }
+    if(!use){ if(note) note.textContent='Couldn’t create a picture this time — pick one below, or try other words.'; return; }   // 1749: said under the box (the tile that said it is gone)
     window._psUseCreated=use;
     if(slot) slot.outerHTML='<button type="button" class="scene-edit-thumb ps-photo ps-made" id="ps-created" style="background-image:url(\''+thumb+'\')" onclick="window._psUseCreated&&window._psUseCreated()"><span class="ps-credit">Created for You</span></button>';
     if(!window._psPicked) use();
-  }catch(e){ const slot=document.getElementById('ps-created'); if(slot && tok===window._psTok) slot.textContent='Couldn’t create one'; }
+  }catch(e){ const n1=document.getElementById(o.note); if(n1 && tok===window._psTok) n1.textContent='Couldn’t create a picture this time — pick one below, or try other words.'; }
   finally{ if(tok===window._psTok) _psMaking(o.prev,false); }
 }
 // 1283/1284 — Find runs the editor's own maker alongside the photos, by a direct list (no name looked up at random)

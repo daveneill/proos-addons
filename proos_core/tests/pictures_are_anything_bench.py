@@ -134,8 +134,12 @@ check("6 · (SOURCE) no editor keeps a separate Generate or Search Photos button
 # RE-PINNED, register 1284, with cause (Dave 11:51 "just have find and separate the results … generate takes longer"; 11:54
 # "have the background preview have generating while its generating"). Find starts BOTH; the made picture is the first tile
 # ("Creating…" until it lands), the preview says "Creating your picture…", and a picked photo is never overwritten.
-check("6 · (SOURCE) Find starts the made picture without waiting, then the photos, the made one first",
-      all("_psMake(genFn);" in t and "made+ph.map(" in t and "Creating…" in t for t in (pro, dash)), True)
+# RE-PINNED, register 1749, with cause (Dave 7 Dec 2026 17:52: "Can we not have generating in 2 spots keep it on the
+# larger main preview"): the "Creating…" tile is gone — the made picture has an unseen place in the row and joins as its
+# first tile when it lands. Find still starts it without waiting, and the row is drawn by the one builder.
+check("6 · (SOURCE) Find starts the made picture without waiting; it lands as the row's first tile; no \"Creating…\" tile",
+      all("_psMake(genFn);" in t and "_psFoundRow(d, pickFn)" in t and 'ps-made-wait" id="ps-created"' not in t
+          and "'<span id=\"ps-created\" style=\"display:none\"></span>'" in t for t in (pro, dash)), True)
 check("6 · (SOURCE) the preview says a picture is coming, and a picked photo is never overwritten by it",
       all("Creating your picture…" in t and "if(!window._psPicked) use();" in t and "window._psPicked=true;" in t
           and "if(tok!==window._psTok) return;" in t for t in (pro, dash)), True)
