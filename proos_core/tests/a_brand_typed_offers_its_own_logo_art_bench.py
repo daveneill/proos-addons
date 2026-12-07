@@ -65,7 +65,11 @@ else:
 check("words that are not a brand: nothing offered", BA.offer("watch tv", www=www), None)
 
 SRV = open(os.path.join(HERE, "..", "server.py"), encoding="utf-8").read()
-check("WIRING: Find's photo list is led by the brand's picture when there is one", "_brandart.lead(res, " in SRV, True)
+# RE-PINNED, register 1748, with cause (Dave 17:23: "we will get rid of the unsplash"): Find no longer has a photo-search
+# answer for the brand picture to lead — its route answers from picturefind, which puts the brand picture first itself.
+PFSRC = open(os.path.join(HERE, "..", "proos", "picturefind.py"), encoding="utf-8").read()
+check("WIRING: Find's route answers from picturefind, which offers the brand's picture first",
+      ("_pf.find(" in SRV, PFSRC.index("_ba.offer(") < PFSRC.index("_scene_pictures(q)")), (True, True))
 lead = BA.lead({"error": "Unsplash's hourly limit is used up"}, {"url": "/local/proos_scenes/brand_x.jpg", "own": True})
 check("the brand's picture is offered even when the photo search itself failed", (len(lead.get("photos") or []), "error" in lead), (1, False))
 lead = BA.lead({"photos": [{"url": "u1"}], "source": {"name": "Unsplash"}}, {"url": "b", "own": True})

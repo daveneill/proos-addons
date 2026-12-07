@@ -7518,18 +7518,12 @@ class Handler(BaseHTTPRequestHandler):
                 from proos import uistall as _uis
                 return self._send(200, {"stalls": _uis.recent(200)})
             if parts == ["photos", "search"]:
-                # REGISTER 1281/1282 — real photo search for any picture editor (areas, Home, scenes): Unsplash, by the
-                # box's own key. Dave 10 Nov 08:33 "a search for anything not just a home".
-                from proos import photosearch as _ps
+                # REGISTER 1748 (Dave 7 Dec 2026: "we will get rid of the unsplash … the backgrounds are mostly shit").
+                # Find answers from ProOS alone — a service's own logo art (1747), then the hand-picked pictures that
+                # match the words (proos/picturefind.py). The stock-photo search (1281/1282, 1744) is no longer asked.
+                from proos import picturefind as _pf
                 q = parse_qs(urlparse(self.path).query)
-                _words = (q.get("q") or [""])[0]
-                res = _ps.search(_words, _assist._photo_key(None) if _assist else "")
-                try:                                             # 1747: a service ProOS has a logo tile for leads the list
-                    from proos import brandart as _brandart
-                    res = _brandart.lead(res, _brandart.offer(_words))
-                except Exception:                                # noqa: BLE001
-                    pass
-                return self._send(200, res)
+                return self._send(200, _pf.find((q.get("q") or [""])[0]))
             if parts == ["rooms", "art", "styles"]:
                 # curated backgrounds offered in Edit Room, matched to the
                 # room's kind first, then the general pool
