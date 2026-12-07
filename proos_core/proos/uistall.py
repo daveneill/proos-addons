@@ -82,20 +82,3 @@ def recent(n=200, path=None):
         return [json.loads(x) for x in lines if x.strip()]
     except Exception:                                            # noqa: BLE001
         return []
-
-
-# 1724 — THE FREEZE, TRIED WITH ONE THING SWITCHED OFF AT A TIME (Dave, 6 Dec 2026: "Sure"). One word list held in memory
-# only (a restart clears it). Pro reads it and switches those things off; its freeze notes carry the words. Nothing is
-# switched while it is empty. Remove with the rest of this diagnostic.
-_TRIAL_WORDS = ("base", "noblur", "nophoto", "noanim", "noshadow", "nofilter", "nohas")
-_trial = ""
-
-
-def trial(words=None):
-    """Read the trial, or set it (only the known switch words are kept)."""
-    global _trial
-    if words is not None:
-        got = [w for w in str(words).lower().split() if w in _TRIAL_WORDS]
-        _trial = " ".join(dict.fromkeys(got))
-        print("  ui-stall · trial is now: %s" % (_trial or "off"), flush=True)
-    return _trial

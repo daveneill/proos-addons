@@ -7497,10 +7497,6 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(data)
                     return
                 return self._send(404, {"error": "app not shipped"})
-            if parts == ["ui", "trial"]:
-                # 1724 — which freeze trial is on (diagnostic; proos/uistall.py)
-                from proos import uistall as _uis
-                return self._send(200, {"trial": _uis.trial()})
             if parts == ["ui", "stall"]:
                 # 1116 — read back the pages' freeze notes (diagnostic; proos/uistall.py)
                 from proos import uistall as _uis
@@ -9984,10 +9980,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(403, {"error": "installer access required"})
             from proos import nestlink as _nl
             return self._send(200, _nl.start() if _p == "nest/link/start" else _nl.unlink())
-        if _p == "ui/trial":
-            # 1724 — set the freeze trial (diagnostic; memory only). Any signed-in page.
-            from proos import uistall as _uis
-            return self._send(200, {"trial": _uis.trial((self._body() or {}).get("trial") or "")})
         if _p == "ui/stall":
             # 1116 — a DIAGNOSTIC: a page's own note of moments it stopped answering (proos/uistall.py). Any signed-in page.
             from proos import uistall as _uis
