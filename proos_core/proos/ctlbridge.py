@@ -732,6 +732,8 @@ class ActivityPublisher:
             app = att.get("app_name") or ""
             appid = att.get("app_id") or ""
             title = att.get("media_title") or ""
+            if title and _music is not None and _music.ad_tag(title):
+                title = att.get("media_channel") or ""          # 1742: an advert's tag is never the title
             if app:
                 out["media_app"] = app
             if title:

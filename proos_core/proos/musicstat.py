@@ -26,6 +26,7 @@ factory reset and re-commission: Ryan's Room, Office and Study are all
 committed and all publish nothing, because ctlbridge._sweep_rooms() bails at
 `if not acts: continue` and a music room has no AV activities.
 """
+import re
 
 # A speaker is mains-powered and effectively never off. So these states do not
 # mean "the device is powered down" -- they mean the room has nothing to say,
@@ -88,6 +89,15 @@ def _eff_state(snap, eid, pause_s, now):
             if pf is not None and pf >= secs:
                 return "off"
     return s
+
+
+_AD_WORDS = re.compile(r"^\s*asset\s+spot\b", re.I)
+_AD_STAMP = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z")
+
+
+def ad_tag(x) -> bool:
+    """True when a "title" is a station's advert tag, not a song (register 1446's rule, the dashboard's twin)."""
+    return isinstance(x, str) and bool(_AD_WORDS.search(x) or _AD_STAMP.search(x))
 
 
 def _members(rec) -> list:
@@ -252,8 +262,15 @@ def decide_music(rec, snap, area_of=None, pause_s=None, now=None,
         out["auto_cleared"] = True       # diagnosis: cleared by the timer,
                                          # not by the speakers themselves
 
+    # REGISTER 1742 (7 Dec 2026) — A RADIO ADVERT READS AS THE STATION. In an ad break the speaker reports the ad server's
+    # tag as the song ("Asset Spot 29.98 2026-…Z"); the dashboard's own reading of a speaker has shown the station then
+    # since 1446, but the ROOM's line (this reading — Pro's Home, the dashboard's room tile) still carried the tag.
+    # Dave: "just the station name thanks". The station is the channel, else the source's name; artist and album go.
+    _ad = ad_tag(meta.get("media_title")) or ad_tag(meta.get("media_artist"))
     for key in ("media_title", "media_artist", "media_album_name", "source"):
         val = meta.get(key)
+        if _ad and key != "source":
+            val = (meta.get("media_channel") or meta.get("source") or None) if key == "media_title" else None
         if val:
             out["media_source" if key == "source" else key] = val
 
