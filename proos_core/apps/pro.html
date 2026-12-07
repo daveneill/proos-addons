@@ -3581,6 +3581,9 @@ html.pnx.duo-open .px-me b{font-size:17px}
 html,html *{scrollbar-width:none}
 .unp-faceplate{scrollbar-width:thin}
 *:not(.unp-faceplate)::-webkit-scrollbar{display:none}
+/* 1736 — in the Mac app the page engine draws its own bar on the menu rail whenever the rail may scroll, and ignores the
+   rules above (read on Dave's Mac). There the rail is not a scroller; the page moves it on a wheel turn (_proRailWheel). */
+html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 </style>
 </head>
 <body>
@@ -4687,7 +4690,7 @@ html,html *{scrollbar-width:none}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120609';
+const PROOS_BUILD='2026120710';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -21303,6 +21306,25 @@ function _proNoCaret(){
 }
 try{ document.addEventListener('mouseup',function(){ setTimeout(_proNoCaret,0); },true);
      document.addEventListener('click',function(){ setTimeout(_proNoCaret,0); },true); }catch(e){}
+// REGISTER 1736 (7 Dec 2026) — THE MAC APP'S MENU HAS NO GREY BAR. Dave's pictures: a grey bar standing down the menu in
+// the Mac app. Read on his Mac with a throw-away build: it is the page engine's own scroll bar on the menu rail, drawn
+// whenever the rail is ALLOWED to scroll (even with nothing to scroll), and it ignores both "no bar" rules (1735) and the
+// app's own switch. With the rail not a scroller the bar is gone — so in the Mac app only, the rail does not scroll by
+// itself and this moves it when the wheel turns over it. Safari, iPad, iPhone and Windows are untouched.
+function _proIsMacApp(){
+  try{ var u=String(navigator.userAgent||'');
+    return /Macintosh/.test(u) && !/Safari\//.test(u) && !(navigator.maxTouchPoints>0);
+  }catch(e){ return false; }
+}
+function _proRailWheel(e){
+  try{ if(!document.documentElement.classList.contains('mac-app')) return;
+    var r=e.target&&e.target.closest&&e.target.closest('.v2rail'); if(!r) return;
+    var d=e.deltaY||0; if(e.deltaMode===1) d*=40; else if(e.deltaMode===2) d*=(r.clientHeight||400);
+    r.scrollTop+=d;
+  }catch(x){}
+}
+try{ if(_proIsMacApp()) document.documentElement.classList.add('mac-app');
+     document.addEventListener('wheel', _proRailWheel, {passive:true}); }catch(e){}
 function show(panel){
   _proNoCaret();
   PANELS.forEach(p=>{ const el=document.getElementById('panel-'+p); if(el) el.classList.toggle('active', p===panel); });
