@@ -122,7 +122,7 @@ def match(query_or_name: str) -> str:
     """Best CURATED photo for a description/name (keyword match). A direct
     http(s) or /local url passes straight through. Never fails."""
     s = (query_or_name or "").strip()
-    if s.startswith(("http://", "https://", "/local/")):
+    if s.startswith(("http://", "https://", "/local/", "/api/image/serve/")):   # 1745: a room's own picture passes too
         return s
     low = s.lower()
     for c in CATALOG:
@@ -133,6 +133,46 @@ def match(query_or_name: str) -> str:
             if re.search(r"\b%s" % re.escape(kw), low):
                 return c["url"]
     return default_url()
+
+
+# REGISTER 1745 (Dave 7 Dec 2026: "there seems to be pics already there when you first open to choose from can these be
+# backgrounds already being used"). The pictures this home already wears — rooms' (the platform's image store, or a photo
+# address) and scenes' — each once, with a SMALL copy to draw as a tile: a room's original is a 2.7 MB PNG, so its tile is
+# Core's own resizer (/photo/<id>?w=320, relative to Core); an Unsplash photo is asked for 400 wide; a made picture kept
+# on the box is offered as it is.
+_IMG_ID = re.compile(r"^/api/image/serve/([0-9a-f]{32})/", re.I)
+_IN_USE_MOST = 12        # plumbing: tiles in the opening row
+
+
+def _tile(url: str) -> str:
+    m = _IMG_ID.match(url)
+    if m:
+        return "/photo/%s?w=320" % m.group(1)
+    if url.startswith("https://images.unsplash.com/"):
+        return url.split("?", 1)[0] + "?w=400&q=70&fm=jpg&fit=max"
+    return url
+
+
+def in_use(areas, store, first: str = "areas") -> list:
+    """[{url, thumb}] — every picture the home's rooms and scenes already use, each once, `first` kind leading."""
+    def ok(u):
+        return isinstance(u, str) and u.strip().startswith(("http://", "https://", "/local/", "/api/image/serve/"))
+    a = [x.get("picture") for x in (areas or []) if isinstance(x, dict)]
+    sc = [v.get("photo") for v in (store or {}).values() if isinstance(v, dict)] if isinstance(store, dict) else []
+    out, seen = [], set()
+    for u in ((sc + a) if first == "scenes" else (a + sc)):
+        if not ok(u):
+            continue
+        u = u.strip()
+        m = _IMG_ID.match(u)
+        key = m.group(1).lower() if m else u.split("?", 1)[0]
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"url": u, "thumb": _tile(u)})
+        if len(out) >= _IN_USE_MOST:
+            break
+    return out
 
 
 # ── AI generation + file storage ─────────────────────────────────────────────
@@ -147,11 +187,33 @@ def _www_dir() -> str:
 # REGISTER 1281 (Dave 10 Nov 08:33: "if someone described a background they want it will generate a background to use …
 # if you typed Aston Martin then it will give you … an aston martin"). Words the person typed are the picture — said as they
 # are, with only "high quality, wide" added. With no words, the scene's name still gets the interior photograph below.
-OWN_WORDS_SUFFIX = " High-quality, sharp, well-lit image, wide landscape composition."
+#
+# REGISTER 1743 (Dave 7 Dec 2026: "the backgrounds it gets are not great .. before we changed it to search for everything
+# … it was great quality"). Those fourteen words were the whole brief: "Kitchen" went to the engine as "Kitchen.
+# High-quality, sharp, well-lit image, wide landscape composition." — while the magazine brief that made the old room
+# backgrounds was only used when nothing was typed, and the editor's one box needs words. The words still lead, exactly as
+# typed (1281 stands); a full photography brief now follows them, and when they name a room or part of a house the
+# luxury-interior styling is added. Nothing here demands daylight — a "dark moody bedroom" keeps its mood.
+OWN_WORDS_SUFFIX = (" High-quality professional photograph: sharp focus, rich natural colour and beautiful light, "
+                    "well exposed with clear detail throughout, wide landscape composition, photorealistic, "
+                    "magazine quality. No added text, captions, borders or watermarks.")
+ROOM_STYLING = (" Styled as high-end architectural interior photography of a modern luxury home: considered design, "
+                "quality materials, tidy and uncluttered, no people.")
+# Whole words only ("golden" is not a den, "fireworks" is not work, "masterpiece" is not a master bedroom).
+_ROOM_WORDS = re.compile(
+    r"\b(?:bed ?rooms?|guest rooms?|nursery|living|lounge|sitting rooms?|family rooms?|rumpus|theatre|theater|cinema|"
+    r"media rooms?|kitchens?|pantry|dining|office|study|bathrooms?|ensuite|powder rooms?|laundry|garage|workshop|gym|"
+    r"pool|spa|patio|alfresco|deck|garden|balcony|terrace|courtyard|hallway|foyer|staircase|stairs|playroom|"
+    r"cellar|rooms?|interiors?|apartment)\b", re.I)
+
+
+def names_a_room(words: str) -> bool:
+    return bool(_ROOM_WORDS.search(words or ""))
 
 
 def own_words_prompt(words: str) -> str:
-    return (words or "").strip().rstrip(".") + "." + OWN_WORDS_SUFFIX
+    w = (words or "").strip().rstrip(".")
+    return w + "." + OWN_WORDS_SUFFIX + (ROOM_STYLING if names_a_room(w) else "")
 
 
 def build_prompt(name: str, mood: str | None) -> str:

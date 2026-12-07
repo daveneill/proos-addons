@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120701';
+const PROOS_BUILD='2026120702';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -13956,7 +13956,7 @@ function openSceneEdit(eid, avName, isAv){
     .then(r=>r.ok?r.json():null).then(d=>{
       const st=(d&&Array.isArray(d.styles))?d.styles:[];
       box.innerHTML=st.length
-        ? st.slice(0,9).map(u=>`<div class="scene-edit-thumb" style="background-image:url('${u}')" onclick="sceneEditPick('${u}')"></div>`).join('')
+        ? _psOpeningRow(d,'sceneEditPick')   // 1745
         : '<div class="scene-edit-note">Styles come from ProOS Core — it did not answer.</div>';
     }).catch(()=>{
       box.innerHTML='<div class="scene-edit-note">Styles come from ProOS Core — it did not answer.</div>';
@@ -13964,6 +13964,17 @@ function openSceneEdit(eid, avName, isAv){
   sh.classList.add('open');
 }
 function closeSceneEdit(){ const sh=document.getElementById('scene-edit'); if(sh) sh.classList.remove('open'); _sceneEditEid=null; _saUrl=null; _saData=null; _saRemove=false; _saAv=false; }
+// REGISTER 1745 (Dave 7 Dec 2026: "can these be backgrounds already being used"). The row the scene editor opens with: the
+// pictures this home already uses (Core's in_use list — drawn from their small copies, staged as the picture itself), then
+// stock styles not already among them. Pro's two editors build theirs the same way.
+function _psThumb(t){ t=String(t||''); return t.indexOf('/photo/')===0 ? proosCoreBase()+t : artSrc(t); }
+function _psOpeningRow(d, pickFn){
+  const used=(d&&Array.isArray(d.in_use)?d.in_use:[]).filter(x=>x&&x.url).slice(0,12);
+  const have={}; used.forEach(x=>{ have[String(x.url).split('?')[0]]=1; });
+  const styles=((d&&d.styles)||[]).filter(u=>!have[String(u).split('?')[0]]);
+  const tile=(thumb,url,mine)=>'<div class="scene-edit-thumb"'+(mine?' title="Already used in this home"':'')+' style="background-image:url(\''+esc(thumb)+'\')" onclick="'+pickFn+'(\''+esc(url)+'\')"></div>';
+  return used.map(x=>tile(_psThumb(x.thumb||x.url),x.url,true)).join('')+styles.slice(0,Math.max(3,9-used.length)).map(u=>tile(u,u,false)).join('');
+}
 function sceneEditPick(url){ _saUrl=url; _saData=null; _saRemove=false; _saPreview(url); }
 function clearSceneArt(){ _saUrl=null; _saData=null; _saRemove=true; _saPreview(''); const fi=document.getElementById('scene-edit-file'); if(fi) fi.value=''; }
 async function sceneEditGenerate(){

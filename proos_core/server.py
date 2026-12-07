@@ -1294,6 +1294,22 @@ def _platform_get_bytes(path):
 # (the same tool the camera pictures use, register 696) and keeps a handful in memory. Nothing is stored on disk.
 _PHOTO_PATH = re.compile(r"^photo/([0-9a-f]{32})$")
 _WEATHER_STD = {}                 # 970a: the last weather pass (proos/weatherstd.py)
+
+def _pictures_in_use(first):
+    """REGISTER 1745 — the pictures this home's rooms and scenes already wear, for a picture editor's opening row
+    (scenephotos.in_use). No reading is an empty list, never an error."""
+    try:
+        if not _scenephotos:
+            return []
+        try:
+            areas = _client.area_registry() or []
+        except Exception:                                        # noqa: BLE001
+            areas = []
+        return _scenephotos.in_use(areas, _scenephotos.load(), first)
+    except Exception:                                            # noqa: BLE001
+        return []
+
+
 _PHOTO_KEEP = 160                 # plumbing: photos kept in memory. 1624: both apps now ask at home too, in four sizes
                                   # (320 · 640 · 1280 · whole); 13 photos on Dave's box is 52 — 40 churned. About 18 MB at the most.
 _photo_cache = {}                 # (image id, long side) -> (ts, content type, bytes)
@@ -7516,6 +7532,7 @@ class Handler(BaseHTTPRequestHandler):
                 q = parse_qs(urlparse(self.path).query)
                 nm = (q.get("name") or [""])[0]
                 return self._send(200, {"styles": _roomart.variants(nm or "room"),
+                                        "in_use": _pictures_in_use("areas"),      # 1745
                                         "can_generate": bool(
                                             _assist and _assist._image_key(None))})
             if parts == ["scenes", "art", "styles"]:
@@ -7529,6 +7546,7 @@ class Handler(BaseHTTPRequestHandler):
                 q = parse_qs(urlparse(self.path).query)
                 nm = (q.get("name") or [""])[0]
                 return self._send(200, {"styles": _scenephotos.styles_for(nm),
+                                        "in_use": _pictures_in_use("scenes"),     # 1745
                                         "can_generate": bool(
                                             _assist and _assist._image_key(None))})
             if parts == ["rooms", "identity"]:
@@ -12566,7 +12584,7 @@ class Handler(BaseHTTPRequestHandler):
                 # matched to the scene's name shows again. Matching an empty
                 # string would hand back the catch-all and call it a choice.
                 if photo is not None and str(photo).strip() and \
-                        not str(photo).startswith(("http", "/local/")):
+                        not str(photo).startswith(("http", "/local/", "/api/image/serve/")):
                     photo = _scenephotos.match(photo)   # a catalog key
                 if photo is None and b.get("upload"):
                     photo = _scenephotos.save_upload(slug, b.get("upload"))

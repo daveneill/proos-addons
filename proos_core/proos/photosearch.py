@@ -17,6 +17,8 @@ Nothing is stored: a picked photo is used by its Unsplash address, like the cura
 from __future__ import annotations
 
 import json
+import math
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -67,6 +69,44 @@ def _fail(e):
     return {"error": "Couldn't reach Unsplash — check the box's internet."}
 
 
+# REGISTER 1744 (Dave 7 Dec 2026: the backgrounds Find gets "are not great"). The typed words went to Unsplash as they were
+# and the first 15 were shown in Unsplash's order. Now words that name a room are searched as that room in a home, Core
+# asks for 30, drops ones too small for a background when enough remain, and shows the best 15 — Unsplash's order, lifted
+# by how well liked a photo is. Anything that is not a room is searched exactly as typed (1281 stands).
+_ASK = 30                 # plumbing: how many to choose from (Unsplash's most per call)
+_SMALL = 2000             # plumbing: a background is drawn up to 2400 wide; under this it would be stretched
+_OUTDOORS = re.compile(r"\b(?:pool|spa|patio|alfresco|deck|garden|balcony|terrace|courtyard)\b", re.I)
+_SAID = re.compile(r"\b(?:interiors?|home|house|design)\b", re.I)
+
+
+def steer(words: str) -> str:
+    """The words to search for: a room is searched as that room in a home; anything else as typed."""
+    q = (words or "").strip()
+    try:
+        from .scenephotos import names_a_room
+    except Exception:                                            # noqa: BLE001
+        return q
+    if not q or not names_a_room(q) or _SAID.search(q):
+        return q
+    return q + (" luxury home" if _OUTDOORS.search(q) else " interior")
+
+
+def _best(results, n):
+    """The n to show: too-small ones dropped when enough remain, then Unsplash's order lifted by likes."""
+    rows = list(enumerate(results))
+    big = [(i, p) for i, p in rows if not (isinstance(p.get("width"), (int, float)) and p["width"] < _SMALL)]
+    if len(big) >= 8:
+        rows = big
+    total = len(results)
+
+    def score(row):
+        i, p = row
+        likes = p.get("likes") if isinstance(p.get("likes"), (int, float)) else 0
+        return (total - i) + 4 * math.log10(1 + max(0, likes))
+    rows.sort(key=score, reverse=True)                           # stable: equal scores keep Unsplash's order
+    return [p for _, p in rows[:n]]
+
+
 def search(query: str, key: str, per_page: int = 15, opener=None) -> dict:
     """{"photos": [{thumb, url, credit, credit_url, link, alt, track}], "source": {name, url}} or {"error": plain words}."""
     q = (query or "").strip()
@@ -74,7 +114,8 @@ def search(query: str, key: str, per_page: int = 15, opener=None) -> dict:
         return {"error": "Type what you are looking for first."}
     if not (key or "").strip():
         return {"error": "Photo search isn't set up on ProOS Connect yet.", "needs_key": True}
-    url = API + "?" + urllib.parse.urlencode({"query": q, "per_page": max(1, min(int(per_page or 15), 30)),
+    show = max(1, min(int(per_page or 15), 30))
+    url = API + "?" + urllib.parse.urlencode({"query": steer(q), "per_page": _ASK,
                                              "orientation": "landscape", "content_filter": "high"})
     try:
         with (opener or urllib.request.urlopen)(_request(url, key), timeout=_TIMEOUT) as r:
@@ -82,7 +123,7 @@ def search(query: str, key: str, per_page: int = 15, opener=None) -> dict:
     except Exception as e:
         return _fail(e)
     out = []
-    for p in data.get("results") or []:
+    for p in _best([x for x in (data.get("results") or []) if isinstance(x, dict)], show):
         urls, user, links = p.get("urls") or {}, p.get("user") or {}, p.get("links") or {}
         raw = urls.get("raw")
         big = (raw + ("&" if "?" in raw else "?") + "w=2400&q=80&fm=jpg&fit=max") if raw else (urls.get("full") or urls.get("regular"))

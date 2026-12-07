@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120713';
+const PROOS_BUILD='2026120714';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -9850,14 +9850,26 @@ function _psPick(i){
   const note=document.getElementById(L.note);
   if(note) setHTML(note, 'Photo by <a href="'+esc(p.credit_url||'#')+'" target="_blank" rel="noopener" style="color:inherit">'+esc(p.credit||'')+'</a> on <a href="'+esc((L.source||{}).url||'#')+'" target="_blank" rel="noopener" style="color:inherit">'+esc((L.source||{}).name||'')+'</a> — press Save to keep it.');
 }
+// REGISTER 1745 (Dave 7 Dec 2026: "there seems to be pics already there when you first open to choose from can these be
+// backgrounds already being used"). The row a picture editor opens with: the pictures this home already uses (Core's
+// in_use list — each drawn from its small copy, staged as the picture itself), then stock styles not already among them.
+function _psThumb(t){ t=String(t||''); return t.indexOf('/photo/')===0 ? String(proCoreUrl()||'').replace(/\/$/,'')+t : t; }
+function _psOpeningRow(d, pickFn){
+  const used=(d&&Array.isArray(d.in_use)?d.in_use:[]).filter(x=>x&&x.url).slice(0,12);
+  const have={}; used.forEach(x=>{ have[String(x.url).split('?')[0]]=1; });
+  const styles=((d&&d.styles)||[]).filter(u=>!have[String(u).split('?')[0]]);
+  const tile=(thumb,url,mine)=>'<button type="button" class="ra-style"'+(mine?' title="Already used in this home"':'')+' style="background-image:url(\''+esc(thumb)+'\')" onclick="'+pickFn+'(\''+esc(url)+'\')"></button>';
+  return used.map(x=>tile(_psThumb(x.thumb||x.url),x.url,true)).join('')+styles.slice(0,Math.max(3,9-used.length)).map(u=>tile(u,u,false)).join('');
+}
 async function loadRoomBgStyles(){
   const host=document.getElementById('re-bg-styles'); if(!host) return;
   const nm=(document.getElementById('re-name')||{}).value||'';
-  let styles=null, canGen=null;
+  let styles=null, canGen=null, inUse=[];
   try{
     const r=await fetch(proCoreUrl()+'/rooms/art/styles?name='+encodeURIComponent(nm));
     if(r.ok){ const d=await r.json();
       if(Array.isArray(d.styles)&&d.styles.length) styles=d.styles;
+      if(Array.isArray(d.in_use)) inUse=d.in_use;
       canGen=!!d.can_generate; }
   }catch(e){}
   if(!styles){
@@ -9872,8 +9884,7 @@ async function loadRoomBgStyles(){
   if(note) note.innerHTML = (canGen===false)
     ? 'No image key set — Find will show photos and a matched style. <a href="#" onclick="closeRoomEdit();openTech();techTab(\'assist\');return false" style="color:#8fa0ff">Add a key</a>'
     : '';
-  host.innerHTML=styles.slice(0,9).map(u=>
-    '<button type="button" class="ra-style" style="background-image:url(\''+esc(u)+'\')" onclick="pickRoomBgStyle(\''+esc(u)+'\')"></button>').join('');
+  host.innerHTML=_psOpeningRow({in_use:inUse,styles:styles},'pickRoomBgStyle');   // 1745
 }
 function pickRoomBgStyle(url){
   _reBgUrl=url; _reBgFile=null; _reBgRemove=false;
@@ -10464,11 +10475,12 @@ function openSceneArt(eid){
 function closeSceneArt(){ document.getElementById('scene-art').classList.remove('open'); _saEid=null; _saUrl=null; _saData=null; _saRemove=false; }
 async function loadSceneArtStyles(nm){
   const host=document.getElementById('sa-styles'); if(!host) return;
-  let styles=[], canGen=null;
+  let styles=[], canGen=null, inUse=[];
   try{
     const r=await fetch(proCoreUrl()+'/scenes/art/styles?name='+encodeURIComponent(nm||''));
     if(r.ok){ const d=await r.json();
       if(Array.isArray(d.styles)) styles=d.styles;
+      if(Array.isArray(d.in_use)) inUse=d.in_use;
       canGen=!!d.can_generate; }
   }catch(e){}
   const note=document.getElementById('sa-note');
@@ -10478,7 +10490,7 @@ async function loadSceneArtStyles(nm){
   // No styles means Core did not answer. Say so; do not draw a grid of
   // pictures from a list kept in this file — there is no such list any more.
   host.innerHTML=styles.length
-    ? styles.slice(0,9).map(u=>'<button type="button" class="ra-style" style="background-image:url(\''+esc(u)+'\')" onclick="pickSceneArtStyle(\''+esc(u)+'\')"></button>').join('')
+    ? _psOpeningRow({in_use:inUse,styles:styles},'pickSceneArtStyle')   // 1745
     : '<div class="ra-note">Core did not answer.</div>';
 }
 function _saPreview(url){

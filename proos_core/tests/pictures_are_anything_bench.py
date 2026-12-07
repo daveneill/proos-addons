@@ -43,8 +43,12 @@ def check(name, got, want=True):
 
 
 aston = SP.build_prompt("Work", "Aston Martin DB12 in a garage at night")
-check("1 · a scene: the typed words are the picture, only 'high quality, wide' added",
-      (aston.startswith("Aston Martin DB12 in a garage at night."), "interior" in aston, "smart-home" in aston,
+# RE-PINNED, register 1743, with cause (Dave 7 Dec 2026: created backgrounds "are not great … before … it was great
+# quality"): the bare "high quality, wide" suffix became a full photography brief, and words that name a room ("garage"
+# here) also get luxury-interior STYLING after them. What 1281 asked for still holds and is what is pinned: the typed words
+# lead exactly as written, and the picture is not re-cast as "an interior photograph for a smart-home scene".
+check("1 · a scene: the typed words are the picture — they lead as written; never re-cast as a smart-home interior",
+      (aston.startswith("Aston Martin DB12 in a garage at night."), "interior photograph for" in aston, "smart-home" in aston,
        "High-quality" in aston), (True, False, False, True))
 forest = RA.build_prompt("Bedroom", "a misty forest at dawn")
 check("1 · an area (and the Home page) the same", (forest.startswith("a misty forest at dawn."), "interior" in forest), (True, False))
