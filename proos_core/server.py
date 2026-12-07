@@ -7522,7 +7522,13 @@ class Handler(BaseHTTPRequestHandler):
                 # box's own key. Dave 10 Nov 08:33 "a search for anything not just a home".
                 from proos import photosearch as _ps
                 q = parse_qs(urlparse(self.path).query)
-                res = _ps.search((q.get("q") or [""])[0], _assist._photo_key(None) if _assist else "")
+                _words = (q.get("q") or [""])[0]
+                res = _ps.search(_words, _assist._photo_key(None) if _assist else "")
+                try:                                             # 1747: a service ProOS has a logo tile for leads the list
+                    from proos import brandart as _brandart
+                    res = _brandart.lead(res, _brandart.offer(_words))
+                except Exception:                                # noqa: BLE001
+                    pass
                 return self._send(200, res)
             if parts == ["rooms", "art", "styles"]:
                 # curated backgrounds offered in Edit Room, matched to the

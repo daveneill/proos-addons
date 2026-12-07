@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120702';
+const PROOS_BUILD='2026120703';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -13931,6 +13931,8 @@ function _psPick(i){
   const L=window._psLast||{}, p=(L.photos||[])[i]; if(!p) return;
   window._psPicked=true;   // 1284: the made picture, when it lands, will not take the preview from this
   try{ window[L.pick](p.url); }catch(e){}
+  // 1747: a service's own logo art (Core marks it own) is ProOS's picture — no photographer, nothing to report to Unsplash
+  if(p.own){ const n0=document.getElementById(L.note); if(n0) n0.textContent=(p.credit||'This')+' — its own logo. Press Save to keep it.'; return; }
   try{ fetch(proosCoreBase()+'/photos/used',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({track:p.track||''})}); }catch(e){}
   const note=document.getElementById(L.note);
   if(note) (note.innerHTML='Photo by <a href="'+_psEsc(p.credit_url||'#')+'" target="_blank" rel="noopener" style="color:inherit">'+_psEsc(p.credit||'')+'</a> on <a href="'+_psEsc((L.source||{}).url||'#')+'" target="_blank" rel="noopener" style="color:inherit">'+_psEsc((L.source||{}).name||'')+'</a> — press Save to keep it.');

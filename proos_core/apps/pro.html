@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120714';
+const PROOS_BUILD='2026120715';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -9846,6 +9846,8 @@ function _psPick(i){
   const L=window._psLast||{}, p=(L.photos||[])[i]; if(!p) return;
   window._psPicked=true;   // 1284: the made picture, when it lands, will not take the preview from this
   try{ window[L.pick](p.url); }catch(e){}
+  // 1747: a service's own logo art (Core marks it own) is ProOS's picture — no photographer, nothing to report to Unsplash
+  if(p.own){ const n0=document.getElementById(L.note); if(n0) n0.textContent=(p.credit||'This')+' — its own logo. Press Save to keep it.'; return; }
   try{ fetch(proCoreUrl()+'/photos/used',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({track:p.track||''})}); }catch(e){}
   const note=document.getElementById(L.note);
   if(note) setHTML(note, 'Photo by <a href="'+esc(p.credit_url||'#')+'" target="_blank" rel="noopener" style="color:inherit">'+esc(p.credit||'')+'</a> on <a href="'+esc((L.source||{}).url||'#')+'" target="_blank" rel="noopener" style="color:inherit">'+esc((L.source||{}).name||'')+'</a> — press Save to keep it.');
