@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120711';
+const PROOS_BUILD='2026120712';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9746,7 +9746,7 @@ async function hltConfirm(entity,answer,btn){
     const j=await r.json().catch(()=>({}));
     if(typeof toast==='function') toast(r.ok?(answer==='test'?'Testing — ProOS sends one command and reads the answer back':answer==='normal'?'Saved — it won\'t be asked about again':'Handed to Assist'):(j.error||'Could not send'));
   }catch(e){ if(typeof toast==='function') toast('Could not reach ProOS Core'); }
-  setTimeout(()=>{ try{ renderHealthSoon(); }catch(_){} },1500);
+  setTimeout(()=>{ try{ renderHealthSoon('changed'); }catch(_){} },1500);
 }
 function hltPair(entryId){ _samsungPairIpControl(entryId); if(_flow) _flow._fromSweep=true; }
 async function _pairReported(entryId){
@@ -22092,7 +22092,7 @@ function v2Stream(){
       try{ _proosBusHandle(d); }catch(e){}   // the awareness screens' handler — the same bus, the one stream (register 895)
       if(d.kind==='presence') v2Presence(d.devices||[]);
       if(d.kind==='hello'&&typeof d.incidents==='number') v2Badge(d.incidents);
-      if(d.kind==='incidents'){ v2Badge(d.count||0); if(_v2panel==='home') renderHealthSoon(); }   // 1295: not a full re-download per message
+      if(d.kind==='incidents'){ v2Badge(d.count||0); if(_v2panel==='home') renderHealthSoon('changed'); }   // 1295: not a full re-download per message
       if(d.kind==='journal'&&d.event){
         // live: refresh whatever view is watching this room
         if(_v2panel==='home') renderHealthSoon();
@@ -22153,7 +22153,7 @@ async function renderSweepCard(){
     +'<button class="btn-primary" style="flex:1" onclick="runSweepNow()"'+(j.running?' disabled':'')+'>Run Sweep Now</button>'
     +(j.state==='done'?'<button class="rp-cancel" style="flex:1;margin:0" onclick="openSweepReport()">View Report</button>':'')
     +'</div></div>';
-  if(j.running && !_swTimer){ _swTimer=setInterval(async()=>{ await renderSweepCard(); if(_swLast&&!_swLast.running){ clearInterval(_swTimer); _swTimer=null; if(typeof renderHealthSoon==='function') renderHealthSoon(); } },3000); }
+  if(j.running && !_swTimer){ _swTimer=setInterval(async()=>{ await renderSweepCard(); if(_swLast&&!_swLast.running){ clearInterval(_swTimer); _swTimer=null; if(typeof renderHealthSoon==='function') renderHealthSoon('changed'); } },3000); }
 }
 async function runSweepNow(){
   try{ const r=await fetch(proCoreUrl()+'/sweep/run',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
@@ -22161,7 +22161,7 @@ async function runSweepNow(){
   catch(e){ toast('Could not reach ProOS Core'); return; }
   toast('Full sweep started');
   await renderSweepCard();
-  if(!_swTimer){ _swTimer=setInterval(async()=>{ await renderSweepCard(); if(_swLast&&!_swLast.running&&_swLast.state==='done'){ clearInterval(_swTimer); _swTimer=null; if(typeof renderHealthSoon==='function') renderHealthSoon(); } },3000); }
+  if(!_swTimer){ _swTimer=setInterval(async()=>{ await renderSweepCard(); if(_swLast&&!_swLast.running&&_swLast.state==='done'){ clearInterval(_swTimer); _swTimer=null; if(typeof renderHealthSoon==='function') renderHealthSoon('changed'); } },3000); }
 }
 const _SW_GROUPS=[['1','ProOS'],['2','Integrations'],['3','Devices'],['5','Network Witnesses'],['6','Network Gear'],['7','Activities'],['8','Backups'],['9','Savant']];
 function openSweepReport(){
@@ -22205,7 +22205,26 @@ function _hltStates(cached){
   _hltStP=Promise.resolve(haRest('GET','/api/states')).then(x=>{ _hltSt=x||[]; _hltStAt=Date.now(); return _hltSt; }).finally(()=>{ _hltStP=null; });
   return _hltStP;
 }
-function renderHealthSoon(){ clearTimeout(_hltT); _hltT=setTimeout(()=>renderHealth({cached:true}),400); }
+// REGISTER 1739 (7 Dec 2026) — HOME IS NOT REDRAWN BY CHATTER. Read on Dave's box, Pro sitting on Home: this block redrawn
+// 22 times in 26 s and the alarms list re-read 18 times in 27 s, because every "activity" note on the stream (35 in 26 s —
+// alarm zone sensors flipping as people walk about) asked for a redraw; the states it draws from are shared for 14 s
+// (1295), so those redraws showed nothing new. Now chatter redraws at most once in 5 s (the first after a quiet spell
+// still within 0.4 s) and shares one read of the alarms list for 14 s. renderHealthSoon('changed') — Core saying the
+// alarms changed, a sweep finishing, a device answered — redraws within 0.4 s and reads the list fresh.
+let _hltPaintAt=0, _hltIncAt=0, _hltIncOk=false, _hltIncMark=1, _hltIncSeen=0;
+function renderHealthSoon(why){
+  if(why==='changed'){ _hltIncMark++; clearTimeout(_hltT); _hltT=setTimeout(()=>{ _hltT=null; renderHealth({cached:true}); },400); return; }
+  if(_hltT) return;
+  _hltT=setTimeout(()=>{ _hltT=null; renderHealth({cached:true}); }, Math.max(400, 5000-(Date.now()-_hltPaintAt)));
+}
+async function _hltIncidents(cached){
+  if(cached && _hltIncOk && _hltIncSeen===_hltIncMark && Date.now()-_hltIncAt<14000) return {inc:_hltInc, ok:true};
+  const mark=_hltIncMark; let inc=[], ok=false;
+  // a failed read is not zero alarms (5 Oct 2026): ok=false shows '?', never a green 0 — and is never kept
+  try{ const r=await fetch(proCoreUrl()+'/health/incidents'); if(r.ok){ inc=(await r.json()).incidents||[]; ok=true; } }catch(e){}
+  _hltIncOk=ok; if(ok){ _hltIncAt=Date.now(); _hltIncSeen=mark; }
+  return {inc:inc, ok:ok};
+}
 async function renderHealth(opt){
   const stats=document.getElementById('hlt-stats'); if(!stats) return;
   // Master Log: fetch when empty; event-driven repaints don't refetch (the
@@ -22214,7 +22233,8 @@ async function renderHealth(opt){
   let inc=[]; let rooms=[]; let allst=[];
   // a failed read is not zero alarms (5 Oct 2026): incOk=false shows '?', never a green 0
   let incOk=false;
-  try{ const r=await fetch(proCoreUrl()+'/health/incidents'); if(r.ok){ inc=(await r.json()).incidents||[]; incOk=true; } }catch(e){}
+  _hltPaintAt=Date.now();
+  { const _i=await _hltIncidents(!!(opt&&opt.cached)); inc=_i.inc; incOk=_i.ok; }   // 1739
   _hltInc=inc;
   try{
     allst=await _hltStates(!!(opt&&opt.cached))||[];   // 1295
