@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120710';
+const PROOS_BUILD='2026120711';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -5121,17 +5121,20 @@ function _pcEvaluate(){
     if(movedHome){ setTimeout(()=>location.reload(), 600); } }   // found at a new address: rebind everything
 }
 async function _pcHealthTick(){
+  if(document.hidden) return;   // 1738: a Pro nobody is looking at asks Core nothing; it asks at once when looked at again
   if(!_onHome()) return;   // away, Core is reached through the door; the socket is the witness there
   let ok=false;
   try{ const c=new AbortController(); const t=setTimeout(()=>c.abort(),2500);
     const r=await fetch(proCoreUrl()+'/health',{signal:c.signal,cache:'no-store'}); clearTimeout(t); ok=r.ok;
+    if(ok){ try{ const h=await r.json(); if(typeof _proStateSeen==='function') _proStateSeen(h); }catch(e){} }   // 1738: one answer, both uses
   }catch(e){ ok=false; }
   _pcHealthFails = ok?0:_pcHealthFails+1;
   if(_pcHealthFails>=2){ let h=''; try{ h=new URL(proCoreUrl()).host; }catch(e){} _pcSay('ProOS isn\u2019t answering at '+h+' yet \u2014 your rooms keep working on their own; it keeps looking.'); }
   _pcEvaluate();
   _pcAskAppToFind();
 }
-function _pcStartMonitor(){ if(_pcMonTimer) return; _pcInitOverlay(); _pcMonTimer=setInterval(_pcHealthTick,3000); }
+function _pcStartMonitor(){ if(_pcMonTimer) return; _pcInitOverlay(); _pcMonTimer=setInterval(_pcHealthTick,3000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && _pcMonTimer) _pcHealthTick(); }); }
 function stopHeartbeat(){ if(_ping){clearInterval(_ping);_ping=null;} if(_pong){clearTimeout(_pong);_pong=null;} }
 let _pongMiss=0;
 function startHeartbeat(){
@@ -5312,6 +5315,7 @@ function startWatchPoll(){ clearInterval(_watchTimer); loadWatchers(); _watchTim
 // wherever you are. It used to drive a whole-screen aura as well; that is gone
 // from Pro (12 Aug) and the name changed with it rather than lying.
 async function _pollAwareness(){
+  if(document.hidden) return;   // 1738: hidden, it asks nothing; it reads again the moment Pro is looked at
   try{
     const r=await fetch(proCoreUrl()+'/watchers');
     // NO READING IS NO CLAIM (5 Oct 2026): a refused or failed fetch used to leave the
@@ -12039,16 +12043,26 @@ async function avLoadData(){
 // device). Poll the cheap, public /health for it; when it changes, re-pull the open room's
 // activities and re-render — so a commit on one device shows on every other without a manual
 // refresh. Targeted + light: only re-fetches activities, only when a room hub is open.
-let _proStateVer=null;
+// REGISTER 1738 (7 Dec 2026) — PRO RESTS QUIETLY. Read on Dave's box: two askers were calling Core's /health (the 3-second
+// "is Core there?" watch and this one every 8 s) — 11 calls in 25 s — and neither stopped when Pro was hidden. Now the
+// watch's answer is handed here (_proStateSeen), this one asks for itself only when nothing has been heard for 8 s (away
+// from home the watch does not run), and a hidden Pro asks nothing: it catches up the moment it is looked at again.
+let _proStateVer=null, _proStateAt=0;
+async function _proStateSeen(h){
+  if(!h || typeof h.state_version==='undefined') return;
+  _proStateAt=Date.now();
+  const changed = _proStateVer!==null && h.state_version!==_proStateVer;
+  _proStateVer=h.state_version;
+  if(changed && typeof _roomHubArea!=='undefined' && _roomHubArea && typeof avLoadActivities==='function'){
+    try{ await avLoadActivities(); if(typeof renderRoomHub==='function') renderRoomHub(); }catch(e){}
+  }
+}
 async function _proStatePoll(){
   try{
+    if(document.hidden) return;
+    if(Date.now()-_proStateAt<8000) return;
     const r=await fetch(proCoreUrl()+'/health'); if(!r.ok) return;
-    const h=await r.json(); if(typeof h.state_version==='undefined') return;
-    const changed = _proStateVer!==null && h.state_version!==_proStateVer;
-    _proStateVer=h.state_version;
-    if(changed && typeof _roomHubArea!=='undefined' && _roomHubArea && typeof avLoadActivities==='function'){
-      try{ await avLoadActivities(); if(typeof renderRoomHub==='function') renderRoomHub(); }catch(e){}
-    }
+    await _proStateSeen(await r.json());
   }catch(e){}
 }
 setInterval(_proStatePoll, 8000);
