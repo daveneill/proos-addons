@@ -9437,19 +9437,19 @@ class Handler(BaseHTTPRequestHandler):
                     who or u.get("id"), limit=lim, before=before,
                     query=(q.get("q") or [""])[0]))
             if parts == ["assist", "notes"]:
-                # WHAT THE QUIET WRITER HAS KEPT (register 1756, stage 3 of the memory plan). The same door as
-                # /assist/memory and /assist/history: your own always, somebody else's for the installer. The house's
-                # notes are everyone's. "waiting" = conversations not yet asked about.
+                # WHAT THE QUIET WRITER HAS KEPT (register 1756; the door's rule is register 1759, stage 5 — Dave 8 Dec
+                # 19:41 "Is stage 5 a privacy issue?"). Your OWN notes and the HOUSE's. Nobody is handed another
+                # person's notes, the installer included: Pro is told how many each person has, never what they say.
                 u = getattr(self, "_user", None)
                 if not u:
                     return self._send(401, {"error": "sign in required"})
                 _pro = bool(u.get("is_admin") or u.get("is_owner")
                             or (users and users.is_tech(u.get("id"))))
-                who = (parse_qs(urlparse(self.path).query).get("user") or [""])[0].strip()
-                if who and who != u.get("id") and not _pro:
-                    return self._send(403, {"error": "installer access required"})
                 from proos import quietwriter as _qw
-                return self._send(200, dict(_qw.view(who or u.get("id")), waiting=_qw.pending_count()))
+                out = dict(_qw.view(u.get("id")), waiting=_qw.pending_count())
+                if _pro:
+                    out.update(people=_qw.counts())
+                return self._send(200, out)
             if parts == ["assist", "heard"]:
                 # HEARD (stage 5 of the planned build, 16 Oct 2026). Josh's
                 # installer tunes by reading every sentence and how it was
@@ -13371,6 +13371,23 @@ class Handler(BaseHTTPRequestHandler):
                         lambda hand: _finish(_turn(on_runner=hand)))
                     return self._send(200, _job)
                 return self._send(200, _finish(_turn()))
+            if parts == ["assist", "notes", "forget"] or parts == ["assist", "notes", "correct"]:
+                # A PERSON PUTS RIGHT OR STRIKES WHAT WAS KEPT (register 1759). Their own: a sign-in is enough, and it is
+                # always THEIR store — the request cannot name somebody else's. The house's: the installer's.
+                u = getattr(self, "_user", None)
+                if not u:
+                    return self._send(401, {"error": "sign in required"})
+                b = self._body() or {}
+                scope = "house" if b.get("scope") == "house" else "mine"
+                if scope == "house" and not (u.get("is_admin") or u.get("is_owner")
+                                             or (users and users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                from proos import quietwriter as _qw
+                if parts[-1] == "forget":
+                    done = _qw.forget(u.get("id"), scope, b.get("text") or "")
+                else:
+                    done = _qw.correct(u.get("id"), scope, b.get("text") or "", b.get("to") or "")
+                return self._send(200 if done else 404, {"ok": bool(done)})
             if parts == ["assist", "memory", "forget"]:
                 # A forget is the person's own act on their own record — no
                 # tier may strike another person's memory (register 428).

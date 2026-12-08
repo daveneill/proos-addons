@@ -387,6 +387,70 @@ def in_front(uid, who="") -> str:
     return "\n".join(out)
 
 
+# ── read, correct, forget (register 1759, stage 5) ───────────────────────────
+# A person's notes are shown only to that person, and that person can put one right or strike it. The house's notes are
+# the installer's to put right. Whose store is touched is decided here by who is asking — never by a name in the request.
+def _subs_for(store, uid, scope):
+    if scope == "house":
+        return store.get("house") or {}
+    return (store.get("people") or {}).get(str(uid)) or {}
+
+
+def forget(uid, scope, text) -> bool:
+    want = _norm(text)
+    if not want:
+        return False
+    with _LOCK:
+        store = _load(NOTES_PATH)
+        subs = _subs_for(store, uid, scope)
+        hit = False
+        for slug in list(subs):
+            keep = [n for n in subs[slug].get("notes") or [] if _norm(n.get("text")) != want]
+            if len(keep) != len(subs[slug].get("notes") or []):
+                hit = True
+                subs[slug]["notes"] = keep
+                if not keep:
+                    subs.pop(slug)
+        if hit:
+            _save(NOTES_PATH, store)
+        return hit
+
+
+def correct(uid, scope, text, to, now=None) -> bool:
+    """A person puts a note right. It is then TOLD — a person said so — whatever it was before."""
+    want = _norm(text)
+    new = " ".join(str(to or "").split())[:400]
+    if not want or not new or _SECRET.search(new):
+        return False
+    if _scrub_fn:
+        try:
+            new = _scrub_fn(new)
+        except Exception:
+            pass
+    with _LOCK:
+        store = _load(NOTES_PATH)
+        for sub in _subs_for(store, uid, scope).values():
+            for n in sub.get("notes") or []:
+                if _norm(n.get("text")) == want:
+                    n["text"] = new
+                    n["kind"] = "told"
+                    n["when"] = time.time() if now is None else now
+                    n["from"] = {"where": "", "device": "memory page"}
+                    _save(NOTES_PATH, store)
+                    return True
+    return False
+
+
+def counts() -> dict:
+    """How many notes each person has — for the installer, who is never shown what they say."""
+    out = {}
+    for uid, subs in ((_load(NOTES_PATH).get("people")) or {}).items():
+        n = sum(len(s.get("notes") or []) for s in (subs or {}).values())
+        if n:
+            out[uid] = n
+    return out
+
+
 def forget_all() -> None:
     """Factory reset."""
     with _LOCK:

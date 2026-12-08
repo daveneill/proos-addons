@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120717';
+const PROOS_BUILD='2026120801';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -18274,6 +18274,10 @@ async function renderUsers(){
   let html='<div class="wiz-hint">People who can sign in to this home. Homeowners get the Dashboard; pros get full ProOS access. Passwords are shown once, when they\'re set.</div>';
   try{ const cr=await fetch(proCoreUrl()+'/consent'); if(cr.ok){ const cd=await cr.json(); const on=!!(cd.state&&cd.state.tech_access); const instOn=!!(cd.state&&cd.state.installer_access); html+='<div class="usr-card"><div class="usr-row"><div class="usr-main"><div class="usr-name">Tech Support Access</div><div class="usr-sub" style="font-family:inherit">Let Protech reach this home for support'+(instOn?'':' — needs the homeowner\'s installer access on')+'</div></div><div class="usr-acts"><button class="usr-iconbtn" onclick="toggleTechAccess('+(!on)+')"'+(on?' style="color:#84d9b4;border-color:rgba(76,175,130,0.4)"':'')+'>'+(on?'On':'Off')+'</button></div></div></div>'; } }catch(e){}
   if(!canManage){ html+='<div class="usr-reveal" style="border-color:var(--warn);background:rgba(225,112,85,0.14)">ProOS Core can\'t manage users over its current connection yet — commissioning will need the Developer account token. Check the Core logs.</div>'; }
+  // REGISTER 1759 (stage 5 of the memory plan): the HOUSE's notes — what Assist has kept that is true of the home whoever
+  // asks — are read, put right and struck here. A person's own notes are never drawn in Pro (their own app has them).
+  html+='<div class="usr-card"><div class="usr-row"><div class="usr-av">H</div><div class="usr-main"><div class="usr-name">The House</div><div class="usr-sub" id="hn-sub"></div></div>'
+       +'<div class="usr-acts"><button class="usr-iconbtn" onclick="houseNotes()">Notes</button></div></div><div id="hn-box"></div></div>';
   if(!humans.length){ html+='<div class="empty"><div class="et">No people yet</div><div class="es">Add a homeowner or a pro below.</div></div>'; }
   else { humans.forEach(u=>{ html+=_usrCard(u); }); }
   html+='<button class="btn-ghost" style="margin-top:6px" onclick="usrAddToggle()">+ Add a Person</button><div id="usr-add"></div>';
@@ -18455,6 +18459,44 @@ async function _histLoad(first){
   setHTML(box,h);
 }
 
+let _hn=[], _hnPeople=null;
+function _hnHow(n){ return n.kind==='told'?'Told':n.kind==='read'?'Read on the box':'Worked out'; }
+function _hnDay(ts){ try{ return new Date(Number(ts)*1000).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(e){ return ''; } }
+async function _hnRead(){ let d=null; try{ const r=await fetch(proCoreUrl()+'/assist/notes'); if(r.ok) d=await r.json(); }catch(e){} if(d) _hnPeople=d.people||{}; return d; }
+async function houseNotes(keep){
+  const box=document.getElementById('hn-box'); if(!box) return;
+  if(box.innerHTML&&!keep){ box.innerHTML=''; return; }
+  box.innerHTML='<div class="wiz-hint" style="padding:8px 2px">Reading\u2026</div>';
+  const d=await _hnRead();
+  if(!d){ box.innerHTML='<div class="wiz-hint" style="padding:8px 2px">Can\u2019t check</div>'; return; }
+  _hn=[]; let h='';
+  (d.house||[]).forEach(s=>{
+    h+=`<div class="bld-sec-h" style="margin-top:10px">${esc(s.title)}<span class="dg-ct">${(s.notes||[]).length}</span></div>`;
+    (s.notes||[]).forEach(n=>{ const i=_hn.push(n.text)-1; const f=n.from||{};
+      h+=`<div class="row" id="hn-row-${i}"><div class="erow-l"><div class="rl" style="white-space:normal">${esc(n.text)}</div>`
+        +`<div class="rsub">${esc([_hnHow(n),_hnDay(n.when),f.where,f.device==='room device'?'room device':''].filter(Boolean).join(' \u00b7 '))}</div></div>`
+        +`<div class="rr"><button class="usr-iconbtn" onclick="houseNoteEdit(${i})">Edit</button><button class="usr-iconbtn danger" onclick="houseNoteForget(${i})">Forget</button></div></div>`; }); });
+  const sub=document.getElementById('hn-sub'); if(sub) sub.textContent=_hn.length+(_hn.length===1?' note':' notes');
+  box.innerHTML=h?`<div style="padding:4px 2px 8px">${h}</div>`:'<div class="wiz-hint" style="padding:8px 2px">Nothing kept yet.</div>';
+}
+function houseNoteEdit(i){
+  const row=document.getElementById('hn-row-'+i), t=_hn[i]; if(!row||t==null) return;
+  row.innerHTML=`<input id="hn-edit-${i}" type="text" autocomplete="off" style="flex:1 1 auto;min-width:0">`
+    +`<div class="rr"><button class="usr-iconbtn" onclick="houseNoteSave(${i})">Save</button><button class="usr-iconbtn" onclick="houseNotes(true)">Cancel</button></div>`;
+  const inp=document.getElementById('hn-edit-'+i); if(inp){ inp.value=t; try{ inp.focus(); }catch(e){} }
+}
+async function houseNoteSave(i){
+  const t=_hn[i], inp=document.getElementById('hn-edit-'+i), to=inp?String(inp.value||'').trim():''; if(t==null||!to) return;
+  if(to!==t){ try{ const r=await fetch(proCoreUrl()+'/assist/notes/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'house',text:t,to:to})});
+       if(!r.ok) throw new Error(); }catch(e){ toast('Couldn\u2019t save that'); return; } }
+  houseNotes(true);
+}
+async function houseNoteForget(i){
+  const t=_hn[i]; if(t==null) return;
+  try{ const r=await fetch(proCoreUrl()+'/assist/notes/forget',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'house',text:t})});
+       if(!r.ok) throw new Error(); }catch(e){ toast('Couldn\u2019t forget that'); return; }
+  houseNotes(true);
+}
 async function usrMemory(userId){
   const box=document.getElementById('usr-act-'+userId); if(!box) return;
   if(box.innerHTML){ box.innerHTML=''; return; }
@@ -18464,6 +18506,10 @@ async function usrMemory(userId){
   if(!d){ box.innerHTML='<div class="wiz-hint" style="padding:8px 2px">Can\u2019t check</div>'; return; }
   const list=(title,items)=>items.length?`<div class="bld-sec-h" style="margin-top:10px">${title}<span class="dg-ct">${items.length}</span></div>`+items.map(t=>`<div class="row"><div class="rl">${esc(t)}</div></div>`).join(''):'';
   let h=list('Told it',d.facts||[])+list('It has noticed',d.learned||[])+list('Said no to',d.declines||[]);
+  // REGISTER 1759: how many notes are kept from this person's conversations — never what they say; those are private to them
+  if(!_hnPeople) await _hnRead();
+  const _kn=(_hnPeople||{})[userId]||0;
+  if(_kn) h+=`<div class="bld-sec-h" style="margin-top:10px">Kept from conversations<span class="dg-ct">${_kn}</span></div><div class="row"><div class="rl">Private to this person</div></div>`;
   if(d.recent&&d.recent.length) h+=`<div class="bld-sec-h" style="margin-top:10px">Recent conversations<span class="dg-ct">${d.turns||d.recent.length}</span></div>`
     +d.recent.map(t=>`<div class="row"><div class="erow-l"><div class="rl">${esc(t.you)}</div><div class="rsub">${esc((t.when||'')+(t.where?' \u00b7 '+t.where:''))}</div></div></div>`).join('');
   box.innerHTML=h?`<div style="padding:4px 2px 8px">${h}</div>`

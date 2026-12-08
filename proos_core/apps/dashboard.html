@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120801';
+const PROOS_BUILD='2026120802';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -15540,6 +15540,20 @@ async function assistMemLoad(){
       +items.map(t=>row(t,'',`assistMemForget({fact:${esc(JSON.stringify(t))}})`)).join(''); };
   h+=grp('You told it',d.facts||[]);
   h+=grp('It has noticed',d.learned||[]);
+  // REGISTER 1759 (stage 5 of the memory plan; Dave 8 Dec 19:41 "Is stage 5 a privacy issue?"): what the quiet writer has
+  // KEPT from this person's conversations — their own notes only, each with how it is known and the day, and each can be
+  // put right or struck here. Nothing is kept about a person that they cannot see. The house's notes are Pro's.
+  let nk=null; try{ const r2=await fetch(proosCoreBase()+'/assist/notes'); if(r2.ok) nk=await r2.json(); }catch(e){}
+  window._amNotes=[];
+  const kept=(nk&&nk.mine)||[];
+  if(kept.length){
+    h+=`<div class="set-field-label" style="padding:8px 4px 4px">Kept from your conversations</div>`;
+    kept.forEach(s=>{ (s.notes||[]).forEach(n=>{ const i=window._amNotes.push(n.text)-1;
+      h+=`<div class="set-row" id="am-note-${i}"><div style="flex:1 1 auto;min-width:0"><div class="set-label" style="white-space:normal">${esc(n.text)}</div>`
+        +`<div class="set-field-hint" style="margin-top:2px">${esc([s.title,_amHow(n.kind),_amDay(n.when)].filter(Boolean).join(' \u00b7 '))}</div></div>`
+        +`<button class="set-btn-danger" style="padding:6px 12px;flex:0 0 auto;margin-right:6px;color:#fff" onclick="assistNoteEdit(${i})">Edit</button>`
+        +`<button class="set-btn-danger" style="padding:6px 12px;flex:0 0 auto" onclick="assistNoteForget(${i})">Forget</button></div>`; }); });
+  }
   // THE DECLINES ARE ONE ROW (register 567). Read off Dave's box: 0 told, 2
   // noticed, 9 declined — nine "Want a scene?" lines were most of the
   // section. They are the record of suggestions said no to (so Assist does
@@ -15554,6 +15568,28 @@ async function assistMemLoad(){
     h+=d.recent.map(t=>row(t.you,(t.when||'')+(t.where?' · '+t.where:''),`assistMemForget({ts:${esc(JSON.stringify(t.ts))}})`)).join('');
   }
   b.innerHTML=h||'<div class="set-row"><div class="set-label" style="color:rgba(255,255,255,0.50)">Nothing remembered yet.</div></div>';
+}
+function _amHow(k){ return k==='told'?'You told it':k==='read'?'Read from the home':'Worked out'; }
+function _amDay(ts){ try{ return new Date(Number(ts)*1000).toLocaleDateString(undefined,{day:'numeric',month:'short'}); }catch(e){ return ''; } }
+function assistNoteEdit(i){
+  const row=document.getElementById('am-note-'+i), t=(window._amNotes||[])[i]; if(!row||t==null) return;
+  row.innerHTML=`<input id="am-edit-${i}" type="text" autocomplete="off" style="flex:1 1 auto;min-width:0;height:40px;border-radius:10px;border:0;background:rgba(255,255,255,.10);color:#fff;padding:0 12px;font:inherit">`
+    +`<button class="set-btn-danger" style="padding:6px 12px;flex:0 0 auto;margin-left:6px;color:#fff" onclick="assistNoteSave(${i})">Save</button>`
+    +`<button class="set-btn-danger" style="padding:6px 12px;flex:0 0 auto;margin-left:6px;color:#fff" onclick="assistMemLoad()">Cancel</button>`;
+  const inp=document.getElementById('am-edit-'+i); if(inp){ inp.value=t; try{ inp.focus(); }catch(e){} }
+}
+async function assistNoteSave(i){
+  const t=(window._amNotes||[])[i], inp=document.getElementById('am-edit-'+i), to=inp?String(inp.value||'').trim():''; if(t==null||!to){ return; }
+  if(to===t){ assistMemLoad(); return; }
+  try{ const r=await fetch(proosCoreBase()+'/assist/notes/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'mine',text:t,to:to})});
+       if(!r.ok) throw new Error(); }catch(e){ if(typeof toast==='function') toast('Couldn\u2019t save that'); return; }
+  assistMemLoad();
+}
+async function assistNoteForget(i){
+  const t=(window._amNotes||[])[i]; if(t==null) return;
+  try{ const r=await fetch(proosCoreBase()+'/assist/notes/forget',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scope:'mine',text:t})});
+       if(!r.ok) throw new Error(); }catch(e){ if(typeof toast==='function') toast('Couldn\u2019t forget that'); return; }
+  assistMemLoad();
 }
 function openAssistMem(){ const p=document.getElementById('set-assist-mem-pop'); if(p) p.classList.add('open'); }
 function closeAssistMem(){ const p=document.getElementById('set-assist-mem-pop'); if(p) p.classList.remove('open'); }
