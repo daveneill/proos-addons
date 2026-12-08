@@ -167,13 +167,23 @@ def manage_check(ws_call) -> dict:
 # made, kept and repaired by Core (panelsetup, register 940) — a screen, not a person — so it is not listed for people
 # to edit, re-role or remove. It still exists on the platform; panelsetup.PANEL_USERNAME is the same name.
 SCREEN_LOGINS = ("proos-panel",)
+# REGISTER 1765 (Dave, 9 Dec 2026, photo of Manage Users showing "ProOS Remote 0326 · HOMEOWNER": "this is a user section to
+# manage users and this is not a user"): each handheld remote an installer accepts is given its own login by Core
+# (remotes.accept, "proos-remote-<serial>") — a device, not a person, the same as the panel's. Left out the same way.
+DEVICE_LOGIN_PREFIXES = ("proos-remote-",)
+
+
+def _is_device_login(username) -> bool:
+    u = str(username or "")
+    return u in SCREEN_LOGINS or any(u.startswith(p) for p in DEVICE_LOGIN_PREFIXES)
 
 
 def list_users(ws_call) -> list:
-    """Normalised user list for the Users panel — people only (the panel's screen login is left out, 950)."""
+    """Normalised user list for the Users panel — people only (a device's own login is left out: the panel's, 950; a
+    handheld remote's, 1765)."""
     raw = ws_call("config/auth/list") or []
     tech = _load_tech()
-    return [_normalise(u, tech) for u in raw if (u.get("username") or "") not in SCREEN_LOGINS]
+    return [_normalise(u, tech) for u in raw if not _is_device_login(u.get("username"))]
 
 
 def create_user(ws_call, name: str, role: str = "user",
