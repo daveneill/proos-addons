@@ -318,6 +318,75 @@ def view(uid) -> dict:
     return {"mine": subs((store.get("people") or {}).get(str(uid))), "house": subs(store.get("house"))}
 
 
+# ── in front of Assist (register 1758, stage 4) ──────────────────────────────
+# Every turn, what has been kept is put in front of Assist: this person's notes and the house's, each with how it is
+# known and the day it was kept. While they are few, all of them, in full. When there are more than fit, a person's own
+# stay; of the house's, the subjects most recently added to stay in full and the rest are listed by subject and their one
+# line — Assist's memory tool (memory_get, already in its hands) returns every note.
+# The heading is the only wording Assist is given about them: what the marks mean. What to do with a note is its own.
+FRONT_BUDGET = 6000      # characters of notes in full
+FRONT_HEAD = ("KEPT FROM EARLIER CONVERSATIONS — each with how it is known (told by a person; read from the house by a "
+              "tool; worked out, so less sure) and the day it was kept.")
+
+
+def _day(ts) -> str:
+    try:
+        import datetime
+        d = datetime.datetime.fromtimestamp(float(ts))
+        return "%d %s" % (d.day, d.strftime("%b"))
+    except Exception:
+        return "?"
+
+
+def _mark(n) -> str:
+    k = n.get("kind") or "worked out"
+    if k == "read" and (n.get("from") or {}).get("tool"):
+        k = "read by %s" % n["from"]["tool"]
+    return "(%s, %s)" % (k, _day(n.get("when")))
+
+
+def _full(sub) -> str:
+    return "  %s — %s\n%s" % (sub["title"], sub.get("line") or "", "\n".join(
+        "    • %s %s" % (n.get("text"), _mark(n)) for n in sub.get("notes") or []))
+
+
+def in_front(uid, who="") -> str:
+    """The block for this turn, or '' when nothing is kept."""
+    try:
+        v = view(uid)
+    except Exception:
+        return ""
+    mine, house = v.get("mine") or [], v.get("house") or []
+    if not mine and not house:
+        return ""
+    out = [FRONT_HEAD]
+    used = 0
+    if mine:
+        out.append("About %s:" % (who or "this person"))
+        for s in mine:
+            t = _full(s)
+            used += len(t)
+            out.append(t)
+    if house:
+        out.append("About the house:")
+        newest = sorted(house, key=lambda s: max([float(n.get("when") or 0) for n in s.get("notes") or []] or [0]), reverse=True)
+        full_ids, listed = set(), []
+        for s in newest:
+            t = _full(s)
+            if used + len(t) <= FRONT_BUDGET or not full_ids and not mine:
+                used += len(t)
+                full_ids.add(id(s))
+            else:
+                listed.append(s)
+        for s in house:                                          # in filing order, so the block reads the same turn to turn
+            if id(s) in full_ids:
+                out.append(_full(s))
+        if listed:
+            out.append("  Also kept, by subject (memory_get returns them in full): "
+                       + "; ".join("%s — %s" % (s["title"], s.get("line") or "") for s in sorted(listed, key=lambda s: s["title"])))
+    return "\n".join(out)
+
+
 def forget_all() -> None:
     """Factory reset."""
     with _LOCK:

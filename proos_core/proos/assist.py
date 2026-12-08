@@ -6774,9 +6774,17 @@ class ToolRunner:
     def t_memory_get(self, args):
         uid = self.user.get("id") or "anon"
         rec = _mem_load().get(uid) or {}
-        return {"facts": rec.get("facts") or [],
-                "learned": rec.get("learned") or [],
-                "declines": rec.get("declines") or []}
+        out = {"facts": rec.get("facts") or [],
+               "learned": rec.get("learned") or [],
+               "declines": rec.get("declines") or []}
+        try:                                                     # register 1758: and every note the quiet writer has kept
+            from . import quietwriter as _qw
+            _v = _qw.view(uid)
+            if _v.get("mine") or _v.get("house"):
+                out["notes"] = _v
+        except Exception:                                        # noqa: BLE001
+            pass
+        return out
 
     def t_memory_set(self, args):
         """Pin something to remember about this person. Default is a TOLD fact
@@ -7126,6 +7134,15 @@ def _system_context(user: dict, where: dict | None = None) -> str:
         # things they've waved off — a no sticks; never re-offer these (H5).
         ctx += (" Suggestions %s has DECLINED — do NOT re-offer these: %s."
                 % (who, "; ".join(declines)))
+    # REGISTER 1758 (stage 4 of the memory plan): what the quiet writer has kept — this person's notes and the house's —
+    # is in front of Assist every turn, each with how it is known and the day. Nothing when nothing is kept.
+    try:
+        from . import quietwriter as _qw
+        _kept = _qw.in_front((user or {}).get("id") or "anon", who)
+        if _kept:
+            ctx += "\n\n" + _kept
+    except Exception:                                            # noqa: BLE001 — a turn never fails on its notes
+        pass
     if _platform_first(_as_assist_sees(user)):
         # REGISTER 1275: on the platform road the room is said plainly — where they are, nothing more. The block below
         # carried ProOS rules (confirm before acting on a guessed room; look things up with two ProOS tools this road no
