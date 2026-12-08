@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120902';
+const PROOS_BUILD='2026120903';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29287,7 +29287,11 @@ body.nx-on #screensaver .ss-card .mpb.play svg{width:18px;height:18px;fill:#111;
   // Home — the large card, else the first media card (the Home page's own model). null: nothing is on; undefined: New Look off.
   function _nxsvPick(){ if(!_nxsvOn()||typeof window._nxAll!=='function') return undefined;
     var MEDIA={tv:1,source:1,receiver:1,speaker:1}, all=window._nxAll()||[], i=_nxsvRoomIdx(), d=null;
-    if(i>=0){ var r=CONFIG.rooms[i]; d=all.filter(function(x){ return x.area===r.id && x.r&&x.r.now && MEDIA[x.k.kind]; })[0]||null; }
+    // REGISTER 1764 — Dave 9 Dec 2026 06:10: "when a banner clears clear it from the screensaver its supposed to be a mirror of the
+    // room page not anything on". This took the first media device in the room that was on — a rule of its own from before the
+    // room page had a banner. It asks the banner's own pick now (1696/1761/1763): what the banner shows, this shows; no banner, no card.
+    if(i>=0){ var r=CONFIG.rooms[i], onr=all.filter(function(x){ return x.area===r.id && x.r&&x.r.now && MEDIA[x.k.kind]; });
+      d=(typeof window._nxHeroPick==='function'?window._nxHeroPick(onr, states||{}):onr)[0]||null; }
     else if(typeof window._nxHomeModel==='function'){ var M=window._nxHomeModel(all.filter(function(x){ return x.cat!=='Readings'; }), CONFIG.rooms||[], states||{});
       d=M.hero||((M.cards||[]).filter(function(c){ return c.t==='media'; })[0]||{}).d||null; }
     // the page's own words for it: its state word when there is no title ("Art Mode"), and a play button only where the page has one
