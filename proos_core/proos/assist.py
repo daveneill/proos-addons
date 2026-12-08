@@ -2573,7 +2573,14 @@ def _is_home(user: dict) -> bool:
 _PLATFORM_FIRST_KEEP = {"scene_dashboard", "rooms_overview", "room_activity", "room_off",
                         "room_activities", "activity_rewrite", "activity_test",
                         "app_launch", "app_shortcut_create",
-                        "music_search_play"}
+                        "music_search_play",
+                        # REGISTER 1754 (Dave 8 Dec 2026 17:46 "Yes approved", to stage 2 of the plan in 1753): ASSIST'S
+                        # MEMORY. Read on his box: ~900 conversations kept, ONE remembered fact — since 1267 these were
+                        # not offered on this road, so Assist could not remember, look back, or use what the house has
+                        # learned. The platform has no memory of a person, of a past conversation or of this house:
+                        # exactly what Assist is here to add.
+                        "memory_get", "memory_set", "history_search",
+                        "knowledge_search", "knowledge_read", "knowledge_write"}
 # REGISTER 1540 (Dave 28 Nov 2026 15:49 "2. yes" — to "give the AI the music tool as a tenth kept tool"): music_search_play.
 # The platform cannot search a streaming service on a Sonos or HEOS speaker at all (1519, read from its own pages), so a music
 # request that reached the AI itself ("Put some music on" — the Office run 1520: it started nothing and turned the volume up)

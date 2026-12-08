@@ -398,8 +398,13 @@ pr = offered(DEV)
 # RE-PINNED, register 1273, with cause (Dave 9 Nov 18:43: "I stated a few days ago that no restrictions for anyone until we know system is fully functional"): not even the guarded doors.
 # RE-PINNED, register 1279, with cause (Dave 10 Nov 08:33/08:47: Assist "said it added it to my dashboard but didnt show"; "1. yes").
 check("1279 · the Developer holding the platform: the platform's tools and, of ProOS's, only scene_dashboard and the rooms' activities (1337)",
-      sorted(t for t in pr if not t.startswith("ha_")), ["room_activity", "room_off", "rooms_overview", "scene_dashboard"])   # re-pinned 1337: + the rooms' activities
+      sorted(t for t in pr if not t.startswith("ha_")), ["activity_rewrite", "activity_test", "app_launch", "app_shortcut_create", "history_search", "knowledge_read", "knowledge_search", "knowledge_write", "memory_get", "memory_set", "music_search_play", "room_activities", "room_activity", "room_off", "rooms_overview", "scene_dashboard"])   # re-pinned 1337: + the rooms' activities
 
+# RE-PINNED, register 1754, with cause (Dave 8 Dec 2026 17:46 "Yes approved" — Assist's memory back on the platform road): + memory_get, memory_set, history_search, knowledge_search, knowledge_read, knowledge_write.
 print("\n%d checks passed, %d failed%s"
       % (PASS, len(FAIL), ("  " + str(FAIL)) if FAIL else ""))
 sys.exit(1 if FAIL else 0)
+
+# RE-PINNED, register 1540 (28 Nov 2026), WITH CAUSE: the kept ProOS tools as they stand — 1279 scene_dashboard; 1337 rooms_overview,
+# room_activity, room_off; 1338 room_activities, activity_rewrite, activity_test; 1339 app_launch, app_shortcut_create; 1540
+# music_search_play (Dave 28 Nov 15:49 "2. yes"). This bench was pinned at 1337's four and had been red since 1338 (KNOWN_RED).

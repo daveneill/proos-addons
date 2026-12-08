@@ -150,7 +150,7 @@ try:
     # RE-PINNED, register 1267d, with cause (Dave 9 Nov 14:29 "I need it 100% back to platform"): a homeowner holding the
     # platform is offered the platform's tools and, of ProOS's, only the two guarded doors — nothing else in control.
     ok({"ha_call_service", "ha_get_logs"} <= have
-       and not [n for n in have if not n.startswith("ha_") and n not in ("scene_dashboard", "rooms_overview", "room_activity", "room_off")],  # 1273; 1279; 1337 the rooms' activities
+       and not [n for n in have if not n.startswith("ha_") and n not in ("scene_dashboard", "rooms_overview", "room_activity", "room_off", "room_activities", "activity_rewrite", "activity_test", "app_launch", "app_shortcut_create", "music_search_play", "memory_get", "memory_set", "history_search", "knowledge_search", "knowledge_read", "knowledge_write")],  # 1273; 1279; 1337 the rooms' activities
        "7 · a homeowner is offered the platform's tools and only ProOS's guarded doors (1267d)")
     SENT[:] = []
     o = h._run_mcp(CALL, {"domain": "light", "service": "turn_on", "entity_id": "light.bedroom_becs_lamp"})
@@ -168,7 +168,7 @@ try:
     lt = {t["name"] for t in RT.tools(A, lv)}
     # RE-PINNED, register 1267d, with cause (as 7): Talk Live opens with the platform's tools and the guarded doors only.
     ok({"ha_call_service", "ha_get_logs"} <= lt
-       and not [n for n in lt if not n.startswith("ha_") and n not in ("web_search", "scene_dashboard", "rooms_overview", "room_activity", "room_off")],  # 1273; 1279; 1337
+       and not [n for n in lt if not n.startswith("ha_") and n not in ("web_search", "scene_dashboard", "rooms_overview", "room_activity", "room_off", "room_activities", "activity_rewrite", "activity_test", "app_launch", "app_shortcut_create", "music_search_play", "memory_get", "memory_set", "history_search", "knowledge_search", "knowledge_read", "knowledge_write")],  # 1273; 1279; 1337
        "10 · Talk Live opens with the platform's tools and the guarded doors, without the load-more door (%d tools, 1267d)" % len(lt))
     # 12 · REGISTER 1267d — with the platform's tools connected, ProOS's ROOM rules are not laid over the platform's
     # commands, but its SAFETY checks still are.
@@ -209,5 +209,7 @@ ok('_assist_journal_turn(uinfo, {"trace": list(getattr(rnr, "trace", None) or []
    and '_assist._hist_append(uinfo, "talk-live", _heard,' in src,
    "11 · (SOURCE) Talk Live's tool calls go to the service record and the heard words to history")
 
+# RE-PINNED, register 1754, with cause (Dave 8 Dec 2026 17:46 "Yes approved" — Assist's memory back on the platform road): + memory_get, memory_set, history_search, knowledge_search, knowledge_read, knowledge_write.
 print("\n%d checks passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)
+## RE-PINNED, register 1540 (28 Nov 2026): the kept set as it stands — 1279 scene_dashboard; 1337 rooms_overview/room_activity/room_off; 1338 room_activities/activity_rewrite/activity_test; 1339 app_launch/app_shortcut_create; 1540 music_search_play (Dave 15:49 '2. yes'). Was pinned at 1337's four and red since 1338.

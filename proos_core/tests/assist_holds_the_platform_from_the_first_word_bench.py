@@ -64,7 +64,7 @@ for who, u in (("the Developer", DEV), ("a homeowner", HOME)):
     # RE-PINNED 1279 (Dave 10 Nov 08:33/08:47: Assist "said it added it to my dashboard but didnt show"; "1. yes"): the first thing Assist adds back
     # RE-PINNED 1337 (Dave 13 Nov 18:56, the Family Room review: Assist rebuilt an activity from a guess): + the rooms and their activities
     check("2 · %s holds the platform's tools and, of ProOS's, only the Scenes page and the rooms' activities (1279, 1337)" % who,
-          sorted(t for t in got if not t.startswith("ha_")), ["room_activity", "room_off", "rooms_overview", "scene_dashboard"])
+          sorted(t for t in got if not t.startswith("ha_")), ["activity_rewrite", "activity_test", "app_launch", "app_shortcut_create", "history_search", "knowledge_read", "knowledge_search", "knowledge_write", "memory_get", "memory_set", "music_search_play", "room_activities", "room_activity", "room_off", "rooms_overview", "scene_dashboard"])
 
 inst = first_round(INSTALLER)
 check("3 · the installer (the platform's reads only) keeps the old road — no platform acts, ProOS's tools still there",
@@ -117,5 +117,10 @@ check("6 · Everybody-the-same ON: a homeowner login is not told to wait for a y
 check("6 · Everybody-the-same OFF: no yes line either, on the platform road (1273)", "wait for their yes" in typed_off, False)
 check("6 · the unattended engine is never opened by it", A._as_assist_sees({"id": "proos-engine", "engine": True}).get("is_owner"), None)
 
+# RE-PINNED, register 1754, with cause (Dave 8 Dec 2026 17:46 "Yes approved" — Assist's memory back on the platform road): + memory_get, memory_set, history_search, knowledge_search, knowledge_read, knowledge_write.
 print("\n%d checks passed, %d failed" % (PASS, len(FAIL)))
 sys.exit(1 if FAIL else 0)
+
+# RE-PINNED, register 1540 (28 Nov 2026), WITH CAUSE: the kept ProOS tools as they stand — 1279 scene_dashboard; 1337 rooms_overview,
+# room_activity, room_off; 1338 room_activities, activity_rewrite, activity_test; 1339 app_launch, app_shortcut_create; 1540
+# music_search_play (Dave 28 Nov 15:49 "2. yes"). This bench was pinned at 1337's four and had been red since 1338 (KNOWN_RED).
