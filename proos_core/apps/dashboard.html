@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120705';
+const PROOS_BUILD='2026120801';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -31802,6 +31802,14 @@ html.pp-on #app{visibility:hidden}
 #jv .jv-q:empty{display:none}
 #jv .jv-a{flex:0 0 auto;font-size:17px;font-weight:300;line-height:1.42;color:#fff;overflow-wrap:anywhere;max-height:40vh;overflow-y:auto}
 #jv .jv-a:empty{display:none}
+/* REGISTER 1757 — Dave 8 Dec 18:52 (photo): "the chat boxes behind the mic". The answer was a fixed block of up to 40% of
+   the screen that could give nothing up, so on a small screen a long answer + the microphone + two rows of suggestions did
+   not fit and it ran down behind the microphone. It now takes only the room left above the microphone and scrolls inside
+   itself; the earlier lines give way first. And a line break in the answer is a line break here. */
+#jv:not(.idle) .jv-main .jv-a{flex:0 1 auto;min-height:72px;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#jv .jv-main .jv-a::-webkit-scrollbar{display:none}
+#jv .jv-main .jv-log{flex:1 1 0}
+#jv .jv-a,#jv .jv-m{white-space:pre-line}
 #jv.idle .jv-q{align-self:center;text-align:center}
 #jv.idle .jv-a{text-align:center;font-size:17px;color:rgba(255,255,255,.62)}
 #jv .jv-ac{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}
@@ -33500,8 +33508,25 @@ function _jvIdle(){ _jvActs([]); var d=_jvEl('jv'); if(d) d.classList.add('idle'
   A.textContent=wake?'Say \u201CHey Jarvis\u201D':'Tap to talk'; B.textContent='or tap a suggestion'; }
 // 1170: the conversation since the screen opened, up to (not including) the given message — the words without any buttons
 var _JV_SKIP=/^(Listening \u2014 go ahead\.|Finished listening\.|Connecting\u2026)$/;
-function _jvText(b){ try{ if(b.cloneNode && b.querySelector && b.querySelector('.assist-action')){ var c=b.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.assist-action'), function(x){ x.remove(); }); return c.textContent.trim(); } }catch(e){}
-  return String(b.textContent||'').trim(); }
+// REGISTER 1757 — Dave 8 Dec 18:52 (photo): "6 pm.I ran it once", "tomorrow night.If you want" — this screen copied the
+// answer's LETTERS, and the line breaks between its paragraphs are not letters. One reader now: a line break is a line
+// break, a paragraph or list line starts on its own line, and the answer's own buttons are never copied in as words (1168).
+function _jvPlain(n){
+  var out='';
+  (function w(x){ if(!x) return;
+    if(x.nodeType===3){ out+=String(x.nodeValue||''); return; }
+    if(x.nodeType!==1) return;
+    if(x.classList && x.classList.contains('assist-action')) return;
+    var t=String(x.tagName||'').toUpperCase();
+    if(t==='BR'){ out+='\n'; return; }
+    var blk=/^(P|DIV|LI|UL|OL|PRE|H[1-6]|BLOCKQUOTE|TR)$/.test(t);
+    if(blk && out && !/\n$/.test(out)) out+='\n';
+    var k=x.childNodes||[]; for(var i=0;i<k.length;i++) w(k[i]);
+    if(blk && out && !/\n$/.test(out)) out+='\n';
+  })(n);
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function _jvText(b){ return _jvPlain(b); }
 function _jvLog(h, upto){
   var L=_jvEl('jv-log'); if(!L||!h||!h.querySelectorAll) return;
   var all=Array.prototype.slice.call(h.querySelectorAll('.assist-msg')), end=upto?all.indexOf(upto):all.length; if(end<0) end=all.length;
@@ -33555,9 +33580,9 @@ function _jvSeen(){
   var ut=u?(u.querySelector('.assist-bubble')||u).textContent.trim():''; A.textContent=ut?'\u201C'+ut+'\u201D':'';
   if(last.classList.contains('user')){ _jvHold(); _jvActs([]); B.textContent='Thinking\u2026'; _jvOrb('thinking'); return; }
   var th=!!last.querySelector('.assist-bubble.thinking');
-  var bub=last.querySelector('.assist-bubble')||last, txt=bub.textContent.trim();
+  var bub=last.querySelector('.assist-bubble')||last, txt=_jvPlain(bub);
   var acts=(!th && last.querySelectorAll) ? Array.prototype.slice.call(last.querySelectorAll('.assist-action button')) : [];
-  if(acts.length && bub.cloneNode){ var cl=bub.cloneNode(true); Array.prototype.forEach.call(cl.querySelectorAll('.assist-action'), function(x){ x.remove(); }); txt=cl.textContent.trim(); }
+  /* 1757: _jvPlain already leaves the answer's own buttons out */
   if(!txt && !th) return;
   B.textContent=th?'Thinking\u2026':txt; _jvOrb(th?'thinking':'idle'); _jvActs(acts);
   if(!th){ if(acts.length) _jvHold(); else _jvLater(); clearTimeout(_jv.s); _jv.s=setTimeout(_jvSug, 1500); }   // a question waits for its answer   // the house has changed: fresh suggestions
