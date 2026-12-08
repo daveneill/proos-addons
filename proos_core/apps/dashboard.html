@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120802';
+const PROOS_BUILD='2026120901';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25696,11 +25696,23 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var MED={tv:1,source:1,receiver:1,speaker:1}, A=function(d){ return ((S[d.lead]||{}).attributes)||{}; }, stt=function(d){ return (S[d.lead]||{}).state; };
     var med=(on||[]).filter(function(d){ return d&&d.k&&MED[d.k.kind]&&d.r&&d.r.now&&!d.r.warn; });
     var said=function(d){ var a=A(d); return !!(a.media_title||a.media_channel); };
-    var a=med.filter(function(d){ return said(d)&&stt(d)==='playing'; }), b=med.filter(function(d){ return said(d)&&stt(d)!=='playing'; });
+    // REGISTER 1761 — Dave 8 Dec 2026 (photos): "If family room says its on Apple TV then why does it only show TV - HDMI 1 card";
+    // "the media cards need to know this also so they know what card should be showing". The pick went by whichever device
+    // REPORTED A TITLE — and a TV reports its input's name as one. The room's own reading decides now: the device it names as
+    // the source of what is on (or, for music, the speaker playing it) is the room's banner; where it names none, what it says
+    // each device IS decides — a display or an amp is not the banner while a source of its room is on. A room with no reading
+    // is picked exactly as before.
+    var RDG=function(ar){ return ((S['sensor.proos_activity_'+ar]||{}).attributes)||{}; };
+    var role=function(d){ return ((RDG(d.area||'').devices||{})[d.lead]||{}).role||''; };
+    var named={}, srcOn={};
+    med.forEach(function(d){ var ar=d.area||'', g=RDG(ar); if(g.source===d.lead) named[ar]=d.lead; else if(g.audio_entity===d.lead&&!named[ar]) named[ar]=d.lead; if(role(d)==='source') srcOn[ar]=1; });
+    med=med.filter(function(d){ var ar=d.area||''; if(named[ar]) return d.lead===named[ar]; if(srcOn[ar]&&role(d)&&role(d)!=='source') return false; return true; });
+    var lead=function(d){ return named[d.area||'']===d.lead; };
+    var a=med.filter(function(d){ return (said(d)||lead(d))&&stt(d)==='playing'; }), b=med.filter(function(d){ return (said(d)||lead(d))&&stt(d)!=='playing'; });
     var has={}; a.concat(b).forEach(function(d){ has[d.area||'']=1; });
     // a thing merely on, with nothing to say: one per room, and only where the room has nothing else in the banner (a TV and amp
     // playing the Apple TV are not two more banners)
-    var c=med.filter(function(d){ if(said(d)||has[d.area||'']) return false; has[d.area||'']=1; return true; });
+    var c=med.filter(function(d){ if(said(d)||lead(d)||has[d.area||'']) return false; has[d.area||'']=1; return true; });
     return a.concat(b).concat(c); };
   /* /NXHERO-PICK */
   function _nxHero(d,room){ var hs2=states[d.lead]||{}, HA=hs2.attributes||{}, art=''; try{ var ap=(typeof _artOf==='function')?_artOf(d.lead):HA.entity_picture; art=ap?artSrc(ap):''; }catch(e){}
@@ -25709,7 +25721,9 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // measured is drawn at that shape from the first frame, not at the stock width and re-shaped a moment later
     var ka=(u&&window._nxArtAR)?_nxArtAR(String(art).replace(/'/g,'%27')):0;
     var nm=(window._pxShown?_pxShown(d):((d)||{}).name||''), playing=hs2.state==='playing', paused=hs2.state==='paused';
-    var title=HA.media_title||HA.media_channel||(d.r&&d.r.word)||nm, can=(d.k&&d.k.kind==='speaker')||!!HA.media_title;
+    // 1761: a source that says nothing itself is titled by what the room's reading says is on — the programme, else the app
+    var RD=((states['sensor.proos_activity_'+(d.area||'')]||{}).attributes)||{}, isSrc=RD.source===d.lead;
+    var title=HA.media_title||HA.media_channel||(isSrc&&(RD.media_title||RD.media_app))||(d.r&&d.r.word)||nm, can=(d.k&&d.k.kind==='speaker')||!!HA.media_title;
     return '<button type="button" class="nxh-hero" data-hopen="'+nxhEsc(d.lead)+'">'+(u?'<div class="glow" style="background-image:'+u+'"></div>'+'<div class="art"'+(ka?' data-ar="" data-artu="'+nxhEsc(String(art).replace(/'/g,'%27'))+'"':'')+' style="'+(ka?'--ar:'+ka.toFixed(4)+';':'')+'background-image:'+u+'"></div>':'')+
       '<div class="tx"><span class="nxr-pill">'+nxhEsc([room,nm].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+(playing?' <b>PLAYING</b>':paused?' <b>PAUSED</b>':'')+'</span>'+
       // 1699: the title first, the artist and the source on one line under it (the card is two thirds of its old height)
