@@ -4456,6 +4456,11 @@ def factory_reset(clear_proos_data=False, keep_auth=False):
             _roomdevices.clear()
         if _appfavs:
             _appfavs.clear()
+        try:                              # register 1766: the widgets added for all dashboards
+            from proos import sharedwidgets as _sharedwidgets
+            _sharedwidgets.clear()
+        except Exception:                                        # noqa: BLE001
+            pass
         try:                              # register 1151: the realtime voice's cost ledger
             from proos import aiusage as _aiusage_mod
             _aiusage_mod.clear()
@@ -9845,6 +9850,11 @@ class Handler(BaseHTTPRequestHandler):
                     _view["devices"] = _visibility.veil_devices(_all, _installer_gate())
                     _view["withheld"] = len(_all) - len(_view["devices"])
                 return self._send(200, _view)
+            if parts == ["widgets", "shared"]:
+                # REGISTER 1766: the widgets added for ALL dashboards, for one page (?page=home | room_<area>). Every
+                # screen brings them onto that page. Household surface, like the room's shortcuts.
+                from proos import sharedwidgets as _sw
+                return self._send(200, {"widgets": _sw.listed((parse_qs(urlparse(self.path).query).get("page") or [""])[0])})
             if len(parts) == 3 and parts[0] == "areas" and parts[2] == "appfavs":
                 # House-wide app-shortcut favourites (spec 1 Aug): the list
                 # every panel converges on. Homeowner surface, like /apps.
@@ -12202,6 +12212,21 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(502 if "refused" in res["error"] else 400, res)
                 _bump_state()
                 return self._send(200, res)
+            if parts == ["widgets", "shared"]:
+                # REGISTER 1766 (Dave 9 Dec 2026: adding a widget "needs to be like the App shortcuts and ask if it wants
+                # just this device or all devices"). Body: {page, widget} adds it for all dashboards;
+                # {page, share, remove:true} takes it off them all. Every open dashboard is told at once.
+                from proos import sharedwidgets as _sw
+                b = self._body() or {}
+                if b.get("remove"):
+                    done = _sw.remove(b.get("page"), b.get("share"))
+                    if done:
+                        _dash_ping("widgets", str(b.get("page") or ""))
+                    return self._send(200, {"ok": bool(done)})
+                res = _sw.add(b.get("page"), b.get("widget"))
+                if res.get("ok"):
+                    _dash_ping("widgets", str(b.get("page") or ""))
+                return self._send(200 if res.get("ok") else 400, res)
             if len(parts) == 3 and parts[0] == "areas" and parts[2] == "appfavs":
                 # Homeowner press-and-hold favourite (add) or widget removal
                 # (remove:true). Any signed-in user — same tier as app-launch.

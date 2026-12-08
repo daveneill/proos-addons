@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120903';
+const PROOS_BUILD='2026120904';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10233,7 +10233,68 @@ if(!window._widgetRotateBound){
 }
 
 // Add widget to current page
-function addWidget(widgetId, sz){
+// ══ REGISTER 1766 — ADDING A WIDGET ASKS: ALL DASHBOARDS, OR JUST THIS SCREEN ══
+// Dave, 9 Dec 2026 09:47: "whan adding a widget it only adds on the device that you are on at the time it needs to be like the
+// App shortcuts and ask if it wants just this device or all devices same popup as the app shortcuts".
+// The App Shortcuts' own popup and words. "All dashboards": the box keeps it on that page's list (Core /widgets/shared) and
+// every screen brings it onto that page of its own layout; where it sits and how big it is shown there is still each
+// screen's own. Taking it off on any screen takes it off them all — as a shared shortcut does. "Just this screen": as before.
+let _wShared={}, _wSharedAt={}, _wAskPending=null, _wSharedSeq=0;   // _wSharedSeq: bumped by every add or removal made HERE
+function _loadShared(page){
+  if(!page) return; const now=Date.now();
+  if(_wSharedAt[page] && now-_wSharedAt[page]<30000) return;
+  _wSharedAt[page]=now;
+  // an answer that was already on its way when a widget was added or taken off HERE is out of date — it is not acted on (it
+  // would take the new widget straight back off); the list is asked for again
+  const seq=_wSharedSeq;
+  try{ fetch(proosCoreBase()+'/widgets/shared?page='+encodeURIComponent(page)).then(r=>r.ok?r.json():null)
+    .then(d=>{ if(seq!==_wSharedSeq){ delete _wSharedAt[page]; _loadShared(page); return; }
+      if(d&&Array.isArray(d.widgets)){ _wShared[page]=d.widgets; try{ renderWidgetGrid(); }catch(e){} } }).catch(()=>{}); }catch(e){}
+}
+/* WSHARE-MERGE */
+function _sharedMerge(widgets, shared){
+  const out=(widgets||[]).slice(); let changed=false;
+  const S=(shared||[]).filter(x=>x&&x.share&&x.id), ids=S.map(x=>x.share);
+  for(let i=out.length-1;i>=0;i--){ const w=out[i]; if(w&&w.share&&ids.indexOf(w.share)<0){ out.splice(i,1); changed=true; } }   // taken off on another screen
+  const have={}; out.forEach(w=>{ if(w&&w.share) have[w.share]=1; });
+  S.forEach(x=>{ if(have[x.share]) return; out.push(Object.assign({}, x, {uid:_newWidgetUid()})); changed=true; });   // added on another screen
+  return {widgets:out, changed:changed};
+}
+/* /WSHARE-MERGE */
+function _wAskCancel(){ const p=_wAskPending; _wAskPending=null; closePinConfirm(); if(p) p.res(false); }
+function _wAddAsk(inst, scope){
+  return new Promise(function(res){
+    if(scope==='screen'){ const l=loadWidgetLayout(); l.push(inst); saveWidgetLayout(l); res(true); return; }   // a widget Assist puts on THIS screen (1388)
+    closePinConfirm();
+    const def=WIDGET_LIBRARY.find(x=>x.id===inst.id)||{}, nm=def.name||'Widget', pg=curRoom===-1?'Home':((CONFIG.rooms[curRoom]||{}).name||'room');
+    _wAskPending={inst:inst, page:widgetPageKey(), res:res};
+    const ov=document.createElement('div'); ov.id='appfav-confirm'; ov.className='appc-ov';
+    ov.innerHTML="<div class='appc-box' onclick='event.stopPropagation()'>"
+      +"<div class='appc-hd'>Add "+_appEscA(nm)+" to the "+_appEscA(pg)+" page?</div>"
+      +"<div class='appc-act' style='flex-direction:column;gap:8px'>"
+      +"<button class='appc-ok' onclick='_wAddDo(true)'>All dashboards</button>"
+      +"<button class='appc-ok' style='background:rgba(255,255,255,0.10)' onclick='_wAddDo(false)'>Just this screen</button>"
+      +"<button class='appc-cancel' onclick='_wAskCancel()'>Cancel</button></div></div>";
+    ov.addEventListener('click', _wAskCancel);
+    document.body.appendChild(ov);
+    requestAnimationFrame(function(){ ov.classList.add('open'); });
+    try{ _proosHaptic('move'); }catch(e){}
+  });
+}
+async function _wAddDo(all){
+  const p=_wAskPending; _wAskPending=null; closePinConfirm(); if(!p) return;
+  let inst=p.inst, shared=false;
+  if(all){
+    try{ const r=await fetch(proosCoreBase()+'/widgets/shared',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:p.page, widget:inst})});
+      const d=r.ok?await r.json():null;
+      if(d&&d.share){ inst=Object.assign(p.inst,{share:d.share}); _wSharedSeq++; _wShared[p.page]=(_wShared[p.page]||[]).concat([d.widget]); shared=true; } }catch(e){}
+    if(!shared) showToast('Couldn\u2019t reach all dashboards \u2014 added to this screen');
+  }
+  const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+  if(shared) showToast('Added to all dashboards');
+  p.res(true);
+}
+async function addWidget(widgetId, sz, scope){
   const def=WIDGET_LIBRARY.find(x=>x.id===widgetId);
   const widgets=loadWidgetLayout();
   // Every type can be added multiple times by default; only a `single:true` type locks to one.
@@ -10250,10 +10311,10 @@ function addWidget(widgetId, sz){
   // chooser opens FIRST and the widget is added only if a thing is picked —
   // never an empty tile the person then has to work out how to fill.
   if(widgetId==='device'){
-    _openDeviceChooser(eid=>{
+    _openDeviceChooser(async eid=>{
       if(!eid) return;
       inst.entity=eid;
-      const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+      if(!(await _wAddAsk(inst, scope))) return;
       closeWidgetPicker();   // the library stays under the chooser until a thing is picked (register 600)
       renderWidgetGrid();
       try{ showToast(_deviceLabel(eid)+' added'); }catch(e){}
@@ -10264,10 +10325,10 @@ function addWidget(widgetId, sz){
   if(widgetId==='garage'){
     const gd=_garageDoors();
     if(gd.length>1){
-      _openRoomChooser([{id:'all',name:'All Garage Doors and Gates'}].concat(gd.map(d=>({id:d.entity,name:d.name}))), 'Which door?', id=>{
+      _openRoomChooser([{id:'all',name:'All Garage Doors and Gates'}].concat(gd.map(d=>({id:d.entity,name:d.name}))), 'Which door?', async id=>{
         if(!id) return;
         if(id!=='all') inst.entity=id;
-        const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+        if(!(await _wAddAsk(inst, scope))) return;
         closeWidgetPicker(); renderWidgetGrid();
       });
       return;
@@ -10279,10 +10340,10 @@ function addWidget(widgetId, sz){
     let pn=[]; try{ pn=_alarmPanels(); }catch(e){ pn=[]; }
     let dm={w:1,h:1}; try{ dm=_widgetDims(inst); }catch(e){}
     if(pn.length>1 && !(dm.w>=2&&dm.h!==2)){
-      _openRoomChooser(pn.map(e=>({id:e,name:_alarmName(e)})), 'Which area?', id=>{
+      _openRoomChooser(pn.map(e=>({id:e,name:_alarmName(e)})), 'Which area?', async id=>{
         if(!id) return;
         inst.alarm=id;
-        const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+        if(!(await _wAddAsk(inst, scope))) return;
         closeWidgetPicker(); renderWidgetGrid();
       });
       return;
@@ -10293,10 +10354,10 @@ function addWidget(widgetId, sz){
   if(widgetId==='climate' && curRoom===-1){
     const cr=CONFIG.rooms.filter(x=>x.climate);
     if(cr.length>1){
-      _openRoomChooser(cr, 'Which room?', id=>{
+      _openRoomChooser(cr, 'Which room?', async id=>{
         if(!id) return;
         inst.room=id;
-        const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+        if(!(await _wAddAsk(inst, scope))) return;
         closeWidgetPicker(); renderWidgetGrid();
       });
       return;
@@ -10308,20 +10369,20 @@ function addWidget(widgetId, sz){
   // size holds otherwise.
   if(widgetId==='scene' && (CONFIG.scenes||[]).length){
     const dm=_widgetDims(inst), max=(dm.w===1&&dm.h===1)?1:(dm.h>=2?6:4);
-    _openSceneChooser(max, list=>{
+    _openSceneChooser(max, async list=>{
       if(!list||!list.length) return;
       inst.scenes=list;
-      const l2=loadWidgetLayout(); l2.push(inst); saveWidgetLayout(l2);
+      if(!(await _wAddAsk(inst, scope))) return;
       closeWidgetPicker(); renderWidgetGrid();
     });
     return;
   }
   // an activity button is pointed at one activity before it is added (619)
   if(widgetId==='act1'){
-    _openActChooser(a=>{
+    _openActChooser(async a=>{
       if(!a) return;
       Object.assign(inst,{room:a.room, key:a.key, label:a.label, script:a.script});
-      const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+      if(!(await _wAddAsk(inst, scope))) return;
       closeWidgetPicker(); renderWidgetGrid();
       try{ showToast(a.label+' added'); }catch(e){}
     });
@@ -10335,8 +10396,7 @@ function addWidget(widgetId, sz){
       showToast(`${camCount+1} camera feeds on one page can slow lower-powered devices.`, 'warn');
     }
   }
-  widgets.push(inst);
-  saveWidgetLayout(widgets);
+  if(!(await _wAddAsk(inst, scope))) return;
   closeWidgetPicker();
   _widgetEditMode=false; // always allow re-render after adding
   // Keep the view pinned to the bottom across the next ~700ms of re-renders so the new widget
@@ -10357,6 +10417,9 @@ function removeWidget(uid){
   const _gone=_all.find(w=>w.uid===uid);
   const widgets=_all.filter(w=>w.uid!==uid);
   saveWidgetLayout(widgets);
+  // REGISTER 1766: a widget added for ALL dashboards is taken off them all — the shortcuts' own behaviour, below.
+  try{ if(_gone&&_gone.share){ const _pg=widgetPageKey(); _wSharedSeq++; if(Array.isArray(_wShared[_pg])) _wShared[_pg]=_wShared[_pg].filter(x=>x.share!==_gone.share);
+      fetch(proosCoreBase()+'/widgets/shared',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:_pg, share:_gone.share, remove:true})}).catch(()=>{}); } }catch(e){}
   // Removing a SYNCED app shortcut removes it house-wide (review §3c) —
   // otherwise the merge would faithfully bring it back, here and on every
   // other panel. A "just this screen" widget (no sync tag) is only local, so
@@ -12805,6 +12868,10 @@ function renderWidgetGrid(){
   if(_pointerDown && container && container.querySelector('.widget-cell')){ _widgetGridDirty=true; return; }
   if(!container) return;
   let widgets=loadWidgetLayout();
+  // REGISTER 1766: and on the widgets added for ALL dashboards — only once the box's list has been READ (out of reach, nothing
+  // is removed).
+  try{ const _pg=widgetPageKey(); _loadShared(_pg); const _sh=_wShared[_pg];
+    if(Array.isArray(_sh)){ const m2=_sharedMerge(widgets,_sh); if(m2.changed){ saveWidgetLayout(m2.widgets); widgets=m2.widgets; } } }catch(e){}
   // Converge on Core's house-wide favourites (review §3c): a shortcut added
   // or removed on ANY panel lands here on the next paint.
   try{
@@ -23344,6 +23411,8 @@ document.addEventListener('click', function(e){
       // REGISTER 856: an instant voice reply that proved wrong — the device's own state, said once.
       _dashES.addEventListener('panel_said', function(ev){ try{ if(typeof _isPanel==='function' && _isPanel()) panelSaid(JSON.parse(ev.data||'{}')); }catch(e){} });   // 934
       _dashES.addEventListener('voice', function(ev){ try{ var w=String(ev.data||'').trim(); if(w) showToast(w); }catch(e){} });
+      _dashES.addEventListener('widgets', function(ev){   // 1766: a widget added or taken off for all dashboards, on another screen
+        try{ var pg=String(ev.data||'').trim(); if(!pg||typeof _wSharedAt==='undefined') return; delete _wSharedAt[pg]; if(pg===widgetPageKey()) _loadShared(pg); }catch(e){} });
       _dashES.addEventListener('appfavs', function(ev){
         try{
           var a=String(ev.data||'').trim(); if(!a) return;
@@ -27740,7 +27809,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
       if(idx<-1) idx=prev;
       try{ if(idx!==prev) selectRoom(idx); }catch(x){}
       try{
-        if(a.op==='add'){ addWidget(a.widget); did.push(a); }
+        if(a.op==='add'){ addWidget(a.widget, null, 'screen'); did.push(a); }
         else { (loadWidgetLayout()||[]).filter(function(w){ return w&&w.id===a.widget; }).forEach(function(w){ removeWidget(w.uid); }); did.push(a); }
       }catch(x){}
       try{ if(idx!==prev) selectRoom(prev); }catch(x){}
