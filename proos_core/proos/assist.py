@@ -154,8 +154,42 @@ def _hist_path(user_id) -> str:
     return os.path.join(_HIST_DIR, safe + ".jsonl")
 
 
+def _turn_readings(full, text) -> list:
+    """What the tools returned THIS turn: [{tool, result}] — for the quiet writer (register 1756), so a note marked
+    "read on the box" has the reading behind it. Read from the turn's own messages, either supplier's shape."""
+    msgs = list(full or [])
+    start = 0
+    for i in range(len(msgs) - 1, -1, -1):
+        m = msgs[i]
+        if isinstance(m, dict) and m.get("role") == "user" and m.get("content") == text:
+            start = i
+            break
+    names, out = {}, []
+    for m in msgs[start:]:
+        if not isinstance(m, dict):
+            continue
+        for tc in (m.get("tool_calls") or []):
+            if isinstance(tc, dict):
+                names[tc.get("id")] = (tc.get("function") or {}).get("name") or ""
+        if m.get("role") == "tool":
+            out.append({"tool": names.get(m.get("tool_call_id")) or "tool", "result": str(m.get("content") or "")})
+        c = m.get("content")
+        if isinstance(c, list):
+            for b in c:
+                if not isinstance(b, dict):
+                    continue
+                if b.get("type") == "tool_use":
+                    names[b.get("id")] = b.get("name") or ""
+                elif b.get("type") == "tool_result":
+                    r = b.get("content")
+                    if isinstance(r, list):
+                        r = "".join(x.get("text", "") for x in r if isinstance(x, dict))
+                    out.append({"tool": names.get(b.get("tool_use_id")) or "tool", "result": str(r or "")})
+    return out
+
+
 def _hist_append(user: dict, session: str, text: str, reply: str,
-                 where: dict | None = None, how: dict | None = None) -> None:
+                 where: dict | None = None, how: dict | None = None, readings: list | None = None) -> None:
     """One line per turn. Never raises — the record must never break the reply.
 
     HOW IT WAS UNDERSTOOD (stage 5 of the planned build, 16 Oct 2026 — Pro's
@@ -174,6 +208,16 @@ def _hist_append(user: dict, session: str, text: str, reply: str,
             row["how"] = how
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(row) + "\n")
+        # REGISTER 1756: every turn kept in the record is heard by the quiet writer — this one door, so no road can be
+        # forgotten. A turn the AI service failed is not a conversation to keep anything from.
+        if not (how or {}).get("failed"):
+            try:
+                from . import quietwriter as _qw
+                _qw.heard(((user or {}).get("id") or "anon", session or "default"), text, reply,
+                          where=(where or {}).get("area_name") or "", road=(how or {}).get("road") or "ai",
+                          readings=readings)
+            except Exception:                                    # noqa: BLE001 — never breaks the reply
+                pass
         try:
             if os.path.getsize(path) > _HIST_MAX_BYTES:
                 with open(path, encoding="utf-8") as fh:
@@ -897,6 +941,11 @@ def clear_data() -> None:
     with _LOCK:
         _SESSIONS.clear()
         _SESS_AT.clear()
+    try:
+        from . import quietwriter as _qw
+        _qw.forget_all()                                         # register 1756: the notes go with the rest
+    except Exception:                                            # noqa: BLE001
+        pass
     try:
         import shutil
         shutil.rmtree(_HIST_DIR, ignore_errors=True)
@@ -9249,7 +9298,8 @@ def chat(client, ws_call, project_mod, user: dict, text: str,
         print("  [assist] the platform's name was in a reply — reworded (register 348)",
               flush=True)
         reply = _said
-    _hist_append(user, session, text, reply, where, _how_of(runner, "ai"))   # register 427: the record
+    _hist_append(user, session, text, reply, where, _how_of(runner, "ai"),   # register 427: the record
+                 readings=_turn_readings(full, text))                         # register 1756: and what was read
     # AND THE TURN SAYS HOW LONG IT TOOK (register 484). One line per turn in
     # the add-on log, so "everything is taking so long" can be answered with
     # numbers off this box instead of a guess. Never the words — the same law
@@ -9563,6 +9613,35 @@ def _one_answer(cfg, prompt, max_tokens=40, quick=False, model=None):
         r = _http_json(_OPENAI_RESPONSES, body, hdrs)
     return "".join(c.get("text", "") for o in (r.get("output") or [])
                    for c in (o.get("content") or []) if c.get("type") == "output_text")
+
+
+# ── THE QUIET WRITER'S HANDS (register 1756) ─────────────────────────────────────────────────────────────────────────
+# proos/quietwriter.py decides when a conversation is over and files what the AI answers; these are the three things it
+# needs from here: a way to ask the AI one question, what is already remembered, and the white-label scrub.
+def _quiet_ask(prompt):
+    cfg = load_config()
+    if not (cfg.get("provider") and cfg.get("api_key")):
+        raise RuntimeError("no AI configured")
+    return _one_answer(cfg, prompt, max_tokens=1500)
+
+
+def _quiet_already(uid):
+    rec = (_mem_load().get(str(uid)) or {}) if uid else {}
+    out = [str(f) for f in (rec.get("facts") or [])]
+    out += [str(l.get("text")) for l in (rec.get("learned") or []) if isinstance(l, dict) and l.get("text")]
+    out += [str(r.get("text")) for r in house_rules() if r.get("text")]
+    return out
+
+
+try:
+    from . import quietwriter as _quietwriter
+    _quietwriter._ask_fn = _quiet_ask
+    _quietwriter._already_fn = _quiet_already
+    _quietwriter._scrub_fn = product_words
+    if os.path.exists(_quietwriter.PENDING_PATH):                # conversations waiting from before a restart
+        _quietwriter._ensure_sweeper()
+except Exception as _e:                                          # noqa: BLE001
+    print("  [assist] the quiet writer is not running: %s" % _e, flush=True)
 
 
 def test_provider() -> dict:

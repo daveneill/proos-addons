@@ -9436,6 +9436,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, _assist.history_view(
                     who or u.get("id"), limit=lim, before=before,
                     query=(q.get("q") or [""])[0]))
+            if parts == ["assist", "notes"]:
+                # WHAT THE QUIET WRITER HAS KEPT (register 1756, stage 3 of the memory plan). The same door as
+                # /assist/memory and /assist/history: your own always, somebody else's for the installer. The house's
+                # notes are everyone's. "waiting" = conversations not yet asked about.
+                u = getattr(self, "_user", None)
+                if not u:
+                    return self._send(401, {"error": "sign in required"})
+                _pro = bool(u.get("is_admin") or u.get("is_owner")
+                            or (users and users.is_tech(u.get("id"))))
+                who = (parse_qs(urlparse(self.path).query).get("user") or [""])[0].strip()
+                if who and who != u.get("id") and not _pro:
+                    return self._send(403, {"error": "installer access required"})
+                from proos import quietwriter as _qw
+                return self._send(200, dict(_qw.view(who or u.get("id")), waiting=_qw.pending_count()))
             if parts == ["assist", "heard"]:
                 # HEARD (stage 5 of the planned build, 16 Oct 2026). Josh's
                 # installer tunes by reading every sentence and how it was
