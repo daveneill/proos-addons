@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120906';
+const PROOS_BUILD='2026120907';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25560,7 +25560,7 @@ body.nx-on #nx-page.open{display:block}
     if(window.NX_ON_NOW_LIGHTS&&litN) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
     // your widgets: the favourites pinned to this room
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
-    var sig=JSON.stringify([line,aware,tiles,cards,wids,lv,banner]); if(p._sig===sig) return; p._sig=sig;
+    var sig=JSON.stringify([line,aware,tiles,cards,wids,lv,banner]); if(window._nxeDragging) return; if(p._sig===sig) return; p._sig=sig;   // 1769: never redrawn under a widget in hand
     var hero=document.querySelector('#nx-page .nxr-hero'), G=_nxrGlow(lv, !!on.length);
     var html='<div class="nxr-hero" style="'+(r.photo?"background-image:url('"+String(r.photo).replace(/'/g,'%27')+"');":'')+'filter:'+G.f+'"><i class="nxr-glow" style="opacity:'+G.o+'"></i>'+'</div>'+
       '<div class="nxr-top"><button type="button" data-back aria-label="Rooms">'+gi('back')+'</button><span></span></div><div class="nxr-body">'+
@@ -25886,6 +25886,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var yw=window._nxWidgets?_nxWidgets(null):'';   // 1387: every widget Home has, in the New Look
     var hs=M.hero?states[M.hero.lead]||{}:null;
     var sig=JSON.stringify([(empty||waiting)?[known,waiting]:1,CONFIG._homeAreaPhoto||'',att('sensor.proos_home_summary','home_sentence')||'',att('sensor.proos_home_summary','home_summary')||'',att('sensor.proos_home_summary','home_summary_written')||'',att('sensor.proos_home_summary','env_line')||'',A,_nxhWeather(),empty,M.heroes.map(function(d){ var x=states[d.lead]||{}, xa=x.attributes||{}; return [d.lead,x.state,xa.media_title,xa.media_artist]; }),M.cards.map(function(c){ return c.t==='lights'?['l',c.n,c.of,c.rooms]:[c.t,c.d.lead,c.d.r.word,(states[c.d.lead]||{}).state,((states[c.d.lead]||{}).attributes||{}).media_title]; }),scenes.map(function(s){ return [s.entity,s.name,(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo),lit[s.entity],ran[s.entity]]; }),yw,M.hasLights,xt.join('')]);
+    if(window._nxeDragging) return;   // 1769: never redrawn under a widget in hand
     if(p._sig===sig) return; p._sig=sig;
     var hph=CONFIG._homeAreaPhoto||'';   // 1424: the Home photo, clear at the top, as a room's own
     // REGISTER 1620 (Dave 30 Nov 2026 18:21: "New look has missed this home name … it's was supposed to change everywhere it currently says home"):
@@ -27788,7 +27789,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
       // lifted after a long press sends NO click, so the swallow waited and ate the next tap (Remove). It now ends with the press.
       var _hu=function(){ document.removeEventListener('pointerup',_hu,true); document.removeEventListener('pointercancel',_hu,true); setTimeout(function(){ held=false; }, 350); };
       document.addEventListener('pointerup',_hu,true); document.addEventListener('pointercancel',_hu,true);
-      if(typeof _nxEditOn==='function'){ if(!document.body.classList.contains('nxe-edit')) _nxEditOn(); } else _nxwAskRemove(uid); }, 600); }, true);   // 1400: hold starts editing (1011); × asks
+      if(typeof _nxEditOn==='function'){ if(!document.body.classList.contains('nxe-edit')) _nxEditOn(); try{ window._nxeArm&&window._nxeArm(c, x0, y0, ev.pointerId); }catch(e9){} } else _nxwAskRemove(uid); }, 600); }, true);   // 1400: hold starts editing (1011); × asks
   window._nxwAskRemove=function(u){ _nxwAskRemove(u); };   // 1400: the × asks the same question
   function _nxwAskRemove(uid){
     var ov=document.getElementById('nxl-sheet'); if(!ov){ ov=document.createElement('div'); ov.id='nxl-sheet'; document.body.appendChild(ov); }
@@ -29006,8 +29007,11 @@ body.nx-on #nx-page.nx-home-pg .nxh-photo::after{background:linear-gradient(180d
 .nxe-btn{border:0;background:none;color:#8A98FF;font:600 14px Inter,-apple-system,sans-serif;cursor:pointer;padding:4px 2px}
 @keyframes nxeWig{0%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg)}100%{transform:rotate(-.6deg)}}
 body.nxe-edit #nx-page [data-nwuid]{animation:nxeWig var(--m-hold) var(--e-standard) infinite;overflow:visible}
-body.nxe-edit #nx-page [data-nwuid].nxe-drag{animation:none;z-index:5;opacity:.9;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-body.nxe-edit #nx-page [data-nwuid].nxe-over{box-shadow:inset 0 0 0 2px #8A98FF}
+/* 1769: the widget in hand is placed by the finger on every move (no easing — it must never lag); the others ease aside; the
+   wiggle stops while one is in hand (a wiggle is a transform and would fight the sliding) */
+body.nxe-edit #nx-page [data-nwuid]{touch-action:none}
+body.nxe-dragging #nx-page [data-nwuid]{animation:none}
+body.nxe-edit #nx-page [data-nwuid].nxe-drag{animation:none;transition:none;z-index:50;opacity:1;box-shadow:0 24px 60px rgba(0,0,0,.65);will-change:transform}
 .nxe-x{position:absolute;top:-7px;left:-7px;z-index:6;width:28px;height:28px;border-radius:50%;border:0;display:none;place-items:center;background:#3a3b42;color:#fff;font:600 17px/1 Inter,-apple-system,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 body.nxe-edit .nxe-x{display:grid}
 body.nxe-edit #nx-page .nxw-add{display:none}
@@ -29111,16 +29115,73 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
     if(!document.body.classList.contains('nxe-edit')) return;
     var x=t.closest('[data-nxx]'); if(x){ ev.stopPropagation(); ev.preventDefault(); try{ window._nxwAskRemove&&_nxwAskRemove(x.dataset.nxx); }catch(y){} return; }
     if(t.closest('#nx-page [data-nwuid]')){ ev.stopPropagation(); ev.preventDefault(); } },true);
-  // drag to swap, while editing
-  var drag=null;
-  window.addEventListener('pointerdown',function(ev){ if(!document.body.classList.contains('nxe-edit')) return; var c=ev.target.closest&&ev.target.closest('#nx-page [data-nwuid]'); if(!c||ev.target.closest('[data-nxx]')) return;
-    drag={c:c, x:ev.clientX, y:ev.clientY, on:false, over:null}; },true);
-  window.addEventListener('pointermove',function(ev){ if(!drag) return; var dx=ev.clientX-drag.x, dy=ev.clientY-drag.y;
-    if(!drag.on&&Math.abs(dx)+Math.abs(dy)<10) return; drag.on=true; ev.preventDefault(); drag.c.classList.add('nxe-drag'); drag.c.style.transform='translate('+dx+'px,'+dy+'px)';
-    drag.c.style.pointerEvents='none'; var u=document.elementFromPoint(ev.clientX,ev.clientY), o=u&&u.closest&&u.closest('#nx-page [data-nwuid]'); drag.c.style.pointerEvents='';
-    if(drag.over&&drag.over!==o) drag.over.classList.remove('nxe-over'); drag.over=o&&o!==drag.c?o:null; if(drag.over) drag.over.classList.add('nxe-over'); },true);
-  window.addEventListener('pointerup',function(){ if(!drag) return; var d=drag; drag=null; d.c.classList.remove('nxe-drag'); d.c.style.transform=''; if(d.over) d.over.classList.remove('nxe-over');
-    if(d.on&&d.over&&_nxeMove(d.c.dataset.nwuid, d.over.dataset.nwuid)){ var p=document.getElementById('nx-page'); if(p) p._sig=''; } },true);
+  // ══ REGISTER 1769 — A WIDGET MOVES WITH YOUR FINGER AND THE OTHERS MAKE ROOM ══
+  // Dave, 9 Dec 2026 10:08: "the hold and reorder needs to be fixed since the new look its buggy needs to be a premium experience
+  // should just move with your finger and snap into place where it fits".
+  // What 1400's drag did (read here): the widget in hand slid, nothing else moved, and you had to land exactly ON another one —
+  // the page then redrew with the two changed over. The hold that started editing could not move the widget (lift, press
+  // again). A touch that drifted was taken as a scroll; the browser then cancels the press and nothing listened — the widget
+  // was left hanging. And the page redraws whenever the house changes, which replaced the widget under the finger.
+  // Now: hold, and the SAME press lifts it; it follows the finger exactly; the others slide out of its way as it passes; let
+  // go and it settles into the gap, and the order is saved to the same layout (this screen's own). It can go after the last
+  // one. The page neither redraws nor scrolls under a drag, and scrolls itself when the widget is carried to its top or foot.
+  /* NXE-TARGET */
+  // Where the widget in hand should go. R: every widget's place as laid out, in order [{l,t,w,h}]; i: the one in hand;
+  // (x,y): its centre now. Its centre inside another's place -> that place; past the last one -> the end; else stay (-1).
+  function _nxeTarget(R, i, x, y){
+    for(var k=0;k<R.length;k++){ if(k===i) continue; var r=R[k]; if(x>=r.l&&x<=r.l+r.w&&y>=r.t&&y<=r.t+r.h) return k; }
+    var n=R.length-1; if(n<0||i===n) return -1; var z=R[n];
+    if(y>z.t+z.h||(y>=z.t&&x>z.l+z.w)) return n;
+    return -1; }
+  /* /NXE-TARGET */
+  var drag=null, EASE='cubic-bezier(.2,.8,.2,1)';
+  function _nxeCells(g){ return Array.prototype.filter.call(g.children,function(c){ return c.dataset&&c.dataset.nwuid; }); }
+  // each widget's place as LAID OUT (its own slide not counted), relative to the grid — so a slide in progress is never read as a place
+  function _nxeLay(d){ var g=d.g.getBoundingClientRect(); d.cells=_nxeCells(d.g); d.R=d.cells.map(function(c){ var t=c.style.transform, tr=c.style.transition; c.style.transition='none'; c.style.transform='';
+      var r=c.getBoundingClientRect(); c.style.transform=t; void c.offsetWidth; c.style.transition=tr; return {l:r.left-g.left,t:r.top-g.top,w:r.width,h:r.height}; });
+    d.i=d.cells.indexOf(d.c); d.b=d.R[d.i]; }
+  function _nxePut(d){ var g=d.g.getBoundingClientRect(), tx=Math.round(d.x-d.gx-(g.left+d.b.l)), ty=Math.round(d.y-d.gy-(g.top+d.b.t));
+    d.c.style.transform='translate('+tx+'px,'+ty+'px) scale(1.04)'; }
+  // the others slide: moved in the page, then eased from where they were
+  function _nxeFlip(d, to){ var g0=d.g.getBoundingClientRect(), was={}; d.cells.forEach(function(c){ if(c===d.c) return; var r=c.getBoundingClientRect(); was[c.dataset.nwuid]={l:r.left-g0.left,t:r.top-g0.top}; });
+    var ref=d.cells[to]; d.g.insertBefore(d.c, to>d.i?ref.nextSibling:ref);
+    d.cells.forEach(function(c){ if(c!==d.c){ c.style.transition='none'; c.style.transform=''; } });
+    _nxeLay(d);
+    d.cells.forEach(function(c,k){ if(c===d.c) return; var w=was[c.dataset.nwuid]; if(!w) return; var dx=w.l-d.R[k].l, dy=w.t-d.R[k].t; if(!dx&&!dy) return;
+      c.style.transform='translate('+dx+'px,'+dy+'px)'; void c.offsetWidth; c.style.transition='transform 240ms '+EASE; c.style.transform=''; });
+    _nxePut(d); d.cool=Date.now()+140; try{ _proosHaptic('tick'); }catch(e){} }
+  function _nxeLift(d){ if(d.on) return; var g=d.c.parentElement; if(!g||!g.classList||!g.classList.contains('nxw-grid')){ drag=null; return; }
+    d.on=true; d.g=g; window._nxeDragging=true; document.body.classList.add('nxe-dragging'); d.c.classList.add('nxe-drag'); _nxeLay(d);
+    var gr=g.getBoundingClientRect(); d.gx=d.x0-(gr.left+d.b.l); d.gy=d.y0-(gr.top+d.b.t); d.x=d.x==null?d.x0:d.x; d.y=d.y==null?d.y0:d.y; _nxePut(d);
+    try{ if(d.id!=null) d.c.setPointerCapture(d.id); }catch(e){} try{ _proosHaptic('lift'); }catch(e){} _nxeEdge(); }
+  function _nxeStep(d){ _nxePut(d); if(Date.now()<(d.cool||0)) return; var g=d.g.getBoundingClientRect(), to=_nxeTarget(d.R, d.i, d.x-d.gx+d.b.w/2-g.left, d.y-d.gy+d.b.h/2-g.top); if(to>=0&&to!==d.i) _nxeFlip(d,to); }
+  // carried to the top or the foot of the page: the page scrolls itself under it
+  function _nxeEdge(){ var d=drag; if(!d||!d.on) return; var p=document.getElementById('nx-page');
+    if(p&&d.y!=null){ var r=p.getBoundingClientRect(), v=0, Z=70; if(d.y<r.top+Z) v=-Math.ceil((r.top+Z-d.y)/6); else if(d.y>Math.min(r.bottom,window.innerHeight)-Z) v=Math.ceil((d.y-(Math.min(r.bottom,window.innerHeight)-Z))/6);
+      if(v){ var s0=p.scrollTop; p.scrollTop=s0+Math.max(-14,Math.min(14,v)); if(p.scrollTop!==s0) _nxeStep(d); } }
+    d.raf=requestAnimationFrame(_nxeEdge); }
+  function _nxeDrop(){ if(!drag) return; var d=drag; drag=null; if(!d.on) return; cancelAnimationFrame(d.raf);
+    try{ if(d.id!=null) d.c.releasePointerCapture(d.id); }catch(e){}
+    var order=_nxeCells(d.g).map(function(c){ return c.dataset.nwuid; });
+    // the widgets on the page take their new order among THEIR OWN places in the layout; one the page is not drawing just now
+    // (its device away) keeps the place it had — found drawing this in a real browser, where it was being sent to the end
+    try{ var L=(loadWidgetLayout()||[]).slice(), by={}, slots=[]; L.forEach(function(w,k){ if(w&&order.indexOf(w.uid)>=0){ by[w.uid]=w; slots.push(k); } });
+      var N=L.slice(); slots.forEach(function(k,j){ N[k]=by[order[j]]; });
+      if(N.some(function(w,k){ return w!==L[k]; })) saveWidgetLayout(N); }catch(e){}
+    d.c.style.transition='transform 200ms '+EASE; d.c.style.transform='translate(0px,0px) scale(1)'; try{ _proosHaptic('commit'); }catch(e){}
+    setTimeout(function(){ d.c.classList.remove('nxe-drag'); d.c.style.transition=''; d.c.style.transform=''; _nxeCells(d.g).forEach(function(c){ c.style.transition=''; c.style.transform=''; });
+      document.body.classList.remove('nxe-dragging'); window._nxeDragging=false; var p=document.getElementById('nx-page'); if(p) p._sig=''; }, 220); }
+  window.addEventListener('pointerdown',function(ev){ if(!document.body.classList.contains('nxe-edit')||drag) return; var c=ev.target.closest&&ev.target.closest('#nx-page [data-nwuid]'); if(!c||ev.target.closest('[data-nxx]')) return;
+    drag={c:c, x0:ev.clientX, y0:ev.clientY, id:ev.pointerId, on:false}; },true);
+  // the hold that starts editing hands that same press to the drag (27782): the widget is already in hand
+  window._nxeArm=function(c, x, y, id){ if(drag||!c||!document.body.classList.contains('nxe-edit')) return; drag={c:c, x0:x, y0:y, id:id, on:false}; _nxeLift(drag); };
+  window.addEventListener('pointermove',function(ev){ var d=drag; if(!d||(d.id!=null&&ev.pointerId!==d.id)) return; d.x=ev.clientX; d.y=ev.clientY;
+    if(!d.on){ if(Math.abs(d.x-d.x0)+Math.abs(d.y-d.y0)<6) return; _nxeLift(d); if(!drag) return; }
+    ev.preventDefault(); _nxeStep(d); },true);
+  window.addEventListener('pointerup', _nxeDrop, true);
+  window.addEventListener('pointercancel', _nxeDrop, true);
+  // a touch in the middle of a drag is the drag's — the page does not take it for a scroll
+  window.addEventListener('touchmove', function(ev){ if(drag&&drag.on&&ev.cancelable) ev.preventDefault(); }, {passive:false, capture:true});
   // the picker: each choice wears its icon and name as the mock draws it (today's tile underneath)
   var _ow=window.openWidgetPicker; if(typeof _ow==='function') window.openWidgetPicker=function(){ var r=_ow.apply(this,arguments);
     try{ if(_nxeOn()) document.querySelectorAll('#widget-picker-grid .wl-it').forEach(function(it){ if(it.querySelector('.nxe-ic')) return; var tn=it.querySelector('.wl-tn'), nm=it.querySelector('.wl-nm'); if(!tn) return;
