@@ -9450,6 +9450,23 @@ class Handler(BaseHTTPRequestHandler):
                 if _pro:
                     out.update(people=_qw.counts())
                 return self._send(200, out)
+            if parts == ["assist", "turns"]:
+                # THE RECORD OF EVERY ASSIST TURN (register 1760, stage 6 of the memory plan): what was said, what
+                # Assist was given, every tool with what was asked and what came back, what it said. It holds
+                # everyone's words, so it is the installer's, like Heard. ?limit= ?before= ?user= ?q=
+                u = getattr(self, "_user", None)
+                if not u:
+                    return self._send(401, {"error": "sign in required"})
+                if not (u.get("is_admin") or u.get("is_owner") or (users and users.is_tech(u.get("id")))):
+                    return self._send(403, {"error": "installer access required"})
+                q = parse_qs(urlparse(self.path).query)
+                try:
+                    lim = int((q.get("limit") or ["20"])[0])
+                except Exception:
+                    lim = 20
+                from proos import turnrecord as _tr
+                return self._send(200, _tr.view(limit=lim, before=(q.get("before") or [""])[0] or None,
+                                                user=(q.get("user") or [""])[0].strip(), q=(q.get("q") or [""])[0]))
             if parts == ["assist", "heard"]:
                 # HEARD (stage 5 of the planned build, 16 Oct 2026). Josh's
                 # installer tunes by reading every sentence and how it was

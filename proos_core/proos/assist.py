@@ -154,9 +154,9 @@ def _hist_path(user_id) -> str:
     return os.path.join(_HIST_DIR, safe + ".jsonl")
 
 
-def _turn_readings(full, text) -> list:
-    """What the tools returned THIS turn: [{tool, result}] — for the quiet writer (register 1756), so a note marked
-    "read on the box" has the reading behind it. Read from the turn's own messages, either supplier's shape."""
+def _turn_calls(full, text) -> list:
+    """Every tool used THIS turn: [{tool, asked, result}] — what was asked of it and what came back, read from the turn's
+    own messages, either supplier's shape. For the record of the turn (register 1760) and the quiet writer (1756)."""
     msgs = list(full or [])
     start = 0
     for i in range(len(msgs) - 1, -1, -1):
@@ -164,32 +164,47 @@ def _turn_readings(full, text) -> list:
         if isinstance(m, dict) and m.get("role") == "user" and m.get("content") == text:
             start = i
             break
-    names, out = {}, []
+    names, asked, out = {}, {}, []
     for m in msgs[start:]:
         if not isinstance(m, dict):
             continue
         for tc in (m.get("tool_calls") or []):
             if isinstance(tc, dict):
-                names[tc.get("id")] = (tc.get("function") or {}).get("name") or ""
+                fn = tc.get("function") or {}
+                names[tc.get("id")] = fn.get("name") or ""
+                try:
+                    asked[tc.get("id")] = json.loads(fn.get("arguments") or "{}")
+                except Exception:
+                    asked[tc.get("id")] = fn.get("arguments")
         if m.get("role") == "tool":
-            out.append({"tool": names.get(m.get("tool_call_id")) or "tool", "result": str(m.get("content") or "")})
+            out.append({"tool": names.get(m.get("tool_call_id")) or "tool", "asked": asked.get(m.get("tool_call_id")),
+                        "result": str(m.get("content") or "")})
         c = m.get("content")
         if isinstance(c, list):
-            for b in c:
-                if not isinstance(b, dict):
+            for blk in c:
+                if not isinstance(blk, dict):
                     continue
-                if b.get("type") == "tool_use":
-                    names[b.get("id")] = b.get("name") or ""
-                elif b.get("type") == "tool_result":
-                    r = b.get("content")
+                if blk.get("type") == "tool_use":
+                    names[blk.get("id")] = blk.get("name") or ""
+                    asked[blk.get("id")] = blk.get("input")
+                elif blk.get("type") == "tool_result":
+                    r = blk.get("content")
                     if isinstance(r, list):
                         r = "".join(x.get("text", "") for x in r if isinstance(x, dict))
-                    out.append({"tool": names.get(b.get("tool_use_id")) or "tool", "result": str(r or "")})
+                    out.append({"tool": names.get(blk.get("tool_use_id")) or "tool", "asked": asked.get(blk.get("tool_use_id")),
+                                "result": str(r or "")})
     return out
 
 
+def _turn_readings(full, text) -> list:
+    """What the tools returned THIS turn: [{tool, result}] — for the quiet writer (register 1756), so a note marked
+    "read on the box" has the reading behind it."""
+    return [{"tool": c["tool"], "result": c["result"]} for c in _turn_calls(full, text)]
+
+
 def _hist_append(user: dict, session: str, text: str, reply: str,
-                 where: dict | None = None, how: dict | None = None, readings: list | None = None) -> None:
+                 where: dict | None = None, how: dict | None = None, readings: list | None = None,
+                 turn: dict | None = None) -> None:
     """One line per turn. Never raises — the record must never break the reply.
 
     HOW IT WAS UNDERSTOOD (stage 5 of the planned build, 16 Oct 2026 — Pro's
@@ -208,6 +223,14 @@ def _hist_append(user: dict, session: str, text: str, reply: str,
             row["how"] = how
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(row) + "\n")
+        # REGISTER 1760: and the turn WHOLE — what Assist was given, every tool with what was asked and what came back —
+        # in the record a wrong answer is traced from. This one door, so no road is missing from it.
+        try:
+            from . import turnrecord as _tr
+            _tr.keep((user or {}).get("id") or "anon", session, text, reply,
+                     where=(where or {}).get("area_name") or "", how=how, turn=turn)
+        except Exception:                                        # noqa: BLE001 — never breaks the reply
+            pass
         # REGISTER 1756: every turn kept in the record is heard by the quiet writer — this one door, so no road can be
         # forgotten. A turn the AI service failed is not a conversation to keep anything from.
         if not (how or {}).get("failed"):
@@ -944,6 +967,8 @@ def clear_data() -> None:
     try:
         from . import quietwriter as _qw
         _qw.forget_all()                                         # register 1756: the notes go with the rest
+        from . import turnrecord as _tr
+        _tr.forget_all()                                         # register 1760: and the record of the turns
     except Exception:                                            # noqa: BLE001
         pass
     try:
@@ -7101,7 +7126,7 @@ def _home_now() -> str:
     return "It is now %s at the home (%s)." % (dt.strftime("%A %-d %B %Y, %-I:%M %p"), dt.tzname() or "local time")
 
 
-def _system_context(user: dict, where: dict | None = None) -> str:
+def _system_context(user: dict, where: dict | None = None, for_record: bool = False) -> str:
     """The DYNAMIC half of the prompt (A5): who, role, memory, where. Kept small
     and SEPARATE from the doctrine so the big doctrine can be prompt-cached across
     every turn — this little block is the only part that changes per user/turn."""
@@ -7138,7 +7163,8 @@ def _system_context(user: dict, where: dict | None = None) -> str:
     # is in front of Assist every turn, each with how it is known and the day. Nothing when nothing is kept.
     try:
         from . import quietwriter as _qw
-        _kept = _qw.in_front((user or {}).get("id") or "anon", who)
+        # for_record (register 1760): the record of the turn names a person's private notes by subject and count only
+        _kept = _qw.in_front((user or {}).get("id") or "anon", who, hide_mine=for_record)
         if _kept:
             ctx += "\n\n" + _kept
     except Exception:                                            # noqa: BLE001 — a turn never fails on its notes
@@ -9316,7 +9342,9 @@ def chat(client, ws_call, project_mod, user: dict, text: str,
               flush=True)
         reply = _said
     _hist_append(user, session, text, reply, where, _how_of(runner, "ai"),   # register 427: the record
-                 readings=_turn_readings(full, text))                         # register 1756: and what was read
+                 readings=_turn_readings(full, text),                         # register 1756: and what was read
+                 turn={"calls": _turn_calls(full, text), "given": _system_context(user, where, for_record=True),   # 1760
+                       "model": cfg.get("model") or "", "ms": int((time.time() - _t_ai) * 1000)})
     # AND THE TURN SAYS HOW LONG IT TOOK (register 484). One line per turn in
     # the add-on log, so "everything is taking so long" can be answered with
     # numbers off this box instead of a guess. Never the words — the same law

@@ -71,7 +71,9 @@ check("counts: how many notes each person has — no words", Q.counts(), {"dave"
 sys.path.insert(0, os.path.join(HERE, ".."))
 src = open(os.path.join(HERE, "..", "server.py"), encoding="utf-8").read()
 a = src.index('if parts == ["assist", "notes"]:')
-door = src[a:src.index('if parts == ["assist", "heard"]:', a)]
+# RE-PINNED, register 1760: the record-of-turns door now sits straight after this one (it is the installer's and does
+# take ?user=), so the notes door is read up to where that one starts. The rule checked is unchanged.
+door = src[a:src.index('if parts == ["assist", "turns"]:', a)]
 check("reading: your own and the house's; nobody is handed another person's notes — not the installer either",
       ('q.get("user")' in door or "?user" in door, "_qw.view(u.get(\"id\"))" in door), (False, True))
 check("…the installer is told how many each person has", 'people=_qw.counts()' in door and "_pro" in door, True)

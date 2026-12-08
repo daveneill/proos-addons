@@ -350,7 +350,7 @@ def _full(sub) -> str:
         "    • %s %s" % (n.get("text"), _mark(n)) for n in sub.get("notes") or []))
 
 
-def in_front(uid, who="") -> str:
+def in_front(uid, who="", hide_mine=False) -> str:
     """The block for this turn, or '' when nothing is kept."""
     try:
         v = view(uid)
@@ -362,11 +362,16 @@ def in_front(uid, who="") -> str:
     out = [FRONT_HEAD]
     used = 0
     if mine:
-        out.append("About %s:" % (who or "this person"))
-        for s in mine:
-            t = _full(s)
-            used += len(t)
-            out.append(t)
+        if hide_mine:                                            # the record of the turn (1760): never a person's words
+            n = sum(len(s.get("notes") or []) for s in mine)
+            out.append("About %s: [%d note%s, private to them — %s]"
+                       % (who or "this person", n, "" if n == 1 else "s", "; ".join(s["title"] for s in mine)))
+        else:
+            out.append("About %s:" % (who or "this person"))
+            for s in mine:
+                t = _full(s)
+                used += len(t)
+                out.append(t)
     if house:
         out.append("About the house:")
         newest = sorted(house, key=lambda s: max([float(n.get("when") or 0) for n in s.get("notes") or []] or [0]), reverse=True)
