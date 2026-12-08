@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120901';
+const PROOS_BUILD='2026120902';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -24190,8 +24190,40 @@ function _v3UniInView(){
 // list opens the whole menu over the page; choosing a page in it closes it again.
 const V3HASLIST={areas:1,devices:1,scenes:1,diagnostics:1,setup:1,toolbox:1};
 function v3IconMode(){ return document.body.classList.contains('railmin') || !!(window.matchMedia&&window.matchMedia('(max-width:1023px)').matches); }
+// ══ REGISTER 1773 — Dave, 9 Dec 2026 10:43 ══
+// 1. "if you touch the section again it closes".  _v3shut: the section whose list was closed by a second touch.
+// 2. "occasionally when switching between rooms you tap on the next one and it doesnt change but gives a pressed around the
+//    button like it stuck until you press again". This routine threw every row of the list away and built new ones each time
+//    the home's data was re-read and after every page change. A tap is a press and a lift on the SAME row: when the rows
+//    were rebuilt between the two, the lift landed on a new row — no tap is sent, and that row is left lit under the finger.
+//    Rows that have not changed are now left alone, and nothing is rebuilt while a finger is down on the menu.
+let _v3shut='', _v3accSig='', _v3accDown=0, _v3accHeld=null;
+function _v3accUp(){ if(!_v3accDown) return; setTimeout(function(){ _v3accDown=0; const hld=_v3accHeld; _v3accHeld=null; if(hld) v3Accordion(hld[0],hld[1]); },60); }
+try{ window.addEventListener('pointerdown',function(ev){ if(ev.target&&ev.target.closest&&ev.target.closest('#v2rail')) _v3accDown=Date.now(); },true);
+     window.addEventListener('pointerup',_v3accUp,true); window.addEventListener('pointercancel',_v3accUp,true); }catch(e){}
+// …and a touch on a menu row is acted on when the finger LIFTS on the row it went down on — it does not wait for the browser to
+// make a tap of it. (On an iPad the browser first treats a touch as "pointing at" the row, and if anything on the page changes
+// in that instant it stops there: the row is left lit as if pressed and no tap is sent. That is the same picture as his
+// photo, and the page changes all the time. Not reproduced here — this browser sends the tap regardless — so BOTH causes are
+// closed: the rows are not rebuilt under a finger, and the touch does not depend on the browser's tap.)
+let _v3tapDn=null, _v3tapAte=0;
+function _v3rowKey(el){ const r=el&&el.closest&&el.closest('#v2rail .v3si, #v2rail .v2item[data-sec]'); return r?[r,(r.dataset.sec?'s:'+r.dataset.sec:'k:'+(r.dataset.k||r.textContent))]:null; }
+try{
+  window.addEventListener('pointerdown',function(ev){ _v3tapDn=null; if(ev.pointerType==='mouse') return; const k=_v3rowKey(ev.target); if(k) _v3tapDn={k:k[1],x:ev.clientX,y:ev.clientY,t:Date.now()}; },true);
+  window.addEventListener('pointerup',function(ev){ const d=_v3tapDn; _v3tapDn=null; if(!d||ev.pointerType==='mouse') return;
+    if(Math.abs(ev.clientX-d.x)>10||Math.abs(ev.clientY-d.y)>10||Date.now()-d.t>700) return;      // a scroll or a long hold is not a tap
+    const k=_v3rowKey(document.elementFromPoint(ev.clientX,ev.clientY)); if(!k||k[1]!==d.k) return;
+    _v3tapAte=Date.now(); k[0].click(); },true);
+  // the browser's own tap for that same touch, if it does send one, is not acted on twice
+  window.addEventListener('click',function(ev){ if(ev.isTrusted&&Date.now()-_v3tapAte<700&&ev.target&&ev.target.closest&&ev.target.closest('#v2rail')){ ev.stopPropagation(); ev.preventDefault(); } },true);
+}catch(e){}
 function v3Accordion(sec,h){
   const rail=document.getElementById('v2rail'); if(!rail) return;
+  if(_v3shut===sec) h='';
+  if(_v3accDown&&Date.now()-_v3accDown<3000){ _v3accHeld=[sec,h]; return; }
+  const sig=sec+'\n'+(h||''), have=rail.querySelector('.v3acc');
+  if(sig===_v3accSig&&have&&h&&have.getAttribute('data-sec')===sec){ rail.querySelectorAll('.v2item[data-sec]').forEach(el=>el.classList.toggle('v3open',el.dataset.sec===sec)); return; }
+  _v3accSig=sig;
   rail.querySelectorAll('.v3acc').forEach(n=>n.remove());
   rail.querySelectorAll('.v2item[data-sec]').forEach(el=>el.classList.toggle('v3open',el.dataset.sec===sec&&!!h));
   if(!h) return;
@@ -24213,6 +24245,13 @@ function v3Tap(sec){
   // 1245 (measured in iPad portrait): on a UniFi page, tapping System Setup's icon went to Building Settings and the UniFi
   // sections left the menu. Tapping the icon of the section you are already in now just opens its menu over the page.
   if(sec===_v2sec&&V3HASLIST[sec]&&v3IconMode()&&_v2panel){ v3MenuOpen(); setTimeout(_v3UniInView,0); return; }
+  // 1773: the section already open, touched again -> its list closes (the page stays); touched once more -> it opens
+  if(sec===_v2sec&&V3HASLIST[sec]&&!v3IconMode()&&_v2panel){
+    const open=!!document.querySelector('#v2rail .v2item.v3open[data-sec="'+sec+'"]');
+    if(open){ _v3shut=sec; v3Accordion(sec,''); return; }
+    if(_v3shut===sec){ _v3shut=''; v3Side(sec); return; }
+  }
+  _v3shut='';
   v3MenuClose();
   v2go(sec);
   if(V3HASLIST[sec] && v3IconMode()) v3MenuOpen();
