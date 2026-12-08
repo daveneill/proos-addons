@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120909';
+const PROOS_BUILD='2026120910';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29164,22 +29164,29 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
   /* /NXE-TARGET */
   var drag=null, EASE='cubic-bezier(.2,.8,.2,1)';
   function _nxeCells(g){ return Array.prototype.filter.call(g.children,function(c){ return c.dataset&&c.dataset.nwuid; }); }
+  // REGISTER 1772 — Dave 9 Dec 2026 10:33 (a recording, on 1.0.1792): "Still doing it". Measured in it frame by frame: the widget
+  // in hand trails and judders, and at a change-over appears far off and glides back. The page's own style gives every
+  // widget tile an EASED movement marked "important" (.widget-cell{transition:transform …!important}) — that outranks a
+  // plain style set here, so 1769's "no easing on the widget in hand" never took: every placing was eased, the reading of
+  // where everything is was taken mid-ease, and the others could not be slid from the right place. While a widget is in
+  // hand the drag sets each tile's easing itself, at the one rank that outranks the page's (inline, important).
+  function _nxeTr(c, v){ if(v==null) c.style.removeProperty('transition'); else c.style.setProperty('transition', v, 'important'); }
   // each widget's place as LAID OUT (its own slide not counted), relative to the grid — so a slide in progress is never read as a place
-  function _nxeLay(d){ var g=d.g.getBoundingClientRect(); d.cells=_nxeCells(d.g); d.R=d.cells.map(function(c){ var t=c.style.transform, tr=c.style.transition; c.style.transition='none'; c.style.transform='';
-      var r=c.getBoundingClientRect(); c.style.transform=t; void c.offsetWidth; c.style.transition=tr; return {l:r.left-g.left,t:r.top-g.top,w:r.width,h:r.height}; });
+  function _nxeLay(d){ var g=d.g.getBoundingClientRect(); d.cells=_nxeCells(d.g); d.R=d.cells.map(function(c){ var t=c.style.transform; _nxeTr(c,'none'); c.style.transform='';
+      var r=c.getBoundingClientRect(); c.style.transform=t; void c.offsetWidth; return {l:r.left-g.left,t:r.top-g.top,w:r.width,h:r.height}; });
     d.i=d.cells.indexOf(d.c); d.b=d.R[d.i]; }
   function _nxePut(d){ var g=d.g.getBoundingClientRect(), tx=Math.round(d.x-d.gx-(g.left+d.b.l)), ty=Math.round(d.y-d.gy-(g.top+d.b.t));
     d.c.style.transform='translate('+tx+'px,'+ty+'px) scale(1.04)'; }
   // the others slide: moved in the page, then eased from where they were
   function _nxeFlip(d, to){ var g0=d.g.getBoundingClientRect(), was={}; d.cells.forEach(function(c){ if(c===d.c) return; var r=c.getBoundingClientRect(); was[c.dataset.nwuid]={l:r.left-g0.left,t:r.top-g0.top}; });
     var ref=d.cells[to]; d.g.insertBefore(d.c, to>d.i?ref.nextSibling:ref);
-    d.cells.forEach(function(c){ if(c!==d.c){ c.style.transition='none'; c.style.transform=''; } });
+    d.cells.forEach(function(c){ if(c!==d.c){ _nxeTr(c,'none'); c.style.transform=''; } });
     _nxeLay(d);
     d.cells.forEach(function(c,k){ if(c===d.c) return; var w=was[c.dataset.nwuid]; if(!w) return; var dx=w.l-d.R[k].l, dy=w.t-d.R[k].t; if(!dx&&!dy) return;
-      c.style.transform='translate('+dx+'px,'+dy+'px)'; void c.offsetWidth; c.style.transition='transform 240ms '+EASE; c.style.transform=''; });
-    _nxePut(d); d.cool=Date.now()+140; d.last={x:d.x, y:d.y}; try{ _proosHaptic('tick'); }catch(e){} }
+      c.style.transform='translate('+dx+'px,'+dy+'px)'; void c.offsetWidth; _nxeTr(c,'transform 240ms '+EASE); c.style.transform=''; });
+    _nxeTr(d.c,'none'); _nxePut(d); d.cool=Date.now()+140; d.last={x:d.x, y:d.y}; try{ _proosHaptic('tick'); }catch(e){} }
   function _nxeLift(d){ if(d.on) return; var g=d.c.parentElement; if(!g||!g.classList||!g.classList.contains('nxw-grid')){ drag=null; return; }
-    d.on=true; d.g=g; window._nxeDragging=true; document.body.classList.add('nxe-dragging'); d.c.classList.add('nxe-drag'); _nxeLay(d);
+    d.on=true; d.g=g; window._nxeDragging=true; document.body.classList.add('nxe-dragging'); d.c.classList.add('nxe-drag'); _nxeLay(d); _nxeTr(d.c,'none');
     var gr=g.getBoundingClientRect(); d.gx=d.x0-(gr.left+d.b.l); d.gy=d.y0-(gr.top+d.b.t); d.x=d.x==null?d.x0:d.x; d.y=d.y==null?d.y0:d.y; _nxePut(d);
     try{ if(d.id!=null) d.c.setPointerCapture(d.id); }catch(e){} try{ _proosHaptic('lift'); }catch(e){} _nxeEdge(); }
   function _nxeStep(d){ _nxePut(d); if(Date.now()<(d.cool||0)) return; if(!_nxeMayFlip(d.last, d.x, d.y)) return; var g=d.g.getBoundingClientRect(), to=_nxeTarget(d.R, d.i, d.x-d.gx+d.b.w/2-g.left, d.y-d.gy+d.b.h/2-g.top); if(to>=0&&to!==d.i) _nxeFlip(d,to); }
@@ -29196,8 +29203,8 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
     try{ var L=(loadWidgetLayout()||[]).slice(), by={}, slots=[]; L.forEach(function(w,k){ if(w&&order.indexOf(w.uid)>=0){ by[w.uid]=w; slots.push(k); } });
       var N=L.slice(); slots.forEach(function(k,j){ N[k]=by[order[j]]; });
       if(N.some(function(w,k){ return w!==L[k]; })) saveWidgetLayout(N); }catch(e){}
-    d.c.style.transition='transform 200ms '+EASE; d.c.style.transform='translate(0px,0px) scale(1)'; try{ _proosHaptic('commit'); }catch(e){}
-    setTimeout(function(){ d.c.classList.remove('nxe-drag'); d.c.style.transition=''; d.c.style.transform=''; _nxeCells(d.g).forEach(function(c){ c.style.transition=''; c.style.transform=''; });
+    _nxeTr(d.c,'transform 200ms '+EASE); d.c.style.transform='translate(0px,0px) scale(1)'; try{ _proosHaptic('commit'); }catch(e){}
+    setTimeout(function(){ d.c.classList.remove('nxe-drag'); d.c.style.transform=''; _nxeCells(d.g).forEach(function(c){ c.style.transform=''; _nxeTr(c,null); });
       document.body.classList.remove('nxe-dragging'); window._nxeDragging=false; var p=document.getElementById('nx-page'); if(p) p._sig=''; }, 220); }
   window.addEventListener('pointerdown',function(ev){ if(!document.body.classList.contains('nxe-edit')||drag) return; var c=ev.target.closest&&ev.target.closest('#nx-page [data-nwuid]'); if(!c||ev.target.closest('[data-nxx]')) return;
     drag={c:c, x0:ev.clientX, y0:ev.clientY, id:ev.pointerId, on:false}; },true);
