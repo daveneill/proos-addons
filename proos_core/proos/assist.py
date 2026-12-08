@@ -505,6 +505,20 @@ def _hist_search(user_id, query: str, days: int = 90, limit: int = 10) -> list:
     return out
 
 
+def _hist_search_home(query: str, days: int = 90, limit: int = 10) -> list:
+    """Register 1763: the whole home's past conversations — every login's — each hit saying who said it."""
+    scored = []
+    terms = [t for t in re.split(r"[^a-z0-9]+", (query or "").lower()) if len(t) > 2]
+    for lg in history_logins():
+        uid = lg.get("id")
+        who = _person_name(uid)
+        for h in _hist_search(uid, query, days=days, limit=limit):
+            blob = ("%s %s" % (h.get("you") or "", h.get("assistant") or "")).lower()
+            scored.append((sum(blob.count(t) for t in terms) if terms else 1, dict(h, who=who)))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [h for _, h in scored[:max(1, int(limit or 10))]]
+
+
 def _no_empty_thinking(m):
     """A stored message with an EMPTY thinking block in it, healed.
 
@@ -2520,6 +2534,50 @@ class _RuledOut(Exception):
 
 def _rule_word(w) -> str:
     return re.sub(r"[^a-z0-9]", "", str(w or "").lower().replace("’", "'").replace("'", ""))
+
+
+# REGISTER 1763 — ONE MEMORY FOR THE HOME. Dave, 9 Dec 2026: "Jarvis still does not know my favourite movie this needs to
+# be exactly the same as the conversations on iPads or mobiles"; "look into why this mic is independant of the rest of
+# assist". Read on his box: the house's microphone speaks as the house's own login, and a login was only ever given what
+# THAT login had been told. There is one Assist. What anyone told it is in front of it everywhere, under their name.
+_NAMES_KEY = "_names"
+_ROOM_DEVICE_NAMES = ("proos panel",)
+
+
+def know_people(names: dict) -> None:
+    """The home's people, id -> name (from the Users list, and from each turn's own speaker). Kept with the memory."""
+    try:
+        add = {str(k): str(v) for k, v in (names or {}).items() if k and v}
+        if not add:
+            return
+        store = _mem_load()
+        have = store.get(_NAMES_KEY) or {}
+        if all(have.get(k) == v for k, v in add.items()):
+            return
+        have.update(add)
+        store[_NAMES_KEY] = have
+        _mem_save(store)
+    except Exception:                                            # noqa: BLE001
+        pass
+
+
+def _person_name(uid) -> str:
+    nm = str(((_mem_load().get(_NAMES_KEY) or {}).get(str(uid))) or "")
+    if nm.strip().lower() in _ROOM_DEVICE_NAMES:
+        return "a room device"
+    return nm or "someone"
+
+
+def _people_memory(skip_uid="") -> list:
+    """[(name, facts)] for everyone but skip_uid who has told Assist something."""
+    out = []
+    for k, rec in sorted(_mem_load().items()):
+        if str(k).startswith("_") or str(k) == str(skip_uid) or not isinstance(rec, dict):
+            continue
+        facts = [str(f) for f in (rec.get("facts") or []) if f]
+        if facts:
+            out.append((_person_name(k), facts))
+    return out
 
 
 def house_rules() -> list:
@@ -6756,8 +6814,7 @@ class ToolRunner:
         q = (args.get("query") or "").strip()
         if not q:
             return {"error": "say what to look for"}
-        hits = _hist_search((self.user or {}).get("id"), q,
-                            days=args.get("days") or 90, limit=10)
+        hits = _hist_search_home(q, days=args.get("days") or 90, limit=10)   # register 1763: the home's, not one login's
         if not hits:
             return {"hits": [], "note": "nothing in our past conversations matches that "
                                         "— it may not have come up, or the words differ"}
@@ -6807,6 +6864,13 @@ class ToolRunner:
             _v = _qw.view(uid)
             if _v.get("mine") or _v.get("house"):
                 out["notes"] = _v
+            _ppl = {}                                            # register 1763: and what is kept about everyone else
+            for _nm, _fx in _people_memory(uid):
+                _ppl.setdefault(_nm, {})["facts"] = _fx
+            for _nm, _subs in (_qw.view_all(uid).get("people") or []):
+                _ppl.setdefault(_nm, {})["notes"] = _subs
+            if _ppl:
+                out["people"] = _ppl
         except Exception:                                        # noqa: BLE001
             pass
         return out
@@ -6845,6 +6909,14 @@ class ToolRunner:
             if _hr.get("rules"):
                 _hr["rules"] = [r for r in _hr["rules"] if low not in (r.get("text") or "").lower()]
             rec["facts"] = [f for f in facts if low not in f.lower()]
+            for _k, _r in store.items():                         # register 1763: one memory — struck whoever told it
+                if not str(_k).startswith("_") and isinstance(_r, dict) and _r is not rec and _r.get("facts"):
+                    _r["facts"] = [f for f in _r["facts"] if low not in str(f).lower()]
+            try:
+                from . import quietwriter as _qw
+                _qw.forget_everywhere(fact)                      # and any note the quiet writer kept of it
+            except Exception:                                    # noqa: BLE001
+                pass
             rec["learned"] = [l for l in learned
                               if low not in (l.get("text", "").lower())]
             rec["declines"] = [d for d in declines
@@ -7141,8 +7213,14 @@ def _system_context(user: dict, where: dict | None = None, for_record: bool = Fa
     # the G-Flip, 18 Oct) the model said "Sorry, I can't read the current time right now" -- it had
     # never been told. The home's own clock, read now, every turn, in the dynamic half.
     ctx += " " + _home_now()
+    if (user or {}).get("id") and (user or {}).get("name"):
+        know_people({user["id"]: user["name"]})
     if facts:
-        ctx += " What you remember about %s (they told you): %s." % (who, "; ".join(facts))
+        ctx += (" What was told at a room device: %s." % "; ".join(facts) if _person_name((user or {}).get("id")) == "a room device"
+                else " What you remember about %s (they told you): %s." % (who, "; ".join(facts)))
+    for _nm, _fx in _people_memory((user or {}).get("id") or "anon"):   # register 1763: one memory for the home
+        ctx += (" What was told at a room device: %s." % "; ".join(_fx) if _nm == "a room device"
+                else " What you remember about %s (they told you): %s." % (_nm, "; ".join(_fx)))
     if learned:
         # LEARNED preferences are soft — picked up from how they use the home, not
         # stated. Present them as such so the model treats them as a hint to
@@ -9683,6 +9761,7 @@ try:
     _quietwriter._ask_fn = _quiet_ask
     _quietwriter._already_fn = _quiet_already
     _quietwriter._scrub_fn = product_words
+    _quietwriter._names_fn = _person_name
     if os.path.exists(_quietwriter.PENDING_PATH):                # conversations waiting from before a restart
         _quietwriter._ensure_sweeper()
 except Exception as _e:                                          # noqa: BLE001

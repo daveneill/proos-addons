@@ -13233,6 +13233,16 @@ class Handler(BaseHTTPRequestHandler):
                     except Exception:
                         pass
                     where.setdefault("area_name", aid)
+                # REGISTER 1763: one memory for the home — Assist is told the home's people by name (their ids are what
+                # its memory is kept under), read from the Users list at most every ten minutes.
+                global _ASSIST_PEOPLE_AT
+                try:
+                    if users and time.time() - (globals().get("_ASSIST_PEOPLE_AT") or 0) > 600:
+                        _ASSIST_PEOPLE_AT = time.time()
+                        _assist.know_people({x.get("id"): x.get("name") for x in (users.list_users(_ws_call) or [])})
+                    _assist.know_people({uinfo.get("id"): uinfo.get("name")})
+                except Exception:                                # noqa: BLE001
+                    pass
                 _sess = b.get("session") or "default"
                 _text = b.get("text") or ""
                 # REGISTER 1289 — A ROOM MIC HOLDS A CONVERSATION when Assist is on Claude (the same switch as the apps'

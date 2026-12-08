@@ -161,7 +161,10 @@ def _brief(key, turns, kept, already) -> str:
             lines.append("  READING by %s: %s" % (r["tool"], r["result"]))
         lines.append("ASSISTANT: %s" % (t.get("assist") or ""))
     have = []
-    for scope, subs in (("person", kept.get("mine") or []), ("house", kept.get("house") or [])):
+    groups = [("person", kept.get("mine") or []), ("house", kept.get("house") or [])]
+    for _nm, _subs in (kept.get("people") or []):                # register 1763: one memory for the home — everyone's
+        groups.insert(-1, ("about %s" % _nm, _subs))
+    for scope, subs in groups:
         for s in subs:
             for n in s.get("notes") or []:
                 have.append("[%s · %s] %s" % (scope, s.get("title"), n.get("text")))
@@ -184,13 +187,19 @@ def _brief(key, turns, kept, already) -> str:
         "{\"notes\":[{\"scope\":\"person|house\",\"subject\":\"short filing name — reuse one already there where it fits\","
         "\"line\":\"one sentence saying what that subject holds\",\"text\":\"the note\",\"kind\":\"told|read|worked out\","
         "\"tool\":\"for read: the tool\",\"replaces\":\"the exact text of a kept note this one corrects, if any\"}]}\n"
+        "If the person asked for something already kept to be forgotten, give its exact text in \"forget\":[...] beside \"notes\".\n"
         "Nothing worth keeping: {\"notes\":[]}\n\n"
         "ALREADY KEPT:\n" + ("\n".join(have[-150:]) or "(nothing)") + "\n\n"
         "THE CONVERSATION:\n" + "\n".join(lines))
 
 
+_LAST_FORGET: list = []
+
+
 def _parse(text):
-    """The AI's answer -> list of notes, or None when it is not an answer."""
+    """The AI's answer -> list of notes, or None when it is not an answer. What it was asked to forget is left in
+    _LAST_FORGET for the write that called this."""
+    del _LAST_FORGET[:]
     s = str(text or "")
     a, b = s.find("{"), s.rfind("}")
     if a < 0 or b <= a:
@@ -200,6 +209,8 @@ def _parse(text):
     except Exception:
         return None
     notes = d.get("notes") if isinstance(d, dict) else None
+    if isinstance(d, dict) and isinstance(d.get("forget"), list):
+        _LAST_FORGET.extend(str(x) for x in d["forget"][:20] if x)
     return notes if isinstance(notes, list) else None
 
 
@@ -235,9 +246,11 @@ def write(key, ask=None, now=None, already=None) -> dict:
         except Exception:
             already = []
     notes = None
+    to_forget = []
     err = ""
     try:
-        notes = _parse(ask(_brief(key, turns, view(uid), already or [])))
+        notes = _parse(ask(_brief(key, turns, view_all(uid), already or [])))
+        to_forget = list(_LAST_FORGET)
         if notes is None:
             err = "not an answer"
     except Exception as e:                                       # noqa: BLE001
@@ -286,9 +299,10 @@ def write(key, ask=None, now=None, already=None) -> dict:
             if line and (not sub.get("line") or len(sub["line"]) < 4):
                 sub["line"] = line
             rep = _norm(n.get("replaces"))
-            if rep:
-                for s2 in subs.values():
-                    s2["notes"] = [x for x in s2["notes"] if _norm(x.get("text")) != rep]
+            if rep:                                              # 1763: the note it corrects may be kept under anyone
+                for _b in [store.get("house") or {}] + list((store.get("people") or {}).values()):
+                    for s2 in _b.values():
+                        s2["notes"] = [x for x in s2.get("notes") or [] if _norm(x.get("text")) != rep]
             if any(_norm(x.get("text")) == _norm(text) for x in sub["notes"]):
                 continue
             frm = {"where": where, "device": "room device" if room else "app"}
@@ -303,9 +317,10 @@ def write(key, ask=None, now=None, already=None) -> dict:
         p = _load(PENDING_PATH)
         p.pop(_ks(key), None)
         _save(PENDING_PATH, p)
-    if kept or refused:
-        print("  [notes] kept %d, refused %d, from a conversation of %d turns" % (kept, refused, len(turns)), flush=True)
-    return {"ok": True, "kept": kept, "refused": refused}
+    forgotten = sum(1 for t in to_forget if forget_everywhere(t, exact=True))
+    if kept or refused or forgotten:
+        print("  [notes] kept %d, refused %d, forgot %d, from a conversation of %d turns" % (kept, refused, forgotten, len(turns)), flush=True)
+    return {"ok": True, "kept": kept, "refused": refused, "forgotten": forgotten}
 
 
 def view(uid) -> dict:
@@ -351,34 +366,35 @@ def _full(sub) -> str:
 
 
 def in_front(uid, who="", hide_mine=False) -> str:
-    """The block for this turn, or '' when nothing is kept."""
+    """The block for this turn, or '' when nothing is kept. Register 1763: everyone's notes, each under their name —
+    this person's first. hide_mine (the record of the turn, 1760): people's notes by subject and count, never words."""
     try:
-        v = view(uid)
+        v = view_all(uid)
     except Exception:
         return ""
-    mine, house = v.get("mine") or [], v.get("house") or []
-    if not mine and not house:
+    people = ([(who or "this person", v["mine"])] if v.get("mine") else []) + list(v.get("people") or [])
+    house = v.get("house") or []
+    if not people and not house:
         return ""
     out = [FRONT_HEAD]
     used = 0
-    if mine:
-        if hide_mine:                                            # the record of the turn (1760): never a person's words
-            n = sum(len(s.get("notes") or []) for s in mine)
-            out.append("About %s: [%d note%s, private to them — %s]"
-                       % (who or "this person", n, "" if n == 1 else "s", "; ".join(s["title"] for s in mine)))
-        else:
-            out.append("About %s:" % (who or "this person"))
-            for s in mine:
-                t = _full(s)
-                used += len(t)
-                out.append(t)
+    for nm, subs in people:
+        if hide_mine:
+            n = sum(len(s.get("notes") or []) for s in subs)
+            out.append("About %s: [%d note%s — %s]" % (nm, n, "" if n == 1 else "s", "; ".join(s["title"] for s in subs)))
+            continue
+        out.append("About %s:" % nm)
+        for s in subs:
+            t = _full(s)
+            used += len(t)
+            out.append(t)
     if house:
         out.append("About the house:")
         newest = sorted(house, key=lambda s: max([float(n.get("when") or 0) for n in s.get("notes") or []] or [0]), reverse=True)
         full_ids, listed = set(), []
         for s in newest:
             t = _full(s)
-            if used + len(t) <= FRONT_BUDGET or not full_ids and not mine:
+            if used + len(t) <= FRONT_BUDGET or not full_ids and not people:
                 used += len(t)
                 full_ids.add(id(s))
             else:
@@ -454,6 +470,56 @@ def counts() -> dict:
         if n:
             out[uid] = n
     return out
+
+
+# ── one memory for the home (register 1763) ──────────────────────────────────
+# Dave, 9 Dec 2026: "this needs to be exactly the same as the conversations on iPads or mobiles"; "look into why this mic
+# is independant of the rest of assist". ProOS kept a memory per login and gave each login only its own, so the house's
+# microphone was handed nothing a person had told Assist in an app. There is one Assist: what is kept about anyone is in
+# front of it everywhere, under the name of the person it is about.
+_names_fn = None         # set by assist: user id -> the person's name
+
+
+def _name_of(uid) -> str:
+    try:
+        return (_names_fn(uid) if _names_fn else "") or "someone"
+    except Exception:
+        return "someone"
+
+
+def view_all(uid="") -> dict:
+    """Everything kept: `mine` (this person's), `people` [(name, subjects)] for everyone else, and the house's."""
+    store = _load(NOTES_PATH)
+
+    def subs(d):
+        return [{"title": v.get("title") or k, "line": v.get("line") or "", "notes": list(v.get("notes") or [])}
+                for k, v in sorted((d or {}).items())]
+    ppl = store.get("people") or {}
+    return {"mine": subs(ppl.get(str(uid))) if uid else [],
+            "people": [(_name_of(k), subs(v)) for k, v in sorted(ppl.items()) if str(k) != str(uid) and v],
+            "house": subs(store.get("house"))}
+
+
+def forget_everywhere(text, exact=False) -> int:
+    """Told to forget something: struck wherever it is kept — anyone's notes or the house's. exact: the whole note's
+    words; otherwise any note that contains the words. Returns how many were struck."""
+    want = _norm(text)
+    if len(want) < 4:
+        return 0
+    n = 0
+    with _LOCK:
+        store = _load(NOTES_PATH)
+        for subs in [store.get("house") or {}] + list((store.get("people") or {}).values()):
+            for slug in list(subs):
+                notes = subs[slug].get("notes") or []
+                keep = [x for x in notes if not ((_norm(x.get("text")) == want) if exact else (want in _norm(x.get("text"))))]
+                n += len(notes) - len(keep)
+                subs[slug]["notes"] = keep
+                if not keep:
+                    subs.pop(slug)
+        if n:
+            _save(NOTES_PATH, store)
+    return n
 
 
 def forget_all() -> None:

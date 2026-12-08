@@ -61,9 +61,13 @@ check("…filed under their subjects, the person's apart from the house's",
       (c.index("About Dave") < c.index("Films") < c.index("About the house") < c.index("Bedroom blinds")), True)
 check("what Assist was given before is all still there, unchanged, ahead of it", c.startswith(before.split("\nThey are")[0][:60]), True)
 cb = A._system_context(BEC, None)
-check("Bec's turn: the house's notes, never Dave's", ("Bedroom blinds" in cb, "Heat" in cb, "About Bec" in cb), (True, False, False))
+# RE-PINNED, register 1763 (Dave 9 Dec 2026: "this needs to be exactly the same as the conversations on iPads or mobiles" — one
+# memory for the home). This check held the per-person wall his ruling took down; it now holds what he asked for.
+check("Bec's turn: the house's notes, and Dave's under his name", ("Bedroom blinds" in cb, "Heat" in cb, "About Bec" in cb), (True, True, False))
 cm = A._system_context(MIC, {"area_id": "office", "area_name": "Office", "confidence": "certain"})
-check("a room's microphone: the house's notes, nobody's own", ("Family Room Apple TV" in cm, "Heat" in cm), (True, False))
+# RE-PINNED, register 1763 (Dave 9 Dec 2026: "this needs to be exactly the same as the conversations on iPads or mobiles" — one
+# memory for the home). This check held the per-person wall his ruling took down; it now holds what he asked for.
+check("a room's microphone: the house's notes, and each person's under their name", ("Family Room Apple TV" in cm, "Heat" in cm), (True, True))
 check("the room is still said, after the notes (unchanged)", cm.rindex("Office") > cm.index("KEPT FROM EARLIER"), True)
 
 # memory_get — the tool it already holds — returns every note

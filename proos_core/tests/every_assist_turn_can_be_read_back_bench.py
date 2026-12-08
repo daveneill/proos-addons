@@ -76,7 +76,9 @@ check("…every tool with what was asked and what came back", t["calls"], calls)
 g = t["given"]
 check("…and what Assist was GIVEN that turn: the person, the room, the house's notes in full",
       ("speaking with Dave" in g, "Office" in g, "The Bedroom blinds do not report their real position. (worked out," in g), (True, True, True))
-check("a person's private notes are named by subject and count — never their words (1759)", ("Heat" in g, "1 note, private to them — Films" in g), (False, True))
+# RE-PINNED, register 1763 (Dave 9 Dec 2026: "this needs to be exactly the same as the conversations on iPads or mobiles" — one
+# memory for the home). This check held the per-person wall his ruling took down; it now holds what he asked for.
+check("in the record, a person's notes are named by subject and count — never their words", ("Heat" in g, "About Dave: [1 note — Films]" in g), (False, True))
 check("…while Assist itself is still given them in full", "Dave's favourite movie is Heat." in A._system_context(DAVE, where), True)
 check("an instant turn says what it matched; it used no AI, so nothing was 'given'", (V["turns"][1].get("matched"), V["turns"][1].get("given"), V["turns"][1].get("calls")), ("lights off", None, None))
 check("a failed turn says what the AI service said", (V["turns"][0].get("failed"), V["turns"][0].get("after_s")), ("HTTPError: 529", 3.1))

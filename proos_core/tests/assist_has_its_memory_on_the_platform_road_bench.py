@@ -82,7 +82,9 @@ try:
     ho = OTHER.t_history_search({"query": "garage door sensor"})
 except Exception as e:                                           # noqa: BLE001
     ho = {"error": str(e)}
-check("…and it is the person's own: somebody else's search does not find it", "side door" in str(ho), False)
+# RE-PINNED, register 1763 (Dave 9 Dec 2026: "this needs to be exactly the same as the conversations on iPads or mobiles" — one
+# memory for the home). This check held the per-person wall his ruling took down; it now holds what he asked for.
+check("…and it is the home's: somebody else's search finds it too", "side door" in str(ho), True)
 try:
     ks = r.t_knowledge_search({"query": "awareness"})
     kok = isinstance(ks, (dict, list, str))
