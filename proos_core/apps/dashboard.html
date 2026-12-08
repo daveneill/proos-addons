@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120905';
+const PROOS_BUILD='2026120906';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10257,13 +10257,13 @@ function _sharedMerge(widgets, shared){
   const S=(shared||[]).filter(x=>x&&x.share&&x.id), ids=S.map(x=>x.share);
   for(let i=out.length-1;i>=0;i--){ const w=out[i]; if(w&&w.share&&ids.indexOf(w.share)<0){ out.splice(i,1); changed=true; } }   // taken off on another screen
   const have={}; out.forEach(w=>{ if(w&&w.share) have[w.share]=1; });
-  S.forEach(x=>{ if(have[x.share]) return; out.push(Object.assign({}, x, {uid:_newWidgetUid()})); changed=true; });   // added on another screen
-  // REGISTER 1767 — Dave 9 Dec 2026 09:58: on a screen that has widgets of its own, one added for all "needs to go to the start or
-  // end of the widgets". The ones added for ALL dashboards stand together at the START, in the box's order — the same on every
-  // screen; this screen's own follow, in their own order. (A shared widget keeps this screen's own size for it.)
-  const sh=out.filter(w=>w&&w.share).sort((a,b)=>ids.indexOf(a.share)-ids.indexOf(b.share)), own=out.filter(w=>!(w&&w.share)), ord=sh.concat(own);
-  if(ord.some((w,i)=>w!==out[i])) changed=true;
-  return {widgets:ord, changed:changed};
+  // REGISTER 1768 — Dave 9 Dec 2026 10:08: "A shared widget still needs to be able to be reordered on any device it can start at
+  // the start". (1767, forty minutes earlier, put the shared ones back in the box's order on every paint — which undid any
+  // reorder.) One that ARRIVES is put at the START of the page, in the order they were added; after that it stays wherever
+  // this screen puts it. Nothing already on the page is moved.
+  const fresh=S.filter(x=>!have[x.share]).map(x=>Object.assign({}, x, {uid:_newWidgetUid()}));
+  if(fresh.length) changed=true;
+  return {widgets:fresh.concat(out), changed:changed};
 }
 /* /WSHARE-MERGE */
 function _wAskCancel(){ const p=_wAskPending; _wAskPending=null; closePinConfirm(); if(p) p.res(false); }
@@ -10295,7 +10295,7 @@ async function _wAddDo(all){
       if(d&&d.share){ inst=Object.assign(p.inst,{share:d.share}); _wSharedSeq++; _wShared[p.page]=(_wShared[p.page]||[]).concat([d.widget]); shared=true; } }catch(e){}
     if(!shared) showToast('Couldn\u2019t reach all dashboards \u2014 added to this screen');
   }
-  const list=loadWidgetLayout(); list.push(inst); saveWidgetLayout(list);
+  const list=loadWidgetLayout(); shared?list.unshift(inst):list.push(inst); saveWidgetLayout(list);   // 1768: one for all starts at the start, here too
   if(shared) showToast('Added to all dashboards');
   p.res(true);
 }
