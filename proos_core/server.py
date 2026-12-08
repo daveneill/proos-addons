@@ -2427,6 +2427,28 @@ def _assist_awareness():
                 "provisional": prov,
                 "note": "Names are for speech; entity_ids are for room_member only."}
 
+    def _room_chain(area_id):
+        # REGISTER 1751 (step 1 of 1750) — the room as built, and how each part is known, in one reading
+        # (proos/roomchain.py): the saved room + its own activities + the live states. Decides nothing.
+        aid, name = _resolve_area(area_id)
+        rec = project._resolve_rec(project.load(), aid)      # by id only (register 441)
+        if not rec:
+            return {"error": "no saved room for %s" % name, "room": name, "area_id": aid}
+        from proos import roomchain as _rchain
+        try:
+            acts = getattr(get_controller(aid), "activities", None) or {}
+        except Exception:                                        # noqa: BLE001
+            acts = {}
+        snap = {x.get("entity_id"): {"state": x.get("state"), "attributes": x.get("attributes") or {}}
+                for x in (_all_states(_client) or []) if isinstance(x, dict) and x.get("entity_id")}
+        said = snap.get("sensor.proos_activity_%s" % aid) or {}
+        out = _rchain.chain(rec, snap, acts, dict(said.get("attributes") or {}))
+        out["room"], out["area_id"] = name, aid
+        if "error" not in out:
+            out["now"]["room_reads"] = said.get("state")
+            out["now"]["because"] = (said.get("attributes") or {}).get("verified_by")
+        return out
+
     def _room_member(area_id, entity_id, action, value=None):
         aid, name = _resolve_area(area_id)
         proj = project.load()
@@ -2529,7 +2551,7 @@ def _assist_awareness():
     return {"watchers": _watchers, "monitor": _monitor_all,
             "room_health": _room_health, "audit": _audit_events,
             "recover": _recover, "flag": _flag_add,
-            "room_record": _room_record, "room_member": _room_member,
+            "room_record": _room_record, "room_member": _room_member, "room_chain": _room_chain,
             "incident_fix": _incident_fix,
             "port": _port_facts, "enable_control": _enable_control, "port_act": _port_act_for,
             "port_guard": _port_guard_for, "confirm": _assist_confirm}
@@ -9748,6 +9770,10 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[1] == "episode":    # register 1043: one episode's own link in each app that carries it
                     return self._send(200, _atvcat.episode((_q.get("id") or [""])[0]))
                 return self._send(200, _atvcat.title((_q.get("kind") or ["movie"])[0], (_q.get("id") or [""])[0]))
+            if len(parts) == 3 and parts[0] == "rooms" and parts[2] == "chain":
+                # REGISTER 1751 — GET /rooms/<room>/chain: the room as built and how each part is known, for any
+                # signed-in page (the cards, step 2) and for reading by hand. Read-only.
+                return self._send(200, _assist_awareness()["room_chain"](parts[1]))
             if parts == ["rooms", "photos"]:
                 # ONE list for room pictures (B3, 22 Aug 2026). The dashboard
                 # kept its own ROOM_PHOTOS copy and the two disagreed; it now
