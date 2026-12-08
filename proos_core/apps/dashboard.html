@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120907';
+const PROOS_BUILD='2026120908';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29021,7 +29021,7 @@ body.nxe-edit #nxe-bar{display:flex}
 #nxe-bar .add{flex:1;background:rgba(40,41,47,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #nxe-bar .done{width:110px;background:#2139F0}
 #nxe-bar svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
-@media (min-width:820px){#nxe-bar{bottom:calc(var(--proos-dock-h,92px) + 18px)}}
+/* 1770: where it stands is measured (_nxeBarPlace); the line above is only what is drawn before the first measurement */
 @media (prefers-reduced-motion:reduce){body.nxe-edit #nx-page [data-nwuid]{animation:none}.nxw-fv{animation:none;transition:none}}
 /* Add a Widget, the mock's sheet (today's picker underneath) */
 body.nx-on #widget-picker .widget-picker-scrim{background:rgba(0,0,0,.55)}
@@ -29099,9 +29099,27 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
     b.innerHTML='<button type="button" class="add" data-nxe="add">'+PLUS+'Add Widget</button><button type="button" class="done" data-nxe="done">Done</button>'; document.body.appendChild(b); return b; }
   function _nxeXs(){ document.querySelectorAll('#nx-page [data-nwuid]').forEach(function(c){ if(!c.dataset.nwuid||c.querySelector(':scope > .nxe-x')) return;
     c.insertAdjacentHTML('beforeend','<span class="nxe-x" role="button" aria-label="Remove" data-nxx="'+esc(c.dataset.nwuid)+'">×</span>'); }); }
+  // ══ REGISTER 1770 — ADD WIDGET AND DONE STAND IN ONE PLACE ON EVERY SCREEN ══
+  // Dave, 9 Dec 2026 10:12 (an iPad on its side: over the navigation bar's microphone; the open folding phone: a third of the
+  // way up the page): "always seems to cover the navbar or too high needs to be in same spot on all orientations and devices".
+  // They were stood a FIXED distance off the foot of the screen — a figure for the bar's height that is wrong whenever the
+  // bar is somewhere else (down the side) or stands taller than its box (the microphone). Measured now, never guessed.
+  /* NXE-BAR */
+  // n: the navigation bar's box {l,t,r,b}, or null when it is not shown; top: the highest point of anything standing on it;
+  // W, H: the window. Along the foot -> 14 above that highest point. Down the side, or none -> the foot of the page.
+  function _nxeBarAt(n, top, W, H){
+    if(n && (n.r-n.l)>=W*0.6 && n.t>H*0.5) return {bottom:Math.round(H-Math.min(n.t, top))+14, foot:false};
+    return {bottom:18, foot:true}; }
+  /* /NXE-BAR */
+  function _nxeBarPlace(){ var b=document.getElementById('nxe-bar'); if(!b) return; var n=document.getElementById('nx-bar'), box=null, top=1e9;
+    try{ if(n&&getComputedStyle(n).display!=='none'){ var r=n.getBoundingClientRect(); if(r.width&&r.height){ box={l:r.left,t:r.top,r:r.right,b:r.bottom}; top=r.top;
+        n.querySelectorAll('*').forEach(function(k){ var q=k.getBoundingClientRect(); if(q.width&&q.height&&q.top<top) top=q.top; }); } } }catch(e){}
+    var at=_nxeBarAt(box, top, window.innerWidth, window.innerHeight), v=at.foot?'calc('+at.bottom+'px + env(safe-area-inset-bottom,0px))':at.bottom+'px';
+    if(b.style.bottom!==v) b.style.bottom=v; }
+  window._nxeBarPlace=_nxeBarPlace;
   var tick=null;
-  window._nxEditOn=function(){ if(!_nxeOn()) return; _nxeBar(); document.body.classList.add('nxe-edit'); _nxeXs(); clearInterval(tick);
-    tick=setInterval(function(){ var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.querySelector('.nxw-add,[data-nwuid]')){ window._nxEditOff(); return; } _nxeXs(); },300); };
+  window._nxEditOn=function(){ if(!_nxeOn()) return; _nxeBar(); _nxeBarPlace(); document.body.classList.add('nxe-edit'); _nxeXs(); _nxeBarPlace(); clearInterval(tick);
+    tick=setInterval(function(){ var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.querySelector('.nxw-add,[data-nwuid]')){ window._nxEditOff(); return; } _nxeXs(); _nxeBarPlace(); },300); };
   window._nxEditOff=function(){ clearInterval(tick); tick=null; document.body.classList.remove('nxe-edit'); document.querySelectorAll('.nxe-x').forEach(function(x){ x.remove(); }); };
   // the new order: the dragged widget takes the place of the one it was dropped on — saved to the same layout
   function _nxeMove(from, to){ if(!from||!to||from===to) return false; var L=(loadWidgetLayout()||[]).slice(), a=L.findIndex(function(w){ return w&&w.uid===from; }), b=L.findIndex(function(w){ return w&&w.uid===to; });
