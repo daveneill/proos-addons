@@ -55,6 +55,37 @@ def _sess_key_str(key) -> str:
     return "%s\x1f%s" % (key[0], key[1])
 
 
+# ── A ROOM DEVICE'S CONVERSATION STARTS FRESH AFTER A QUIET SPELL (register 1755, 8 Dec 2026) ──
+# Dave, 17:59: the Office microphone "wanted to correct the weather it told me ealier when I had not asked for the
+# weather". Read on his box: that microphone had ONE conversation, running since 10 Nov — a wall panel or a microphone
+# never starts a new one the way a person does in the app. So a 2 Dec weather exchange was put in front of the AI on the
+# 8th as if just said, and it "corrected" a forecast that was right. The fault was ours: we handed it stale words as now.
+# So every conversation carries the time it was last used, and a ROOM DEVICE's ("panel-<device>") that has been quiet
+# for ten minutes is not put in front of the AI. Nothing is thrown away: every turn is in the record (register 427)
+# and history_search reads it. A conversation with no time on it (kept from before this build) is treated as quiet —
+# never guessed to be recent. A person's own conversation in the app is untouched.
+ROOM_DEVICE_QUIET_S = 600
+_SESS_AT: dict = {}           # (user_id, session) -> when it was last used
+_SESS_AT_LOADED: dict = {}    # what the last read of the file held
+_SESS_AT_KEY = "__last_used__"   # no key separator in it, so a build before this one reads past it
+
+
+def _sess_window(skey, now=None) -> list:
+    """The conversation to put in front of the AI for this turn. Called under _LOCK or not — it only reads."""
+    hist = list(_SESSIONS.get(skey) or [])
+    if hist and str(skey[1]).startswith("panel-"):
+        at = _SESS_AT.get(skey)
+        if not at or ((now if now is not None else time.time()) - at) > ROOM_DEVICE_QUIET_S:
+            return []
+    return hist
+
+
+def _sess_put(skey, hist, now=None) -> None:
+    """Keep the conversation and the time it was used."""
+    _SESSIONS[skey] = hist
+    _SESS_AT[skey] = now if now is not None else time.time()
+
+
 def _sess_load() -> dict:
     try:
         with open(_SESS_PATH, encoding="utf-8") as fh:
@@ -62,6 +93,10 @@ def _sess_load() -> dict:
         if not isinstance(d, dict):
             return {}
         out = {}
+        _SESS_AT_LOADED.clear()
+        for k, v in (d.get(_SESS_AT_KEY) or {}).items() if isinstance(d.get(_SESS_AT_KEY), dict) else []:
+            if "\x1f" in k and isinstance(v, (int, float)):
+                _SESS_AT_LOADED[tuple(k.split("\x1f", 1))] = float(v)
         for k, v in d.items():
             if "\x1f" in k and isinstance(v, list):
                 uid, sess = k.split("\x1f", 1)
@@ -78,13 +113,16 @@ def _sess_save() -> None:
         os.makedirs(os.path.dirname(_SESS_PATH), exist_ok=True)
         tmp = _SESS_PATH + ".tmp"
         with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump({_sess_key_str(k): v for k, v in _SESSIONS.items()}, fh)
+            _d = {_sess_key_str(k): v for k, v in _SESSIONS.items()}
+            _d[_SESS_AT_KEY] = {_sess_key_str(k): v for k, v in _SESS_AT.items() if k in _SESSIONS}
+            json.dump(_d, fh)
         os.replace(tmp, _SESS_PATH)
     except Exception:
         pass
 
 
 _SESSIONS.update(_sess_load())
+_SESS_AT.update(_SESS_AT_LOADED)
 
 # ── EVERY CONVERSATION IS KEPT, AND ASSIST CAN READ ITS OWN PAST ───────────
 # (12 Sep 2026, register 427 — stage M1 of the memory plan.) Dave: "I use
@@ -858,6 +896,7 @@ def clear_data() -> None:
             pass
     with _LOCK:
         _SESSIONS.clear()
+        _SESS_AT.clear()
     try:
         import shutil
         shutil.rmtree(_HIST_DIR, ignore_errors=True)
@@ -8629,7 +8668,7 @@ def _home_plan_turn(runner, client, project_mod, user, text, where, session, t0)
     # register 859 (build 7): the last exchange rides along, so "louder" or "and the blinds" is read against it
     _k = ((user or {}).get("id") or "anon", session or "default")
     with _LOCK:
-        _prev = list(_SESSIONS.get(_k) or [])[-2:]
+        _prev = _sess_window(_k)[-2:]
     earlier = None
     if len(_prev) == 2 and _prev[0].get("role") == "user":
         earlier = (str(_prev[0].get("content") or "")[:200], str(_prev[1].get("content") or "")[:200])
@@ -8715,10 +8754,10 @@ def _plan_reply(runner, user, session, text, where, t0, reply, how, ai_ms):
     print("  [assist] PLAN %s in %d ms (AI %d ms)" % (how, runner.timing["total_ms"], ai_ms), flush=True)
     _k = ((user or {}).get("id") or "anon", session or "default")
     with _LOCK:
-        _hist = _safe_trim(list(_SESSIONS.get(_k) or []), _MAX_TURNS)
+        _hist = _safe_trim(_sess_window(_k), _MAX_TURNS)
         _hist.append({"role": "user", "content": text})
         _hist.append({"role": "assistant", "content": reply})
-        _SESSIONS[_k] = _safe_trim(_hist, _MAX_TURNS)
+        _sess_put(_k, _safe_trim(_hist, _MAX_TURNS))
         _sess_save()
     _hist_append(user, session, text, reply, where, _how_of(runner, "plan", how))
     _said = list(getattr(runner, "spoken", None) or [])
@@ -9114,10 +9153,10 @@ def chat(client, ws_call, project_mod, user: dict, text: str,
         # has to work, and the record must have no holes in it.
         _k = ((user or {}).get("id") or "anon", session or "default")
         with _LOCK:
-            _hist = _safe_trim(list(_SESSIONS.get(_k) or []), _MAX_TURNS)
+            _hist = _safe_trim(_sess_window(_k), _MAX_TURNS)
             _hist.append({"role": "user", "content": text})
             _hist.append({"role": "assistant", "content": reply})
-            _SESSIONS[_k] = _safe_trim(_hist, _MAX_TURNS)
+            _sess_put(_k, _safe_trim(_hist, _MAX_TURNS))
             _sess_save()
         _hist_append(user, session, text, reply, where, _how_of(runner, "instant", _hit.get("matched")))
         # ── AND IT DOES NOT SAY IT TWICE (register 498) ─────────────────────
@@ -9153,7 +9192,7 @@ def chat(client, ws_call, project_mod, user: dict, text: str,
 
     key = ((user or {}).get("id") or "anon", session or "default")
     with _LOCK:
-        history = _safe_trim(list(_SESSIONS.get(key) or []), _MAX_TURNS)
+        history = _safe_trim(_sess_window(key), _MAX_TURNS)
     # REGISTER 1341 (Dave 14 Nov 09:41: "we dont need the explanation just its fixed"): the installer's own TAP on a
     # button that says what it will do (Pro's Prove the Room "Fix and Test Again") is their yes — the same standing as
     # answering Assist's question; the server passes it only for an installer and above, never from the model.
@@ -9201,7 +9240,7 @@ def chat(client, ws_call, project_mod, user: dict, text: str,
     # Persist a TRIMMED window. Tool blocks stay inside the stored turns so the
     # model keeps short-term context of what it just did.
     with _LOCK:
-        _SESSIONS[key] = _safe_trim(full, _MAX_TURNS)
+        _sess_put(key, _safe_trim(full, _MAX_TURNS))
         _sess_save()                       # register 426: survives a restart
     # And on the way out, once more: if the doctrine slipped, the person
     # still never reads the platform's name — and the log says it slipped.
