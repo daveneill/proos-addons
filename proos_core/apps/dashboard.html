@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120908';
+const PROOS_BUILD='2026120909';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29011,7 +29011,7 @@ body.nxe-edit #nx-page [data-nwuid]{animation:nxeWig var(--m-hold) var(--e-stand
    wiggle stops while one is in hand (a wiggle is a transform and would fight the sliding) */
 body.nxe-edit #nx-page [data-nwuid]{touch-action:none}
 body.nxe-dragging #nx-page [data-nwuid]{animation:none}
-body.nxe-edit #nx-page [data-nwuid].nxe-drag{animation:none;transition:none;z-index:50;opacity:1;box-shadow:0 24px 60px rgba(0,0,0,.65);will-change:transform}
+body.nxe-edit #nx-page [data-nwuid].nxe-drag{animation:none;transition:none;z-index:50;opacity:1;box-shadow:0 24px 60px rgba(0,0,0,.65)}   /* 1771: no will-change — it draws the widget as a stretched picture (soft) */
 .nxe-x{position:absolute;top:-7px;left:-7px;z-index:6;width:28px;height:28px;border-radius:50%;border:0;display:none;place-items:center;background:#3a3b42;color:#fff;font:600 17px/1 Inter,-apple-system,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 body.nxe-edit .nxe-x{display:grid}
 body.nxe-edit #nx-page .nxw-add{display:none}
@@ -29147,10 +29147,20 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
   // Where the widget in hand should go. R: every widget's place as laid out, in order [{l,t,w,h}]; i: the one in hand;
   // (x,y): its centre now. Its centre inside another's place -> that place; past the last one -> the end; else stay (-1).
   function _nxeTarget(R, i, x, y){
-    for(var k=0;k<R.length;k++){ if(k===i) continue; var r=R[k]; if(x>=r.l&&x<=r.l+r.w&&y>=r.t&&y<=r.t+r.h) return k; }
+    // 1771: over another's place AND past its middle in the direction it is being carried (along the row for one beside it,
+    // down or up for one on another row) — then what it displaces does not come back under the finger
+    var me=R[i]||{t:0,h:0};
+    for(var k=0;k<R.length;k++){ if(k===i) continue; var r=R[k]; if(!(x>=r.l&&x<=r.l+r.w&&y>=r.t&&y<=r.t+r.h)) continue;
+      var row=Math.abs(r.t-me.t)<Math.min(r.h,me.h||r.h)/2, past=row?(k>i?x>=r.l+r.w/2:x<=r.l+r.w/2):(k>i?y>=r.t+r.h/2:y<=r.t+r.h/2);
+      if(past) return k; }
     var n=R.length-1; if(n<0||i===n) return -1; var z=R[n];
     if(y>z.t+z.h||(y>=z.t&&x>z.l+z.w)) return n;
     return -1; }
+  // REGISTER 1771 — Dave 9 Dec 2026 10:27: "the widget looks like its shaking ultra quick like its out of focus". Reproduced: a
+  // small widget held still on a WIDE one changed places with it 22 times in two seconds — each change-over put the wide one
+  // back under the finger, so the answer above flipped back, for ever. After a change-over (last = where the finger was then)
+  // nothing changes over again until the finger has really moved on. A finger held still can never set it off twice.
+  function _nxeMayFlip(last, x, y){ if(!last) return true; var dx=x-last.x, dy=y-last.y; return dx*dx+dy*dy>=28*28; }
   /* /NXE-TARGET */
   var drag=null, EASE='cubic-bezier(.2,.8,.2,1)';
   function _nxeCells(g){ return Array.prototype.filter.call(g.children,function(c){ return c.dataset&&c.dataset.nwuid; }); }
@@ -29167,12 +29177,12 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
     _nxeLay(d);
     d.cells.forEach(function(c,k){ if(c===d.c) return; var w=was[c.dataset.nwuid]; if(!w) return; var dx=w.l-d.R[k].l, dy=w.t-d.R[k].t; if(!dx&&!dy) return;
       c.style.transform='translate('+dx+'px,'+dy+'px)'; void c.offsetWidth; c.style.transition='transform 240ms '+EASE; c.style.transform=''; });
-    _nxePut(d); d.cool=Date.now()+140; try{ _proosHaptic('tick'); }catch(e){} }
+    _nxePut(d); d.cool=Date.now()+140; d.last={x:d.x, y:d.y}; try{ _proosHaptic('tick'); }catch(e){} }
   function _nxeLift(d){ if(d.on) return; var g=d.c.parentElement; if(!g||!g.classList||!g.classList.contains('nxw-grid')){ drag=null; return; }
     d.on=true; d.g=g; window._nxeDragging=true; document.body.classList.add('nxe-dragging'); d.c.classList.add('nxe-drag'); _nxeLay(d);
     var gr=g.getBoundingClientRect(); d.gx=d.x0-(gr.left+d.b.l); d.gy=d.y0-(gr.top+d.b.t); d.x=d.x==null?d.x0:d.x; d.y=d.y==null?d.y0:d.y; _nxePut(d);
     try{ if(d.id!=null) d.c.setPointerCapture(d.id); }catch(e){} try{ _proosHaptic('lift'); }catch(e){} _nxeEdge(); }
-  function _nxeStep(d){ _nxePut(d); if(Date.now()<(d.cool||0)) return; var g=d.g.getBoundingClientRect(), to=_nxeTarget(d.R, d.i, d.x-d.gx+d.b.w/2-g.left, d.y-d.gy+d.b.h/2-g.top); if(to>=0&&to!==d.i) _nxeFlip(d,to); }
+  function _nxeStep(d){ _nxePut(d); if(Date.now()<(d.cool||0)) return; if(!_nxeMayFlip(d.last, d.x, d.y)) return; var g=d.g.getBoundingClientRect(), to=_nxeTarget(d.R, d.i, d.x-d.gx+d.b.w/2-g.left, d.y-d.gy+d.b.h/2-g.top); if(to>=0&&to!==d.i) _nxeFlip(d,to); }
   // carried to the top or the foot of the page: the page scrolls itself under it
   function _nxeEdge(){ var d=drag; if(!d||!d.on) return; var p=document.getElementById('nx-page');
     if(p&&d.y!=null){ var r=p.getBoundingClientRect(), v=0, Z=70; if(d.y<r.top+Z) v=-Math.ceil((r.top+Z-d.y)/6); else if(d.y>Math.min(r.bottom,window.innerHeight)-Z) v=Math.ceil((d.y-(Math.min(r.bottom,window.innerHeight)-Z))/6);
