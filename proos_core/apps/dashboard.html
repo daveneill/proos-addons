@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120918';
+const PROOS_BUILD='2026120919';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9947,7 +9947,7 @@ const WIDGET_LIBRARY = [
   {id:'weather',   name:'Weather',     size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>!!CONFIG.weather, desc:'Outside, now and next'},
   {id:'sun',       name:'Sun',         size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>true,                           desc:'Sunrise, sunset and daylight'},
   {id:'people',    name:'People',      size:2, phone:['M'], single:true, sizes:[[2,1]], requires:()=>_peopleList().length>0, desc:'Who\'s home and where'},
-  {id:'security',  name:'Security',    size:1, phone:['S','M'], sizes:[[1,1],[2,1],[2,2]], requires:()=>{ try{ return _alarmPanels().length>0; }catch(e){ return !!CONFIG.security.alarm; } }, desc:'The alarm and its sensors'},
+  {id:'security',  name:'Security',    size:1, phone:['S','M'], sizes:[[1,1],[2,1]] /* 1784: two sizes — the Devices-page tile, and the Security page's ring */, requires:()=>{ try{ return _alarmPanels().length>0; }catch(e){ return !!CONFIG.security.alarm; } }, desc:'The alarm and its sensors'},
   {id:'garage',    name:'Garage Doors', size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>_garageDoors().length>0, desc:'Garage doors and gates, read from their sensors'},   // register 974
   {id:'covers',    name:'Shades' /* 1783: as its page is called (was Covers) */,      size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:r=>r&&r.covers&&r.covers.length>0,  desc:'Blinds & shutters'},
   {id:'media',     name:'Now Playing', size:2, phone:['M','L'], min:2, sizes:[[2,1],[2,2]], requires:r=>true, desc:'Music and TV playing in the house'},
@@ -10344,7 +10344,7 @@ async function addWidget(widgetId, sz, scope){
   if(widgetId==='security'){
     let pn=[]; try{ pn=_alarmPanels(); }catch(e){ pn=[]; }
     let dm={w:1,h:1}; try{ dm=_widgetDims(inst); }catch(e){}
-    if(pn.length>1 && !(dm.w>=2&&dm.h!==2)){
+    if(pn.length>1){   // 1784: the two-wide tile is ONE area now, so it asks too
       _openRoomChooser(pn.map(e=>({id:e,name:_alarmName(e)})), 'Which area?', async id=>{
         if(!id) return;
         inst.alarm=id;
@@ -26798,6 +26798,12 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-lt .nxl-tog{width:44px;height:26px}
 .nxw.nxw-lt .nxl-tog::after{width:20px;height:20px}
 .nxw.nxw-lt .nxl-tog.on::after{transform:translateX(18px)}
+/* REGISTER 1784 — the Security widget: the small tile's chip in the state's colour; wide, the page's ring with the ways to arm */
+.nxw.nxws-t.st-ok .nx-ic{background:rgba(87,220,143,.16)}.nxw.nxws-t.st-ok .nx-ic svg{stroke:#6fe3a2}
+.nxw.nxws-t.st-armed .nx-ic,.nxw.nxws-t.st-trig .nx-ic{background:rgba(255,90,110,.2)}.nxw.nxws-t.st-armed .nx-ic svg,.nxw.nxws-t.st-trig .nx-ic svg{stroke:#ff7a8c}
+.nxw.nxws-t.st-busy .nx-ic{background:rgba(255,182,92,.18)}.nxw.nxws-t.st-busy .nx-ic svg{stroke:#ffb65c}
+.nxw.nxws-t.st-dead .nx-ic svg{stroke:#8b8d98}
+.nxw.nxws-t .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxw.nxws-t>div:last-child{min-width:0}
 /* REGISTER 1783 — the Shades widget, wide: the heading, Close All, and the Shades page's row, filling the tile */
 .nxw.nxw-sh{padding:14px;justify-content:space-between;gap:8px}
 .nxw.nxw-sh .nxs-row{min-height:56px;padding:7px 7px 7px 13px;min-width:0}
@@ -26895,6 +26901,18 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-sec .nxws-md{height:62px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(24,24,29,.58);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 12.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:0}
 .nxw.nxw-sec .nxws-md svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nxw.nxw-sec .nxws-mds.one .nxws-md{flex-direction:row;height:52px;font-size:15px;background:#4D63FF;border-color:#4D63FF}
+/* REGISTER 1784 — two wide: the page's ring, the state and the area, and the ways to arm in a row */
+.nxw.nxw-sec.ring{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:16px;padding:14px 16px 14px 20px}
+.nxw.nxw-sec.ring .nxws-orb{width:98px;height:98px;flex:none;box-shadow:0 0 0 7px var(--or),0 0 34px 4px var(--og),inset 0 2px 1px rgba(255,255,255,.3)}
+.nxw.nxw-sec.ring .nxws-orb svg{width:44px;height:44px;stroke-width:1.4}
+.nxw.nxw-sec.ring .nxws-rt{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.nxw.nxw-sec.ring .nxws-st{margin-top:0;font-size:19px;font-weight:600}
+.nxw.nxw-sec.ring .nxws-nm{margin-top:2px}
+.nxw.nxw-sec.ring .nxws-mds{position:static;display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.nxw.nxw-sec.ring .nxws-md{height:54px;border-radius:14px;gap:4px;padding:0;font-size:11.5px;min-width:0}
+.nxw.nxw-sec.ring .nxws-md svg{width:17px;height:17px}
+.nxw.nxw-sec.ring .nxws-mds.one .nxws-md{height:46px;font-size:14px}
+.nxw.nxw-sec.ring:not(:has(.nxws-mds)) .nxws-rt{justify-content:center}
 
 @media (prefers-reduced-motion:reduce){.nxq-modes button{transition:none}}
 </style>
@@ -27121,30 +27139,22 @@ body.nx-on #pin-overlay{z-index:9060}
     if(att(eid,'proos_unifi')) return [{svc:'alarm_arm_away', label:'Arm', icon:SHIELD}];
     return _alarmModes(eid).map(function(m){ return {svc:m.service, label:m.label, icon:m.icon}; });
   }
+  // REGISTER 1784 (Dave 9 Dec 2026: two sizes a widget at most, no blank areas, "They all need to reflect how they look on their
+  // pages"; on the drawing: "build all the rest as you displayed them only small change id remove vacation from the security page").
+  // This replaces 1711's three drawings. Small: the Devices-page tile — the shield, "Security", the state (and which area, when the
+  // home has more than one). Wide: the Security page's ring in the state's colour, the state and the area, and the area's own ways
+  // to arm in a row. Wide is ONE area now (it was every area at a glance). Every arm / disarm still goes through the pad.
   window._nxSecWidget=function(w, dm, act, back){
     var panels=[]; try{ panels=_alarmPanels(); }catch(x){} if(!panels.length) return null;
     var eid=(w&&w.alarm&&panels.indexOf(w.alarm)>=0)?w.alarm:panels[0], c=_nxqCls(eid), uid=(w&&(w.uid||w.id))||'security';
-    var size=' w'+Math.min(3,(dm&&dm.w)||1)+((dm&&dm.h)===2?' h2':'');
-    var open=function(p){ return act(function(){ window._nxSecurity('alarm', back, p); },'sec:'+uid+':o:'+p); };
+    var go=function(){ window._nxSecurity('alarm', back, eid); };
+    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'alarm', cls:'nxws-t st-'+c, n:'Security', s:_alarmWord(eid)+(panels.length>1?' · '+_alarmName(eid):''), go:go});
     var pad=function(a){ return act(function(){ try{ openPinOverlay(a.svc, a.label, eid); }catch(x){} },'sec:'+uid+':'+a.svc); };
-    var orb=function(cls){ return '<div class="nxws-orb'+(cls?' '+cls:'')+'"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="'+MARKS[c]+'"/></svg></div>'; };
-    var A=_nxqActs(eid), tail=' data-nwuid="'+nxqEsc((w&&w.uid)||'')+'"';
-    if(dm&&dm.h===2){   // large
-      return '<div class="nxw nxw-sec'+size+' st-'+c+' large" data-nwu="'+open(eid)+'"'+tail+'>'+orb('big')+'<div class="nxws-st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nxws-nm">'+nxqEsc(_alarmName(eid))+'</div>'+
-        (A.length?'<div class="nxws-mds'+(A.length===1?' one':'')+'">'+A.map(function(a){ return '<button type="button" class="nxws-md" data-nwu="'+pad(a)+'">'+a.icon+nxqEsc(a.label)+'</button>'; }).join('')+'</div>':'')+'</div>';
-    }
-    if(dm&&dm.w>=2){   // two wide: every area at a glance
-      var armed=panels.filter(function(p){ var k=_nxqCls(p); return k==='armed'||k==='trig'; }).length, arming=panels.filter(function(p){ return _nxqCls(p)==='busy'; }).length, dead=panels.filter(function(p){ return _nxqCls(p)==='dead'; }).length;
-      var line=[armed?armed+' armed':'', arming?arming+' arming':'', dead?dead+' can’t be reached':''].filter(Boolean).join(' · ')||(panels.length===1?_alarmWord(panels[0]):'All disarmed');
-      var show=panels.slice(0, panels.length>4?3:4), more=panels.length-show.length;
-      return '<div class="nxw nxw-sec'+size+' glance" data-nwu="'+open(eid)+'"'+tail+'><div class="nxws-hd"><b>Security</b><span>'+nxqEsc(line)+'</span></div><div class="nxws-cells">'+
-        show.map(function(p){ return '<div class="nxws-cell st-'+_nxqCls(p)+'" data-nwu="'+open(p)+'"><i></i><div><b>'+nxqEsc(_alarmName(p))+'</b><span>'+nxqEsc(_alarmWord(p))+'</span></div></div>'; }).join('')+
-        (more>0?'<div class="nxws-cell more"><div><b>+'+more+' more</b></div></div>':'')+'</div></div>';
-    }
-    // one tile
-    var one=A.length===1?A[0]:null, btn=!A.length?'':one?'<button type="button" class="nxws-btn" data-nwu="'+pad(one)+'">'+nxqEsc(one.label)+'</button>'
-      :'<button type="button" class="nxws-btn" data-nwu="'+open(eid)+'">Arm</button>';
-    return '<div class="nxw nxw-sec'+size+' st-'+c+'" data-nwu="'+open(eid)+'"'+tail+'>'+orb('')+'<div class="nxws-tx"><div class="nxws-st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nxws-nm">'+nxqEsc(_alarmName(eid))+'</div></div>'+btn+'</div>';
+    var A=_nxqActs(eid).slice(0,4);
+    return '<div class="nxw nxw-sec w2 st-'+c+' ring" data-nwu="'+act(go,'sec:'+uid+':o:'+eid)+'" data-nwuid="'+nxqEsc((w&&w.uid)||'')+'">'+
+      '<div class="nxws-orb"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="'+MARKS[c]+'"/></svg></div>'+
+      '<div class="nxws-rt"><div><div class="nxws-st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nxws-nm">'+nxqEsc(_alarmName(eid))+'</div></div>'+
+      (A.length?'<div class="nxws-mds'+(A.length===1?' one':'')+'">'+A.map(function(a){ return '<button type="button" class="nxws-md" data-nwu="'+pad(a)+'">'+a.icon+nxqEsc(a.label)+'</button>'; }).join('')+'</div>':'')+'</div></div>';
   };
   window._nxSecurity=function(section, back, area){
     var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
