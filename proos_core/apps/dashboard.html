@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120912';
+const PROOS_BUILD='2026120913';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26747,6 +26747,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-gar .nxwg-pic.draw svg .gd{stroke:rgba(255,255,255,.5);stroke-width:2}
 .nxw.nxw-gar .nxwg-pic.draw.open svg .fr{stroke:rgba(255,182,92,.7)}
 .nxw.nxw-gar .nxwg-pic.cam::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.05) 30%,rgba(8,8,10,.88) 100%)}
+.nxw.nxw-gar .nxwg-pic.cam{opacity:0;transition:opacity .3s ease}   /* 1778: unseen until its picture has arrived */
+.nxw.nxw-gar .nxwg-pic.cam.in{opacity:1}
 .nxw.nxw-gar .nxwg-tx{position:absolute;left:16px;right:16px;bottom:14px}
 .nxw.nxw-gar .nxwg-tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxw.nxw-gar .nxwg-tx span{display:block;margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -26948,9 +26950,22 @@ body.nx-on #pin-overlay{z-index:9060}
   // choice for both), else the door in plain lines — with its name and its own word; two wide it also has the door's ONE
   // action. A widget for ALL doors counts them, and two wide names each. The small tile has no button: a garage door is
   // not opened by a stray tap.
-  function _nxgAsk(e){ var g=gGot[e], now=Date.now(); if((g&&now-g.t<20000)||(gAsk[e]&&now-gAsk[e]<8000)||typeof fetchCamWS!=='function') return; gAsk[e]=now;
-    try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u) gGot[e]={u:u,t:Date.now()}; }).catch(function(){}); }catch(x){} }
   var gAsk={};
+  /* GWPIC — REGISTER 1778 (Dave 9 Dec 2026: the garage widget's camera picture "is missing for about 20 secs then comes up and
+     seems to flash every so often like its refreshing"). The picture's address used to be written into the widget's drawing, so
+     every new picture redrew the whole page and the new tile fetched it again, blank meanwhile. Now the drawing never carries the
+     address: a picture is fetched in the background and put on the tile already there, only once it has fully arrived. */
+  function _nxgAsk(e){ var g=gGot[e], now=Date.now(); if((g&&now-g.t<20000)||(gAsk[e]&&now-gAsk[e]<8000)||typeof fetchCamWS!=='function') return; gAsk[e]=now;
+    try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(!u) return; var im=new Image();
+      im.onload=function(){ gGot[e]={u:u,t:Date.now(),img:im}; _nxgPaint(); };   // img is kept so the picture stays in hand for a tile drawn later
+      im.onerror=function(){ gAsk[e]=Date.now()-4000; };                          // try again in a few seconds; the last picture stays
+      im.src=u; }).catch(function(){}); }catch(x){} }
+  function _nxgPaint(){ var els; try{ els=document.querySelectorAll('[data-gwc]'); }catch(x){ return; }
+    for(var i=0;i<els.length;i++){ var el=els[i], g=gGot[el.getAttribute('data-gwc')]; if(!g||el._gu===g.u) continue;
+      if(!el._gu) el.style.transition='none';   // a tile just drawn wears the picture already in hand at once
+      el.style.backgroundImage="url('"+String(g.u).replace(/'/g,'%27')+"')"; el._gu=g.u; el.classList.add('in'); } }
+  try{ new MutationObserver(function(){ _nxgPaint(); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(x){}
+  /* /GWPIC */
   function _nxgRead(d){
     var S=states[d.lead]||{}, s=S.state, can=window._nxsCan?_nxsCan(S):{open:true,close:true}, R=window._nxsRead?_nxsRead(d.lead,S,{}):{word:s}, pr=_nxqPressed[d.lead]&&Date.now()-_nxqPressed[d.lead]<8000;
     var open=s==='open'||s==='opening'||s==='closing', moving=s==='opening'||s==='closing', dead=!!R.gone;
@@ -26963,8 +26978,9 @@ body.nx-on #pin-overlay{z-index:9060}
     var uid=(w&&(w.uid||w.id))||'garage', size=' w'+Math.min(3,(dm&&dm.w)||1)+((dm&&dm.h)===2?' h2':''), wide=dm&&dm.w>=2;
     var go=act(function(){ window._nxSecurity('garage', back); },'gar:'+uid+':o'), tail=' data-nwuid="'+nxqEsc((w&&w.uid)||'')+'"';
     if(G.length===1){
-      var d=G[0], r=_nxgRead(d), cam=_nxgCam(d), got=cam&&gGot[cam.entity]; if(cam) _nxgAsk(cam.entity);
-      var pic=(cam&&got)?'<div class="nxwg-pic cam" style="background-image:url(\''+String(got.u).replace(/'/g,'%27')+'\')"></div>':'<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>';
+      var d=G[0], r=_nxgRead(d), cam=_nxgCam(d); if(cam) _nxgAsk(cam.entity);
+      // 1778: the door in lines, and over it the place the camera's picture is put when it has arrived (see GWPIC)
+      var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>'+(cam?'<div class="nxwg-pic cam" data-gwc="'+nxqEsc(cam.entity)+'"></div>':'');
       var press=(wide&&r.act)?'<button type="button" class="nxwg-act'+(r.act[0]==='close'?' pri':'')+'" data-nwu="'+act(function(){ _nxqPressed[d.lead]=Date.now(); svc('cover',r.act[0]==='open'?'open_cover':r.act[0]==='close'?'close_cover':'stop_cover',{entity_id:d.lead}); },'gar:'+uid+':'+r.act[0])+'">'+r.act[1]+'</button>':'';
       return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
     }
