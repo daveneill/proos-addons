@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120920';
+const PROOS_BUILD='2026120921';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26841,7 +26841,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-gar .nxwg-addcam svg{width:17px;height:17px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .nxw.nxw-gar .nxwg-addcam::before{content:"";position:absolute;inset:-8px}   /* a finger-sized place to press */
 .nxw.nxw-gar.w2.one .nxwg-addcam{right:auto;left:8px}
-.nxw.nxw-gar .nxwg-pic.cam{background-color:transparent}   /* 1781: clear until its picture (a page-wide value) has arrived */
+.nxw.nxw-gar .nxwg-pic.cam{background-color:transparent}   /* clear until its picture has been painted */
+.nxw.nxw-gar .nxwg-pic.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}   /* 1786 */
 .nxw.nxw-gar .nxwg-tx{position:absolute;left:16px;right:16px;bottom:14px}
 .nxw.nxw-gar .nxwg-tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxw.nxw-gar .nxwg-tx span{display:block;margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -27051,7 +27052,7 @@ body.nx-on #pin-overlay{z-index:9060}
       var g=gGot[e], a=b.querySelector&&b.querySelector('.age'), im=b.querySelector&&b.querySelector('img');
       if(a) a.textContent=g?(window._nxvAge?_nxvAge(g.t,now):''):''; if(g&&im&&im.dataset&&im.dataset.src!==g.u){ im.dataset.src=g.u; im.onload=function(){ im.classList.add('in'); }; im.src=g.u; } });
     if(want.length&&now-gLast>4000&&typeof fetchCamWS==='function'){ gLast=now; var e=want[gIdx%want.length]; gIdx++;
-      try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u){ gGot[e]={u:u,t:Date.now()}; } }).catch(function(){}); }catch(x){} }
+      try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u){ gGot[e]={u:u,t:Date.now(),img:(gGot[e]||{}).img}; } }).catch(function(){}); }catch(x){} }   // 1786: the widget's held picture is kept
   }
   window._nxGarage=function(back){ return window._nxSecurity('garage', back); };
   // ── REGISTER 1715 — THE GARAGE WIDGETS IN THE NEW LOOK (Dave, 6 Dec: "widgets still the old look"; "a way to add a camera
@@ -27066,14 +27067,21 @@ body.nx-on #pin-overlay{z-index:9060}
      address: a picture is fetched in the background and shown only once it has fully arrived.
      REGISTER 1781 (Dave 12:30, on 1778: "if you tap home in navbar it changes to the drawn garage door icon"). 1778 marked the TILE
      after it was drawn; a page changed where it stands (1640) sets every element back to what its drawing says, so the mark — and
-     the picture — went. The picture is now a PAGE-WIDE value the tile's own drawing names (as the camera widgets do, 1508). */
-  function _nxgVar(e){ return '--nxgw-'+String(e).replace(/[^a-zA-Z0-9]/g,'_'); }
+     the picture — went. The picture is now a PAGE-WIDE value the tile's own drawing names (as the camera widgets do, 1508). 
+     REGISTER 1786 (Dave 12:57: back from the Garage page "the widget drops to the garage icon for about a second then back to the
+     camera"). A tile drawn afresh asked the BROWSER for the picture by its address again; a camera's picture is not kept by the
+     browser, so on an iPad that was a fresh fetch. The widget now HOLDS the picture, unpacked, and PAINTS it onto the tile (a
+     canvas) the moment a tile is drawn. Nothing is written on the tile that a page changed where it stands would wipe (1781). */
   function _nxgAsk(e){ var g=gGot[e], now=Date.now(); if((g&&now-g.t<20000)||(gAsk[e]&&now-gAsk[e]<8000)||typeof fetchCamWS!=='function') return; gAsk[e]=now;
     try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(!u) return; var im=new Image();
-      im.onload=function(){ gGot[e]={u:u,t:Date.now(),img:im};   // img is kept so the picture stays in hand
-        try{ document.documentElement.style.setProperty(_nxgVar(e), "url('"+String(u).replace(/'/g,'%27')+"')"); }catch(x){} };
-      im.onerror=function(){ gAsk[e]=Date.now()-4000; };          // try again in a few seconds; the last picture stays
+      im.onload=function(){ gGot[e]={u:u,t:Date.now(),img:im}; _nxgPaint(); };   // the picture is held, unpacked
+      im.onerror=function(){ gAsk[e]=Date.now()-4000; };                          // try again in a few seconds; the last picture stays
       im.src=u; }).catch(function(){}); }catch(x){} }
+  function _nxgPaint(){ var els; try{ els=document.querySelectorAll('canvas[data-gwc]'); }catch(x){ return; }
+    for(var i=0;i<els.length;i++){ var el=els[i], g=gGot[el.getAttribute('data-gwc')], im=g&&g.img; if(!im||el._gi===im) continue;
+      try{ var W=el.width, H=el.height, iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height; if(!iw||!ih) continue;
+        var k=Math.max(W/iw,H/ih), dw=iw*k, dh=ih*k; el.getContext('2d').drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); el._gi=im; }catch(x){} } }
+  try{ new MutationObserver(_nxgPaint).observe(document.documentElement,{childList:true,subtree:true}); }catch(x){}
   /* /GWPIC */
   function _nxgRead(d){
     var S=states[d.lead]||{}, s=S.state, can=window._nxsCan?_nxsCan(S):{open:true,close:true}, R=window._nxsRead?_nxsRead(d.lead,S,{}):{word:s}, pr=_nxqPressed[d.lead]&&Date.now()-_nxqPressed[d.lead]<8000;
@@ -27099,7 +27107,7 @@ body.nx-on #pin-overlay{z-index:9060}
           var L=loadWidgetLayout()||[], hit=false; L.forEach(function(x){ if(x&&x.uid===wuid){ x.gcam=id; hit=true; } }); if(!hit) return;
           saveWidgetLayout(L); try{ renderWidgetGrid(); }catch(x){} var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; }); }catch(x){} },'gar:'+uid+':cam')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3.200l1.800-2.400h5L14.800 9H18v10H3z"/><circle cx="10.500" cy="14" r="2.800"/><path d="M20 2.500v5M17.500 5h5"/></svg></button>':'';
       // 1778: the door in lines, and over it the place the camera's picture is put when it has arrived (see GWPIC)
-      var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>'+(cam?'<div class="nxwg-pic cam" data-gwc="'+nxqEsc(cam.entity)+'" style="background-image:var('+_nxgVar(cam.entity)+')"></div>':'');
+      var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>'+(cam?'<div class="nxwg-pic cam"><canvas data-gwc="'+nxqEsc(cam.entity)+'" width="960" height="540"></canvas></div>':'');
       var press=(wide&&r.act)?'<button type="button" class="nxwg-act'+(r.act[0]==='close'?' pri':'')+'" data-nwu="'+act(function(){ _nxqPressed[d.lead]=Date.now(); svc('cover',r.act[0]==='open'?'open_cover':r.act[0]==='close'?'close_cover':'stop_cover',{entity_id:d.lead}); },'gar:'+uid+':'+r.act[0])+'">'+r.act[1]+'</button>':'';
       return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+ask+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
     }
