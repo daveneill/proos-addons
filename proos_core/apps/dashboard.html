@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120935';
+const PROOS_BUILD='2026120936';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29003,8 +29003,9 @@ body.nx-on #page-music.nxms .nxms-bg{position:absolute;inset:0 0 auto 0;height:6
 body.nx-on #page-music.nxms .nxms-bg i{position:absolute;inset:-90px;background:center/cover no-repeat;filter:blur(64px) saturate(1.5);opacity:.8}
 body.nx-on #page-music.nxms .nxms-bg::after{content:"";position:absolute;inset:0;background:rgba(14,14,16,.26)}
 body.nx-on #page-music.nxms .page-header,body.nx-on #page-music.nxms #music-content{position:relative;z-index:1}
-body.nx-on #page-music.nxms .page-header{display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding-bottom:10px!important}
-body.nx-on #page-music.nxms .page-header>div:first-child,body.nx-on #page-music.nxms #nxm-pick{display:none!important}
+body.nx-on #page-music.nxms .page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding-bottom:10px!important}   /* 1809: the page's own heading, Music, stands at the top like every other page */
+body.nx-on #page-music.nxms .page-header>div:first-child{flex:none}
+body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 #nxms-top{display:flex;align-items:center;gap:8px;min-width:0}
 .nxms-faces{display:flex;align-items:center;padding:4px 6px 4px 12px}
 #nxm-show .nxms-faces{display:none;padding:4px 6px 4px 14px;margin-top:18px}
@@ -29013,17 +29014,17 @@ body.nx-on #page-music.nxms .page-header>div:first-child,body.nx-on #page-music.
 .nxms-chip{height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 14px Inter,-apple-system,sans-serif;display:inline-flex;gap:8px;align-items:center;min-width:0;max-width:46vw;cursor:pointer}
 .nxms-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxms-rb{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:inline-grid;place-items:center;flex:none;cursor:pointer}
-.nxms-rb.big{width:76px;height:76px;background:#fff;color:#111}
+.nxms-rb.big{width:64px;height:64px;background:#fff;color:#111}
 #nxms-top svg,#nxm-show svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #nxm-show .nxms-rb.big svg{width:28px;height:28px}
 #nxm-show{padding:8px 0 6px;font-family:Inter,-apple-system,sans-serif;color:#fff}
-.nxms-hero{display:flex;gap:34px;align-items:center}
-.nxms-art{width:clamp(150px,24vw,248px);aspect-ratio:1/1;border-radius:28px;background:#232429 center/cover no-repeat;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.16);flex:none;display:grid;place-items:center;color:rgba(255,255,255,.45)}
+.nxms-hero{display:flex;gap:28px;align-items:center}
+.nxms-art{width:clamp(130px,17vw,180px);aspect-ratio:1/1;border-radius:24px;background:#232429 center/cover no-repeat;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.16);flex:none;display:grid;place-items:center;color:rgba(255,255,255,.45)}
 #nxm-show .nxms-art svg{width:34%;height:34%}
 .nxms-tx{flex:1;min-width:0}
 .nxms-k{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.nxms-t{font:200 clamp(28px,4vw,44px)/1.08 Inter,-apple-system,sans-serif;letter-spacing:-.025em;margin-top:10px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}   /* 1807: in line with the other pages; two lines before it is cut */
-.nxms-a{font:400 clamp(14px,1.5vw,16px)/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.8);margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-t{font:300 clamp(20px,2.6vw,26px)/1.15 Inter,-apple-system,sans-serif;letter-spacing:-.015em;margin-top:8px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}   /* 1807: in line with the other pages; two lines before it is cut */
+.nxms-a{font:400 15px/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.8);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxms-line{height:30px;display:flex;align-items:center;cursor:pointer;margin-top:14px;touch-action:none}
 .nxms-line b,.nxms-vol b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.22);flex:1;position:relative;overflow:hidden}
 .nxms-line b i,.nxms-vol b i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
@@ -29043,7 +29044,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
   .nxms-ctl{justify-content:center}
   .nxms-vol{width:100%;margin-left:0}
   .nxms-chip{max-width:46vw}
-  .nxms-art{width:min(54vw,240px)}
+  .nxms-art{width:min(46vw,190px)}
   #nxms-top .nxms-faces{display:none}
   #nxm-show .nxms-faces{display:flex}
   .nxms-src{margin-top:10px}
@@ -29052,7 +29053,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
 @media (max-height:520px) and (min-width:600px){
   .nxms-hero{gap:22px}
   .nxms-art{width:120px;border-radius:20px}
-  .nxms-t{font-size:26px;margin-top:6px;-webkit-line-clamp:1}
+  .nxms-t{font-size:20px;margin-top:6px;-webkit-line-clamp:1}
   .nxms-a{margin-top:6px}
   .nxms-line{margin-top:6px}
   .nxms-rb.big{width:52px;height:52px}
@@ -29085,7 +29086,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
       else if(/^\+\s*Connect\b/i.test(t)) adds.push({i:i,t:t});
       else { var u=inp.tileArt?inp.tileArt(t):''; srcs.push({i:i,t:t,on:!!c.on,pic:u||''}); } });
     var vol=(A.volume_level==null)?null:Math.max(0,Math.min(1,+A.volume_level));
-    return {live:live, playing:s==='playing', room:inp.room||'', title:live?String(A.media_title):'Music', artist:live?[A.media_artist,A.media_album_name].filter(Boolean).join(' — '):'',
+    return {live:live, playing:s==='playing', room:inp.room||'', title:live?String(A.media_title):((!st||s==='unavailable')?'Can’t reach it':'Nothing Playing'), artist:live?[A.media_artist,A.media_album_name].filter(Boolean).join(' — '):'',
       art:live?(inp.art||''):'', dur:dur, pos:pos, vol:vol, srcs:srcs, faces:faces, adds:adds, gone:!st||s==='unavailable'};
   }
   function htmlFaces(m){ return m.faces.length?'<div class="nxms-faces" role="group" aria-label="Whose Music">'+m.faces.map(function(f){ return '<button type="button" class="nxms-face'+(f.on?' on':'')+'" style="background:'+f.hue+'" data-ms="chip:'+f.i+'" aria-label="'+esc(f.t)+'"'+(f.on?' aria-pressed="true"':'')+'>'+esc(f.t.charAt(0).toUpperCase())+'</button>'; }).join('')+'</div>':''; }
@@ -29098,7 +29099,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var u=m.art?String(m.art).replace(/'/g,'%27'):'';
     var k=m.live?((m.playing?'Now Playing':'Paused')+(m.room?' · '+esc(m.room):'')):esc(m.room||'');
     var h='<div class="nxms-hero"><div class="nxms-art"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'>'+(u?'':IC.note)+'</div><div class="nxms-tx"><div class="nxms-k">'+k+'</div><div class="nxms-t">'+esc(m.title)+'</div>'+
-      '<div class="nxms-a">'+(m.live?esc(m.artist):(m.gone?'Can’t reach it':'Nothing playing'))+'</div>';
+      '<div class="nxms-a">'+(m.live?esc(m.artist):'')+'</div>';
     if(m.live){
       if(m.dur) h+='<div class="nxms-line" data-ms="seek" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="'+Math.round(m.dur)+'" aria-valuenow="'+Math.round(m.pos)+'"><b><i style="width:'+(100*m.pos/m.dur).toFixed(2)+'%"></i></b></div><div class="nxms-tm"><span data-pos>'+clock(m.pos)+'</span><span>'+clock(m.dur)+'</span></div>';
       h+='<div class="nxms-ctl"><button type="button" class="nxms-rb" data-ms="prev" aria-label="Previous">'+IC.prev+'</button><button type="button" class="nxms-rb big" data-ms="pp" aria-label="'+(m.playing?'Pause':'Play')+'">'+(m.playing?IC.pause:IC.play)+'</button><button type="button" class="nxms-rb" data-ms="next" aria-label="Next">'+IC.next+'</button>'+
