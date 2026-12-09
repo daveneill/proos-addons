@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121012';
+const PROOS_BUILD='2026121013';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25626,6 +25626,7 @@ body.nx-on #nx-page.open{display:block}
     // 1791: a device one of THIS room page's widgets already shows gets no On Now card here
     var _onwL=function(){ try{ return (typeof loadWidgetLayout==='function'?loadWidgetLayout():[])||[]; }catch(x){ return []; } };
     var _onwR=window._nxWidgetShows?window._nxWidgetShows(_onwL(), r, CONFIG.rooms||[]):function(){ return false; };
+    if(_onwR.banner){ heroL=heroL.slice(1); banner=window._nxHeroRow?_nxHeroRow(heroL,null):''; }   // 1850: this page's wide Now Playing widget is that banner
     on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn)&&!_onwR(d)&&(d.r.warn||_nxOnNowType(d.k.kind)); }).forEach(function(d){ cards.push((window._nxOnNowCard&&window._nxOnNowCard(d,r,false))||_nxrCard(d,r)); });   // 1792: the widget's own small tile where the thing has one
     if((window.NX_ON_NOW_LIGHTS||_nxOnNowType('light'))&&litN&&!(_onwR.has&&_onwR.has('lights'))) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
     // your widgets: the favourites pinned to this room
@@ -25844,6 +25845,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
       '<div><div class="tt">'+nxhEsc(title)+'</div>'+
       '<div class="ar" style="display:flex;align-items:center;margin-top:3px">'+(playing?'<span class="nxh-bars"><i></i><i></i><i></i></span>':'')+'<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+nxhEsc([HA.media_artist||HA.media_album_name||'', HA.app_name||HA.source||nm].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · '))+'</span></div></div></div>'+
       (can?'<span class="nxr-pw play" data-hpp="'+nxhEsc(d.lead)+'">'+nxhIc(playing?'pause':'play')+'</span>':'')+'</button>'; }
+  window._nxHeroOne=_nxHero;   // 1850: the Now Playing widget is this banner, from this routine
   window._nxHeroRow=function(list, rooms){ list=list||[]; if(!list.length) return ''; var rn=function(i){ return rooms?(rooms[i]||''):''; };
     if(list.length===1) return _nxHero(list[0],rn(0));
     return '<div class="nxh-heroes">'+list.map(function(d,i){ return _nxHero(d,rn(i)); }).join('')+'</div><div class="nxh-dots">'+list.map(function(d,i){ return '<i'+(i===0?' class="on"':'')+'></i>'; }).join('')+'</div>'; };
@@ -25922,6 +25924,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var _onwL=function(){ try{ return (typeof loadWidgetLayout==='function'?loadWidgetLayout():[])||[]; }catch(x){ return []; } };
     var _onwH=window._nxWidgetShows?window._nxWidgetShows(_onwL(), null, rooms):function(){ return false; }, _onwLt=!!(_onwH.has&&_onwH.has('lights'));
     M.cards=M.cards.filter(function(c){ return !(c.d&&_onwH(c.d))&&!(c.t==='lights'&&_onwLt); });
+    if(_onwH.banner){ M.heroes=M.heroes.slice(1); M.heroRooms=M.heroRooms.slice(1); }   // 1850: Home's wide Now Playing widget is that banner
     var A=_nxhAware(typeof _awareOk!=='undefined'?_awareOk:null, typeof _awareItems!=='undefined'?_awareItems:[], document.body.dataset.homeState);
     var first=((window._haUser&&window._haUser.name)||'').trim().split(/\s+/)[0]||'';
     var h=new Date().getHours(), greet=(h<12?'Good morning':h<17?'Good afternoon':'Good evening');   // 1498: no name — on a wall it is nobody's
@@ -26959,9 +26962,9 @@ body.nx-on #pin-overlay{z-index:9060}
 /* REGISTER 1847 — the Doorbell tile pulses for the minute after a ring (the old look's w-ring, 599) */
 .nxw.nxw-cam.ringing{animation:w-ring 1.3s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.nxw.nxw-cam.ringing{animation:none!important}}
-/* REGISTER 1842 — the Now Playing widget, wide: the On Now card in the widget grid */
-.nxw.nxw-np{padding:14px;justify-content:space-between;cursor:default}
-.nxw.nxw-np .nxm-vol{margin-top:0}
+/* REGISTER 1850 — the Now Playing widget, wide: Home's banner at the tile's own size (1842's On Now-page card is gone) */
+.nxw.nxw-np.nxh-hero{height:auto;width:auto;margin-top:0;padding:0;border-radius:24px;animation:none;flex-direction:row;justify-content:flex-start;cursor:pointer}
+.nxw .mw-eq.nxw-eq{margin:8px 6px 0 0;transform:scale(1.8);transform-origin:100% 0}
 /* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
 .nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
 .nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
@@ -27609,7 +27612,7 @@ body.nx-on #pa-detail{z-index:9070}
     var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0]; var room=r?r.name:(d.area&&typeof areaNameById!=='undefined'&&areaNameById[d.area])||'';
     var nm=(window._pxShown?_pxShown(d):((d)||{}).name||''); return {e:d.lead, name:nm||room||d.name, room:room, label:room&&nm&&room!==nm?room+' · '+nm:(room||d.name), tv:d.cat!=='Music', area:d.area||'', now:!!(d.r&&d.r.now)}; })   /* 1584: now — On Now's own reading of this device */
     .filter(function(x){ if(seen[x.e]||(x.tv&&spk[x.label])) return false; seen[x.e]=1; if(!x.tv) spk[x.label]=1; return true; }); }
-  function _nxmCard(x, all, lite){   // 1842: lite — the widget's one-row card: no joined rooms listed, the group's one bar
+  function _nxmCard(x, all){
     var S=states[x.e], R=_nxmRead(x.e,S,pend), A=(S&&S.attributes)||{};
     var art=''; if(R.title){ try{ var p=(typeof _artOf==='function')?_artOf(x.e):A.entity_picture; art=p?artSrc(p):''; }catch(z){} }
     var line=R.gone?R.word:R.title?[R.title,R.who].filter(Boolean).join(' · '):(x.tv&&window._nxtRead?(_nxtRead(S).word||R.word):R.word);   // 1564: a TV says what the TV page said (On, its source, Off)
@@ -27618,7 +27621,7 @@ body.nx-on #pa-detail{z-index:9070}
     // found, or leave, by itself. It now opens the Rooms page for this speaker — the one page that asks. And the status he could
     // not see is the card itself: a row for each room joined to this one (the leader), the group's slider at its foot.
     var G=x.tv?null:gRead(x.e), isLead=!!(G&&G.grouped&&G.lead===x.e);
-    var joined=isLead&&!lite?G.members.filter(function(m){ return m!==x.e; }):[];
+    var joined=isLead?G.members.filter(function(m){ return m!==x.e; }):[];
     if(G&&G.grouped&&!isLead) line+=' · with '+nxmEsc(_nxmNameOf(G.lead,all));   // drawn only when its leader has no card to carry it
     var btn='';
     if(R.canGroup&&!R.gone&&!x.tv) btn='<button type="button" class="nxm-btn grp'+(G&&G.grouped?' on':'')+'" data-mrooms="'+nxmEsc(x.e)+'" aria-label="Rooms">'+LINK+'</button>';
@@ -27636,7 +27639,7 @@ body.nx-on #pa-detail{z-index:9070}
     return '<div class="nxm-card'+(R.playing?' play':'')+(art?' has-art':'')+'">'+bgart+'<div class="nxm-top" data-mopen="'+nxmEsc(x.e)+'"><div class="nxm-art" style="'+(art?"background-image:url('"+String(art).replace(/'/g,'%27')+"')":'')+'">'+(art?'':(x.tv?TVI:NOTE))+'</div>'+
       '<div class="gr"><b>'+nxmEsc(x.label)+'</b><small class="'+(R.playing?'on':'')+'">'+nxmEsc(line)+'</small></div><div style="display:flex;gap:8px">'+btn+'</div></div>'+
       joined.map(function(m){ return '<div class="nxm-join">'+LINK+'<b>'+nxmEsc(_nxmNameOf(m,all))+'</b></div>'; }).join('')+
-      (isLead?_nxmGroupVol(x.e, G, all, stp&&!lite):RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(RV.muted?' m':'')+'" data-mmute="'+nxmEsc(ve)+'" aria-label="'+(RV.muted?'Unmute':'Mute')+'">'+(RV.muted?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
+      (isLead?_nxmGroupVol(x.e, G, all, stp):RV.canVol&&!RV.gone?'<div class="nxm-vol'+(stp?' step':'')+'" data-mvol="'+nxmEsc(ve)+'" aria-label="Volume">'+(stp?'<button type="button" class="vs" data-mstep="-1" aria-label="Volume down">−</button>':'<button type="button" class="l'+(RV.muted?' m':'')+'" data-mmute="'+nxmEsc(ve)+'" aria-label="'+(RV.muted?'Unmute':'Mute')+'">'+(RV.muted?VOLX:VOL)+'</button>')+'<span class="tr"><i style="width:'+RV.vol+'%"></i></span><span class="r">'+RV.vol+'</span>'+(stp?'<button type="button" class="vs" data-mstep="1" aria-label="Volume up">+</button>':'')+'</div>':'')+'</div>';
   }
   function _nxmDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-mus-pg')||held) return;
@@ -27662,27 +27665,30 @@ body.nx-on #pa-detail{z-index:9070}
     p.querySelectorAll('[data-mpp]').forEach(function(b){ b.onclick=function(){ svc('media_player','media_play_pause',{entity_id:b.dataset.mpp}); }; });
     p.querySelectorAll('[data-mrooms]').forEach(function(b){ b.onclick=function(){ try{ if(typeof window._nxpRoomsFor==='function') window._nxpRoomsFor(b.dataset.mrooms); }catch(z){} }; });   // 1593: the Rooms page asks; nothing here groups by itself
   }
-  /* NPW — REGISTER 1842 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board, register 1790). The
-     Now Playing widget, drawn by the On Now page's own code. Small: the Devices-page tile (the note, "Music", how many are on and
-     where). Wide: the On Now card itself (1792: a widget matches what comes up in On Now) for one player — this room's first, then
-     the one that is playing: the art, the room, "title · artist", Rooms and Play/Pause, its volume. One row high: a group's rooms
-     are listed on the On Now page, and the bar here is the group's one bar. Its buttons go through the widgets' own tap (data-nwu):
-     a hold to rearrange must not pause the music. The volume is the page's own slider. */
+  /* NPW — REGISTER 1842 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets"), REDRAWN in REGISTER 1850 (Dave 06:30: "Now
+     Playing seems to have differences what is the actual look"; 06:42: "these are supposed to match the widgets as if you add a widget
+     it will remove the on now cards on that device and if you delete the widget it will come back to on now"; shown both looks, 06:43:
+     "yes please go"). On a page, what comes up for music is the BANNER (1696). So the wide tile IS the banner: drawn by the banner's
+     own routine (_nxHeroOne) for the banner's own first pick (_nxHeroPick) on this page — the room and Playing, the title, the bars
+     and the artist, the art, Pause. A tap opens the player (volume and rooms are there). The page then leaves that banner out (ONW).
+     1842 had drawn the On Now PAGE's card here — my miss against 1792. Small: the note, "Music", how many are on and where; the old
+     look's bars while something plays. Its taps go through the widgets' own tap: a hold to rearrange must not pause the music. */
   window._nxMediaWidget=function(w, dm, act, room, back){
     var every=_nxmAll(), all=every.filter(function(x){ return x.now; });
     all=all.filter(function(x){ if(x.tv) return true; var m=gMembers(x.e); return m.length<2||m[0]===x.e||!all.some(function(o){ return o.e===m[0]; }); });
     var rank=function(x){ var R=_nxmRead(x.e,states[x.e],pend)||{}; return R.playing?2:R.paused?1:0; };
     all.sort(function(a,b){ return (room?((b.area===room.id)-(a.area===room.id)):0)||(rank(b)-rank(a))||String(a.label).localeCompare(String(b.label)); });
-    var uid=(w&&(w.uid||w.id))||'media', x=all[0], K=window._nxwKit;
-    if(!x||!(dm&&dm.w>=2)){ if(K.IC&&!K.IC.note) K.IC.note='<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>';
+    var uid=(w&&(w.uid||w.id))||'media', x=all[0], K=window._nxwKit, hero=null;
+    if(dm&&dm.w>=2&&window._nxHeroPick&&window._nxHeroOne){ try{
+      var on=(window._nxAll?window._nxAll():[]).filter(function(d){ return d&&d.r&&d.r.now&&(!room||d.area===room.id); }); hero=window._nxHeroPick(on,states)[0]||null; }catch(z){ hero=null; } }
+    if(!hero){ if(K.IC&&!K.IC.note) K.IC.note='<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>';
       var s=!x?'Nothing playing':all.length>1?all.length+' on':((rank(x)===2?'1 playing':rank(x)===1?'1 paused':'1 on')+' · '+(x.room||x.name));
-      return K.card(w,{ic:'note', cls:x?'blue':'', n:'Music', s:s, go:function(){ if(window._nxMusic) window._nxMusic(back); }}); }
-    var e=x.e;
-    return String(_nxmCard(x, every, true))
-      .replace('<div class="nxm-card', '<div data-nwu="'+act(function(){ try{ openPlayer(e); }catch(z){} },'np:'+uid+':o')+'" data-nwuid="'+nxmEsc((w&&w.uid)||'')+'" class="nxw nxw-np w2 nxm-card')
-      .replace('data-mpp="', 'data-nwu="'+act(function(){ svc('media_player','media_play_pause',{entity_id:e}); },'np:'+uid+':pp')+'" data-mpp="')
-      .replace('data-mrooms="', 'data-nwu="'+act(function(){ try{ if(typeof window._nxpRoomsFor==='function') window._nxpRoomsFor(e); }catch(z){} },'np:'+uid+':rooms')+'" data-mrooms="')
-      .replace(/data-mvol="/g, 'data-nwu="" data-mvol="');
+      return K.card(w,{ic:'note', cls:x?'blue':'', n:'Music', s:s, right:all.some(function(o){ return rank(o)===2; })?'<span class="mw-eq nxw-eq"><i></i><i></i><i></i></span>':'', go:function(){ if(window._nxMusic) window._nxMusic(back); }}); }
+    var e=hero.lead, rn=room?'':(((CONFIG.rooms||[]).filter(function(r){ return r.id===hero.area; })[0]||{}).name||'');
+    return String(window._nxHeroOne(hero, rn))
+      .replace(/^<button type="button" class="nxh-hero" data-hopen="[^"]*">/, '<div class="nxw w2 nxw-np nxh-hero" data-nwu="'+act(function(){ try{ openPlayer(e); }catch(z){} },'np:'+uid+':o')+'" data-nwuid="'+nxmEsc((w&&w.uid)||'')+'">')
+      .replace(/<\/button>$/, '</div>')
+      .replace(/ data-hpp="[^"]*"/, ' data-nwu="'+act(function(){ svc('media_player','media_play_pause',{entity_id:e}); },'np:'+uid+':pp')+'"');
   };
   /* /NPW */
   window._nxmOnNow=function(){ return _nxmAll().filter(function(x){ return x.now; }); };   // 1584: what the page holds — Devices' tile asks this, never decides it a second way
@@ -28180,6 +28186,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     var f=function(d){ if(!d||!d.k) return false; var k=d.k.kind;
       if(kinds[k]||areaKinds[k+'|'+(d.area||'')]) return true;
       if(ents[d.lead]) return true; var e=d.ents||[]; for(var i=0;i<e.length;i++) if(ents[e[i]]) return true; return false; };
+    // 1850: a WIDE Now Playing widget is the page's first banner — the page leaves that one out (the small Music tile names no one player)
+    f.banner=L.some(function(w){ try{ return !!w&&w.id==='media'&&_widgetDims(w).w>=2; }catch(x){ return false; } });
     f.has=has; return f; };
   /* /ONW */
   /* ONC — REGISTER 1792 (Dave 9 Dec 2026 13:47: "have the widget designs match exacly the same as they come up in on now"; 13:53 "go
