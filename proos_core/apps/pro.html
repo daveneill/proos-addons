@@ -4667,7 +4667,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121001';
+const PROOS_BUILD='2026121002';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -8309,8 +8309,14 @@ function swxOutputFor(switchId){
   const src=_ents.find(x=>x.entity_id===switchId); if(!src) return null;
   let out=_ents.find(x=>x.platform==='switch_as_x' && x.options && x.options.switch_as_x && x.options.switch_as_x.entity_id===switchId);
   if(out) return out;
-  const sameDev=_ents.filter(x=>x.platform==='switch_as_x' && x.device_id && x.device_id===src.device_id);
-  return sameDev.length===1 ? sameDev[0] : null;
+  // REGISTER 1855 (Dave 10 Dec 2026 07:52, his sprinkler controller's page after ONE zone was made a valve: "missing all the other
+  // zones and only showing the zone changed to a valve"). The guess below — "the one changed entity on this device must be this
+  // switch's" — was written for a relay with one switch. On a controller with sixteen it called one valve the new self of EVERY
+  // switch: the page hid them all, and each would have read "Show as: Valve" and offered to undo the one real change. A guess is
+  // made only for a changed entity that names no source, on a device with no other switch it could belong to.
+  const sameDev=_ents.filter(x=>x.platform==='switch_as_x' && x.device_id && x.device_id===src.device_id && !(x.options && x.options.switch_as_x && x.options.switch_as_x.entity_id));
+  const sibs=_ents.filter(x=>x.device_id && x.device_id===src.device_id && x.platform!=='switch_as_x' && String(x.entity_id).indexOf('switch.')===0);
+  return (sameDev.length===1 && sibs.length===1) ? sameDev[0] : null;
 }
 function swxSourceId(out){ return (out && out.options && out.options.switch_as_x && out.options.switch_as_x.entity_id) || null; }
 function showAsCurrent(switchId){ const out=swxOutputFor(switchId); return out?DOM(out):'switch'; }
