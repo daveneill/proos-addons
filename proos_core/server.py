@@ -5576,6 +5576,51 @@ def _atv_boxes():
     return sorted(out, key=lambda r: r["name"].lower())
 
 
+_MUSIC_NAMES = {"at": 0.0, "names": []}   # register 1822: the home's music services by name, kept six hours
+
+
+def _music_service_names(now=None, read=None, speakers=None):
+    """The music services this home's speakers hold, by the speakers' own names (register 1822).
+
+    Dave, 9 Dec 2026: a tile for "any service added to Sonos". The speaker's list carries no logo (read on his box), so a
+    music service gets its tile the way a TV app does — which starts with it being one of the apps this home has. Read from
+    the speakers, never typed here. Each brand of speaker is asked until one answers; kept six hours; a speaker that cannot
+    be reached never empties what is kept."""
+    import time as _t
+    now = _t.time() if now is None else now
+    if _MUSIC_NAMES["names"] and now - _MUSIC_NAMES["at"] < 6 * 3600:
+        return list(_MUSIC_NAMES["names"])
+    names, done = [], set()
+    try:
+        if speakers is None:
+            from proos import speakermusic as _spm0
+            speakers = [(e.get("entity_id"), e.get("platform"))
+                        for e in (_client.entity_registry() or []) if _spm0.can_speak(e)]
+        if read is None:
+            def read(eid):
+                from proos import speakermusic as _spm0
+                _spm, _sp = _spm0.for_speaker(_client, _speaker_net_info(), eid)
+                # every service the speaker holds, unmeasured; a brand without that reading gives the ones that answer
+                _lst = _spm.services_list_only(_sp) if hasattr(_spm, "services_list_only") else _spm.services(_sp)
+                return [x.get("service") for x in (_lst.get("services") or [])]
+        for eid, brand in speakers:
+            if brand in done:
+                continue
+            try:
+                had = read(eid)
+            except Exception:                                    # noqa: BLE001
+                continue
+            done.add(brand)
+            for nm in had or []:
+                if isinstance(nm, str) and nm.strip() and nm.strip() not in names:
+                    names.append(nm.strip())
+    except Exception:                                            # noqa: BLE001
+        pass
+    if names:
+        _MUSIC_NAMES["at"], _MUSIC_NAMES["names"] = now, list(names)
+    return names or list(_MUSIC_NAMES["names"])
+
+
 def _site_app_names():
     """Every app name any media player in this home reports, from any platform.
 
@@ -5600,6 +5645,12 @@ def _site_app_names():
                 for nm in _atv_apps_of(e.get("config_entry_id") or "").values():
                     if isinstance(nm, str) and nm.strip():
                         names.add(nm.strip())
+    except Exception:
+        pass
+    try:
+        # register 1822: the home's music services are apps this home has — so each gets a tile the same way
+        for nm in _music_service_names():
+            names.add(nm)
     except Exception:
         pass
     return sorted(names)
