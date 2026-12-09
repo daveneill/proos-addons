@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120930';
+const PROOS_BUILD='2026120931';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -13152,7 +13152,7 @@ function renderWidgetGrid(){
   addBtn.style.cssText=doneBtn.style.cssText+';color:rgba(255,255,255,0.9)';
   actionRow.style.justifyContent='flex-end';   // 1011b: + Add Widget and Done side by side at the right (they sat at opposite edges)
   addBtn.addEventListener('click', openWidgetPicker);
-  if(typeof _pvEditBtn==='function' && !(typeof _isPanel==='function' && _isPanel())){ actionRow.appendChild(_pvEditBtn()); actionRow.appendChild(_pvToggleBtn()); if(typeof _pxBtn==='function') actionRow.appendChild(_pxBtn()); }   // 1370/1371: Edit (preview on, not editing) · Preview (while editing)
+  if(typeof _pvEditBtn==='function' && !(typeof _isPanel==='function' && _isPanel())){ actionRow.appendChild(_pvEditBtn()); if(typeof _pxBtn==='function') actionRow.appendChild(_pxBtn()); }   // 1370/1371: Edit (preview on, not editing) · Preview (while editing)
   actionRow.appendChild(addBtn);
   _ensureAddPill();   // the wall panel's own + (shown only in its edit mode)
   actionRow.appendChild(doneBtn);
@@ -25137,7 +25137,11 @@ body.nx-on #nx-page.open{display:block}
 <script>
 (function(){
   var KEY='proos_new_ui';
-  function _nxIsOn(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+  /* NXALWAYS — 1802 (Dave 9 Dec 2026: "I think we can finally remove the old look"; "step 1"): every screen opens in the New Look and
+     nothing on the screen switches it off — it was a choice saved on each screen. The wall panel alone keeps its own layout: it was
+     built on the old look, has no New Look layout, and never offered the switch. */
+  function _nxIsOn(){ try{ if(typeof _isPanel==='function'&&_isPanel()) return false; }catch(e){} return true; }
+  /* /NXALWAYS */
   window._nxOn=_nxIsOn;
   var I={home:'<path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-4.8v-6.2H9.3V21H4.5a1 1 0 0 1-1-1z"/>',devices:'<rect x="3" y="4" width="11" height="8" rx="1.5"/><rect x="16" y="4" width="5" height="16" rx="1.5"/><path d="M6 16h5M8.5 12v4"/>',
     mic:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
@@ -25345,7 +25349,7 @@ body.nx-on #nx-page.open{display:block}
     var right='<div class="nx-card nx-a-dev"><h3>This Device</h3><div class="nx-lab">Open App To</div>'+   // 1436 (Dave, 22 Nov: "this needs to be a drop down list not all rooms listed at once")
       '<div class="nx-selw"><select class="nx-sel" data-nxsel="room" aria-label="Open App To">'+[['','Home']].concat(rooms.map(function(r){ return [r.name,r.name]; })).map(function(o){ return '<option value="'+nxEsc(o[0])+'"'+(String(o[0])===String(dr)?' selected':'')+'>'+nxEsc(o[1])+'</option>'; }).join('')+'</select></div>'+
       (typeof ssAllowed==='function'&&ssAllowed()?'<div class="nx-lab">Screensaver After</div>'+seg('ss',ssSecs(),times):'')+
-      '<div class="nx-lab">Return To Start After</div>'+seg('ret',retSecs(),times)+tog('newui',true,'New Look','')+'</div>'+
+      '<div class="nx-lab">Return To Start After</div>'+seg('ret',retSecs(),times)+'</div>'+
       '<div class="nx-card nx-a-as"><h3>Assist</h3>'+tog('voice',voiceConsentGiven(),'Talk To ProOS','')+
       tog('speak',speakAnswersOn(),'Speak Answers','')+
       '<button type="button" class="nx-li" data-act="mem" style="width:100%;background:none;border:0;color:#fff;font:inherit;cursor:pointer;margin-top:10px;border-top:1px solid rgba(255,255,255,.07)">What It Remembers<span>›</span></button></div>'+
@@ -25362,7 +25366,6 @@ body.nx-on #nx-page.open{display:block}
       sg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); }; }); });
     p.querySelectorAll('[data-nxsel="room"]').forEach(function(sel){ sel.onchange=function(){ setDefaultRoom(sel.value); }; });   // 1436
     p.querySelectorAll('[data-tog]').forEach(function(t){ t.onclick=async function(){ var k=t.dataset.tog;
-      if(k==='newui'){ window._nxSet(false); return; }
       if(k==='voice') setVoiceConsent(!voiceConsentGiven()); else if(k==='speak') setSpeakAnswers(!speakAnswersOn()); else if(k==='loc') setLocationSharing(!locationSharingOn());
       else if(k==='inst'){ await toggleInstallerAccess(); }
       setTimeout(drawSettings, 400); }; });
@@ -25373,7 +25376,8 @@ body.nx-on #nx-page.open{display:block}
     if(inst===null && !drawSettings._asked){ drawSettings._asked=true; try{ loadConsentUI().then(function(){ var b2=document.getElementById('set-installer-btn'); if(b2&&b2.dataset.on!==''&&cur==='settings') drawSettings(); }); }catch(e){} }
   }
   // ── the switch ──
-  window._nxSet=function(v){ try{ if(v) localStorage.setItem(KEY,'1'); else localStorage.removeItem(KEY); }catch(e){}
+  window._nxSet=function(v){ v=_nxIsOn();   // 1802: no longer a choice — whatever is asked, the screen's own rule answers
+    try{ if(v) localStorage.setItem(KEY,'1'); else localStorage.removeItem(KEY); }catch(e){}
     document.body.classList.toggle('nx-on', !!v); if(v){ cur='home'; bar(); _nxGoTo('home'); } else { closePage(); document.body.classList.remove('nx-av'); try{ showPage('home'); }catch(e){} }
     try{ renderWidgetGrid(); }catch(e){} };
   function start(){ if(!_nxIsOn()) return; document.body.classList.add('nx-on','nx-av'); bar(); setTimeout(function(){ if(_nxIsOn()&&cur==='home') _nxGoTo('home'); },0); }   // 1377: opens on the new Home
