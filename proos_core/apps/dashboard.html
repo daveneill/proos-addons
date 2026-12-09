@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121005';
+const PROOS_BUILD='2026121006';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10592,6 +10592,7 @@ function _wlUnit(){
   return {u, h, gap};
 }
 function _wlPreview(def, sz){
+  const _WL_NEW={climate:1,security:1,garage:1,lights:1,covers:1,irrigation:1,weather:1,camera:1,protect_doorbell:1,media:1};   // 1843: the widgets the New Look draws itself
   const r=curRoom===-1?null:CONFIG.rooms[curRoom];
   const inst={uid:'wlpv-'+def.id, id:def.id, size:sz[0], rows:sz[1]};
   if(def.id==='device'){ const c=_deviceCandidates(r); inst.entity=c.find(e=>_DEVICE_DOMAINS[e.split('.')[0]].verb)||c[0]; }
@@ -10599,7 +10600,10 @@ function _wlPreview(def, sz){
   if(def.id==='act1'){ inst.room=(r&&r.id)||((CONFIG.rooms.find(x=>_roomHasActivities(x))||{}).id); inst.key='watch'; inst.label='Watch'; }
   // REGISTER 1640 (Dave 2 Dec 2026 17:52: "Widget previews look completley differnet"): Climate wears the orb (1638), so its preview does too
   // 1714 (Dave, 6 Dec: "previews and widgets still the old look"): Security and Garage Doors draw their own New Look widgets — so do their previews
-  if((def.id==='climate'||def.id==='security'||def.id==='garage')&&document.body.classList.contains('nx-on')&&typeof window._nxwOne==='function'){
+  // REGISTER 1843 (Dave 10 Dec 2026 06:16, Add a Widget on his Mac at 1.0.1850: "All the previews are still the old look widgets"): every
+  // widget the New Look draws itself (_WL_NEW) previews as that widget — Lights and Shades (1779, 1783) and the five of 1838–1842 had
+  // been left on the old face here. One with nothing to draw yet (no doorbell ring) keeps the library's ghost.
+  if(_WL_NEW[def.id]&&document.body.classList.contains('nx-on')&&typeof window._nxwOne==='function'){
     let h=''; try{ h=window._nxwOne(inst, r)||''; }catch(e){}
     if(h){ const W=sz[0]*193+(sz[0]-1)*12, H=sz[1]*150+(sz[1]-1)*12;
       return `<div class="wl-pv-in" data-w="${W}" data-h="${H}" style="width:${W}px;height:${H}px"><div class="nxw-grid" style="display:grid;grid-template-columns:repeat(${sz[0]},193px);grid-auto-rows:150px;gap:12px;pointer-events:none">${h}</div></div>`; } }
@@ -29653,7 +29657,8 @@ body.nx-on #nx-page.nx-home-pg .nxh-photo::after{background:linear-gradient(180d
   async function _nxwLoad(){ var w=CONFIG.weather; if(!w||Date.now()-fc.t<600000) return; fc.t=Date.now();
     var get=async function(type){ try{ var r=await snd({type:'call_service',domain:'weather',service:'get_forecasts',service_data:{type:type},target:{entity_id:w},return_response:true});
       return (r&&r.result&&r.result.response&&r.result.response[w]&&r.result.response[w].forecast)||[]; }catch(e){ return []; } };
-    fc.daily=await get('daily'); fc.hourly=await get('hourly'); var p=mine('nx-wx-pg'); if(p){ p._sig=''; _nxwDraw(); } }
+    fc.daily=await get('daily'); fc.hourly=await get('hourly'); var p=mine('nx-wx-pg'); if(p){ p._sig=''; _nxwDraw(); }
+    try{ var wp=document.getElementById('widget-picker'); if(wp&&wp.classList.contains('open')&&typeof _wlSize==='function'&&typeof _wlSz!=='undefined'&&_wlSz.weather!=null) _wlSize('weather',_wlSz.weather); }catch(e){} }   // 1843: the library's Weather preview gets its hours
   // the page's model — every figure the entity or its forecast gives; nothing it does not
   function _nxwModel(){ var w=CONFIG.weather; if(!w||!states[w]) return null;
     var c=st(w), A=states[w].attributes||{}, d0=fc.daily[0]||{}, hi=d0.temperature, lo=d0.templow;
