@@ -5125,7 +5125,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121017';
+const PROOS_BUILD='2026121018';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26929,11 +26929,11 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-irs .s.on,.nxw.nxw-ir .nxwl-hd span.on{color:#7FC4FF}
 .nxwl-hd.nxwi-hd{align-items:center;justify-content:flex-start;gap:12px}
 .nxwl-hd.nxwi-hd>div{flex:1}
-.nxw .irw-on{transform-origin:25px 25px;animation:irw-turn 3s linear infinite}
-.nxw .irw-drops circle{animation:w-drop 1.2s ease-in infinite}
-.nxw .irw-drops circle:nth-child(2){animation-delay:.4s}
-.nxw .irw-drops circle:nth-child(3){animation-delay:.8s}
-@media (prefers-reduced-motion:reduce){.nxw .irw-on,.nxw .irw-drops circle{animation:none!important}}
+.nxwi-ring .irw-on{transform-origin:25px 25px;animation:irw-turn 3s linear infinite}
+.nxwi-ring .irw-drops circle{animation:w-drop 1.2s ease-in infinite}
+.nxwi-ring .irw-drops circle:nth-child(2){animation-delay:.4s}
+.nxwi-ring .irw-drops circle:nth-child(3){animation-delay:.8s}
+@media (prefers-reduced-motion:reduce){.nxwi-ring .irw-on,.nxwi-ring .irw-drops circle{animation:none!important}}
 /* REGISTER 1839 — the Weather widget: the top of the Weather page; wide, with the page's hours */
 .nxw.nxw-wx{justify-content:space-between;gap:8px}
 .nxww-now{display:flex;align-items:center;gap:10px;min-width:0}
@@ -27796,18 +27796,14 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
 .nxt-li.on .nx-ic{background:rgba(77,99,255,.2)}.nxt-li.on .nx-ic svg{stroke:#8A98FF}
 .nxt-li .go{font-size:20px;color:rgba(255,255,255,.5);flex:none}
 .nxi-li.on .nx-ic{background:rgba(77,170,255,.2)}.nxi-li.on .nx-ic svg{stroke:#7FC4FF}
-/* REGISTER 1856 — a zone that is watering: its icon is the old look's falling drops */
-.nxi-li.on .nxi-drops circle{fill:#9fcbff;stroke:none;animation:w-drop 1.2s ease-in infinite}
-.nxi-li.on .nxi-drops circle:nth-child(2){animation-delay:.4s}
-.nxi-li.on .nxi-drops circle:nth-child(3){animation-delay:.8s}
-@media (prefers-reduced-motion:reduce){.nxi-li.on .nxi-drops circle{animation:none!important}}
+/* REGISTER 1857 — each row of the Irrigation page wears the widget's ring (was 1856's drops alone) */
+.nxi-li .nxwi-ring{width:44px;height:44px}
 </style>
 <script>
 (function(){
   var esc6=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var BACK='<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', TV='<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8"/></svg>',
-      DROP='<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
-      DROPS='<svg viewBox="0 0 24 24" class="nxi-drops" aria-hidden="true"><circle cx="7" cy="6.5" r="2.4"/><circle cx="12" cy="4.5" r="2.4"/><circle cx="17" cy="6.5" r="2.4"/></svg>', _irlWas={};   // 1856: a watering zone's icon — the old look's falling drops
+      _irlWas={};   // 1856: which zones were watering at the last draw (1857: the drop icon went — each row wears the ring)
   var timer=null, from=null, pressed={};
   var roomOf=function(a){ var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===a; })[0]; return r?r.name:(a&&typeof areaNameById!=='undefined'&&areaNameById[a])||''; };
   function _nx6Page(cls){ var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
@@ -27878,11 +27874,11 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }), run=Z.filter(function(z){ return _nxiRead(states[z.entity]).on; });
     var h='<div class="nx-in"><button type="button" class="nx-back" data-ib>'+BACK+'</button><div class="nx-hd"><div><h1>Irrigation</h1><div class="nx-sub">'+(Z.length?(run.length?run.length+' watering · ':'')+Z.length+(Z.length===1?' zone':' zones'):'')+'</div></div></div>';   // 1854: no Controller button — it led to the old look's page, and the controller's own switches are switches now (1852)
     if(!Z.length) h+='<div class="nxr-quiet">No irrigation yet</div>';
-    else h+='<div class="nxq-list">'+Z.map(function(z){ var R=_nxiRead(states[z.entity]), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
+    else h+='<div class="nxq-list">'+Z.map(function(z, zi){ var R=_nxiRead(states[z.entity]), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
       // 1856: a zone that has just stopped — ask the platform again in a few seconds for when it last ran
       if(_irlWas[z.entity]&&!R.on) _irlT=Date.now()-295000; _irlWas[z.entity]=!!R.on;
       var la=(!R.on&&!R.gone)?_nxiLast(z.entity):0, sub=R.word+(pr?' · Sent':'')+(la?' · Last ran '+_nxiWhen(la):'');
-      return '<div class="nxq-li nxi-li'+(R.on?' on':'')+'"><div class="nx-ic">'+(R.on?DROPS:DROP)+'</div><div class="gr"><b>'+esc6(z.name||z.entity)+'</b><small class="'+(R.on||pr?'act':'')+'">'+esc6(sub)+'</small></div>'+
+      return '<div class="nxq-li nxi-li'+(R.on?' on':'')+'">'+_nxiRing(Z.length, R.on?[zi]:[], R.on)+'<div class="gr"><b>'+esc6(z.name||z.entity)+'</b><small class="'+(R.on||pr?'act':'')+'">'+esc6(sub)+'</small></div>'+
         (R.gone?'':'<button type="button" class="act'+(R.on?'':' pri')+'" data-irun="'+esc6(z.entity)+'">'+(R.on?'Stop':'Run')+'</button>')+'</div>'; }).join('')+'</div>';
     h+='</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
@@ -27898,14 +27894,17 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
      segment a zone, a running zone's segment lit and turning, drops falling inside; still, with the drop's outline, when nothing
      runs. Running, the words name the zone. Wide: the ring beside the heading, and Stop all only while something runs. The card's
      text is the same every second while a zone runs, so a redraw never restarts the motion. */
+  // 1857 (Dave 10 Dec 2026 08:09: "the same animation as the widgets with the spinning circle so they match the widget and page"): the
+  // ring is one routine, for the widget and for each row of the Irrigation page. n zones, the ones lit, and whether water falls.
+  function _nxiRing(n, lit, run){ n=Math.max(1,n||1); var C=2*Math.PI*19, seg=C/n, gap=n>1?3:0, h='<circle cx="25" cy="25" r="19" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="7"/>';
+    (lit||[]).forEach(function(i){ h+='<circle class="irw-on" cx="25" cy="25" r="19" fill="none" stroke="#7fb7ff" stroke-width="7" stroke-dasharray="'+(seg-gap).toFixed(2)+' '+(C-seg+gap).toFixed(2)+'" stroke-dashoffset="'+(-i*seg).toFixed(2)+'" transform="rotate(-90 25 25)"/>'; });
+    return '<svg class="nxwi-ring" viewBox="0 0 50 50" aria-hidden="true">'+h+(run?'<g class="irw-drops" fill="#9fcbff"><circle cx="20" cy="22" r="1.8"/><circle cx="25" cy="20" r="1.8"/><circle cx="30" cy="22" r="1.8"/></g>':'<path d="M25 16c-3 4-5 6.6-5 9a5 5 0 0 0 10 0c0-2.4-2-5-5-9z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>')+'</svg>'; }
   window._nxIrrWidget=function(w, dm, act, back){
     var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }); if(!Z.length) return '';
     var rd=function(z){ return _nxiRead(states[z.entity]); }, run=Z.filter(function(z){ return rd(z).on; }), n=Z.length;
     var uid=(w&&(w.uid||w.id))||'irrigation', wide=!!(dm&&dm.w>=2);
     var line=run.length===1?(run[0].name||run[0].entity)+' running'+(wide&&n>1?' · 1 of '+n+' zones':''):run.length?run.length+' zones running'+(wide?' · of '+n:''):n+(n===1?' zone':' zones')+' · off';
-    var C=2*Math.PI*19, seg=C/n, gap=n>1?3:0, ring='<circle cx="25" cy="25" r="19" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="7"/>';
-    Z.forEach(function(z,i){ if(rd(z).on) ring+='<circle class="irw-on" cx="25" cy="25" r="19" fill="none" stroke="#7fb7ff" stroke-width="7" stroke-dasharray="'+(seg-gap).toFixed(2)+' '+(C-seg+gap).toFixed(2)+'" stroke-dashoffset="'+(-i*seg).toFixed(2)+'" transform="rotate(-90 25 25)"/>'; });
-    ring='<svg class="nxwi-ring" viewBox="0 0 50 50" aria-hidden="true">'+ring+(run.length?'<g class="irw-drops" fill="#9fcbff"><circle cx="20" cy="22" r="1.8"/><circle cx="25" cy="20" r="1.8"/><circle cx="30" cy="22" r="1.8"/></g>':'<path d="M25 16c-3 4-5 6.6-5 9a5 5 0 0 0 10 0c0-2.4-2-5-5-9z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>')+'</svg>';
+    var lit=[]; Z.forEach(function(z,i){ if(rd(z).on) lit.push(i); }); var ring=_nxiRing(n, lit, run.length>0);
     var open=act(function(){ if(window._nxIrrigation) window._nxIrrigation(back); },'ir:'+uid+':o'), on=run.length?' run':'';
     if(!wide) return '<div class="nxw w1 nxw-irs'+on+'" data-nwu="'+open+'" data-nwuid="'+esc6((w&&w.uid)||'')+'">'+ring+'<div><div class="n">Irrigation</div><div class="s'+(run.length?' on':'')+'">'+esc6(line)+'</div></div></div>';
     var show=run.concat(Z.filter(function(z){ return run.indexOf(z)<0; })).slice(0,2);
