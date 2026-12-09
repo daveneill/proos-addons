@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120921';
+const PROOS_BUILD='2026120922';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27007,7 +27007,8 @@ body.nx-on #pin-overlay{z-index:9060}
     var cams=(CONFIG.cameras||[]), pick=_nxgStore()[d.lead], i=-1;
     if(pick==='none') return null;
     if(pick){ cams.forEach(function(c,n){ if(c&&c.entity===pick) i=n; }); }
-    if(i<0&&!pick&&d.area&&typeof entityAreaMap!=='undefined'){ cams.forEach(function(c,n){ if(i<0&&c&&c.entity&&entityAreaMap[c.entity]===d.area) i=n; }); }
+    // REGISTER 1787 (Dave 9 Dec 2026): nothing is guessed. A door with no camera chosen is the door in lines — on its page and on its
+    // widget alike. (This used to borrow a camera from the door's own room, unasked.)
     return i>=0?{i:i, entity:cams[i].entity, name:cams[i].name||''}:null;
   }
   function _nxgDoorSvg(open, moving){   // look A: the door itself, in plain lines — shut, part way, or up
@@ -27050,7 +27051,7 @@ body.nx-on #pin-overlay{z-index:9060}
     // the pictures: one camera asked at a time, every few seconds; a still wears its age — it is never called live
     var now=Date.now(), want=[]; p.querySelectorAll('[data-gcam]').forEach(function(b){ var e=b.dataset.gce; if(e&&want.indexOf(e)<0) want.push(e);
       var g=gGot[e], a=b.querySelector&&b.querySelector('.age'), im=b.querySelector&&b.querySelector('img');
-      if(a) a.textContent=g?(window._nxvAge?_nxvAge(g.t,now):''):''; if(g&&im&&im.dataset&&im.dataset.src!==g.u){ im.dataset.src=g.u; im.onload=function(){ im.classList.add('in'); }; im.src=g.u; } });
+      if(a) a.textContent=g?(window._nxvAge?_nxvAge(g.t,now):''):''; if(g&&im&&im.dataset&&im.dataset.src!==g.u){ im.dataset.src=g.u; im.onload=function(){ im.classList.add('in'); _nxgHold(e, im); }; im.src=g.u; } });   // 1787: what this page has shown is held for the widget
     if(want.length&&now-gLast>4000&&typeof fetchCamWS==='function'){ gLast=now; var e=want[gIdx%want.length]; gIdx++;
       try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(u){ gGot[e]={u:u,t:Date.now(),img:(gGot[e]||{}).img}; } }).catch(function(){}); }catch(x){} }   // 1786: the widget's held picture is kept
   }
@@ -27072,7 +27073,7 @@ body.nx-on #pin-overlay{z-index:9060}
      camera"). A tile drawn afresh asked the BROWSER for the picture by its address again; a camera's picture is not kept by the
      browser, so on an iPad that was a fresh fetch. The widget now HOLDS the picture, unpacked, and PAINTS it onto the tile (a
      canvas) the moment a tile is drawn. Nothing is written on the tile that a page changed where it stands would wipe (1781). */
-  function _nxgAsk(e){ var g=gGot[e], now=Date.now(); if((g&&now-g.t<20000)||(gAsk[e]&&now-gAsk[e]<8000)||typeof fetchCamWS!=='function') return; gAsk[e]=now;
+  function _nxgAsk(e){ var g=gGot[e], now=Date.now(); if((g&&g.img&&now-g.t<20000)||(gAsk[e]&&now-gAsk[e]<8000)||typeof fetchCamWS!=='function') return; gAsk[e]=now;   // 1787: "fresh" only if a picture is HELD — the Garage page's own note of a fetch is not one
     try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(!u) return; var im=new Image();
       im.onload=function(){ gGot[e]={u:u,t:Date.now(),img:im}; _nxgPaint(); };   // the picture is held, unpacked
       im.onerror=function(){ gAsk[e]=Date.now()-4000; };                          // try again in a few seconds; the last picture stays
@@ -27082,6 +27083,9 @@ body.nx-on #pin-overlay{z-index:9060}
       try{ var W=el.width, H=el.height, iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height; if(!iw||!ih) continue;
         var k=Math.max(W/iw,H/ih), dw=iw*k, dh=ih*k; el.getContext('2d').drawImage(im,(W-dw)/2,(H-dh)/2,dw,dh); el._gi=im; }catch(x){} } }
   try{ new MutationObserver(_nxgPaint).observe(document.documentElement,{childList:true,subtree:true}); }catch(x){}
+  // 1787: a picture the Garage page has shown is copied and held, so a camera chosen on that page is on the widget the moment you go back
+  function _nxgHold(e, im){ try{ var g=gGot[e]; if(!g||!im||!im.naturalWidth||(im.dataset&&im.dataset.src!==g.u)) return;
+    var c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext('2d').drawImage(im,0,0); g.img=c; }catch(x){} }
   /* /GWPIC */
   function _nxgRead(d){
     var S=states[d.lead]||{}, s=S.state, can=window._nxsCan?_nxsCan(S):{open:true,close:true}, R=window._nxsRead?_nxsRead(d.lead,S,{}):{word:s}, pr=_nxqPressed[d.lead]&&Date.now()-_nxqPressed[d.lead]<8000;
@@ -27099,13 +27103,18 @@ body.nx-on #pin-overlay{z-index:9060}
       // camera then that prompt for the camera will disappear and if they need to drop back to the garage door icon then they can
       // delete the widget and add new one"). A widget's camera is the WIDGET's own (gcam) — not the Garage page's choice, and not
       // one guessed from the door's room. New: the door in lines and "Add Camera". Chosen: the picture, and no prompt.
-      var d=G[0], r=_nxgRead(d), cams=(CONFIG.cameras||[]).filter(function(c){ return c&&c.entity; }), cam=null;
-      if(w&&w.gcam) cams.forEach(function(c){ if(!cam&&c.entity===w.gcam) cam={entity:c.entity, name:c.name||''}; });
+      // REGISTER 1787 (Dave 9 Dec 2026 13:05: he chose a camera on the widget, then "No Camera" on the page, and "the widget … stays as
+      // the camera view"). 1782 gave the widget a choice of its OWN — two choices for one door. A door has ONE camera choice, kept
+      // where the Garage page keeps it (_nxgStore): the widget's button and the page's button set the same thing, and "No Camera" on
+      // the page takes it off the widget too. A widget from 1782–1786 that carried its own choice (gcam) hands it to the door once.
+      var d=G[0], r=_nxgRead(d), cams=(CONFIG.cameras||[]).filter(function(c){ return c&&c.entity; });
+      if(w&&w.gcam){ var m0=_nxgStore(); if(m0[d.lead]===undefined){ m0[d.lead]=w.gcam; try{ localStorage.setItem('nxgcam', JSON.stringify(m0)); }catch(x){} } }
+      var cam=_nxgCam(d);
       if(cam) _nxgAsk(cam.entity);
-      var wuid=(w&&w.uid)||'', ask=(!(w&&w.gcam)&&cams.length&&wuid&&wuid.indexOf('wlpv-')!==0)?'<button type="button" class="nxwg-addcam" aria-label="Add Camera" data-nwu="'+act(function(){
+      var wuid=(w&&w.uid)||'', ask=(!cam&&cams.length&&wuid&&wuid.indexOf('wlpv-')!==0)?'<button type="button" class="nxwg-addcam" aria-label="Add Camera" data-nwu="'+act(function(){
         try{ _openRoomChooser(cams.map(function(c){ return {id:c.entity, name:c.name||c.entity}; }), 'Which camera?', function(id){ if(!id) return;
-          var L=loadWidgetLayout()||[], hit=false; L.forEach(function(x){ if(x&&x.uid===wuid){ x.gcam=id; hit=true; } }); if(!hit) return;
-          saveWidgetLayout(L); try{ renderWidgetGrid(); }catch(x){} var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; }); }catch(x){} },'gar:'+uid+':cam')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3.200l1.800-2.400h5L14.800 9H18v10H3z"/><circle cx="10.500" cy="14" r="2.800"/><path d="M20 2.500v5M17.500 5h5"/></svg></button>':'';
+          var m=_nxgStore(); m[d.lead]=id; try{ localStorage.setItem('nxgcam', JSON.stringify(m)); }catch(x){}
+          try{ renderWidgetGrid(); }catch(x){} var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; }); }catch(x){} },'gar:'+uid+':cam')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3.200l1.800-2.400h5L14.800 9H18v10H3z"/><circle cx="10.500" cy="14" r="2.800"/><path d="M20 2.500v5M17.500 5h5"/></svg></button>':'';
       // 1778: the door in lines, and over it the place the camera's picture is put when it has arrived (see GWPIC)
       var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>'+(cam?'<div class="nxwg-pic cam"><canvas data-gwc="'+nxqEsc(cam.entity)+'" width="960" height="540"></canvas></div>':'');
       var press=(wide&&r.act)?'<button type="button" class="nxwg-act'+(r.act[0]==='close'?' pri':'')+'" data-nwu="'+act(function(){ _nxqPressed[d.lead]=Date.now(); svc('cover',r.act[0]==='open'?'open_cover':r.act[0]==='close'?'close_cover':'stop_cover',{entity_id:d.lead}); },'gar:'+uid+':'+r.act[0])+'">'+r.act[1]+'</button>':'';
