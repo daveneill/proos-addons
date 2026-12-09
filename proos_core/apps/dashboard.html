@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120939';
+const PROOS_BUILD='2026120940';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29035,11 +29035,15 @@ body.nx-on #page-music.nxms .nxms-bg{position:absolute;inset:0 0 auto 0;height:6
 body.nx-on #page-music.nxms .nxms-bg i{position:absolute;inset:-90px;background:center/cover no-repeat;filter:blur(64px) saturate(1.5);opacity:.8}
 body.nx-on #page-music.nxms .nxms-bg::after{content:"";position:absolute;inset:0;background:rgba(14,14,16,.26)}
 body.nx-on #page-music.nxms .page-header,body.nx-on #page-music.nxms #music-content{position:relative;z-index:1}
-body.nx-on #page-music.nxms .page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding-bottom:10px!important}   /* 1809: the page's own heading, Music, stands at the top like every other page */
+body.nx-on #page-music.nxms .page-header{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;padding-top:calc(var(--proos-sat,0px) + 32px)!important;padding-bottom:12px!important}   /* 1809: the page's own heading, Music, stands at the top like every other page */
 body.nx-on #page-music.nxms .page-header>div:first-child{flex:none}
 body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 #nxms-top{display:flex;align-items:center;gap:8px;min-width:0}
 .nxms-faces{display:flex;align-items:center;padding:4px 6px 4px 12px}
+#nxms-top .nxms-rb{width:42px;height:42px}
+#nxms-top .nxms-chip{height:42px}
+#nxms-top .nxms-face{width:40px;height:40px;min-width:40px}
+#nxms-top .nxms-faces{padding:0 6px 0 12px}
 #nxm-show .nxms-faces{display:none;padding:4px 6px 4px 14px;margin-top:18px}
 .nxms-face{width:44px;height:44px;min-width:44px;padding:0;box-sizing:border-box;border-radius:50%;border:0;color:#fff;font:600 14px Inter,-apple-system,sans-serif;margin-left:-8px;opacity:.85;cursor:pointer;flex:none;position:relative}
 .nxms-face.on{box-shadow:0 0 0 2px #0e0e10,0 0 0 4px #fff;opacity:1;z-index:1;margin-right:6px}
