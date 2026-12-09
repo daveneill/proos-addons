@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120954';
+const PROOS_BUILD='2026120955';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -21176,6 +21176,21 @@ function ssReset(e){
   const s=ssSecs();
   if(s>0) _ssTimer=setTimeout(ssShow, s*1000);
 }
+// REGISTER 1837 (Dave 9 Dec 2026 21:31: "screensaver if it's active and you open the app it's still on the screensaver then needs to
+// tap to open needs to be cancelled upon open"). The screensaver only ever went away on a touch or a key. Now the app coming to the
+// front takes it away. That is not a touch, so the next tap is NOT swallowed (1437's swallow is for the tap that wakes it). While the
+// app is away the idle clock does not run (it used to keep its place, so an app could open straight INTO the screensaver); it starts
+// afresh when the app is opened. A screen that simply sits open and idle still gets its screensaver.
+function ssOnOpen(){
+  if(_ssActive){ ssHide(); return; }
+  clearTimeout(_ssTimer); _ssTimer=null;
+  const s=ssSecs(); if(s>0) _ssTimer=setTimeout(ssShow, s*1000);
+}
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ clearTimeout(_ssTimer); _ssTimer=null; return; }
+  ssOnOpen();
+});
+window.addEventListener('pageshow', function(){ ssOnOpen(); });
 function ssBuild(){
   let ov=document.getElementById('screensaver'); if(ov) return ov;
   if(!document.getElementById('ss-style')){
@@ -21271,6 +21286,7 @@ function ssVol(eid,v){ svc('media_player','volume_set',{entity_id:eid,volume_lev
 function ssRender(){ if(!document.getElementById('screensaver')) return; ssRenderTop(); ssRenderMedia(); }
 function ssShow(){
   if(_ssActive || ssSecs()<=0) return;
+  if(document.hidden) return;   // 1837: never over an app that is away — the clock starts afresh when it is opened
   if(typeof _widgetEditMode!=='undefined' && _widgetEditMode) return;  // don't cover an active widget edit
   const ov=ssBuild(); _ssCardSig=''; ssRender(); _ssActive=true;
   ov.style.opacity='1'; ov.style.pointerEvents='auto';
