@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120903';
+const PROOS_BUILD='2026120904';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -15572,17 +15572,28 @@ function _navListFromOrder(order, allowed, cfg){
           ...rest.map(p=>({page:p,on:_navShownByDefault(p,cfg)}))];
 }
 /* ONT — 1795 (Dave 9 Dec 2026: "a section in Pro that can enable disable device types to be including in On Now"): one switch per
-   device type. Garage & Gates and Locks have none — an open door or an unlocked lock always shows. Plugs are chosen plug by plug. */
+   device type. Garage & Gates and Locks have none — an open door or an unlocked lock always shows. Plugs are chosen plug by plug.
+   1796 (Dave 14:28: "There is nothing inb nav layout as this does not even get used anymore"; 14:35 "okay"): the switches are in
+   Areas › Home › Homeowner View › On Now — where a room's plugs are put in On Now — and each saves as it is tapped. */
 const ON_NOW_TYPES=[['light','Lights'],['fan','Fans'],['climate','Climate'],['shade','Shades'],['vacuum','Vacuums'],['irrigation','Irrigation']];
 function _navOnNowFrom(cfg){ const m=(cfg&&cfg.on_now&&typeof cfg.on_now==='object')?cfg.on_now:{}, o={};
   ON_NOW_TYPES.forEach(t=>{ o[t[0]]=(typeof m[t[0]]==='boolean')?m[t[0]]:(t[0]!=='light'); }); return o; }
-function _navOnNowRows(){ const m=(_navDraft&&_navDraft.onNow)||{};
-  return ON_NOW_TYPES.map(t=>{ const on=!!m[t[0]];
-    return '<div data-onnow="'+esc(t[0])+'" style="display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:5px;background:'+(on?'rgba(33,57,240,0.10)':'rgba(255,255,255,0.03)')+';border:0.5px solid var(--line);border-radius:9px">'
-      +'<span style="flex:1;font-size:13px;color:'+(on?'var(--t1)':'var(--t3)')+'">'+esc(t[1])+'</span>'
-      +'<button class="btn-ghost" style="padding:3px 12px;font-size:13px;min-width:48px" onclick="navOnNowToggle(\''+esc(t[0])+'\')">'+(on?'On':'Off')+'</button>'
-      +'</div>'; }).join(''); }
-function navOnNowToggle(k){ if(!_navDraft) return; _navDraft.onNow=_navDraft.onNow||_navOnNowFrom({}); _navDraft.onNow[k]=!_navDraft.onNow[k]; renderNavLayout(); }
+let _hvOnNow=null;   // what Core holds, once it has answered
+async function _hvOnNowLoad(){ try{ const r=await fetch(proCoreUrl()+'/navconfig'); if(!r.ok) return null; const cfg=(await r.json())||{}; _hvOnNow=_navOnNowFrom(cfg); return cfg; }catch(e){ return null; } }
+function _hvOnNowRows(){ if(!_hvOnNow) return '';
+  return ON_NOW_TYPES.map(t=>'<div class="hv-row"><div class="gr"><b>'+esc(t[1])+'</b></div><button type="button" class="hv-tog'+(_hvOnNow[t[0]]?' on':'')+'" data-hvtype="'+esc(t[0])+'" aria-label="Show '+esc(t[1])+' in On Now"></button></div>').join(''); }
+async function hvTypeToggle(k){
+  // read the whole record from Core, change the one switch, send the record back as it was (the pages are in it too)
+  let cfg=null; try{ const r=await fetch(proCoreUrl()+'/navconfig'); if(r.ok) cfg=(await r.json())||{}; }catch(e){}
+  if(!cfg){ toast('Couldn’t save'); return false; }
+  const m=_navOnNowFrom(cfg); m[k]=!m[k];
+  const body={}; if(Array.isArray(cfg.home)) body.home=cfg.home; if(cfg.areas&&typeof cfg.areas==='object') body.areas=cfg.areas; if(Array.isArray(cfg.offered)) body.offered=cfg.offered; body.on_now=m;
+  try{ const r=await fetch(proCoreUrl()+'/navconfig',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===403){ toast('Sign in as installer to save'); return false; }
+    if(!r.ok){ toast('Couldn’t save'); return false; } }catch(e){ toast('Couldn’t save'); return false; }
+  _hvOnNow=m; if(_navDraft) _navDraft.onNow=Object.assign({},m);   // a room's icon page already open saves the same record
+  try{ snd({type:'call_service',domain:'input_text',service:'set_value',target:{entity_id:'input_text.proos_dashboard_cmd'},service_data:{value:'navreload||'+Date.now()}}); }catch(e){}
+  toast(m[k]?'In On Now':'Out of On Now'); return true; }
 /* /ONT */
 async function openNavLayout(){
   show('navlayout');
@@ -15638,7 +15649,6 @@ function renderNavLayout(){
   };
   let html=section('home',_navDraft.home,'Home page');
   Object.keys(_navDraft.areas).forEach(aid=>{ html+=section('area:'+aid,_navDraft.areas[aid],_navAreaName(aid)); });
-  html+='<details data-navsec="onnow" ontoggle="navToggleOpen(this)" style="margin-bottom:12px"'+(_navOpen.has('onnow')?' open':'')+'><summary style="font-size:13px;font-weight:600;color:var(--t1);cursor:pointer;padding:8px 2px">On Now</summary>'+_navOnNowRows()+'</details>';   // 1795
   html+='<div style="position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:6px"><button class="btn-primary" style="width:100%" onclick="navSaveLayout()">Save to Dashboard</button></div>';
   body.innerHTML=html;
 }
@@ -24837,13 +24847,15 @@ async function v3Software(){
     // a TV's own power and Art Mode switches are activities only (1 Nov) — a switch on a device that has a player is never offered
     var ER=hvEnts(area), mpDev={}; (_ents||[]).forEach(function(e){ if(e.device_id&&e.entity_id.indexOf('media_player.')===0) mpDev[e.device_id]=1; });
     var C=hvChecks(area,name), sw=ER.filter(function(e){ return e.entity_id.indexOf('switch.')===0 && !(e.device_id&&mpDev[e.device_id]); });
+    var ty=(typeof _systemAreas!=='undefined'&&_systemAreas.has(area))?_hvOnNowRows():'';   // 1796: Home carries the device-type switches
     var side='<h2>'+esc(name)+'</h2><div class="hv-sub">Exactly what the homeowner’s '+esc(name)+' page shows — live, and it fills itself from what is in the room. Nothing can be sent from this preview.</div>'+
       '<div class="hv-sec">Setting Up</div>'+(C.items.length?C.items.map(function(c){ return '<div class="hv-row"><span class="hv-dot"></span><div class="gr"><b>'+esc(c.t)+'</b><small>'+esc(c.s)+'</small></div></div>'; }).join(''):'')+
       '<div class="hv-row"><span class="hv-dot ok"></span><div class="gr"><b>'+(C.items.length?'Everything else here is set up':'Everything here is set up')+'</b><small>'+C.n+(C.n===1?' device':' devices')+' in the room · '+(_avActivities||[]).length+' AV scenes</small></div></div>'+
-      (sw.length?'<div class="hv-sec">On Now</div>'+
+      ((ty||sw.length)?'<div class="hv-sec">On Now</div>'+ty+
         sw.map(function(e){ var on=(e.labels||[]).indexOf(ON_NOW)>=0; return '<div class="hv-row"><div class="gr"><b>'+esc(hvName(e.entity_id))+'</b><small>'+(on?'Shows in On Now when it is on':'Not in On Now')+'</small></div><button type="button" class="hv-tog'+(on?' on':'')+'" data-hvon="'+esc(e.entity_id)+'" aria-label="Show in On Now"></button></div>'; }).join(''):'');
     ov.querySelector('.hv-side').innerHTML=side;
     ov.querySelectorAll('[data-hvon]').forEach(function(b){ b.onclick=function(){ hvToggle(b.dataset.hvon); }; });
+    ov.querySelectorAll('[data-hvtype]').forEach(function(b){ b.onclick=function(){ hvTypeToggle(b.dataset.hvtype).then(function(){ hvDraw(); var f=document.querySelector('#hv-ov iframe'); if(f) f.src=f.src; }); }; });
   }
   async function hvToggle(eid){
     var e=(_ents||[]).find(function(x){ return x.entity_id===eid; }); if(!e) return;
@@ -24857,6 +24869,7 @@ async function v3Software(){
     var ov=document.getElementById('hv-ov'); if(!ov){ ov=document.createElement('div'); ov.id='hv-ov'; ov.onclick=function(ev){ if(ev.target===ov) hvClose(); }; document.body.appendChild(ov); }
     ov.innerHTML='<div class="hv-cd"><button type="button" class="hv-x" onclick="hvClose()" aria-label="Close">×</button><iframe title="Homeowner View" src="/local/dashboard.html?nxview='+encodeURIComponent(area)+'&t='+Date.now()+'"></iframe><div class="hv-side"></div></div>';
     ov.classList.add('open'); hvDraw();
+    if(typeof _systemAreas!=='undefined'&&_systemAreas.has(area)) _hvOnNowLoad().then(hvDraw);   // 1796
   };
   window.hvClose=function(){ var ov=document.getElementById('hv-ov'); if(ov){ ov.classList.remove('open'); ov.innerHTML=''; } };
 })();
