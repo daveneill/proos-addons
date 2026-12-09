@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121010';
+const PROOS_BUILD='2026121011';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28016,7 +28016,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     // every other face is drawn fresh each time, and its own text only changes when something real does.
     var hs=(w.id==='protect_detect'&&d.hsig!=null)?String(d.hsig)+'|'+bz:null;
     if(hs!=null){ var cc=_nxwFaceC[ck]; if(cc&&cc.s===hs) return cc.h; }
-    var out='<div class="widget-cell nxw-face'+(dm.w>=2?' w-span2':'')+(dm.w>=3?' w-span3':'')+(dm.h===2?' w-rows2':'')+(d.on?' w-on':'')+(d._mediaTile?' w-media':'')+(d._appTile?' w-app':'')+(bz?' nxw-bz':'')+'" data-wid="'+e7(w.id)+'" data-wsz="'+dm.w+'x'+dm.h+'" data-nwuid="'+e7(w.uid||'')+'"'+(tap?' data-nwo="'+act(tap,'f:'+(w.uid||w.id))+'"':'')+'>'+d.html+(bz?'<span class="nxw-busy">'+e7(bz)+'</span>':'')+'</div>';
+    var out='<div class="widget-cell nxw-face'+(dm.w>=2?' w-span2':'')+(dm.w>=3?' w-span3':'')+(dm.h===2?' w-rows2':'')+(d.on?' w-on':'')+(d._mediaTile?' w-media':'')+(d._appTile?' w-app':'')+(bz?' nxw-bz':'')+'" data-wid="'+e7(w.id)+'" data-wsz="'+dm.w+'x'+dm.h+'" data-nwuid="'+e7(w.uid||'')+'"'+(d.mo?' data-mo="'+e7(d.mo)+'" data-uid="'+e7(w.uid||w.id)+'"'+(d.moSp?' style="--mo-sp:'+e7(d.moSp)+'"':''):'')/* 1848 (Dave 10 Dec 2026 06:28: "all six as I wanted to keep animations"): a face that moves says so, as its old cell did — a fan turns, at its own speed */+(tap?' data-nwo="'+act(tap,'f:'+(w.uid||w.id))+'"':'')+'>'+d.html+(bz?'<span class="nxw-busy">'+e7(bz)+'</span>':'')+'</div>';
     if(hs!=null) _nxwFaceC[ck]={s:hs, h:out};
     return out; }
   var _nxwFaceC={};
