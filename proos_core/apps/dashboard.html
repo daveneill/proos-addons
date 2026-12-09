@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121011';
+const PROOS_BUILD='2026121012';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26891,6 +26891,9 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxws-t.st-busy .nx-ic{background:rgba(255,182,92,.18)}.nxw.nxws-t.st-busy .nx-ic svg{stroke:#ffb65c}
 .nxw.nxws-t.st-dead .nx-ic svg{stroke:#8b8d98}
 .nxw.nxws-t .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxw.nxws-t>div:last-child{min-width:0}
+/* REGISTER 1849 — the Security tile washes red while the alarm is triggered (the old look's secw-alert) */
+.nxw.wash::after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(214,69,69,.22);animation:secw-alert 1.1s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nxw.wash::after{animation:none!important}}
 /* REGISTER 1783 — the Shades widget, wide: the heading, Close All, and the Shades page's row, filling the tile */
 .nxw.nxw-sh{padding:14px;justify-content:space-between;gap:8px}
 .nxw.nxw-sh .nxs-row{min-height:56px;padding:7px 7px 7px 13px;min-width:0}
@@ -27316,10 +27319,12 @@ body.nx-on #pin-overlay{z-index:9060}
     var panels=[]; try{ panels=_alarmPanels(); }catch(x){} if(!panels.length) return null;
     var eid=(w&&w.alarm&&panels.indexOf(w.alarm)>=0)?w.alarm:panels[0], c=_nxqCls(eid), uid=(w&&(w.uid||w.id))||'security';
     var go=function(){ window._nxSecurity('alarm', back, eid); };
-    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'alarm', cls:'nxws-t st-'+c, n:'Security', s:_alarmWord(eid)+(panels.length>1?' · '+_alarmName(eid):''), go:go});
+    // 1849 (Dave 10 Dec 2026 06:28: "all six as I wanted to keep animations"): the old tile's red wash, only while the alarm is TRIGGERED
+    var wash=st(eid)==='triggered'?' wash':'';
+    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'alarm', cls:'nxws-t st-'+c+wash, n:'Security', s:_alarmWord(eid)+(panels.length>1?' · '+_alarmName(eid):''), go:go});
     var pad=function(a){ return act(function(){ try{ openPinOverlay(a.svc, a.label, eid); }catch(x){} },'sec:'+uid+':'+a.svc); };
     var A=_nxqActs(eid).slice(0,4);
-    return '<div class="nxw nxw-sec w2 st-'+c+' ring" data-nwu="'+act(go,'sec:'+uid+':o:'+eid)+'" data-nwuid="'+nxqEsc((w&&w.uid)||'')+'">'+
+    return '<div class="nxw nxw-sec w2 st-'+c+wash+' ring" data-nwu="'+act(go,'sec:'+uid+':o:'+eid)+'" data-nwuid="'+nxqEsc((w&&w.uid)||'')+'">'+
       '<div class="nxws-orb"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.500-7-4.500-7-9V6z"/><path d="'+MARKS[c]+'"/></svg></div>'+
       '<div class="nxws-rt"><div><div class="nxws-st">'+nxqEsc(_alarmWord(eid))+'</div><div class="nxws-nm">'+nxqEsc(_alarmName(eid))+'</div></div>'+
       (A.length?'<div class="nxws-mds'+(A.length===1?' one':'')+'">'+A.map(function(a){ return '<button type="button" class="nxws-md" data-nwu="'+pad(a)+'">'+a.icon+nxqEsc(a.label)+'</button>'; }).join('')+'</div>':'')+'</div></div>';
