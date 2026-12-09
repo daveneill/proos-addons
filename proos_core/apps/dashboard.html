@@ -5125,7 +5125,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121016';
+const PROOS_BUILD='2026121017';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27796,12 +27796,18 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
 .nxt-li.on .nx-ic{background:rgba(77,99,255,.2)}.nxt-li.on .nx-ic svg{stroke:#8A98FF}
 .nxt-li .go{font-size:20px;color:rgba(255,255,255,.5);flex:none}
 .nxi-li.on .nx-ic{background:rgba(77,170,255,.2)}.nxi-li.on .nx-ic svg{stroke:#7FC4FF}
+/* REGISTER 1856 — a zone that is watering: its icon is the old look's falling drops */
+.nxi-li.on .nxi-drops circle{fill:#9fcbff;stroke:none;animation:w-drop 1.2s ease-in infinite}
+.nxi-li.on .nxi-drops circle:nth-child(2){animation-delay:.4s}
+.nxi-li.on .nxi-drops circle:nth-child(3){animation-delay:.8s}
+@media (prefers-reduced-motion:reduce){.nxi-li.on .nxi-drops circle{animation:none!important}}
 </style>
 <script>
 (function(){
   var esc6=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var BACK='<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', TV='<svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8"/></svg>',
-      DROP='<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
+      DROP='<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+      DROPS='<svg viewBox="0 0 24 24" class="nxi-drops" aria-hidden="true"><circle cx="7" cy="6.5" r="2.4"/><circle cx="12" cy="4.5" r="2.4"/><circle cx="17" cy="6.5" r="2.4"/></svg>', _irlWas={};   // 1856: a watering zone's icon — the old look's falling drops
   var timer=null, from=null, pressed={};
   var roomOf=function(a){ var r=(CONFIG.rooms||[]).filter(function(x){ return x.id===a; })[0]; return r?r.name:(a&&typeof areaNameById!=='undefined'&&areaNameById[a])||''; };
   function _nx6Page(cls){ var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
@@ -27838,14 +27844,45 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   function _nxiRun(e){ var S=states[e], d=String(e).split('.')[0], on=_nxiRead(S).on; pressed[e]=Date.now();   // the same command today's page sends (togIrr)
     if(d==='valve') svc('valve',on?'close_valve':'open_valve',{entity_id:e}); else svc(d,on?'turn_off':'turn_on',{entity_id:e}); }
   window._nxiRun=_nxiRun;
+  /* IRL — REGISTER 1856 (Dave 10 Dec 2026 08:02, the Irrigation page on his box with ten zones: "Can we possibly have next to each zone
+     info when run last if thats avaialiable and bring the animation to the icons on the left if the zone is running"). WHEN A ZONE
+     LAST RAN is the platform's own history, asked for every zone in one question (at most every five minutes while the page is
+     open). A zone's last change alone is not a run — a valve made this morning last changed this morning. A valve made from a
+     switch (the platform's Show as) has no past of its own, so the switch it was made from is asked once and its runs count. A zone
+     that has not run in the time the platform remembers says nothing. */
+  var _irlAt={}, _irlT=0, _irlSrc={}, _irlAsked={};
+  function _nxiLastOf(rows){ rows=rows||[]; var i, k=-1; for(i=0;i<rows.length;i++){ var v=rows[i]&&rows[i].s; if(v==='on'||v==='open'||v==='opening') k=i; }
+    if(k<0||k===rows.length-1) return 0;   // never ran — or running now (the row says Watering)
+    return Math.round((+rows[k+1].lu||0)*1000); }
+  function _nxiWhen(t, now){ var d=new Date(t), n=new Date(now||Date.now()), day=function(x){ return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(); }, k=Math.round((day(n)-day(d))/864e5), tm='';
+    try{ tm=d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase().replace(/\s+/g,' '); }catch(x){}
+    if(k<=0) return 'today '+tm; if(k===1) return 'yesterday '+tm;
+    if(k<7) return d.toLocaleDateString('en-AU',{weekday:'short'})+' '+tm;
+    return d.getDate()+' '+d.toLocaleDateString('en-AU',{month:'short'}); }
+  function _nxiLast(e){ return _irlAt[e]||0; }
+  async function _nxiLoadLast(){
+    var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }); if(!Z.length||Date.now()-_irlT<300000) return; _irlT=Date.now();
+    try{
+      await Promise.all(Z.filter(function(z){ return !_irlAsked[z.entity]&&String(z.entity).indexOf('valve.')===0; }).map(function(z){ _irlAsked[z.entity]=1;
+        return Promise.resolve(snd({type:'config/entity_registry/get', entity_id:z.entity})).then(function(r){ var o=r&&r.result&&r.result.options&&r.result.options.switch_as_x; if(o&&o.entity_id) _irlSrc[z.entity]=o.entity_id; }).catch(function(){}); }));
+      var ids=[]; Z.forEach(function(z){ ids.push(z.entity); if(_irlSrc[z.entity]) ids.push(_irlSrc[z.entity]); });
+      var r=await snd({type:'history/history_during_period', start_time:new Date(Date.now()-10*864e5).toISOString(), entity_ids:ids, minimal_response:true, no_attributes:true, significant_changes_only:false});
+      var H=(r&&r.result)||{}; Z.forEach(function(z){ _irlAt[z.entity]=Math.max(_nxiLastOf(H[z.entity]), _irlSrc[z.entity]?_nxiLastOf(H[_irlSrc[z.entity]]):0); });
+      var p=document.getElementById('nx-page'); if(p&&p.classList&&p.classList.contains('nx-irr-pg')) p._sig='';
+    }catch(x){}
+  }
+  /* /IRL */
   function _nxiDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-irr-pg')) return;
+    try{ _nxiLoadLast(); }catch(x){}   // 1856: when each zone last ran
     var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }), run=Z.filter(function(z){ return _nxiRead(states[z.entity]).on; });
     var h='<div class="nx-in"><button type="button" class="nx-back" data-ib>'+BACK+'</button><div class="nx-hd"><div><h1>Irrigation</h1><div class="nx-sub">'+(Z.length?(run.length?run.length+' watering · ':'')+Z.length+(Z.length===1?' zone':' zones'):'')+'</div></div></div>';   // 1854: no Controller button — it led to the old look's page, and the controller's own switches are switches now (1852)
     if(!Z.length) h+='<div class="nxr-quiet">No irrigation yet</div>';
     else h+='<div class="nxq-list">'+Z.map(function(z){ var R=_nxiRead(states[z.entity]), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
-      var sub=R.word+(pr?' · Sent':'');
-      return '<div class="nxq-li nxi-li'+(R.on?' on':'')+'"><div class="nx-ic">'+DROP+'</div><div class="gr"><b>'+esc6(z.name||z.entity)+'</b><small class="'+(R.on||pr?'act':'')+'">'+esc6(sub)+'</small></div>'+
+      // 1856: a zone that has just stopped — ask the platform again in a few seconds for when it last ran
+      if(_irlWas[z.entity]&&!R.on) _irlT=Date.now()-295000; _irlWas[z.entity]=!!R.on;
+      var la=(!R.on&&!R.gone)?_nxiLast(z.entity):0, sub=R.word+(pr?' · Sent':'')+(la?' · Last ran '+_nxiWhen(la):'');
+      return '<div class="nxq-li nxi-li'+(R.on?' on':'')+'"><div class="nx-ic">'+(R.on?DROPS:DROP)+'</div><div class="gr"><b>'+esc6(z.name||z.entity)+'</b><small class="'+(R.on||pr?'act':'')+'">'+esc6(sub)+'</small></div>'+
         (R.gone?'':'<button type="button" class="act'+(R.on?'':' pri')+'" data-irun="'+esc6(z.entity)+'">'+(R.on?'Stop':'Run')+'</button>')+'</div>'; }).join('')+'</div>';
     h+='</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
