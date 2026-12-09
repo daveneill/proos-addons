@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121007';
+const PROOS_BUILD='2026121008';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -10186,6 +10186,25 @@ function _wPhoneFaces(def){
   const f=(def&&def.phone)||['S','M'];
   return f.map(k=>PHONE_FACE[k]).filter(Boolean);
 }
+// THE TILE'S LIVING SKY (step 4; 584) — lifted out of the old face, unchanged, in register 1845 so the New Look's Weather tile wears
+// the same sky from the same routine. DETERMINISTIC layers: any randomness would change the html every draw.
+function _wxTileScene(c,day){
+        const night=!day;
+        const stars='<i class="wxw-st" style="top:16%;left:12%"></i><i class="wxw-st" style="top:28%;left:34%;animation-delay:.8s"></i><i class="wxw-st" style="top:12%;left:58%;animation-delay:1.6s"></i><i class="wxw-st" style="top:34%;left:74%;animation-delay:.4s"></i><i class="wxw-st" style="top:20%;left:88%;animation-delay:2.2s"></i>';
+        const clouds='<i class="wxw-cl" style="top:18%;animation-duration:52s"></i><i class="wxw-cl" style="top:55%;width:84px;opacity:.7;animation-duration:74s;animation-delay:-30s"></i>';
+        let scene, layers='';
+        switch(c){
+          case 'sunny': scene=night?'clear-night':'clear-day'; layers=night?stars+'<i class="wxw-moon"></i>':'<i class="wxw-sun"></i>'; break;
+          case 'clear-night': scene='clear-night'; layers=stars+'<i class="wxw-moon"></i>'; break;
+          case 'partlycloudy': case 'windy': case 'windy-variant': scene=night?'partly-night':'partly-day'; layers=(night?stars+'<i class="wxw-moon"></i>':'<i class="wxw-sun" style="opacity:.7"></i>')+clouds; break;
+          case 'cloudy': case 'fog': scene=night?'cloudy-night':'cloudy'; layers=clouds; break;
+          case 'rainy': case 'pouring': case 'snowy-rainy': case 'hail': scene=night?'rain-night':'rain'; layers=clouds; break;
+          case 'lightning': case 'lightning-rainy': scene=night?'rain-night':'rain'; layers=clouds+'<i class="wxw-fl"></i>'; break;
+          case 'snowy': scene='snow'; layers=clouds; break;
+          default: scene=night?'clear-night':'clear-day'; layers=night?stars+'<i class="wxw-moon"></i>':'<i class="wxw-sun"></i>';
+        }
+        return `<div class="wxw-bg wxw-s-${scene}${night?' night':''}">${layers}</div>`;
+      }
 function _widgetDims(w){
   const def=WIDGET_LIBRARY.find(x=>x.id===(w&&w.id||w));
   const size=(w&&w.size)||def?.size||1;
@@ -11494,23 +11513,7 @@ function renderWidgetContent(w){
       // The full page's living sky, miniature, as the tile's own background
       // (step 4). DETERMINISTIC layers — any randomness would change the html
       // every render and make the patch fast path rebuild the tile each tick.
-      const _wxTileScene=(c,day)=>{
-        const night=!day;
-        const stars='<i class="wxw-st" style="top:16%;left:12%"></i><i class="wxw-st" style="top:28%;left:34%;animation-delay:.8s"></i><i class="wxw-st" style="top:12%;left:58%;animation-delay:1.6s"></i><i class="wxw-st" style="top:34%;left:74%;animation-delay:.4s"></i><i class="wxw-st" style="top:20%;left:88%;animation-delay:2.2s"></i>';
-        const clouds='<i class="wxw-cl" style="top:18%;animation-duration:52s"></i><i class="wxw-cl" style="top:55%;width:84px;opacity:.7;animation-duration:74s;animation-delay:-30s"></i>';
-        let scene, layers='';
-        switch(c){
-          case 'sunny': scene=night?'clear-night':'clear-day'; layers=night?stars+'<i class="wxw-moon"></i>':'<i class="wxw-sun"></i>'; break;
-          case 'clear-night': scene='clear-night'; layers=stars+'<i class="wxw-moon"></i>'; break;
-          case 'partlycloudy': case 'windy': case 'windy-variant': scene=night?'partly-night':'partly-day'; layers=(night?stars+'<i class="wxw-moon"></i>':'<i class="wxw-sun" style="opacity:.7"></i>')+clouds; break;
-          case 'cloudy': case 'fog': scene=night?'cloudy-night':'cloudy'; layers=clouds; break;
-          case 'rainy': case 'pouring': case 'snowy-rainy': case 'hail': scene=night?'rain-night':'rain'; layers=clouds; break;
-          case 'lightning': case 'lightning-rainy': scene=night?'rain-night':'rain'; layers=clouds+'<i class="wxw-fl"></i>'; break;
-          case 'snowy': scene='snow'; layers=clouds; break;
-          default: scene=night?'clear-night':'clear-day'; layers=night?stars+'<i class="wxw-moon"></i>':'<i class="wxw-sun"></i>';
-        }
-        return `<div class="wxw-bg wxw-s-${scene}${night?' night':''}">${layers}</div>`;
-      };
+      // 1845: _wxTileScene is a routine of its own now (below _wlFit's neighbours) — the New Look's Weather tile wears the same sky
       const t=att(we,'temperature'), feels=att(we,'apparent_temperature');
       const tTxt=(t==null||t==='')?'–':Math.round(t);
       const cl=_wxCondLabel(cond);
@@ -26922,6 +26925,9 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxww-hrs span{display:block;font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
 .nxww-hrs svg{width:18px;height:18px;margin:3px auto;display:block;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .nxww-hrs b{font-size:13px;font-weight:600}
+/* REGISTER 1845 — the Weather tile wears the old look's living sky (584) */
+.nxw.nxw-wx>.wxw-bg{position:absolute;inset:0}   /* absolute said here: .nxw>*{position:relative} comes later and would lay the sky out as a box of no height */
+.nxw.nxw-wx>:not(.wxw-bg){position:relative;z-index:1}
 /* REGISTER 1840 — the Camera Feed widget: the Cameras page's tile, in the widget grid's shape */
 .nxw.nxw-cam{aspect-ratio:auto;padding:0;border-radius:24px;display:block}
 .nxw.nxw-cam .pic{position:absolute;inset:0;background:center/cover}
@@ -29718,6 +29724,8 @@ body.nx-on #nx-page.nx-home-pg .nxh-photo::after{background:linear-gradient(180d
     var facts=wide?M.facts:String(M.facts||'').split(' · ').filter(function(x){ return x.indexOf('Wind')!==0; }).join(' · ');
     var words='<div class="nxww-wd"><div class="n">'+esc(M.cond||'')+'</div>'+(facts?'<div class="s">'+esc(facts)+'</div>':'')+'</div>';
     var head='<div class="nxw nxw-wx '+(wide?'w2':'w1')+'" data-nwu="'+act(open,'wx:'+uid)+'" data-nwuid="'+esc((w&&w.uid)||'')+'">';
+    // 1845 (Dave 10 Dec 2026 06:28: "all six as I wanted to keep animations"): the old look's living sky behind the tile, from its own routine
+    try{ if(typeof _wxTileScene==='function') head+=_wxTileScene(M.c,(typeof _wxIsDay==='function')?_wxIsDay():true); }catch(x){}
     if(!wide) return head+now+words+'</div>';
     return head+'<div class="nxww-top">'+now+words+'</div>'+((M.hours||[]).length?'<div class="nxww-hrs">'+M.hours.map(function(x){ return '<div><span>'+esc(x.t)+'</span>'+ic(x.c,x.day)+'<b>'+R(x.v)+'°</b></div>'; }).join('')+'</div>':'')+'</div>';
   };
