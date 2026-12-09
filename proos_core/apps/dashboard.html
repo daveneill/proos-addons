@@ -4712,7 +4712,10 @@ async function autoDiscover(haUrl, token) {
      left alone stays a switch. Was: a ProOS-only mark (dashboard_irrigation, 608) set in a Pro section of its own, while Devices
      went by the platform's class — two answers, and on his box they disagreed. The second mark (dashboard_irrigation_control, 609)
      gathered the controller's own switches onto the page: gone with it — they are switches. Names never select devices. */
-  const _irrRec = eid => { const s=allStates.find(x=>x.entity_id===eid); return s?{entity:eid, name:s.attributes.friendly_name||eid.split('.')[1].replace(/_/g,' ')}:null; };
+  // 1854 (Dave 10 Dec 2026 07:45, his first valve reading "Home Back Lawn": "just the zone name everywhere"): a zone goes by its OWN
+  // name in the platform ("Back Lawn"), not the full name that puts its controller's in front. No name of its own: the name it has.
+  const _irrOwn = (typeof entityNames!=='undefined' && entityNames) || {};
+  const _irrRec = eid => { const s=allStates.find(x=>x.entity_id===eid); return s?{entity:eid, name:_irrOwn[eid]||s.attributes.friendly_name||eid.split('.')[1].replace(/_/g,' ')}:null; };
   const irrigation = allStates.map(s=>s.entity_id)
     .filter(e => String(e).indexOf('valve.')===0 && !hiddenEntities.has(e))
     .map(_irrRec)
@@ -5122,7 +5125,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121015';
+const PROOS_BUILD='2026121016';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -27838,8 +27841,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   function _nxiDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-irr-pg')) return;
     var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }), run=Z.filter(function(z){ return _nxiRead(states[z.entity]).on; });
-    var h='<div class="nx-in"><button type="button" class="nx-back" data-ib>'+BACK+'</button><div class="nx-hd"><div><h1>Irrigation</h1><div class="nx-sub">'+(Z.length?(run.length?run.length+' watering · ':'')+Z.length+(Z.length===1?' zone':' zones'):'')+'</div></div>'+
-      (Z.length?'<button type="button" class="nx-chip" data-ifull>Controller</button>':'')+'</div>';
+    var h='<div class="nx-in"><button type="button" class="nx-back" data-ib>'+BACK+'</button><div class="nx-hd"><div><h1>Irrigation</h1><div class="nx-sub">'+(Z.length?(run.length?run.length+' watering · ':'')+Z.length+(Z.length===1?' zone':' zones'):'')+'</div></div></div>';   // 1854: no Controller button — it led to the old look's page, and the controller's own switches are switches now (1852)
     if(!Z.length) h+='<div class="nxr-quiet">No irrigation yet</div>';
     else h+='<div class="nxq-list">'+Z.map(function(z){ var R=_nxiRead(states[z.entity]), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
       var sub=R.word+(pr?' · Sent':'');
@@ -27848,7 +27850,6 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     h+='</div>';
     if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
     p.querySelector('[data-ib]').onclick=function(){ var f=from; _nx6Stop(); if(f) f(); else _nxGo('devices'); };
-    var fu=p.querySelector('[data-ifull]'); if(fu) fu.onclick=function(){ var f=from; _nx6Stop(); p.classList.remove('open'); window._nxRet=function(){ _nxIrrigation(f); }; try{ showPage('irrigation'); }catch(x){} };   // 1508
     p.querySelectorAll('[data-irun]').forEach(function(b){ b.onclick=function(){ _nxiRun(b.dataset.irun); p._sig=''; _nxiDraw(); }; });
   }
   /* IRW — REGISTER 1838 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board he was shown, register
