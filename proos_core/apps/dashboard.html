@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120916';
+const PROOS_BUILD='2026120917';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26796,6 +26796,10 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-gar .nxwg-pic.draw svg .gd{stroke:rgba(255,255,255,.5);stroke-width:2}
 .nxw.nxw-gar .nxwg-pic.draw.open svg .fr{stroke:rgba(255,182,92,.7)}
 .nxw.nxw-gar .nxwg-pic.cam::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,10,.05) 30%,rgba(8,8,10,.88) 100%)}
+.nxw.nxw-gar .nxwg-addcam{position:absolute;top:8px;right:8px;z-index:1;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer}   /* 1782: the camera with a plus — beside the door, not over it */
+.nxw.nxw-gar .nxwg-addcam svg{width:17px;height:17px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nxw.nxw-gar .nxwg-addcam::before{content:"";position:absolute;inset:-8px}   /* a finger-sized place to press */
+.nxw.nxw-gar.w2.one .nxwg-addcam{right:auto;left:8px}
 .nxw.nxw-gar .nxwg-pic.cam{background-color:transparent}   /* 1781: clear until its picture (a page-wide value) has arrived */
 .nxw.nxw-gar .nxwg-tx{position:absolute;left:16px;right:16px;bottom:14px}
 .nxw.nxw-gar .nxwg-tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -27026,11 +27030,21 @@ body.nx-on #pin-overlay{z-index:9060}
     var uid=(w&&(w.uid||w.id))||'garage', size=' w'+Math.min(3,(dm&&dm.w)||1)+((dm&&dm.h)===2?' h2':''), wide=dm&&dm.w>=2;
     var go=act(function(){ window._nxSecurity('garage', back); },'gar:'+uid+':o'), tail=' data-nwuid="'+nxqEsc((w&&w.uid)||'')+'"';
     if(G.length===1){
-      var d=G[0], r=_nxgRead(d), cam=_nxgCam(d); if(cam) _nxgAsk(cam.entity);
+      // REGISTER 1782 (Dave 9 Dec 2026 12:30: "evertime you add from new the widget uses the garage door icon and then if you select a
+      // camera then that prompt for the camera will disappear and if they need to drop back to the garage door icon then they can
+      // delete the widget and add new one"). A widget's camera is the WIDGET's own (gcam) — not the Garage page's choice, and not
+      // one guessed from the door's room. New: the door in lines and "Add Camera". Chosen: the picture, and no prompt.
+      var d=G[0], r=_nxgRead(d), cams=(CONFIG.cameras||[]).filter(function(c){ return c&&c.entity; }), cam=null;
+      if(w&&w.gcam) cams.forEach(function(c){ if(!cam&&c.entity===w.gcam) cam={entity:c.entity, name:c.name||''}; });
+      if(cam) _nxgAsk(cam.entity);
+      var wuid=(w&&w.uid)||'', ask=(!(w&&w.gcam)&&cams.length&&wuid&&wuid.indexOf('wlpv-')!==0)?'<button type="button" class="nxwg-addcam" aria-label="Add Camera" data-nwu="'+act(function(){
+        try{ _openRoomChooser(cams.map(function(c){ return {id:c.entity, name:c.name||c.entity}; }), 'Which camera?', function(id){ if(!id) return;
+          var L=loadWidgetLayout()||[], hit=false; L.forEach(function(x){ if(x&&x.uid===wuid){ x.gcam=id; hit=true; } }); if(!hit) return;
+          saveWidgetLayout(L); try{ renderWidgetGrid(); }catch(x){} var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; }); }catch(x){} },'gar:'+uid+':cam')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3.200l1.800-2.400h5L14.800 9H18v10H3z"/><circle cx="10.500" cy="14" r="2.800"/><path d="M20 2.500v5M17.500 5h5"/></svg></button>':'';
       // 1778: the door in lines, and over it the place the camera's picture is put when it has arrived (see GWPIC)
       var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>'+(cam?'<div class="nxwg-pic cam" data-gwc="'+nxqEsc(cam.entity)+'" style="background-image:var('+_nxgVar(cam.entity)+')"></div>':'');
       var press=(wide&&r.act)?'<button type="button" class="nxwg-act'+(r.act[0]==='close'?' pri':'')+'" data-nwu="'+act(function(){ _nxqPressed[d.lead]=Date.now(); svc('cover',r.act[0]==='open'?'open_cover':r.act[0]==='close'?'close_cover':'stop_cover',{entity_id:d.lead}); },'gar:'+uid+':'+r.act[0])+'">'+r.act[1]+'</button>':'';
-      return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
+      return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+ask+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
     }
     var R=G.map(function(d){ return {d:d, r:_nxgRead(d)}; }), op=R.filter(function(x){ return x.r.open; }).length, dd=R.filter(function(x){ return x.r.dead; }).length, cl=R.length-op-dd;
     var line=[op?op+' open':'', dd?dd+' can’t be reached':'', cl?cl+' closed':''].filter(Boolean).join(' · ');
