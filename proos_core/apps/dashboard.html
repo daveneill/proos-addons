@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120945';
+const PROOS_BUILD='2026120946';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29119,6 +29119,8 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 .nxms-tr .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nxms-tr .m b{font:500 15px/1.25 Inter,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxms-tr .m span{font:400 13px/1.25 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxms-in.plain{display:block;padding:4px 0 6px}
+.nxms-in.plain .t{font-size:22px;margin-top:0}
 @media (max-width:699px){.nxms-in{gap:16px;align-items:center;padding-bottom:16px}.nxms-in .ia{width:112px}.nxms-in .nxms-fplay{margin-top:12px}}
 @media (max-height:520px) and (min-width:600px){.nxms-in{gap:18px;align-items:center;padding-bottom:12px}.nxms-in .ia{width:104px}.nxms-in .nxms-fplay{margin-top:10px}}
 /* 1817 — stage 2: scrolled, the player tucks into the top bar */
@@ -29279,12 +29281,18 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var bg=function(u){ return ' style="background-image:url(\''+esc(String(u).replace(/'/g,'%27'))+'\')"'; };
     var songs=pieces&&items.every(function(x){ return x.type==='track'||x.type==='song'; }), n=songs?Math.max(+o.total||0,items.length):0;
     var sub=[it.artist||'', n?(n+(n===1?' Track':' Tracks')):''].filter(Boolean).join(' · ');
+    // 1820 (Dave, a picture of Charts opened: "a large icon at the top for each section looks a bit stupid"): the large cover is for
+    // something you can PLAY. A door — it opens, it cannot be played — gets its name only.
+    if(it.play===false) return '<div class="nxms-in plain"><div class="t">'+esc(it.title||'')+'</div></div>'+(pieces?'':(o.mixed?o.mixed(items):''))+(pieces?tracks():'');
     var h='<div class="nxms-in'+(it.type==='artist'?' artist':'')+'"><div class="ia"'+(it.art?bg(it.art):'')+'>'+(it.art?'':IC.note)+'</div><div class="im"><div class="k">'+esc([KIND[String(it.type||'')]||'', o.svc||''].filter(Boolean).join(' · '))+'</div><div class="t">'+esc(it.title||'')+'</div><div class="a">'+esc(sub)+'</div>'+
       ((it.play!==false&&o.playIndex!=null)?'<button type="button" class="nxms-fplay" onclick="spmPlay('+(+o.playIndex)+')" aria-label="Play '+esc(it.title||'')+'">'+IC.play+'<span>Play</span></button>':'')+'</div></div>';
     if(!pieces) return h+(o.mixed?o.mixed(items):'');
+    return h+tracks();
+    function tracks(){
     var thumbs=items.some(function(x){ return x.art&&x.art!==it.art; });   // decided for the LIST, so every row lines up (seen in a browser: one row sharing the cover above lost its picture and its words slid left)
-    return h+'<div class="nxms-tracks">'+items.map(function(x,k){ var i=o.keep(x);
+    return '<div class="nxms-tracks">'+items.map(function(x,k){ var i=o.keep(x);
       return '<div class="nxms-tr" role="button" onclick="spmTap('+(+i)+')" '+(o.hold?o.hold(i):'')+'><span class="no">'+(k+1)+'</span>'+(thumbs?'<i class="th"'+(x.art?bg(x.art):'')+'></i>':'')+'<div class="m"><b>'+esc(x.title||'')+'</b>'+(x.artist?'<span>'+esc(x.artist)+'</span>':'')+'</div></div>'; }).join('')+'</div>';
+    }
   }
   window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat; window._nxmsMini=htmlMini; window._nxmsTucked=tucked; window._nxmsInside=inside;
   // 1819 (stage 4): search results. Dave's rulings kept (1644 a service with nothing is not listed; 1646 services, then kinds under each).
