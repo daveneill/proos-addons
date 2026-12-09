@@ -8874,6 +8874,20 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, _spm.queue(_sp))
                 except Exception as e:                           # noqa: BLE001
                     return self._send(502, {"error": str(e)[:300]})
+            if parts == ["speakers", "music", "listing"]:
+                # register 1821: everything the speaker lists for ONE service, and the documents that listing names —
+                # a read, so the place a service's logo is served can be SEEN on the box before anything is built on it
+                _qs = parse_qs(urlparse(self.path).query)
+                _eid = (_qs.get("entity_id") or [""])[0]
+                _sid = (_qs.get("service_id") or [""])[0]
+                if not _eid.startswith("media_player.") or not _sid.isdigit():
+                    return self._send(400, {"error": "entity_id (a speaker) and service_id (a number) required"})
+                try:
+                    from proos import speakermusic as _spm0
+                    _spm, _sp = _spm0.for_speaker(_client, _speaker_net_info(), _eid)
+                    return self._send(200, _spm.service_listing(_sp, int(_sid)))
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(502, {"error": str(e)[:300]})
             if parts in (["speakers", "apple", "me"], ["speakers", "apple", "developer-token"]):
                 # register 843 (music design stage 7): this person's own Apple Music — whether they're signed in, and the
                 # home's developer token for the ProOS app's one-time Apple sign-in (only while it is good). Signed-in people only.

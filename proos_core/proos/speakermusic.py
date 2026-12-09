@@ -327,6 +327,66 @@ def service_names(sp):
     return _NAMES[hh]
 
 
+# ── WHAT THE SPEAKER LISTS FOR ONE SERVICE (register 1821) ────────────────────────────────────────────────
+# Dave, 9 Dec 2026: "Sonos has art for all services … And any service added to Sonos". Where a service's logo is
+# served is not known, so this only READS and passes on: everything the speaker lists for the service (nothing
+# dropped), and the documents that listing itself names. No address is built or guessed here.
+def _listing_node(el):
+    return {"tag": el.tag, "attrs": dict(el.attrib), "children": [_listing_node(c) for c in list(el)]}
+
+
+def parse_service_listing(xml_text, service_id):
+    """Everything the speaker's list says about ONE service, or None when it lists no such service."""
+    import xml.etree.ElementTree as ET
+    try:
+        for el in ET.fromstring(xml_text or "").iter("Service"):
+            if str(el.get("Id")) == str(service_id):
+                n = _listing_node(el)
+                return {"attrs": n["attrs"], "children": n["children"]}
+    except ET.ParseError:
+        pass
+    return None
+
+
+def listing_links(listed):
+    """(what, address) for every address the listing names UNDER the service, in the speaker's order."""
+    out = []
+
+    def walk(nodes):
+        for c in nodes or []:
+            if c["attrs"].get("Uri"):
+                out.append((c["tag"], c["attrs"]["Uri"]))
+            walk(c["children"])
+    walk((listed or {}).get("children"))
+    return out
+
+
+def _read_document(url):
+    import urllib.request
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ProOS"}), timeout=6) as r:
+        return r.read(400000).decode("utf-8", "replace")
+
+
+def service_listing(sp, service_id, fetch=None):
+    """What the speaker lists for the service, and what each document that listing names says (cut to 8000)."""
+    r = sp.musicServices.ListAvailableServices()
+    listed = parse_service_listing(r.get("AvailableServiceDescriptorList"), service_id)
+    docs = []
+    for what, url in listing_links(listed):
+        d = {"what": what, "url": url}
+        if not str(url).lower().startswith(("http://", "https://")):
+            d["error"] = "not a web address — not read"
+        else:
+            try:
+                text = (fetch or _read_document)(url)
+                d["length"] = len(text)
+                d["text"] = text[:8000]
+            except Exception as e:                               # noqa: BLE001
+                d["error"] = str(e)[:200]
+        docs.append(d)
+    return {"service_id": service_id, "listed": listed, "documents": docs}
+
+
 def list_services(accounts, names):
     """The home's services and their accounts, in the speaker's own words. Each service's default is
     its first-added account (Dave's ruling, 11 Oct). Never a token — only what a person may see."""
