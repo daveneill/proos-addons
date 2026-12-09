@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120943';
+const PROOS_BUILD='2026120944';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16831,7 +16831,7 @@ function _spmCrumb(){
 }
 async function _spmOpen(it, push){
   const entity=_spm.entity, seq=++_spm.seq;
-  if(push) _spm.stack.push({id:it.id, title:it.title});
+  if(push) _spm.stack.push({id:it.id, title:it.title, it:it});   // 1818: the whole item, so Back from deeper returns with its cover and name
   _spmCrumb(); _showGrid();
   const g=document.getElementById('music-grid'); if(g) g.innerHTML=_mEmpty('Loading…');
   let j=null, err='';
@@ -16839,6 +16839,9 @@ async function _spmOpen(it, push){
   if(seq!==_spm.seq || entity!==_musicSpeaker) return;
   if(err){ if(g) g.innerHTML=_mEmpty('Couldn’t open '+(it.title||'this')+' — '+err); return; }
   const items=(j&&j.items)||[];
+  // 1818 (Browse Music stage 3): in the New Look the inside of a playlist or album is the cover, its name, Play and a numbered list.
+  const NXI=(document.body&&document.body.classList.contains('nx-on')&&typeof window._nxmsInside==='function');
+  if(NXI&&items.length){ if(g) g.innerHTML=window._nxmsInside({it:it, items:items, total:j&&j.total, svc:(_spmService()||{}).service||'', playIndex:(it.play!==false)?_spmKeep(it):null, keep:_spmKeep, hold:_spmHoldAttrs, mixed:_spmMixed}); return; }
   let h='';
   if(it.play!==false) h+=`<div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-bottom:4px;min-width:0"><button class="mus-libchip on" style="flex-shrink:0" onclick="spmPlay(${_spmKeep(it)})">▶ Play</button><div style="font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${_mEsc(it.title||'')}</div></div>`;
   if(g) g.innerHTML=h+(items.length?_spmMixed(items):_mEmpty('Nothing here'));
@@ -16846,7 +16849,7 @@ async function _spmOpen(it, push){
 function spmBack(){
   _spm.stack.pop();
   const top=_spm.stack[_spm.stack.length-1];
-  if(top) _spmOpen({id:top.id, title:top.title}, false); else { _spmCrumb(); _spmHome(); }
+  if(top) _spmOpen(top.it||{id:top.id, title:top.title}, false); else { _spmCrumb(); _spmHome(); }
 }
 function spmTap(i){
   if(_spmHeld){ _spmHeld=false; return; }          // the hold opened the sheet — this tap is its release
@@ -29080,6 +29083,24 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 #nxm-show #nxms-ctl .ctl .sk svg{width:28px;height:28px}
 .nxms-src{display:flex;gap:12px;margin-top:18px;padding:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 1811 (Dave: "scroll in one row like all the albums below"): one row, one tile size, it slides */
 .nxms-src::-webkit-scrollbar{display:none}
+/* 1818 — stage 3: inside a playlist or album */
+.nxms-in{grid-column:1/-1;display:flex;gap:26px;align-items:flex-end;padding:8px 0 22px;color:#fff;font-family:Inter,-apple-system,sans-serif;min-width:0}
+.nxms-in .ia{width:clamp(140px,20vw,220px);aspect-ratio:1/1;flex:none;border-radius:var(--proos-art-r-l);background:#232429 center/cover no-repeat;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;color:rgba(255,255,255,.45)}
+.nxms-in .ia svg{width:34%;height:34%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nxms-in .im{flex:1;min-width:0;padding-bottom:4px}
+.nxms-in .k{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxms-in .t{font:300 clamp(22px,3vw,30px)/1.12 Inter,-apple-system,sans-serif;letter-spacing:-.015em;margin-top:10px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.nxms-in .a{font:400 14px/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.75);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-tracks{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;min-width:0;font-family:Inter,-apple-system,sans-serif;color:#fff}
+.nxms-tr{display:flex;align-items:center;gap:14px;min-height:56px;box-sizing:border-box;padding:6px 14px 6px 8px;border-radius:14px;cursor:pointer;min-width:0}
+.nxms-tr:active{background:rgba(255,255,255,.09)}
+.nxms-tr .no{width:28px;flex:none;text-align:right;font:400 14px/1 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums}
+.nxms-tr .th{width:44px;height:44px;flex:none;border-radius:var(--proos-art-r-s);background:#232429 center/cover no-repeat}
+.nxms-tr .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nxms-tr .m b{font:500 15px/1.25 Inter,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxms-tr .m span{font:400 13px/1.25 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:699px){.nxms-in{gap:16px;align-items:center;padding-bottom:16px}.nxms-in .ia{width:112px}.nxms-in .nxms-fplay{margin-top:12px}}
+@media (max-height:520px) and (min-width:600px){.nxms-in{gap:18px;align-items:center;padding-bottom:12px}.nxms-in .ia{width:104px}.nxms-in .nxms-fplay{margin-top:10px}}
 /* 1817 — stage 2: scrolled, the player tucks into the top bar */
 #nxms-mini{display:none;flex:1;min-width:0;align-items:center;gap:10px;height:42px;box-sizing:border-box;padding:0 3px 0 5px;border-radius:21px;background:rgba(255,255,255,.13);color:#fff;font-family:Inter,-apple-system,sans-serif;cursor:pointer}
 body.nx-on #page-music.nxms.nxms-tucked #nxms-mini{display:flex}
@@ -29231,7 +29252,21 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
   function htmlMini(m){ if(!m.live) return ''; var u=m.art?String(m.art).replace(/'/g,'%27'):'';
     return '<i class="art"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'></i><div class="tx"><b>'+esc(m.title)+'</b><span>'+esc([String(m.artist||'').split(' — ')[0],m.room].filter(Boolean).join(' · '))+'</span></div><div id="nxms-mini-ctl"></div>'; }
   function tucked(live,scrollTop,heroBottom){ return !!live&&scrollTop>heroBottom; }
-  window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat; window._nxmsMini=htmlMini; window._nxmsTucked=tucked;
+  // 1818 (stage 3): inside a playlist or album — only what the service sends: no lengths, no Shuffle, no heart on this path.
+  var KIND={playlist:'Playlist',album:'Album',artist:'Artist'};
+  function inside(o){
+    var it=o.it||{}, items=o.items||[], pieces=items.length>0&&items.every(function(x){ return x&&!x.open; });
+    var bg=function(u){ return ' style="background-image:url(\''+esc(String(u).replace(/'/g,'%27'))+'\')"'; };
+    var songs=pieces&&items.every(function(x){ return x.type==='track'||x.type==='song'; }), n=songs?Math.max(+o.total||0,items.length):0;
+    var sub=[it.artist||'', n?(n+(n===1?' Track':' Tracks')):''].filter(Boolean).join(' · ');
+    var h='<div class="nxms-in'+(it.type==='artist'?' artist':'')+'"><div class="ia"'+(it.art?bg(it.art):'')+'>'+(it.art?'':IC.note)+'</div><div class="im"><div class="k">'+esc([KIND[String(it.type||'')]||'', o.svc||''].filter(Boolean).join(' · '))+'</div><div class="t">'+esc(it.title||'')+'</div><div class="a">'+esc(sub)+'</div>'+
+      ((it.play!==false&&o.playIndex!=null)?'<button type="button" class="nxms-fplay" onclick="spmPlay('+(+o.playIndex)+')" aria-label="Play '+esc(it.title||'')+'">'+IC.play+'<span>Play</span></button>':'')+'</div></div>';
+    if(!pieces) return h+(o.mixed?o.mixed(items):'');
+    var thumbs=items.some(function(x){ return x.art&&x.art!==it.art; });   // decided for the LIST, so every row lines up (seen in a browser: one row sharing the cover above lost its picture and its words slid left)
+    return h+'<div class="nxms-tracks">'+items.map(function(x,k){ var i=o.keep(x);
+      return '<div class="nxms-tr" role="button" onclick="spmTap('+(+i)+')" '+(o.hold?o.hold(i):'')+'><span class="no">'+(k+1)+'</span>'+(thumbs?'<i class="th"'+(x.art?bg(x.art):'')+'></i>':'')+'<div class="m"><b>'+esc(x.title||'')+'</b>'+(x.artist?'<span>'+esc(x.artist)+'</span>':'')+'</div></div>'; }).join('')+'</div>';
+  }
+  window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat; window._nxmsMini=htmlMini; window._nxmsTucked=tucked; window._nxmsInside=inside;
   /* /NXMS */
   var tick=null, sig='';
   function on(){ return document.body.classList.contains('nx-on'); }
