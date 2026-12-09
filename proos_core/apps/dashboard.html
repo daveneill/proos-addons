@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120952';
+const PROOS_BUILD='2026120953';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16717,14 +16717,6 @@ async function musicSpeakerHome(entity){
   _spmChips(); _spmHome();
 }
 function _spmService(){ return _spm.services.find(s=>s.service_id===_spm.sid)||null; }
-// REGISTER 1827 (Dave 9 Dec 2026: "Sonos has art for all services … And any service added to Sonos"): the logo Sonos publishes for
-// a service, as Core hands it with the service — '' when there is none.
-function _spmLogoBg(name){
-  try{ const x=((_spm&&_spm.services)||[]).concat((_spm&&_spm.connect)||[]).find(s=>s&&s.service===name); return (name&&x&&x.logo&&x.logo_bg)?String(x.logo_bg):''; }catch(e){ return ''; }
-}
-function _spmLogo(name){
-  try{ const x=((_spm&&_spm.services)||[]).concat((_spm&&_spm.connect)||[]).find(s=>s&&s.service===name); return (name&&x&&x.logo)?proosCoreBase()+x.logo:''; }catch(e){ return ''; }
-}
 function _spmAcctName(a, s){ return (a&&a.name) || (s?s.service:'') ; }
 function _spmChips(fav){
   const c=document.getElementById('music-cats'); if(!c) return;
@@ -29179,7 +29171,6 @@ body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-cs{font-size:13px;color
 body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
 .nxms-tile{position:relative;flex:0 0 150px;width:150px;height:96px;border-radius:24px;border:0;color:#fff;padding:14px;box-sizing:border-box;display:flex;align-items:flex-end;text-align:left;font:600 13.5px/1.15 Inter,-apple-system,sans-serif;background:#26272d center/cover no-repeat;cursor:pointer}
 .nxms-tile.on{box-shadow:0 0 0 3px #0e0e10,0 0 0 5px #fff}
-.nxms-tile.pad{background-size:auto 60%;background-repeat:no-repeat;background-position:center}
 .nxms-tile.pic span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nxms-tile.add{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.8)}
 /* a phone held upright: the cover over the words, everything centred on the thumb */
@@ -29236,8 +29227,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     (inp.chips||[]).forEach(function(c,i){ if(c.sep){ after=true; return; } var t=String(c.t||'').trim(); if(!t) return;
       if(after) faces.push({i:i,t:t,on:!!c.on,hue:HUES[faces.length%HUES.length]});
       else if(/^\+\s*Connect\b/i.test(t)) adds.push({i:i,t:t});
-      else { var a=inp.tileArt?inp.tileArt(t):''; var u=(a&&a.u)||(typeof a==='string'?a:'');   // 1829: a picture that fills the tile (a string), or {u,pad,bg} — a logo sat small on its own edge colour
-        srcs.push({i:i,t:t,on:!!c.on,pic:u||'',pad:!!(a&&a.pad),bg:(a&&a.bg)||''}); } });
+      else { var u=inp.tileArt?inp.tileArt(t):''; srcs.push({i:i,t:t,on:!!c.on,pic:u||''}); } });
     var vol=(A.volume_level==null)?null:Math.max(0,Math.min(1,+A.volume_level));
     return {live:live, playing:s==='playing', room:inp.room||'', title:live?String(A.media_title):((!st||s==='unavailable')?'Can’t reach it':'Nothing Playing'), artist:live?[A.media_artist,A.media_album_name].filter(Boolean).join(' — '):'',
       art:live?(inp.art||''):'', dur:dur, pos:pos, vol:vol, srcs:srcs, faces:faces, adds:adds, gone:!st||s==='unavailable'};
@@ -29255,7 +29245,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
       '<div class="nxms-a">'+(m.live?esc(m.artist):'')+'</div></div>';
     if(m.live) h+='<div id="nxms-ctl"></div>';   // 1813: the buttons are the PLAYER's own, drawn into this place. 1815: one row — volume, times and the queue are on the player, a tap away
     h+='</div>'+htmlFaces(m);   // a phone held upright has no room for the faces in its top row: they stand here (one is shown, by the screen's width)
-    if(m.srcs.length||m.adds.length) h+='<div class="nxms-src" role="group" aria-label="Music Sources">'+m.srcs.map(function(x){ var pu=x.pic?String(x.pic).replace(/'/g,'%27'):''; return '<button type="button" class="nxms-tile'+(x.on?' on':'')+(pu?' pic':'')+(pu&&x.pad?' pad':'')+'" data-ms="chip:'+x.i+'" aria-label="'+esc(x.t)+'"'+(x.on?' aria-pressed="true"':'')+(pu?' style="background-image:url(\''+esc(pu)+'\')'+(x.pad&&x.bg?';background-color:'+esc(x.bg):'')+'"':'')+'><span>'+esc(x.t)+'</span></button>'; }).join('')+
+    if(m.srcs.length||m.adds.length) h+='<div class="nxms-src" role="group" aria-label="Music Sources">'+m.srcs.map(function(x){ var pu=x.pic?String(x.pic).replace(/'/g,'%27'):''; return '<button type="button" class="nxms-tile'+(x.on?' on':'')+(pu?' pic':'')+'" data-ms="chip:'+x.i+'" aria-label="'+esc(x.t)+'"'+(x.on?' aria-pressed="true"':'')+(pu?' style="background-image:url(\''+esc(pu)+'\')"':'')+'><span>'+esc(x.t)+'</span></button>'; }).join('')+
       m.adds.map(function(x){ return '<button type="button" class="nxms-tile add" data-ms="chip:'+x.i+'"><span>'+esc(x.t)+'</span></button>'; }).join('')+'</div>';
     return h;
   }
@@ -29325,8 +29315,8 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     try{ var ap=(typeof _artOf==='function')?_artOf(e):(st&&st.attributes&&st.attributes.entity_picture); art=ap?artSrc(ap):''; }catch(x){}
     var w=window._nxmuWords?_nxmuWords():{room:''}, ch=chipsNow();
     var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{
-        // 1832 (Dave 9 Dec 2026 21:01, seeing all six fed from Sonos: "they need to look like the same as my app shortcut tiles"): a
-        // service's tile here is HIS APP TILE and nothing else. Sonos's pictures are square app icons and are not drawn on this page.
+        // 1832/1835 (Dave 9 Dec 2026: "they need to look like the same as my app shortcut tiles"): a service's tile here is HIS APP TILE
+        // and nothing else — found by the service's own name; none yet, the name stands on a plain tile.
         var a=(typeof _appArt==='function')?_appArt(n):null; return (a&&a.u)||''; }catch(x){ return ''; } }});
     m._e=e; m._ch=ch; return m; }
   function ensure(){
