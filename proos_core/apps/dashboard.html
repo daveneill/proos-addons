@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121009';
+const PROOS_BUILD='2026121010';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26953,6 +26953,9 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-cam.bell .age{left:auto;right:10px}
 .nxw.nxw-cam .bl{position:absolute;left:12px;top:10px;z-index:2;display:flex}
 .nxw.nxw-cam .bl svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* REGISTER 1847 — the Doorbell tile pulses for the minute after a ring (the old look's w-ring, 599) */
+.nxw.nxw-cam.ringing{animation:w-ring 1.3s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.nxw.nxw-cam.ringing{animation:none!important}}
 /* REGISTER 1842 — the Now Playing widget, wide: the On Now card in the widget grid */
 .nxw.nxw-np{padding:14px;justify-content:space-between;cursor:default}
 .nxw.nxw-np .nxm-vol{margin-top:0}
@@ -27947,7 +27950,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   function _nxCamTile(w, cam, o){ var e=cam&&cam.entity, uid=(w&&(w.uid||w.id))||'camera';
     if(e&&!camStill[e]) _nxCamGet(e);
     var a=e&&(typeof entityAreaMap!=='undefined')?entityAreaMap[e]:'', room=a?((roomById(a)||{}).name||''):'', name=o.name||(cam&&cam.name)||'Camera';
-    return '<div class="nxw nxw-cam nxv-cam'+(o.large?' w2 h2 lg':' w1')+(o.bell?' bell':'')+'" data-nwu="'+(o.go?act(o.go,'cm:'+uid):'')+'" data-nwuid="'+e7((w&&w.uid)||'')+'"><div class="ph"><svg viewBox="0 0 24 24">'+IC.cam+'</svg></div>'+
+    return '<div class="nxw nxw-cam nxv-cam'+(o.large?' w2 h2 lg':' w1')+(o.bell?' bell':'')+(o.ring?' ringing':'')+'" data-nwu="'+(o.go?act(o.go,'cm:'+uid):'')+'" data-nwuid="'+e7((w&&w.uid)||'')+'"><div class="ph"><svg viewBox="0 0 24 24">'+IC.cam+'</svg></div>'+
       (e?'<i class="pic" data-nxcam="'+e7(e)+'" style="background-image:var('+_nxCamVar(e)+')"></i>':'')+
       (o.bell?'<span class="bl"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span>':'')+
       (o.pill!=null?'<span class="age">'+e7(o.pill)+'</span>':(e?'<span class="age" data-nxage="'+e7(e)+'"></span>':''))+
@@ -27969,7 +27972,9 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(!d){ try{ var ids=_doorbellEventIds(); if(ids.length){ var id=ids.slice().sort(function(a,b){ return new Date(_evWhen(b)||0)-new Date(_evWhen(a)||0); })[0]; d={cam:_evCamName(id), when:_evWhen(id), ent:_eventCam(id)}; } }catch(x){} }
     if(!d) return '';
     var L=CONFIG.cameras||[], ci=d.ent?L.findIndex(function(c){ return c&&c.entity===d.ent; }):L.findIndex(function(c){ return c&&c.name===d.cam; }), cam=ci>=0?L[ci]:null;
-    return _nxCamTile(w, cam, {bell:true, name:(cam&&cam.name)||d.cam||'Front Door', pill:_nxRang(d.when), go:ci>=0?function(){ try{ openProtectCamera(ci); }catch(x){} }:function(){ if(window._nxCameras) window._nxCameras(back); }}); };
+    // 1847 (Dave 10 Dec 2026 06:28: "all six as I wanted to keep animations"): for the minute after a ring the tile pulses, as the old one did
+    var ago=d.when?Date.now()-new Date(d.when):NaN, ring=ago>=0&&ago<60000;
+    return _nxCamTile(w, cam, {bell:true, ring:ring, name:(cam&&cam.name)||d.cam||'Front Door', pill:ring?'Ringing now':_nxRang(d.when), go:ci>=0?function(){ try{ openProtectCamera(ci); }catch(x){} }:function(){ if(window._nxCameras) window._nxCameras(back); }}); };
   /* /DBW */
   if(typeof setInterval==='function') setInterval(function(){ try{ if(document.hidden||!document.body.classList.contains('nx-on')) return; var seen={};
     [].forEach.call(document.querySelectorAll('[data-nxcam]'), function(el){ var e=el.dataset.nxcam; if(seen[e]) return; seen[e]=1; var st=camStill[e]; if(!st||Date.now()-st.t>10000) _nxCamGet(e); }); }catch(x){} }, 2000);
