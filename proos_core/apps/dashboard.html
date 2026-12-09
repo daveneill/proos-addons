@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120941';
+const PROOS_BUILD='2026120942';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16778,8 +16778,15 @@ async function _spmHome(){
   const secs=(j&&j.sections)||[];
   const loose=secs.filter(x=>!(x.items&&x.items.length));
   let h='';
+  // 1816 (Browse Music stage 2): in the New Look the service's doors are a row of chips and one playlist stands large — sorted by
+  // the shape of what the service sent (window._nxmsSplit). The wall panel's page is drawn as before.
+  const NXS=(document.body&&document.body.classList.contains('nx-on')&&typeof window._nxmsSplit==='function')?window._nxmsSplit(secs):null;
+  if(NXS){
+    h+=window._nxmsDoorsHTML(NXS.doors.map(it=>({i:_spmKeep(it), t:it.title||''})));
+    if(NXS.feat) h+=window._nxmsFeatHTML({k:NXS.feat.k, t:NXS.feat.item.title||'', a:NXS.feat.item.artist||'', i:_spmKeep(NXS.feat.item), arts:NXS.feat.arts});
+  }
   if(loose.length) h+=`<div class="mus-shelf"><div class="mus-scroller">${loose.map(_spmCard).join('')}</div></div>`;
-  secs.filter(x=>x.items&&x.items.length).forEach(x=>{
+  (NXS?NXS.shelves:secs.filter(x=>x.items&&x.items.length)).forEach(x=>{
     h+=`<div class="mus-shelf"><div class="mus-shelf-h"><div class="mus-shelf-t">${_mEsc(x.title||'')}</div></div><div class="mus-scroller">${x.items.map(_spmCard).join('')}</div></div>`;
   });
   // register 843 (music design stage 7): Apple Music's home offers this person's own library and For You once they sign in.
@@ -29073,6 +29080,35 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 #nxm-show #nxms-ctl .ctl .sk svg{width:28px;height:28px}
 .nxms-src{display:flex;gap:12px;margin-top:18px;padding:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 1811 (Dave: "scroll in one row like all the albums below"): one row, one tile size, it slides */
 .nxms-src::-webkit-scrollbar{display:none}
+/* 1816 — stage 2: the doors, the feature card, the shelves */
+.nxms-doors{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:4px 0 24px;padding:2px}
+.nxms-doors::-webkit-scrollbar{display:none}
+.nxms-door{flex:none;height:42px;padding:0 18px;border-radius:21px;border:0;background:rgba(255,255,255,.10);color:#fff;font:500 14px Inter,-apple-system,sans-serif;white-space:nowrap;cursor:pointer}
+.nxms-door:active{background:rgba(255,255,255,.2)}
+.nxms-feat{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:204px;box-sizing:border-box;border-radius:30px;overflow:hidden;padding:26px 34px;margin:0 0 32px;background:#26272d;color:#fff;font-family:Inter,-apple-system,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.nxms-feat .fb{position:absolute;inset:-70px;background:center/cover no-repeat;filter:blur(54px) saturate(1.7);opacity:.95}
+.nxms-feat::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,14,16,.55),rgba(14,14,16,.12))}
+.nxms-feat .ft,.nxms-feat .fan{position:relative;z-index:1}
+.nxms-feat .ft{flex:1;min-width:0}
+.nxms-feat .k{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxms-feat .t{font:300 clamp(22px,3vw,28px)/1.15 Inter,-apple-system,sans-serif;letter-spacing:-.015em;margin-top:10px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.nxms-feat .a{font:400 14px/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.8);margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.nxms-fplay{margin-top:18px;height:44px;padding:0 22px 0 16px;border-radius:22px;border:0;background:#fff;color:#111;font:600 14px Inter,-apple-system,sans-serif;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.nxms-fplay svg{width:18px;height:18px;flex:none}
+.nxms-feat .fan{flex:none;width:318px;height:164px}
+.nxms-feat .fan i{position:absolute;width:140px;height:140px;border-radius:20px;background:#232429 center/cover no-repeat;box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.14)}
+.nxms-feat .fan i:nth-child(1){left:178px;top:14px;transform:rotate(9deg);z-index:3}
+.nxms-feat .fan i:nth-child(2){left:90px;top:4px;transform:rotate(3deg);z-index:2}
+.nxms-feat .fan i:nth-child(3){left:0;top:16px;transform:rotate(-8deg);z-index:1}
+body.nx-on #page-music.nxms .mus-shelf{margin:0 0 32px}
+body.nx-on #page-music.nxms .mus-shelf-h{padding-bottom:14px}
+body.nx-on #page-music.nxms .mus-shelf-t{font-size:22px!important;font-weight:300;letter-spacing:-.01em}
+body.nx-on #page-music.nxms .mus-scroller{gap:18px;padding-bottom:4px}
+body.nx-on #page-music.nxms .mus-scroller .mus-card{width:150px}
+body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-art{width:150px;height:150px}   /* its corners are the product's one art frame (--proos-art-r); an artist stays round by the rule that already says so */
+body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-ct{font-size:14px;font-weight:600;margin-top:11px}
+body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-cs{font-size:13px;color:rgba(255,255,255,.6);margin-top:2px}
+@media (min-width:1000px){body.nx-on #page-music.nxms .mus-scroller .mus-card,body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-art{width:164px}body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-art{height:164px}}
 body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
 .nxms-tile{position:relative;flex:0 0 150px;width:150px;height:96px;border-radius:24px;border:0;color:#fff;padding:14px;box-sizing:border-box;display:flex;align-items:flex-end;text-align:left;font:600 13.5px/1.15 Inter,-apple-system,sans-serif;background:#26272d center/cover no-repeat;cursor:pointer}
 .nxms-tile.on{box-shadow:0 0 0 3px #0e0e10,0 0 0 5px #fff}
@@ -29081,6 +29117,12 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
 /* a phone held upright: the cover over the words, everything centred on the thumb */
 @media (max-width:699px){
   .nxms-hero{gap:12px;padding:10px 12px 13px 10px;border-radius:22px}
+  .nxms-feat{min-height:150px;padding:18px 18px 18px 20px;gap:14px;border-radius:24px;margin-bottom:26px}
+  .nxms-feat .fan{width:104px;height:104px}
+  .nxms-feat .fan i{width:104px;height:104px;left:0!important;top:0!important;transform:none!important;border-radius:16px}
+  .nxms-feat .fan i:nth-child(n+2){display:none}
+  .nxms-fplay{margin-top:12px}
+  .nxms-doors{margin-bottom:18px}
   .nxms-chip{max-width:46vw}
   .nxms-art{width:60px;border-radius:14px}
   .nxms-t{font-size:16px;margin-top:5px;-webkit-line-clamp:1}
@@ -29148,7 +29190,28 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
       m.adds.map(function(x){ return '<button type="button" class="nxms-tile add" data-ms="chip:'+x.i+'"><span>'+esc(x.t)+'</span></button>'; }).join('')+'</div>';
     return h;
   }
+  // 1816 (stage 2): what a service's home sends, sorted by its SHAPE — never by a service's name or a shelf's title.
+  //   doors   = a shelf whose every item opens and cannot be played (chips, not a shelf of tiles)
+  //   feature = the first shelf of 3+ that is all playable playlists, each with a cover and a line under it: its first playlist, large
+  function split(secs){
+    var doors=[], shelves=[], feat=null;
+    (secs||[]).forEach(function(x){ var it=(x&&x.items)||[]; if(!it.length) return;
+      if(it.every(function(i){ return i&&i.open&&i.play===false; })){ doors=doors.concat(it); return; }
+      shelves.push(x);
+      if(!feat&&it.length>=3&&it.every(function(i){ return i&&i.type==='playlist'&&i.open&&i.play!==false&&i.art&&i.artist; }))
+        feat={k:String(x.title||''), item:it[0], arts:it.slice(0,3).map(function(i){ return i.art; })}; });
+    return {doors:doors, feat:feat, shelves:shelves};
+  }
+  function htmlDoors(d){ return d.length?'<div class="nxms-doors" role="group" aria-label="Browse">'+d.map(function(x){ return '<button type="button" class="nxms-door" onclick="spmTap('+(+x.i)+')">'+esc(x.t)+'</button>'; }).join('')+'</div>':''; }
+  function htmlFeat(f){
+    var bg=function(u){ return "background-image:url('"+esc(String(u).replace(/'/g,'%27'))+"')"; };
+    return '<div class="nxms-feat" onclick="spmTap('+(+f.i)+')"><div class="fb" aria-hidden="true" style="'+bg(f.arts[0])+'"></div>'+
+      '<div class="ft"><div class="k">'+esc(f.k)+'</div><div class="t">'+esc(f.t)+'</div><div class="a">'+esc(f.a||'')+'</div>'+
+      '<button type="button" class="nxms-fplay" onclick="event.stopPropagation();spmPlay('+(+f.i)+')" aria-label="Play '+esc(f.t)+'">'+IC.play+'<span>Play</span></button></div>'+
+      '<div class="fan" aria-hidden="true">'+f.arts.map(function(u){ return '<i style="'+bg(u)+'"></i>'; }).join('')+'</div></div>';
+  }
   window._nxmsModel=model; window._nxmsTop=htmlTop; window._nxmsShow=htmlShow; window._nxmsClock=clock;
+  window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat;
   /* /NXMS */
   var tick=null, sig='';
   function on(){ return document.body.classList.contains('nx-on'); }
