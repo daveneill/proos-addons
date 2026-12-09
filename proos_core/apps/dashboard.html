@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120949';
+const PROOS_BUILD='2026120950';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29324,14 +29324,12 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var e=(typeof _musicSpeaker!=='undefined')?_musicSpeaker:null, st=e&&typeof states!=='undefined'?states[e]:null, art='';
     try{ var ap=(typeof _artOf==='function')?_artOf(e):(st&&st.attributes&&st.attributes.entity_picture); art=ap?artSrc(ap):''; }catch(x){}
     var w=window._nxmuWords?_nxmuWords():{room:''}, ch=chipsNow();
-    var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{ var a=(typeof _appArt==='function')?_appArt(n):null; if(a&&a.u) return a.u;
-        // 1827: the pack's tile is first choice; only once the pack is KNOWN to have none does the tile take the logo Sonos publishes
-        // 1829 (Dave: "bit to large .. needs a lot of padding"): it sits small on a tile of its own edge colour
-        if(typeof _artState!=='undefined'&&typeof _appSlug==='function'&&_artState[_appSlug(n)]===false&&typeof _spmLogo==='function'){
-          // 1830 (Dave: "They look shocking" — small squares on plain grey): the tile's colour is the logo's own, worked out by Core;
-          // with no colour the logo fills the tile, never a square on a plain tile
-          var lu=_spmLogo(n); if(!lu) return ''; var bg=(typeof _spmLogoBg==='function')?_spmLogoBg(n):''; return bg?{u:lu,pad:true,bg:bg}:lu; }
-        return ''; }catch(x){ return ''; } }});
+    var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{
+        // 1831 (Dave 9 Dec 2026: all the service tiles fed from Sonos, so they match): Sonos's logo is FIRST choice — small on a tile of
+        // its own colour (worked out by Core, 1830); with no colour it fills the tile. The pack's tile only where Sonos gives no logo.
+        var lu=(typeof _spmLogo==='function')?_spmLogo(n):'';
+        if(lu){ var bg=(typeof _spmLogoBg==='function')?_spmLogoBg(n):''; return bg?{u:lu,pad:true,bg:bg}:lu; }
+        var a=(typeof _appArt==='function')?_appArt(n):null; return (a&&a.u)||''; }catch(x){ return ''; } }});
     m._e=e; m._ch=ch; return m; }
   function ensure(){
     var pg=document.getElementById('page-music'), mc=document.getElementById('music-content'), hd=pg&&pg.querySelector('.page-header'); if(!pg||!mc||!hd) return null;
