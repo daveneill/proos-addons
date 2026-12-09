@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120932';
+const PROOS_BUILD='2026120933';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28990,6 +28990,164 @@ body.nx-on #mus-ask .ma-row .ma-on{color:#8A98FF;font-weight:600}
   window._nxmuRooms=_nxmuRooms; window._nxmuPages=_nxmuPages;
   function _nxmuStart(){ _nxmuPaint(); clearInterval(tick); tick=setInterval(function(){ if(!_nxmuOn()||document.body.dataset.page!=='music'){ clearInterval(tick); tick=null; var s=document.getElementById('nxm-sheet'); if(s) s.classList.remove('open'); return; } _nxmuPaint(); },700); }
   var _sp=window.showPage; if(typeof _sp==='function') window.showPage=function(p){ var r=_sp.apply(this,arguments); try{ if(p==='music'&&_nxmuOn()) _nxmuStart(); }catch(e){} return r; };
+})();
+</script>
+<!-- ══ REGISTER 1806 — BROWSE MUSIC, THE SHOWCASE, PART 1 (Dave 9 Dec 2026 16:41: "browse music has to look awesome its a showcase";
+     16:45 "yes" to the third drawing; 16:48 "needs to support all orientations and Mobule and Iphone Duo"). The page's machinery
+     stays (1397): the engine, the services, search, browse, hold. What is new is the top of the page: the cover, large, lighting
+     the page; what is playing with its line and its buttons; whose account as faces; the room; each source a tile wearing its own
+     logo where ProOS has one (the artwork pack), its name on a colour where it has none. Every tile and face IS today's chip,
+     pressed for you — nothing is chosen twice. The song's shape is not drawn: the music system does not give it (1805). -->
+<style>
+body.nx-on #page-music.nxms .nxms-bg{position:absolute;inset:0 0 auto 0;height:620px;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 38%,transparent);mask-image:linear-gradient(#000 38%,transparent)}
+body.nx-on #page-music.nxms .nxms-bg i{position:absolute;inset:-90px;background:center/cover no-repeat;filter:blur(64px) saturate(1.5);opacity:.8}
+body.nx-on #page-music.nxms .nxms-bg::after{content:"";position:absolute;inset:0;background:rgba(14,14,16,.26)}
+body.nx-on #page-music.nxms .page-header,body.nx-on #page-music.nxms #music-content{position:relative;z-index:1}
+body.nx-on #page-music.nxms .page-header{display:flex;justify-content:flex-end;align-items:center;min-height:44px;padding-bottom:10px!important}
+body.nx-on #page-music.nxms .page-header>div:first-child,body.nx-on #page-music.nxms #nxm-pick{display:none!important}
+#nxms-top{display:flex;align-items:center;gap:8px;min-width:0}
+.nxms-faces{display:flex;align-items:center;padding:4px 6px 4px 12px}
+#nxm-show .nxms-faces{display:none;padding:4px 6px 4px 14px;margin-top:18px}
+.nxms-face{width:44px;height:44px;min-width:44px;padding:0;box-sizing:border-box;border-radius:50%;border:0;color:#fff;font:600 14px Inter,-apple-system,sans-serif;margin-left:-8px;opacity:.85;cursor:pointer;flex:none;position:relative}
+.nxms-face.on{box-shadow:0 0 0 2px #0e0e10,0 0 0 4px #fff;opacity:1;z-index:1;margin-right:6px}
+.nxms-chip{height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 14px Inter,-apple-system,sans-serif;display:inline-flex;gap:8px;align-items:center;min-width:0;max-width:46vw;cursor:pointer}
+.nxms-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-rb{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:inline-grid;place-items:center;flex:none;cursor:pointer}
+.nxms-rb.big{width:76px;height:76px;background:#fff;color:#111}
+#nxms-top svg,#nxm-show svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxm-show .nxms-rb.big svg{width:28px;height:28px}
+#nxm-show{padding:8px 0 6px;font-family:Inter,-apple-system,sans-serif;color:#fff}
+.nxms-hero{display:flex;gap:34px;align-items:center}
+.nxms-art{width:clamp(150px,24vw,248px);aspect-ratio:1/1;border-radius:28px;background:#232429 center/cover no-repeat;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.16);flex:none;display:grid;place-items:center;color:rgba(255,255,255,.45)}
+#nxm-show .nxms-art svg{width:34%;height:34%}
+.nxms-tx{flex:1;min-width:0}
+.nxms-k{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.nxms-t{font:200 clamp(34px,6vw,66px)/1.04 Inter,-apple-system,sans-serif;letter-spacing:-.03em;margin-top:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-a{font:400 clamp(15px,1.9vw,19px)/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.8);margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-line{height:30px;display:flex;align-items:center;cursor:pointer;margin-top:14px;touch-action:none}
+.nxms-line b,.nxms-vol b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.22);flex:1;position:relative;overflow:hidden}
+.nxms-line b i,.nxms-vol b i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
+.nxms-tm{display:flex;justify-content:space-between;font:400 13px Inter,-apple-system,sans-serif;color:rgba(255,255,255,.66)}
+.nxms-ctl{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
+.nxms-vol{display:flex;align-items:center;gap:10px;margin-left:auto;width:170px;height:44px;cursor:pointer}
+.nxms-src{display:flex;gap:12px;margin-top:26px;overflow-x:auto;scrollbar-width:none;padding:6px}
+.nxms-src::-webkit-scrollbar{display:none}
+.nxms-tile{position:relative;flex:1 0 118px;max-width:176px;height:96px;border-radius:24px;border:0;color:#fff;padding:14px;box-sizing:border-box;display:flex;align-items:flex-end;text-align:left;font:600 14.5px/1.15 Inter,-apple-system,sans-serif;background:#26272d center/cover no-repeat;cursor:pointer}
+.nxms-tile.on{box-shadow:0 0 0 3px #0e0e10,0 0 0 5px #fff}
+.nxms-tile.pic span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nxms-tile.add{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.8)}
+/* a phone held upright: the cover over the words, everything centred on the thumb */
+@media (max-width:699px){
+  .nxms-hero{flex-direction:column;align-items:stretch;gap:20px}
+  .nxms-art{align-self:center}
+  .nxms-ctl{justify-content:center}
+  .nxms-vol{width:100%;margin-left:0}
+  .nxms-tile{flex:0 0 132px;height:84px}
+  .nxms-chip{max-width:46vw}
+  .nxms-art{width:min(54vw,240px)}
+  #nxms-top .nxms-faces{display:none}
+  #nxm-show .nxms-faces{display:flex}
+  .nxms-src{margin-top:10px}
+}
+/* a phone on its side (and any short, wide screen): the cover small beside the words so the sources stay in sight */
+@media (max-height:520px) and (min-width:600px){
+  .nxms-hero{gap:22px}
+  .nxms-art{width:120px;border-radius:20px}
+  .nxms-t{font-size:30px;margin-top:8px}
+  .nxms-a{margin-top:6px}
+  .nxms-line{margin-top:6px}
+  .nxms-rb.big{width:52px;height:52px}
+  .nxms-ctl{margin-top:4px}
+  .nxms-src{margin-top:8px}
+  .nxms-tile{height:72px}
+  .nxms-art{width:104px}
+}
+</style>
+<script>
+(function(){
+  /* NXMS */
+  var esc=function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var IC={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12L9 12z" fill="currentColor"/><path d="M6 6v12"/></svg>',next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6z" fill="currentColor"/><path d="M18 6v12"/></svg>',
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.2"/></svg>',
+    search:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',note:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'};
+  var HUES=['#4D63FF','#0e9f6e','#c2410c','#7c3aed','#0891b2','#be185d'];
+  function clock(s){ s=Math.max(0,Math.round(s||0)); var m=Math.floor(s/60), x=s%60; return m+':'+(x<10?'0':'')+x; }
+  // what the page shows, worked out from the speaker's own reading and today's chips — nothing else is asked
+  // inp: {state, room, chips:[{t,on,sep}], now, art, tileArt(name)}
+  function model(inp){
+    var st=inp.state||null, A=(st&&st.attributes)||{}, s=st?String(st.state):'';
+    var live=(s==='playing'||s==='paused')&&!!A.media_title;
+    var dur=+A.media_duration||0, pos=+A.media_position||0, upd=Date.parse(A.media_position_updated_at||'')||0;
+    if(s==='playing'&&upd&&inp.now) pos+=Math.max(0,(inp.now-upd)/1000);
+    if(dur) pos=Math.min(pos,dur);
+    var srcs=[], faces=[], adds=[], after=false;
+    (inp.chips||[]).forEach(function(c,i){ if(c.sep){ after=true; return; } var t=String(c.t||'').trim(); if(!t) return;
+      if(after) faces.push({i:i,t:t,on:!!c.on,hue:HUES[faces.length%HUES.length]});
+      else if(/^\+\s*Connect\b/i.test(t)) adds.push({i:i,t:t});
+      else { var u=inp.tileArt?inp.tileArt(t):''; srcs.push({i:i,t:t,on:!!c.on,pic:u||''}); } });
+    var vol=(A.volume_level==null)?null:Math.max(0,Math.min(1,+A.volume_level));
+    return {live:live, playing:s==='playing', room:inp.room||'', title:live?String(A.media_title):'Music', artist:live?[A.media_artist,A.media_album_name].filter(Boolean).join(' — '):'',
+      art:live?(inp.art||''):'', dur:dur, pos:pos, vol:vol, srcs:srcs, faces:faces, adds:adds, gone:!st||s==='unavailable'};
+  }
+  function htmlFaces(m){ return m.faces.length?'<div class="nxms-faces" role="group" aria-label="Whose Music">'+m.faces.map(function(f){ return '<button type="button" class="nxms-face'+(f.on?' on':'')+'" style="background:'+f.hue+'" data-ms="chip:'+f.i+'" aria-label="'+esc(f.t)+'"'+(f.on?' aria-pressed="true"':'')+'>'+esc(f.t.charAt(0).toUpperCase())+'</button>'; }).join('')+'</div>':''; }
+  function htmlTop(m){
+    return htmlFaces(m)+
+      '<button type="button" class="nxms-chip" data-ms="room" aria-label="Room"><span>'+esc(m.room||'Rooms')+'</span>'+IC.down+'</button>'+
+      '<button type="button" class="nxms-rb" data-ms="search" aria-label="Search">'+IC.search+'</button>';
+  }
+  function htmlShow(m){
+    var u=m.art?String(m.art).replace(/'/g,'%27'):'';
+    var k=m.live?((m.playing?'Now Playing':'Paused')+(m.room?' · '+esc(m.room):'')):esc(m.room||'');
+    var h='<div class="nxms-hero"><div class="nxms-art"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'>'+(u?'':IC.note)+'</div><div class="nxms-tx"><div class="nxms-k">'+k+'</div><div class="nxms-t">'+esc(m.title)+'</div>'+
+      '<div class="nxms-a">'+(m.live?esc(m.artist):(m.gone?'Can’t reach it':'Nothing playing'))+'</div>';
+    if(m.live){
+      if(m.dur) h+='<div class="nxms-line" data-ms="seek" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="'+Math.round(m.dur)+'" aria-valuenow="'+Math.round(m.pos)+'"><b><i style="width:'+(100*m.pos/m.dur).toFixed(2)+'%"></i></b></div><div class="nxms-tm"><span data-pos>'+clock(m.pos)+'</span><span>'+clock(m.dur)+'</span></div>';
+      h+='<div class="nxms-ctl"><button type="button" class="nxms-rb" data-ms="prev" aria-label="Previous">'+IC.prev+'</button><button type="button" class="nxms-rb big" data-ms="pp" aria-label="'+(m.playing?'Pause':'Play')+'">'+(m.playing?IC.pause:IC.play)+'</button><button type="button" class="nxms-rb" data-ms="next" aria-label="Next">'+IC.next+'</button>'+
+        '<button type="button" class="nxms-chip" data-ms="queue" style="height:48px"><span>Queue</span></button>'+
+        (m.vol!=null?'<div class="nxms-vol" data-ms="vol" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(m.vol*100)+'">'+IC.vol+'<b><i style="width:'+Math.round(m.vol*100)+'%"></i></b></div>':'')+'</div>';
+    }
+    h+='</div></div>'+htmlFaces(m);   // a phone held upright has no room for the faces in its top row: they stand here (one is shown, by the screen's width)
+    if(m.srcs.length||m.adds.length) h+='<div class="nxms-src" role="group" aria-label="Music Sources">'+m.srcs.map(function(x){ var pu=x.pic?String(x.pic).replace(/'/g,'%27'):''; return '<button type="button" class="nxms-tile'+(x.on?' on':'')+(pu?' pic':'')+'" data-ms="chip:'+x.i+'" aria-label="'+esc(x.t)+'"'+(x.on?' aria-pressed="true"':'')+(pu?' style="background-image:url(\''+esc(pu)+'\')"':'')+'><span>'+esc(x.t)+'</span></button>'; }).join('')+
+      m.adds.map(function(x){ return '<button type="button" class="nxms-tile add" data-ms="chip:'+x.i+'"><span>'+esc(x.t)+'</span></button>'; }).join('')+'</div>';
+    return h;
+  }
+  window._nxmsModel=model; window._nxmsTop=htmlTop; window._nxmsShow=htmlShow; window._nxmsClock=clock;
+  /* /NXMS */
+  var tick=null, sig='';
+  function on(){ return document.body.classList.contains('nx-on'); }
+  function chipsNow(){ var c=document.getElementById('music-cats'); if(!c) return []; return [].slice.call(c.children).map(function(b){ return (b.tagName==='BUTTON')?{t:b.textContent,on:b.classList.contains('on'),el:b}:{sep:true}; }); }
+  function read(){
+    var e=(typeof _musicSpeaker!=='undefined')?_musicSpeaker:null, st=e&&typeof states!=='undefined'?states[e]:null, art='';
+    try{ var ap=(typeof _artOf==='function')?_artOf(e):(st&&st.attributes&&st.attributes.entity_picture); art=ap?artSrc(ap):''; }catch(x){}
+    var w=window._nxmuWords?_nxmuWords():{room:''}, ch=chipsNow();
+    var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{ var a=(typeof _appArt==='function')?_appArt(n):null; return (a&&a.u)||''; }catch(x){ return ''; } }});
+    m._e=e; m._ch=ch; return m; }
+  function ensure(){
+    var pg=document.getElementById('page-music'), mc=document.getElementById('music-content'), hd=pg&&pg.querySelector('.page-header'); if(!pg||!mc||!hd) return null;
+    var s=document.getElementById('nxm-show');
+    if(!s){ pg.classList.add('nxms'); var bg=document.createElement('div'); bg.className='nxms-bg'; bg.setAttribute('aria-hidden','true'); bg.innerHTML='<i></i>'; pg.insertBefore(bg,pg.firstChild);
+      var top=document.createElement('div'); top.id='nxms-top'; hd.appendChild(top);
+      s=document.createElement('div'); s.id='nxm-show'; mc.insertBefore(s,mc.firstChild);
+      pg.addEventListener('click',tap); }
+    return {pg:pg, top:document.getElementById('nxms-top'), show:s, bg:pg.querySelector('.nxms-bg i')}; }
+  var cur=null;
+  function paint(){ var H=ensure(); if(!H) return; var m=cur=read();
+    var k=JSON.stringify([m.live,m.playing,m.room,m.title,m.artist,m.art,Math.round(m.dur),m.vol==null?-1:Math.round(m.vol*100),m.srcs,m.faces,m.adds,m.gone]);
+    if(k!==sig){ sig=k; H.top.innerHTML=htmlTop(m); H.show.innerHTML=htmlShow(m); H.bg.style.backgroundImage=m.art?"url('"+String(m.art).replace(/'/g,'%27')+"')":''; }
+    else if(m.live&&m.dur){ var i=H.show.querySelector('.nxms-line b i'), p=H.show.querySelector('[data-pos]'), l=H.show.querySelector('.nxms-line'); if(i) i.style.width=(100*m.pos/m.dur).toFixed(2)+'%'; if(p) p.textContent=clock(m.pos); if(l) l.setAttribute('aria-valuenow',Math.round(m.pos)); } }
+  function tap(ev){ var b=ev.target.closest&&ev.target.closest('[data-ms]'); if(!b||!cur) return; var a=b.dataset.ms, e=cur._e, call=function(s,d){ try{ var x={entity_id:e}; for(var q in (d||{})) x[q]=d[q]; svc('media_player',s,x); }catch(z){} };
+    var frac=function(el){ var r=el.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width))); };
+    if(a==='prev') call('media_previous_track'); else if(a==='next') call('media_next_track'); else if(a==='pp') call('media_play_pause');
+    else if(a==='queue'){ try{ openPlayer(e); }catch(z){} }
+    else if(a==='room'){ try{ _nxmuRooms(); }catch(z){} }
+    else if(a==='search'){ var s=document.getElementById('music-search'); if(s){ try{ s.scrollIntoView({block:'center'}); }catch(z){} s.focus(); } }
+    else if(a==='seek'){ var bar=b.querySelector('b'); if(bar&&cur.dur) call('media_seek',{seek_position:Math.round(cur.dur*frac(bar))}); }
+    else if(a==='vol'){ var vb=b.querySelector('b'); if(vb) call('volume_set',{volume_level:Math.round(frac(vb)*100)/100}); }
+    else if(a.indexOf('chip:')===0){ var c=(cur._ch||[])[+a.slice(5)]; if(c&&c.el){ c.el.click(); } }
+    setTimeout(paint,80); }
+  function start(){ paint(); clearInterval(tick); tick=setInterval(function(){ if(!on()||document.body.dataset.page!=='music'){ clearInterval(tick); tick=null; return; } paint(); },700); }
+  var _sp=window.showPage; if(typeof _sp==='function') window.showPage=function(p){ var r=_sp.apply(this,arguments); try{ if(p==='music'&&on()) start(); }catch(e){} return r; };
 })();
 </script>
 <!-- ══ REGISTER 1658 — PAGES MOVE THE WAY YOU WENT (Dave 3 Dec 2026 21:07–21:13, on the walk-through mock's feel "we are close";
