@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120947';
+const PROOS_BUILD='2026120948';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29176,6 +29176,7 @@ body.nx-on #page-music.nxms .mus-scroller .mus-card .mus-cs{font-size:13px;color
 body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
 .nxms-tile{position:relative;flex:0 0 150px;width:150px;height:96px;border-radius:24px;border:0;color:#fff;padding:14px;box-sizing:border-box;display:flex;align-items:flex-end;text-align:left;font:600 13.5px/1.15 Inter,-apple-system,sans-serif;background:#26272d center/cover no-repeat;cursor:pointer}
 .nxms-tile.on{box-shadow:0 0 0 3px #0e0e10,0 0 0 5px #fff}
+.nxms-tile.pad{background-size:auto 54%;background-repeat:no-repeat;background-position:center}
 .nxms-tile.pic span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nxms-tile.add{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.8)}
 /* a phone held upright: the cover over the words, everything centred on the thumb */
@@ -29232,7 +29233,8 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     (inp.chips||[]).forEach(function(c,i){ if(c.sep){ after=true; return; } var t=String(c.t||'').trim(); if(!t) return;
       if(after) faces.push({i:i,t:t,on:!!c.on,hue:HUES[faces.length%HUES.length]});
       else if(/^\+\s*Connect\b/i.test(t)) adds.push({i:i,t:t});
-      else { var u=inp.tileArt?inp.tileArt(t):''; srcs.push({i:i,t:t,on:!!c.on,pic:u||''}); } });
+      else { var a=inp.tileArt?inp.tileArt(t):''; var u=(a&&a.u)||(typeof a==='string'?a:'');   // 1829: a picture that fills the tile (a string), or {u,pad,bg} — a logo sat small on its own edge colour
+        srcs.push({i:i,t:t,on:!!c.on,pic:u||'',pad:!!(a&&a.pad),bg:(a&&a.bg)||''}); } });
     var vol=(A.volume_level==null)?null:Math.max(0,Math.min(1,+A.volume_level));
     return {live:live, playing:s==='playing', room:inp.room||'', title:live?String(A.media_title):((!st||s==='unavailable')?'Can’t reach it':'Nothing Playing'), artist:live?[A.media_artist,A.media_album_name].filter(Boolean).join(' — '):'',
       art:live?(inp.art||''):'', dur:dur, pos:pos, vol:vol, srcs:srcs, faces:faces, adds:adds, gone:!st||s==='unavailable'};
@@ -29250,7 +29252,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
       '<div class="nxms-a">'+(m.live?esc(m.artist):'')+'</div></div>';
     if(m.live) h+='<div id="nxms-ctl"></div>';   // 1813: the buttons are the PLAYER's own, drawn into this place. 1815: one row — volume, times and the queue are on the player, a tap away
     h+='</div>'+htmlFaces(m);   // a phone held upright has no room for the faces in its top row: they stand here (one is shown, by the screen's width)
-    if(m.srcs.length||m.adds.length) h+='<div class="nxms-src" role="group" aria-label="Music Sources">'+m.srcs.map(function(x){ var pu=x.pic?String(x.pic).replace(/'/g,'%27'):''; return '<button type="button" class="nxms-tile'+(x.on?' on':'')+(pu?' pic':'')+'" data-ms="chip:'+x.i+'" aria-label="'+esc(x.t)+'"'+(x.on?' aria-pressed="true"':'')+(pu?' style="background-image:url(\''+esc(pu)+'\')"':'')+'><span>'+esc(x.t)+'</span></button>'; }).join('')+
+    if(m.srcs.length||m.adds.length) h+='<div class="nxms-src" role="group" aria-label="Music Sources">'+m.srcs.map(function(x){ var pu=x.pic?String(x.pic).replace(/'/g,'%27'):''; return '<button type="button" class="nxms-tile'+(x.on?' on':'')+(pu?' pic':'')+(pu&&x.pad?' pad':'')+'" data-ms="chip:'+x.i+'" aria-label="'+esc(x.t)+'"'+(x.on?' aria-pressed="true"':'')+(pu?' style="background-image:url(\''+esc(pu)+'\')'+(x.pad&&x.bg?';background-color:'+esc(x.bg):'')+'"':'')+'><span>'+esc(x.t)+'</span></button>'; }).join('')+
       m.adds.map(function(x){ return '<button type="button" class="nxms-tile add" data-ms="chip:'+x.i+'"><span>'+esc(x.t)+'</span></button>'; }).join('')+'</div>';
     return h;
   }
@@ -29313,6 +29315,13 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
   window._nxmsSearch=search;
   /* /NXMS */
   var tick=null, sig='';
+  // 1829: the colour at the edge of a service's logo, read from the picture itself once ('' while reading, 'x' if it cannot be read)
+  var LB={};
+  function logoBg(u){ var s=LB[u]; if(s==='p') return ''; if(s) return s; LB[u]='p';
+    try{ var im=new Image(); im.crossOrigin='anonymous';
+      im.onload=function(){ try{ var c=document.createElement('canvas'); c.width=c.height=32; var x=c.getContext('2d'); x.drawImage(im,0,0,32,32); var d=x.getImageData(1,1,1,1).data; LB[u]='rgb('+d[0]+','+d[1]+','+d[2]+')'; }catch(e){ LB[u]='x'; } };
+      im.onerror=function(){ LB[u]='x'; }; im.src=u; }catch(e){ LB[u]='x'; }
+    return ''; }
   function on(){ return document.body.classList.contains('nx-on'); }
   function chipsNow(){ var c=document.getElementById('music-cats'); if(!c) return []; return [].slice.call(c.children).map(function(b){ return (b.tagName==='BUTTON')?{t:b.textContent,on:b.classList.contains('on'),el:b}:{sep:true}; }); }
   function read(){
@@ -29321,7 +29330,9 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var w=window._nxmuWords?_nxmuWords():{room:''}, ch=chipsNow();
     var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{ var a=(typeof _appArt==='function')?_appArt(n):null; if(a&&a.u) return a.u;
         // 1827: the pack's tile is first choice; only once the pack is KNOWN to have none does the tile take the logo Sonos publishes
-        if(typeof _artState!=='undefined'&&typeof _appSlug==='function'&&_artState[_appSlug(n)]===false&&typeof _spmLogo==='function') return _spmLogo(n);
+        // 1829 (Dave: "bit to large .. needs a lot of padding"): it sits small on a tile of its own edge colour; shown once that colour is known
+        if(typeof _artState!=='undefined'&&typeof _appSlug==='function'&&_artState[_appSlug(n)]===false&&typeof _spmLogo==='function'){
+          var lu=_spmLogo(n); if(!lu) return ''; var bg=logoBg(lu); if(!bg) return ''; return {u:lu,pad:true,bg:(bg==='x'?'':bg)}; }
         return ''; }catch(x){ return ''; } }});
     m._e=e; m._ch=ch; return m; }
   function ensure(){
