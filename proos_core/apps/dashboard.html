@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120928';
+const PROOS_BUILD='2026120929';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25169,6 +25169,16 @@ body.nx-on #nx-page.open{display:block}
     return devs;
   }
   window._nxAll=nxAll;
+  /* HVP — 1799 (Dave 9 Dec 2026, of Pro's On Now list: "only show what is allocated to a room and can show on the screen not just a
+     list"): Pro's Homeowner View asks THIS page which switch devices it has in a room, and offers those to the installer — not
+     every switch part the platform holds. What the Irrigation page owns is its own. No answer until the house has loaded. */
+  window._nxPlugsIn=function(area){
+    try{ if(!states||!Object.keys(states).length) return null; }catch(e){ return null; }
+    var irr={}, add=function(z){ var e=z&&(z.entity||z); if(typeof e==='string') irr[e]=1; };
+    (CONFIG.irrigation||[]).forEach(add); (CONFIG.irrigationCtl||[]).forEach(add);
+    return nxAll().filter(function(d){ return d.k.kind==='plug'&&d.area===area&&!d.ents.some(function(e){ return irr[e]; }); })
+      .map(function(d){ return {lead:d.lead, name:d.name, onNow:!!d.onNow}; }); };
+  /* /HVP */
   // ── the frame ──
   var cur='home';
   function bar(){

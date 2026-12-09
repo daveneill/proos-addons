@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120906';
+const PROOS_BUILD='2026120907';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -24842,17 +24842,27 @@ async function v3Software(){
     return {items:out, n:Object.keys(devs).length};
   }
   window.hvChecks=hvChecks;
+  var _hvPl={}, _hvT=null;   // what the homeowner's page last answered, room by room
+  function hvAsk(area){ var f=document.querySelector('#hv-ov iframe'), got=null; try{ var w=f&&f.contentWindow; if(w&&typeof w._nxPlugsIn==='function') got=w._nxPlugsIn(area); }catch(e){ got=null; } return Array.isArray(got)?got:null; }
+  function hvSwitches(area){ var got=hvAsk(area); if(got) _hvPl[area]=got; return _hvPl[area]||null; }
+  window.hvSwitches=hvSwitches;
+  function hvWait(){ clearInterval(_hvT); var n=0, area=_roomHubArea;
+    _hvT=setInterval(function(){ n++; var ov=document.getElementById('hv-ov');
+      if(!ov||!ov.classList.contains('open')||area!==_roomHubArea||n>80){ clearInterval(_hvT); return; }
+      if(hvAsk(area)){ clearInterval(_hvT); hvDraw(); } },500); }
   function hvDraw(){
     var ov=document.getElementById('hv-ov'); if(!ov) return; var area=_roomHubArea, a=(_areas||[]).find(function(x){ return x.area_id===area; }), name=(a&&a.name)||'Room';
-    // a TV's own power and Art Mode switches are activities only (1 Nov) — a switch on a device that has a player is never offered
-    var ER=hvEnts(area), mpDev={}; (_ents||[]).forEach(function(e){ if(e.device_id&&e.entity_id.indexOf('media_player.')===0) mpDev[e.device_id]=1; });
-    var C=hvChecks(area,name), sw=ER.filter(function(e){ return e.entity_id.indexOf('switch.')===0 && !(e.device_id&&mpDev[e.device_id]); });
+    // 1799 (Dave 9 Dec 2026: "only show what is allocated to a room and can show on the screen not just a list"): the rows are the
+    // switch DEVICES the homeowner's own page has in this room (asked of the live preview beside them) — not every switch part
+    // the platform holds. A TV's own power switch is the TV's there, so it is still never offered (1 Nov).
+    var C=hvChecks(area,name);
+    var PL=hvSwitches(area), nameOf={}, sw=(PL||[]).map(function(p){ nameOf[p.lead]=p.name; return (_ents||[]).find(function(e){ return e.entity_id===p.lead; })||null; }).filter(Boolean);
     var ty=(typeof _systemAreas!=='undefined'&&_systemAreas.has(area))?_hvOnNowRows():'';   // 1796: Home carries the device-type switches
     var side='<h2>'+esc(name)+'</h2><div class="hv-sub">Exactly what the homeowner’s '+esc(name)+' page shows — live, and it fills itself from what is in the room. Nothing can be sent from this preview.</div>'+
       '<div class="hv-sec">Setting Up</div>'+(C.items.length?C.items.map(function(c){ return '<div class="hv-row"><span class="hv-dot"></span><div class="gr"><b>'+esc(c.t)+'</b><small>'+esc(c.s)+'</small></div></div>'; }).join(''):'')+
       '<div class="hv-row"><span class="hv-dot ok"></span><div class="gr"><b>'+(C.items.length?'Everything else here is set up':'Everything here is set up')+'</b><small>'+C.n+(C.n===1?' device':' devices')+' in the room · '+(_avActivities||[]).length+' AV scenes</small></div></div>'+
       ((ty||sw.length)?'<div class="hv-sec">On Now</div>'+ty+
-        sw.map(function(e){ var on=(e.labels||[]).indexOf(ON_NOW)>=0; return '<div class="hv-row"><div class="gr"><b>'+esc(hvName(e.entity_id))+'</b><small>'+(on?'Shows in On Now when it is on':'Not in On Now')+'</small></div><button type="button" class="hv-tog'+(on?' on':'')+'" data-hvon="'+esc(e.entity_id)+'" aria-label="Show in On Now"></button></div>'; }).join(''):'');
+        sw.map(function(e){ var on=(e.labels||[]).indexOf(ON_NOW)>=0; return '<div class="hv-row"><div class="gr"><b>'+esc(nameOf[e.entity_id]||hvName(e.entity_id))+'</b><small>'+(on?'Shows in On Now when it is on':'Not in On Now')+'</small></div><button type="button" class="hv-tog'+(on?' on':'')+'" data-hvon="'+esc(e.entity_id)+'" aria-label="Show in On Now"></button></div>'; }).join(''):'');
     ov.querySelector('.hv-side').innerHTML=side;
     ov.querySelectorAll('[data-hvon]').forEach(function(b){ b.onclick=function(){ hvToggle(b.dataset.hvon); }; });
     ov.querySelectorAll('[data-hvtype]').forEach(function(b){ b.onclick=function(){ hvTypeToggle(b.dataset.hvtype).then(function(){ hvDraw(); var f=document.querySelector('#hv-ov iframe'); if(f) f.src=f.src; }); }; });
@@ -24868,7 +24878,7 @@ async function v3Software(){
     var area=_roomHubArea; if(!area) return;
     var ov=document.getElementById('hv-ov'); if(!ov){ ov=document.createElement('div'); ov.id='hv-ov'; ov.onclick=function(ev){ if(ev.target===ov) hvClose(); }; document.body.appendChild(ov); }
     ov.innerHTML='<div class="hv-cd"><button type="button" class="hv-x" onclick="hvClose()" aria-label="Close">×</button><iframe title="Homeowner View" src="/local/dashboard.html?nxview='+encodeURIComponent(area)+((typeof _systemAreas!=='undefined'&&_systemAreas.has(area))?'&nxhome=1':'')+'&t='+Date.now()+'"></iframe><div class="hv-side"></div></div>';
-    ov.classList.add('open'); hvDraw();
+    ov.classList.add('open'); hvDraw(); hvWait();
     if(typeof _systemAreas!=='undefined'&&_systemAreas.has(area)) _hvOnNowLoad().then(hvDraw);   // 1796
   };
   window.hvClose=function(){ var ov=document.getElementById('hv-ov'); if(ov){ ov.classList.remove('open'); ov.innerHTML=''; } };
