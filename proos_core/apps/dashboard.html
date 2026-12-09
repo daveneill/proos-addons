@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120913';
+const PROOS_BUILD='2026120914';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9941,7 +9941,7 @@ const PHONE_FACE={S:[1,1],M:[2,1],L:[2,2]};
 // have one on a room's page. Kept behind one switch, not deleted.
 window.NX_ON_NOW_LIGHTS=false;
 const WIDGET_LIBRARY = [
-  {id:'lights',    name:'Lights',      size:1, phone:['S','M','L'], sizes:[[1,1],[2,1],[2,2]], requires:r=>r&&r.lights&&r.lights.length>0,  desc:'Each light by what it can do'},
+  {id:'lights',    name:'Lights',      size:1, phone:['S','M'], sizes:[[1,1],[2,1]] /* 1779: two sizes — the Devices-page tile, and the Lights page's rows */, requires:r=>r&&r.lights&&r.lights.length>0,  desc:'Each light by what it can do'},
   {id:'climate',   name:'Climate',     size:1, phone:['S','M','L'], sizes:[[1,1],[2,1],[2,2]], requires:r=>r?!!r.climate:CONFIG.rooms.some(x=>x.climate),                    desc:'The temperature and the thermostat'},
   {id:'awareness', name:'Awareness',   size:2, phone:['M'], min:2, sizes:[[2,1]], requires:()=>true,      desc:'How the house is, live'},
   {id:'weather',   name:'Weather',     size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>!!CONFIG.weather, desc:'Outside, now and next'},
@@ -26070,6 +26070,25 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     try{ _proosHaptic&&_proosHaptic('tick'); }catch(x){}
   }
   window._nxlRead=_nxlRead; window._nxlCan=_nxlCan; window._nxlSections=_nxlSections; window._nxlAllLights=_nxlAll;
+  /* LTW — REGISTER 1779 (Dave 9 Dec 2026: two sizes a widget at most, no blank areas, and "They all need to reflect how they look on
+     their pages"; on the drawing: "build all the rest as you displayed them"). The Lights widget, drawn by the Lights page's own code.
+     Small: the Devices-page tile (the bulb, "Lights", one line). Wide: the heading, All Off, and the page's own rows — two across.
+     A row's tap goes through the widgets' own tap (data-nwu), not the page's (data-lsw): a hold to rearrange must not switch a light. */
+  window._nxLightsWidget=function(w, dm, act, room){
+    var all=_nxlAll(), Ls=room?all.filter(function(L){ return L.area===room.id; }):all; if(!Ls.length) return '';
+    var rd=function(L){ return _nxlRead(L.e,states[L.e],pend); }, on=Ls.filter(function(L){ return rd(L).on; }), N=Ls.length, n=on.length;
+    var uid=(w&&(w.uid||w.id))||'lights', wide=dm&&dm.w>=2, where=room?room.name:'Whole Home';
+    var open=function(){ if(room&&window._nxLightSheet) window._nxLightSheet(room.id); else if(window._nxLights) window._nxLights(); };
+    if(!wide){ var rooms={}; on.forEach(function(L){ rooms[L.area||'']=1; }); var k=Object.keys(rooms).length;
+      return window._nxwKit.card(w,{ic:'light', cls:n?'lit':'', n:'Lights', s:room?((n?n+' on':'All off')+' · '+where):(n?n+' on in '+k+' room'+(k===1?'':'s'):'All off'), go:open}); }
+    var show=(room?Ls:on.concat(Ls.filter(function(L){ return on.indexOf(L)<0; }))).slice(0,2);
+    var rows=show.map(function(L){ var S=states[L.e], R=rd(L), can=_nxlCan(S);
+      var tap=R.gone?'':act(function(){ var S2=states[L.e]; if(!S2||/unavailable|unknown/.test(S2.state)) return; _nxlSend(L.e, !_nxlRead(L.e,S2,pend).on, null); },'lt:'+uid+':'+L.e);
+      return '<div class="nxl-sw'+(R.gone?' gone':'')+'" data-nwu="'+tap+'"><div><b>'+nxlEsc(L.name)+'</b><small>'+nxlEsc(R.gone||can.dim?R.word:'Switch · '+R.word)+'</small></div><span class="nxl-tog'+(R.on?' on':'')+'"></span></div>'; }).join('');
+    var off=n?'<button type="button" class="nxwl-off" data-nwu="'+act(function(){ _nxlAllOff(Ls); },'lt:'+uid+':off')+'">All Off</button>':'';
+    return '<div class="nxw nxw-lt w2'+(n?' lit':'')+'" data-nwu="'+act(open,'lt:'+uid+':o')+'" data-nwuid="'+nxlEsc((w&&w.uid)||'')+'"><div class="nxwl-hd"><div><b>Lights</b><span>'+nxlEsc(where+' · '+(n?n+' of '+N+' on':'All off'))+'</span></div>'+off+'</div><div class="nxwl-rows'+(show.length===1?' one':'')+'">'+rows+'</div></div>';
+  };
+  /* /LTW */
 
   // ── the Lights page ──
   function _nxlRow(L){
@@ -26735,6 +26754,24 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxg-card.dead{opacity:.7}
 @media (min-width:700px){ .nxg-grid{grid-template-columns:repeat(auto-fit,minmax(300px,480px))} }
 
+/* REGISTER 1779 — the Lights widget, wide: the heading, All Off, and the Lights page's rows two across, filling the tile */
+.nxw.nxw-lt{padding:14px;justify-content:space-between;gap:8px}
+.nxw.nxw-lt.lit{box-shadow:none}
+.nxwl-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
+.nxwl-hd>div{min-width:0}
+.nxwl-hd b{display:block;font-size:16px;font-weight:600}
+.nxwl-hd span{display:block;margin-top:2px;font-size:12.5px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxwl-off{flex:none;height:32px;padding:0 13px;border-radius:999px;border:0;background:rgba(255,255,255,.1);color:#fff;font:600 12.5px Inter,-apple-system,sans-serif;cursor:pointer}
+.nxwl-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nxwl-rows.one{grid-template-columns:minmax(0,1fr)}
+.nxw.nxw-lt .nxl-sw{height:56px;padding:0 10px 0 13px;gap:8px;min-width:0}
+.nxw.nxw-lt .nxl-sw>div{min-width:0}
+.nxw.nxw-lt .nxl-sw b,.nxw.nxw-lt .nxl-sw small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-lt .nxl-sw b{font-size:14px}
+.nxw.nxw-lt .nxl-sw.gone{opacity:.6;cursor:default}
+.nxw.nxw-lt .nxl-tog{width:44px;height:26px}
+.nxw.nxw-lt .nxl-tog::after{width:20px;height:20px}
+.nxw.nxw-lt .nxl-tog.on::after{transform:translateX(18px)}
 /* REGISTER 1715 — the Garage widgets */
 .nxw.nxw-gar{display:block;padding:0}
 .nxw.nxw-gar .nxwg-pic{position:absolute;inset:0;background:#0e0e11 center/cover}
@@ -27698,6 +27735,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     var areaLights=function(a){ return D.filter(function(d){ return d.k.kind==='light'&&(a==null||d.area===a); }); };
     // 1715: Garage Doors draws its own widgets too
     if(w.id==='garage'&&window._nxGarWidget){ var _dmG={w:1,h:1}; try{ _dmG=_widgetDims(w); }catch(x){} var _hg=null; try{ _hg=_nxGarWidget(w,_dmG,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hg=null; } if(_hg!=null) return _hg; }
+    // 1779: Lights is drawn by the Lights page's own code — its Devices-page tile, or its rows
+    if(w.id==='lights'&&window._nxLightsWidget){ var _dmL={w:1,h:1}; try{ _dmL=_widgetDims(w); }catch(x){} var _hl=null; try{ _hl=_nxLightsWidget(w,_dmL,act,r); }catch(x){ _hl=null; } if(_hl!=null) return _hl; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
     if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
