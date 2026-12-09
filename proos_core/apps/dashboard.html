@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120953';
+const PROOS_BUILD='2026120954';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29104,13 +29104,11 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 .nxms-q .qn{font:400 14px/1.4 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.6);margin-top:12px}
 @media (min-width:900px){.nxms-tracks.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px}}
 /* 1818 — stage 3: inside a playlist or album */
-.nxms-in{grid-column:1/-1;display:flex;gap:26px;align-items:flex-end;padding:8px 0 22px;color:#fff;font-family:Inter,-apple-system,sans-serif;min-width:0}
-.nxms-in .ia{width:clamp(140px,20vw,220px);aspect-ratio:1/1;flex:none;border-radius:var(--proos-art-r-l);background:#232429 center/cover no-repeat;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;color:rgba(255,255,255,.45)}
-.nxms-in .ia svg{width:34%;height:34%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.nxms-in .im{flex:1;min-width:0;padding-bottom:4px}
-.nxms-in .k{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nxms-in .t{font:300 clamp(22px,3vw,30px)/1.12 Inter,-apple-system,sans-serif;letter-spacing:-.015em;margin-top:10px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.nxms-in .a{font:400 14px/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.75);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-in.plain{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0 12px;color:#fff;font-family:Inter,-apple-system,sans-serif;min-width:0}
+.nxms-in.plain .hd{flex:1;min-width:0}
+.nxms-in.plain .t{font:300 22px/1.2 Inter,-apple-system,sans-serif;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-in.plain .a{font:400 14px/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.7);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-in.plain .nxms-fplay{margin-top:0;flex:none}
 .nxms-tracks{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;min-width:0;font-family:Inter,-apple-system,sans-serif;color:#fff}
 .nxms-tr{display:flex;align-items:center;gap:14px;min-height:56px;box-sizing:border-box;padding:6px 14px 6px 8px;border-radius:14px;cursor:pointer;min-width:0}
 .nxms-tr:active{background:rgba(255,255,255,.09)}
@@ -29119,10 +29117,6 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 .nxms-tr .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .nxms-tr .m b{font:500 15px/1.25 Inter,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxms-tr .m span{font:400 13px/1.25 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nxms-in.plain{display:block;padding:4px 0 6px}
-.nxms-in.plain .t{font-size:22px;margin-top:0}
-@media (max-width:699px){.nxms-in{gap:16px;align-items:center;padding-bottom:16px}.nxms-in .ia{width:112px}.nxms-in .nxms-fplay{margin-top:12px}}
-@media (max-height:520px) and (min-width:600px){.nxms-in{gap:18px;align-items:center;padding-bottom:12px}.nxms-in .ia{width:104px}.nxms-in .nxms-fplay{margin-top:10px}}
 /* 1817 — stage 2: scrolled, the player tucks into the top bar */
 #nxms-mini{display:none;flex:1;min-width:0;align-items:center;gap:10px;height:42px;box-sizing:border-box;padding:0 3px 0 5px;border-radius:21px;background:rgba(255,255,255,.13);color:#fff;font-family:Inter,-apple-system,sans-serif;cursor:pointer}
 body.nx-on #page-music.nxms.nxms-tucked #nxms-mini{display:flex}
@@ -29281,11 +29275,12 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var bg=function(u){ return ' style="background-image:url(\''+esc(String(u).replace(/'/g,'%27'))+'\')"'; };
     var songs=pieces&&items.every(function(x){ return x.type==='track'||x.type==='song'; }), n=songs?Math.max(+o.total||0,items.length):0;
     var sub=[it.artist||'', n?(n+(n===1?' Track':' Tracks')):''].filter(Boolean).join(' · ');
-    // 1820 (Dave, a picture of Charts opened: "a large icon at the top for each section looks a bit stupid"): the large cover is for
-    // something you can PLAY. A door — it opens, it cannot be played — gets its name only.
-    if(it.play===false) return '<div class="nxms-in plain"><div class="t">'+esc(it.title||'')+'</div></div>'+(pieces?'':(o.mixed?o.mixed(items):''))+(pieces?tracks():'');
-    var h='<div class="nxms-in'+(it.type==='artist'?' artist':'')+'"><div class="ia"'+(it.art?bg(it.art):'')+'>'+(it.art?'':IC.note)+'</div><div class="im"><div class="k">'+esc([KIND[String(it.type||'')]||'', o.svc||''].filter(Boolean).join(' · '))+'</div><div class="t">'+esc(it.title||'')+'</div><div class="a">'+esc(sub)+'</div>'+
-      ((it.play!==false&&o.playIndex!=null)?'<button type="button" class="nxms-fplay" onclick="spmPlay('+(+o.playIndex)+')" aria-label="Play '+esc(it.title||'')+'">'+IC.play+'<span>Play</span></button>':'')+'</div></div>';
+    // 1836 (Dave 9 Dec 2026 21:24, pictures of Songs, Albums and an album opened: "All these pages still have the large art instead
+    // of just the heading"): NO large picture at the top of any opened page. Just the heading — its name, the line under it, and
+    // Play at the right when it can be played. (1820 had taken the picture off things that cannot be played only.)
+    var canPlay=(it.play!==false&&o.playIndex!=null);
+    var h='<div class="nxms-in plain"><div class="hd"><div class="t">'+esc(it.title||'')+'</div>'+((canPlay&&sub)?'<div class="a">'+esc(sub)+'</div>':'')+'</div>'+
+      (canPlay?'<button type="button" class="nxms-fplay" onclick="spmPlay('+(+o.playIndex)+')" aria-label="Play '+esc(it.title||'')+'">'+IC.play+'<span>Play</span></button>':'')+'</div>';
     if(!pieces) return h+(o.mixed?o.mixed(items):'');
     return h+tracks();
     function tracks(){
@@ -29318,6 +29313,8 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
         // 1832/1835 (Dave 9 Dec 2026: "they need to look like the same as my app shortcut tiles"): a service's tile here is HIS APP TILE
         // and nothing else — found by the service's own name; none yet, the name stands on a plain tile.
         var a=(typeof _appArt==='function')?_appArt(n):null; return (a&&a.u)||''; }catch(x){ return ''; } }});
+    // 1836 (seen on his box: "PAUSED" over a Pause button while it played): playing/paused is the PLAYER's own reading
+    try{ var pm=(window._nxpModel&&e)?window._nxpModel(e):null; if(pm&&m.live) m.playing=!!pm.playing; }catch(x){}
     m._e=e; m._ch=ch; return m; }
   function ensure(){
     var pg=document.getElementById('page-music'), mc=document.getElementById('music-content'), hd=pg&&pg.querySelector('.page-header'); if(!pg||!mc||!hd) return null;
@@ -29333,7 +29330,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     pg.classList.toggle('nxms-tucked', tucked(!!(cur&&cur.live), mc.scrollTop, h?(h.offsetTop+h.offsetHeight):1e9)); }
   var cur=null;
   function paint(){ var H=ensure(); if(!H) return; var m=cur=read();
-    var k=JSON.stringify([m.live,m._e,m.room,m.title,m.artist,m.art,m.srcs,m.faces,m.adds,m.gone]);
+    var k=JSON.stringify([m.live,m.playing,m._e,m.room,m.title,m.artist,m.art,m.srcs,m.faces,m.adds,m.gone]);
     if(k!==sig){ sig=k; H.top.innerHTML=htmlTop(m); H.mini.innerHTML=htmlMini(m); H.show.innerHTML=htmlShow(m); H.bg.style.backgroundImage=m.art?"url('"+String(m.art).replace(/'/g,'%27')+"')":''; }
     if(m.live&&window._nxpHost){ try{ window._nxpHost(document.getElementById('nxms-ctl'), m._e); }catch(x){} try{ window._nxpHost(document.getElementById('nxms-mini-ctl'), m._e); }catch(x){} }
     tuck(); }
