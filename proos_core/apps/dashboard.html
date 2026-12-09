@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120938';
+const PROOS_BUILD='2026120939';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -15985,8 +15985,8 @@ const SWIPE_THRESHOLD=30; // px
 // ── PLAYER POPUP ──
 let _playerEntity=null, _playerVolEntity=null, _playerSeekTimer=null, _playerPosTimer=null;
 
-function openPlayer(entity, volEntity){
-  _playerEntity=entity;
+// 1813: which volume a player's page moves — the rule openPlayer has always used, written once so the Music page's controls use the same
+function _playerVolFor(entity, volEntity){
   // If the passed vol entity has no volume, find a better one in the same room
   // THE ROOM'S ONE VOLUME (Dave, 9 Aug): with no explicit override, a zone
   // player or video source binds the room's ASSIGNED endpoint — the SAME
@@ -15996,10 +15996,14 @@ function openPlayer(entity, volEntity){
   if(att(baseVol,'volume_level')==null){
     const room=CONFIG.rooms.find(r=>r.atv===entity||r.media===entity||r.sonos===entity||r.heos===entity||(r.allPlayers&&r.allPlayers.includes(entity)));
     const better=room&&(room.allPlayers||[]).find(e=>att(e,'volume_level')!=null&&e!==entity);
-    _playerVolEntity=better||baseVol;
+    return better||baseVol;
   } else {
-    _playerVolEntity=baseVol;
+    return baseVol;
   }
+}
+function openPlayer(entity, volEntity){
+  _playerEntity=entity;
+  _playerVolEntity=_playerVolFor(entity, volEntity);
   // REGISTER 1035: an Apple TV on the certified driver has its own page (Remote · Apps · Search · Now Playing),
   // with the same room volume this player would have used.
   if(typeof atvSupported==='function' && atvSupported(entity) && atvShouldOpen(entity)){ const _v=_playerVolEntity; _playerEntity=null; _playerVolEntity=null; atvOpen(entity,_v); return; }
@@ -28126,50 +28130,50 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
 #nxp .art svg{width:56px;height:56px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:1.4}
 #nxp .tt{margin-top:26px;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #nxp .wh{font-size:15px;color:rgba(255,255,255,.7);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nxp .prog{position:relative;height:22px;margin-top:16px;cursor:pointer;touch-action:none}
-#nxp .prog .tr{position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
-#nxp .prog .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
-#nxp .times{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
-#nxp .ctl{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px}
-#nxp .ctl button{border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:transform var(--m-tap) var(--e-spring)}
-#nxp .ctl button:active{transform:scale(.9)}
-#nxp .ctl button:disabled{opacity:.3;cursor:default}
-#nxp .ctl .sk svg{width:32px;height:32px;fill:#fff}
-#nxp .ctl .pp{width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35)}
-#nxp .ctl .pp svg{width:28px;height:28px;fill:#000}
-#nxp .vol{display:flex;align-items:center;gap:12px;margin-top:22px}
-#nxp .vol svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;flex:none}
-#nxp .vol .bar{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
-#nxp .vol .bar .tr{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
-#nxp .vol .bar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff}
-#nxp .vol b{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+:is(#nxp,.nxp-host) .prog{position:relative;height:22px;margin-top:16px;cursor:pointer;touch-action:none}
+:is(#nxp,.nxp-host) .prog .tr{position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+:is(#nxp,.nxp-host) .prog .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
+:is(#nxp,.nxp-host) .times{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
+:is(#nxp,.nxp-host) .ctl{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px}
+:is(#nxp,.nxp-host) .ctl button{border:0;background:none;cursor:pointer;display:grid;place-items:center;transition:transform var(--m-tap) var(--e-spring)}
+:is(#nxp,.nxp-host) .ctl button:active{transform:scale(.9)}
+:is(#nxp,.nxp-host) .ctl button:disabled{opacity:.3;cursor:default}
+:is(#nxp,.nxp-host) .ctl .sk svg{width:32px;height:32px;fill:#fff}
+:is(#nxp,.nxp-host) .ctl .pp{width:76px;height:76px;border-radius:50%;background:#fff;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+:is(#nxp,.nxp-host) .ctl .pp svg{width:28px;height:28px;fill:#000}
+:is(#nxp,.nxp-host) .vol{display:flex;align-items:center;gap:12px;margin-top:22px}
+:is(#nxp,.nxp-host) .vol svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;flex:none}
+:is(#nxp,.nxp-host) .vol .bar{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+:is(#nxp,.nxp-host) .vol .bar .tr{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+:is(#nxp,.nxp-host) .vol .bar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+:is(#nxp,.nxp-host) .vol b{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 /* REGISTER 1590 — stage 2 of 1588: a tap on the slider opens − / + for 5 seconds (see _nxpBind) */
-#nxp .vol .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#nxp .vol.step .vs{display:block}
-#nxp .vol.step>.mu{display:none}
+:is(#nxp,.nxp-host) .vol .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#nxp,.nxp-host) .vol.step .vs{display:block}
+:is(#nxp,.nxp-host) .vol.step>.mu{display:none}
 /* REGISTER 1591 (Dave 29 Nov 2026 15:59): the mark at the slider's left is the mute button — plain when sounding, crossed when muted */
-#nxp .vol .mu{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-7px -12px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#nxp .vol .mu svg+svg{display:none}
-#nxp .vol .mu.m svg{display:none}
-#nxp .vol .mu.m svg+svg{display:block;opacity:.6}
-#nxp .vol:has(.mu.m) .bar .tr i{background:rgba(255,255,255,.45)}
-#nxp .vol.step .bar .tr{top:8px;height:14px;border-radius:7px}
+:is(#nxp,.nxp-host) .vol .mu{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-7px -12px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#nxp,.nxp-host) .vol .mu svg+svg{display:none}
+:is(#nxp,.nxp-host) .vol .mu.m svg{display:none}
+:is(#nxp,.nxp-host) .vol .mu.m svg+svg{display:block;opacity:.6}
+:is(#nxp,.nxp-host) .vol:has(.mu.m) .bar .tr i{background:rgba(255,255,255,.45)}
+:is(#nxp,.nxp-host) .vol.step .bar .tr{top:8px;height:14px;border-radius:7px}
 /* REGISTER 1593 — stage 3 of 1588: while a GROUP's slider is open, each room's own slider stands above it */
-#nxp .vrooms:empty{display:none}
-#nxp .vrooms{margin-top:14px}
-#nxp .vrooms .vr{margin-top:10px}
-#nxp .vrooms .vr>b{display:block;font-size:14px;font-weight:600;margin-bottom:-4px}
-#nxp .vrooms .rw{display:flex;align-items:center;gap:12px}
-#nxp .vrooms .bar{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
-#nxp .vrooms .bar .tr{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
-#nxp .vrooms .bar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff}
-#nxp .vrooms .rw span{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-#nxp .vrooms .vg{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600}
-#nxp .vrooms:not(:empty)+.vol{margin-top:4px}
+:is(#nxp,.nxp-host) .vrooms:empty{display:none}
+:is(#nxp,.nxp-host) .vrooms{margin-top:14px}
+:is(#nxp,.nxp-host) .vrooms .vr{margin-top:10px}
+:is(#nxp,.nxp-host) .vrooms .vr>b{display:block;font-size:14px;font-weight:600;margin-bottom:-4px}
+:is(#nxp,.nxp-host) .vrooms .rw{display:flex;align-items:center;gap:12px}
+:is(#nxp,.nxp-host) .vrooms .bar{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+:is(#nxp,.nxp-host) .vrooms .bar .tr{position:absolute;left:0;right:0;top:11px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+:is(#nxp,.nxp-host) .vrooms .bar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff}
+:is(#nxp,.nxp-host) .vrooms .rw span{width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+:is(#nxp,.nxp-host) .vrooms .vg{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:600}
+:is(#nxp,.nxp-host) .vrooms:not(:empty)+.vol{margin-top:4px}
 /* REGISTER 1594: a room's own slider, tapped — the same − / + and the same small growth as any other slider */
-#nxp .vrooms .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#nxp .vrooms .vr.st .vs{display:block}
-#nxp .vrooms .vr.st .bar .tr{top:8px;height:14px;border-radius:7px}
+:is(#nxp,.nxp-host) .vrooms .vs{display:none;flex:none;width:44px;height:44px;margin:-7px -10px;border:0;background:none;color:#fff;font:400 26px/1 Inter,-apple-system,sans-serif;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#nxp,.nxp-host) .vrooms .vr.st .vs{display:block}
+:is(#nxp,.nxp-host) .vrooms .vr.st .bar .tr{top:8px;height:14px;border-radius:7px}
 #nxp .row4{display:flex;justify-content:space-around;margin-top:24px}
 #nxp .row4 button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#fff;font:500 11.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:64px}
 #nxp .row4 button svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -28242,6 +28246,19 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
     return r&&n.toLowerCase().indexOf(r.toLowerCase())<0?r+' · '+n:n; };
   var volEnt=function(){ return (typeof _playerVolEntity!=='undefined'&&_playerVolEntity)||_playerEntity; };
   var canQueue=function(q){ try{ return isMaPlayer(q)||(typeof _spmCan==='function'&&_spmCan(q)); }catch(x){ return false; } };
+  // 1813 (Dave 9 Dec 2026: "All volume and transport controls need to be the same so use these that we already have"): the line, the
+  // transport and the volume are ONE set, drawn into whichever page asks — this player's page (#nxp) or a host on another page (the
+  // Music page's top). A host carries its own speaker (p._nxpE) and that speaker's volume (p._nxpV); everything below asks the page.
+  var isHost=function(p){ return !!(p&&p.id!=='nxp'); };
+  var entOf=function(p){ return isHost(p)?(p._nxpE||null):_playerEntity; };
+  var volOf=function(p){ return isHost(p)?(p._nxpV||p._nxpE||null):volEnt(); };
+  var queueOf=function(p){ var e=entOf(p); if(isHost(p)) return (typeof _queueOwner==='function')?_queueOwner(e):e; return (typeof _playerQueue==='function')?_playerQueue():e; };
+  var redraw=function(p){ if(isHost(p)) _nxpHostDraw(p); else _nxpDraw(); };
+  var CTL_SKEL='<div class="prog"><div class="tr"><i></i></div></div><div class="times"><span>0:00</span><span>0:00</span></div>'+
+      '<div class="ctl"></div><div class="vrooms"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button><button type="button" class="mu" data-pmute aria-label="Mute">'+sv('vol')+MUTED+'</button><div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div>';
+  var ctlHTML=function(M){ return '<button type="button" class="sk" data-pc="prev"'+(M.canPrev&&M.live?'':' disabled')+' aria-label="Previous">'+PREV+'</button>'+
+        '<button type="button" class="pp" data-pc="pp"'+(M.canPP?'':' disabled')+' aria-label="'+(M.playing?'Pause':'Play')+'">'+(M.playing?PAUSE:PLAY)+'</button>'+
+        '<button type="button" class="sk" data-pc="next"'+(M.canNext&&M.live?'':' disabled')+' aria-label="Next">'+NEXT+'</button>'; };
   var siblings=function(e){ try{ var s=groupSiblings(e)||[]; return s.indexOf(e)<0?[e].concat(s):s; }catch(x){ return [e]; } };
   function _nxpDraw(){
     var p=document.getElementById('nxp'); if(!p||!p.classList.contains('open')) return;
@@ -28263,9 +28280,7 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
       p.querySelector('.tt').textContent=M.gone?'Can’t reach it':(M.title||'Not playing');
       p.querySelector('.wh').textContent=M.gone?'':(M.who||(M.live?'':'Pick something in Search'));
       var c=p.querySelector('.ctl');
-      c.innerHTML='<button type="button" class="sk" data-pc="prev"'+(M.canPrev&&M.live?'':' disabled')+' aria-label="Previous">'+PREV+'</button>'+
-        '<button type="button" class="pp" data-pc="pp"'+(M.canPP?'':' disabled')+' aria-label="'+(M.playing?'Pause':'Play')+'">'+(M.playing?PAUSE:PLAY)+'</button>'+
-        '<button type="button" class="sk" data-pc="next"'+(M.canNext&&M.live?'':' disabled')+' aria-label="Next">'+NEXT+'</button>';
+      c.innerHTML=ctlHTML(M);
       p.querySelector('.vol').style.display=states[v]&&att(v,'volume_level')!=null?'':'none';
       var r4=[];
       if(g) r4.push('<button type="button" data-ps="rooms" class="'+(gm>1?'on':'')+'">'+sv('rooms')+(gm>1?gm+' Rooms':'Rooms')+'</button>');
@@ -28276,6 +28291,11 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
       p.querySelectorAll('[data-pc]').forEach(function(b){ b.onclick=function(){ _nxpCmd(b.dataset.pc); }; });
       p.querySelectorAll('[data-ps]').forEach(function(b){ b.onclick=function(){ _nxpSheet(b.dataset.ps); }; });
     }
+    _nxpLive(p,M,v,GQ,grp,vl,pos,pct);
+    if(sheet) _nxpSheetDraw();
+  }
+  // what moves as the song plays — the line, the times, the volume, the mute, a group's rooms — for the player's page and for a host
+  function _nxpLive(p,M,v,GQ,grp,vl,pos,pct){
     p.querySelector('.prog').style.visibility=M.canSeek&&M.live?'visible':'hidden';
     p.querySelector('.times').style.visibility=M.canSeek&&M.live?'visible':'hidden';
     p.querySelector('.prog i').style.width=pct+'%';
@@ -28289,10 +28309,23 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
           var st=(rowStep[m]||0)>Date.now();   // 1594: this room's slider was tapped — its own − / +
           return '<div class="vr'+(st?' st':'')+'"><b>'+pe(roomLabel(m))+'</b><div class="rw"><button type="button" class="vs" data-vrs="-1" data-m="'+pe(m)+'" aria-label="Volume down">−</button><div class="bar" data-vroom="'+pe(m)+'"><div class="tr"><i style="width:'+o+'%"></i></div></div><span>'+o+'</span><button type="button" class="vs" data-vrs="1" data-m="'+pe(m)+'" aria-label="Volume up">+</button></div></div>'; }).join('')+'<div class="vg">Group</div>';
         if(vr._sig!==hs){ vr._sig=hs; vr.innerHTML=hs; } } }
-    if(sheet) _nxpSheetDraw();
   }
+  // a host on another page: the same controls for that page's speaker
+  function _nxpHostDraw(p){ var e=entOf(p); if(!e||!states[e]||!p.querySelector) return; var M=_nxpModel(e); if(!M) return;
+    var v=volOf(p), GQ=(window._nxg&&v)?window._nxg.read(v):null, grp=!!(GQ&&GQ.grouped);
+    var vl=volPend!=null?volPend:(grp&&GQ.volume!=null?GQ.volume:Math.round((+att(v,'volume_level')||0)*100));
+    var pos=seekPend!=null?seekPend:M.pos, pct=M.dur?Math.min(100,pos/M.dur*100):0;
+    var sig=JSON.stringify([e,M.playing,M.canPrev,M.canNext,M.canPP,M.live,!!(states[v]&&att(v,'volume_level')!=null)]);
+    if(p._csig!==sig){ p._csig=sig; var c=p.querySelector('.ctl'); c.innerHTML=ctlHTML(M);
+      c.querySelectorAll('[data-pc]').forEach(function(b){ b.onclick=function(){ _nxpCmd(b.dataset.pc,p); }; });
+      p.querySelector('.vol').style.display=states[v]&&att(v,'volume_level')!=null?'':'none'; }
+    _nxpLive(p,M,v,GQ,grp,vl,pos,pct); }
+  window._nxpHost=function(p,e){ if(!p||!e) return;
+    if(!p._nxpBound){ p._nxpBound=1; p.classList.add('nxp-host'); p.innerHTML=CTL_SKEL; _nxpBind(p); }
+    if(p._nxpE!==e){ p._nxpE=e; p._nxpV=(typeof _playerVolFor==='function')?_playerVolFor(e):e; p._csig=''; }
+    _nxpHostDraw(p); };
   // the commands — today's, at the queue owner (10 Aug) and the room's one volume (556)
-  function _nxpCmd(k){ var e=_playerEntity; if(!e) return; var q=(typeof _playerQueue==='function')?_playerQueue():e;
+  function _nxpCmd(k,p){ var e=entOf(p); if(!e) return; var q=queueOf(p);
     if(k==='pp'){ try{ togglePlayPause(e); }catch(x){} }
     else if(k==='prev') svc('media_player','media_previous_track',{entity_id:q});
     else if(k==='next') svc('media_player','media_next_track',{entity_id:q});
@@ -28302,14 +28335,14 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
   function _nxpBind(p){
     var at=function(el,ev){ var r=el.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)); };
     var pr=p.querySelector('.prog'), vb=p.querySelector('.vol .bar'), vt=null;
-    pr.onpointerdown=function(ev){ var M=_nxpModel(_playerEntity); if(!M||!M.canSeek) return; drag='seek'; try{ pr.setPointerCapture(ev.pointerId); }catch(x){} seekPend=at(pr,ev)*M.dur; _nxpDraw();
-      pr.onpointermove=function(e2){ seekPend=at(pr,e2)*M.dur; _nxpDraw(); };
-      pr.onpointerup=function(){ pr.onpointermove=pr.onpointerup=null; drag=null; var q=(typeof _playerQueue==='function')?_playerQueue():_playerEntity;
+    pr.onpointerdown=function(ev){ var M=_nxpModel(entOf(p)); if(!M||!M.canSeek) return; drag='seek'; try{ pr.setPointerCapture(ev.pointerId); }catch(x){} seekPend=at(pr,ev)*M.dur; redraw(p);
+      pr.onpointermove=function(e2){ seekPend=at(pr,e2)*M.dur; redraw(p); };
+      pr.onpointerup=function(){ pr.onpointermove=pr.onpointerup=null; drag=null; var q=queueOf(p);
         svc('media_player','media_seek',{entity_id:q, seek_position:seekPend}); var sp=seekPend; setTimeout(function(){ if(seekPend===sp) seekPend=null; },2500); }; };
     // REGISTER 1590 — stage 2 of 1588 (Dave 29 Nov 2026 15:27, of the Sonos app: "if you tap on the volume slider it doesnt just up the
     // volume it changes the look … where you can use -/+ to make incremental adjustments and then after 5 seconds it drops back"):
     // the volume moves only once the finger has travelled; a tap opens − / + instead of jumping the volume to where it landed.
-    vb.onpointerdown=function(ev){ var v=volEnt(); if(!v) return; var x0=ev.clientX, moved=false, isG=_nxpGrouped(v); try{ vb.setPointerCapture(ev.pointerId); }catch(x){}
+    vb.onpointerdown=function(ev){ var v=volOf(p); if(!v) return; var x0=ev.clientX, moved=false, isG=_nxpGrouped(v); try{ vb.setPointerCapture(ev.pointerId); }catch(x){}
       var set=function(e2){ volPend=Math.round(at(vb,e2)*100); p.querySelector('.vol .tr i').style.width=volPend+'%'; p.querySelector('.vol b').textContent=volPend;
         if(isG) return;   // 1593: a group's volume is asked of the speaker once, on lift — not as it moves
         clearTimeout(vt); vt=setTimeout(function(){ svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100}); },150); };
@@ -28318,7 +28351,7 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
         drag=null; clearTimeout(vt); if(isG) window._nxg.set(v, volPend); else svc('media_player','volume_set',{entity_id:v, volume_level:volPend/100});
         var vp=volPend; setTimeout(function(){ if(volPend===vp) volPend=null; },2500); _nxpKeep(p); }; };
     p.querySelectorAll('[data-vstep]').forEach(function(b){ b.onclick=function(){ _nxpStep(p,+b.dataset.vstep); }; });
-    var mu=p.querySelector('[data-pmute]'); if(mu) mu.onclick=function(){ var v=volEnt(); if(!v) return; if(_nxpGrouped(v)){ window._nxg.mute(v); return; }   // 1593: the group's own mute
+    var mu=p.querySelector('[data-pmute]'); if(mu) mu.onclick=function(){ var v=volOf(p); if(!v) return; if(_nxpGrouped(v)){ window._nxg.mute(v); return; }   // 1593: the group's own mute
       svc('media_player','volume_mute',{entity_id:v, is_volume_muted:!att(v,'is_volume_muted')}); };   // 1591
     // 1593: a room's own slider, shown above the group's while it is open — it moves THAT room only, and keeps the group open
     var vr=p.querySelector('.vrooms');
@@ -28346,9 +28379,9 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
   // a tap on any of them then puts − / + on that one. A speaker on its own: a tap is − / + at once, as 1590.
   function _nxpKeep(p){ var vo=p.querySelector('.vol'); if(!vo) return; clearTimeout(stepT); stepT=setTimeout(function(){ vo.classList.remove('step','open'); },5000); }
   function _nxpStepOpen(p){ var vo=p.querySelector('.vol'); if(!vo) return;
-    if(_nxpGrouped(volEnt())&&!vo.classList.contains('open')) vo.classList.add('open'); else vo.classList.add('step');
+    if(_nxpGrouped(volOf(p))&&!vo.classList.contains('open')) vo.classList.add('open'); else vo.classList.add('step');
     _nxpKeep(p); }
-  function _nxpStep(p,dir){ var v=volEnt(); if(!v) return; var isG=_nxpGrouped(v), gq=isG?window._nxg.read(v):null;
+  function _nxpStep(p,dir){ var v=volOf(p); if(!v) return; var isG=_nxpGrouped(v), gq=isG?window._nxg.read(v):null;
     var l=att(v,'volume_level'), cur=volPend!=null?volPend:(isG?gq.volume:(l==null?null:Math.round(l*100))); if(cur==null) return;
     var n=Math.max(0,Math.min(100,cur+dir)); _nxpStepOpen(p); if(n===cur) return;
     volPend=n; p.querySelector('.vol .tr i').style.width=n+'%'; p.querySelector('.vol b').textContent=n;
@@ -28404,8 +28437,7 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
     var p=document.getElementById('nxp'); if(p) return p;
     p=document.createElement('div'); p.id='nxp';
     p.innerHTML='<div class="bg"></div><div class="in"><div class="hd"><button type="button" class="rnd" data-pback aria-label="Back">'+sv('back')+'</button><button type="button" class="room" data-pto-open><span></span>'+sv('down')+'</button><span style="width:42px"></span></div>'+
-      '<div class="art"></div><div class="side"><div class="tt"></div><div class="wh"></div><div class="prog"><div class="tr"><i></i></div></div><div class="times"><span>0:00</span><span>0:00</span></div>'+
-      '<div class="ctl"></div><div class="vrooms"></div><div class="vol"><button type="button" class="vs" data-vstep="-1" aria-label="Volume down">−</button><button type="button" class="mu" data-pmute aria-label="Mute">'+sv('vol')+MUTED+'</button><div class="bar"><div class="tr"><i></i></div></div><b>0</b><button type="button" class="vs" data-vstep="1" aria-label="Volume up">+</button></div><div class="row4"></div></div></div>';
+      '<div class="art"></div><div class="side"><div class="tt"></div><div class="wh"></div>'+CTL_SKEL+'<div class="row4"></div></div></div>';
     document.body.appendChild(p);
     var ov=document.createElement('div'); ov.id='nxp-sheet'; ov.onclick=_nxpSheetClose; document.body.appendChild(ov);
     p.querySelector('[data-pback]').onclick=function(){ _nxpClose(); };
@@ -29014,9 +29046,7 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 .nxms-chip{height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font:500 14px Inter,-apple-system,sans-serif;display:inline-flex;gap:8px;align-items:center;min-width:0;max-width:46vw;cursor:pointer}
 .nxms-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxms-rb{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:inline-grid;place-items:center;flex:none;cursor:pointer}
-.nxms-rb.big{width:64px;height:64px;background:#fff;color:#111}
-#nxms-top svg,#nxm-show svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#nxm-show .nxms-rb.big svg{width:28px;height:28px}
+#nxms-top svg,#nxm-show .nxms-art svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #nxm-show{padding:8px 0 6px;font-family:Inter,-apple-system,sans-serif;color:#fff}
 .nxms-hero{display:flex;gap:28px;align-items:center}
 .nxms-art{width:clamp(130px,17vw,180px);aspect-ratio:1/1;border-radius:24px;background:#232429 center/cover no-repeat;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.16);flex:none;display:grid;place-items:center;color:rgba(255,255,255,.45)}
@@ -29025,12 +29055,9 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 .nxms-k{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
 .nxms-t{font:300 clamp(20px,2.6vw,26px)/1.15 Inter,-apple-system,sans-serif;letter-spacing:-.015em;margin-top:8px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}   /* 1807: in line with the other pages; two lines before it is cut */
 .nxms-a{font:400 15px/1.3 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.8);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nxms-line{height:30px;display:flex;align-items:center;cursor:pointer;margin-top:14px;touch-action:none}
-.nxms-line b,.nxms-vol b{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.22);flex:1;position:relative;overflow:hidden}
-.nxms-line b i,.nxms-vol b i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
-.nxms-tm{display:flex;justify-content:space-between;font:400 13px Inter,-apple-system,sans-serif;color:rgba(255,255,255,.66)}
-.nxms-ctl{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
-.nxms-vol{display:flex;align-items:center;gap:10px;margin-left:auto;width:170px;height:44px;cursor:pointer}
+#nxms-ctl .prog{margin-top:10px}
+#nxms-ctl .vol{margin-top:14px}
+.nxms-more{display:flex;gap:10px;margin-top:14px}
 .nxms-src{display:flex;gap:12px;margin-top:26px;padding:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 1811 (Dave: "scroll in one row like all the albums below"): one row, one tile size, it slides */
 .nxms-src::-webkit-scrollbar{display:none}
 body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
@@ -29042,8 +29069,6 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
 @media (max-width:699px){
   .nxms-hero{flex-direction:column;align-items:stretch;gap:20px}
   .nxms-art{align-self:center}
-  .nxms-ctl{justify-content:center}
-  .nxms-vol{width:100%;margin-left:0}
   .nxms-chip{max-width:46vw}
   .nxms-art{width:min(46vw,190px)}
   #nxms-top .nxms-faces{display:none}
@@ -29056,9 +29081,6 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
   .nxms-art{width:120px;border-radius:20px}
   .nxms-t{font-size:20px;margin-top:6px;-webkit-line-clamp:1}
   .nxms-a{margin-top:6px}
-  .nxms-line{margin-top:6px}
-  .nxms-rb.big{width:52px;height:52px}
-  .nxms-ctl{margin-top:4px}
   .nxms-src{margin-top:8px}
   .nxms-art{width:104px}
 }
@@ -29102,10 +29124,7 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var h='<div class="nxms-hero"><div class="nxms-art"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'>'+(u?'':IC.note)+'</div><div class="nxms-tx"><div class="nxms-k">'+k+'</div><div class="nxms-t">'+esc(m.title)+'</div>'+
       '<div class="nxms-a">'+(m.live?esc(m.artist):'')+'</div>';
     if(m.live){
-      if(m.dur) h+='<div class="nxms-line" data-ms="seek" role="slider" aria-label="Position" aria-valuemin="0" aria-valuemax="'+Math.round(m.dur)+'" aria-valuenow="'+Math.round(m.pos)+'"><b><i style="width:'+(100*m.pos/m.dur).toFixed(2)+'%"></i></b></div><div class="nxms-tm"><span data-pos>'+clock(m.pos)+'</span><span>'+clock(m.dur)+'</span></div>';
-      h+='<div class="nxms-ctl"><button type="button" class="nxms-rb" data-ms="prev" aria-label="Previous">'+IC.prev+'</button><button type="button" class="nxms-rb big" data-ms="pp" aria-label="'+(m.playing?'Pause':'Play')+'">'+(m.playing?IC.pause:IC.play)+'</button><button type="button" class="nxms-rb" data-ms="next" aria-label="Next">'+IC.next+'</button>'+
-        '<button type="button" class="nxms-chip" data-ms="queue" style="height:48px"><span>Queue</span></button>'+
-        (m.vol!=null?'<div class="nxms-vol" data-ms="vol" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(m.vol*100)+'">'+IC.vol+'<b><i style="width:'+Math.round(m.vol*100)+'%"></i></b></div>':'')+'</div>';
+      h+='<div id="nxms-ctl"></div><div class="nxms-more"><button type="button" class="nxms-chip" data-ms="queue"><span>Queue</span></button></div>';   // 1813: the line, the transport and the volume are the PLAYER's own, drawn into this place — not a second set
     }
     h+='</div></div>'+htmlFaces(m);   // a phone held upright has no room for the faces in its top row: they stand here (one is shown, by the screen's width)
     if(m.srcs.length||m.adds.length) h+='<div class="nxms-src" role="group" aria-label="Music Sources">'+m.srcs.map(function(x){ var pu=x.pic?String(x.pic).replace(/'/g,'%27'):''; return '<button type="button" class="nxms-tile'+(x.on?' on':'')+(pu?' pic':'')+'" data-ms="chip:'+x.i+'" aria-label="'+esc(x.t)+'"'+(x.on?' aria-pressed="true"':'')+(pu?' style="background-image:url(\''+esc(pu)+'\')"':'')+'><span>'+esc(x.t)+'</span></button>'; }).join('')+
@@ -29133,17 +29152,14 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     return {pg:pg, top:document.getElementById('nxms-top'), show:s, bg:pg.querySelector('.nxms-bg i')}; }
   var cur=null;
   function paint(){ var H=ensure(); if(!H) return; var m=cur=read();
-    var k=JSON.stringify([m.live,m.playing,m.room,m.title,m.artist,m.art,Math.round(m.dur),m.vol==null?-1:Math.round(m.vol*100),m.srcs,m.faces,m.adds,m.gone]);
+    var k=JSON.stringify([m.live,m._e,m.room,m.title,m.artist,m.art,m.srcs,m.faces,m.adds,m.gone]);
     if(k!==sig){ sig=k; H.top.innerHTML=htmlTop(m); H.show.innerHTML=htmlShow(m); H.bg.style.backgroundImage=m.art?"url('"+String(m.art).replace(/'/g,'%27')+"')":''; }
-    else if(m.live&&m.dur){ var i=H.show.querySelector('.nxms-line b i'), p=H.show.querySelector('[data-pos]'), l=H.show.querySelector('.nxms-line'); if(i) i.style.width=(100*m.pos/m.dur).toFixed(2)+'%'; if(p) p.textContent=clock(m.pos); if(l) l.setAttribute('aria-valuenow',Math.round(m.pos)); } }
-  function tap(ev){ var b=ev.target.closest&&ev.target.closest('[data-ms]'); if(!b||!cur) return; var a=b.dataset.ms, e=cur._e, call=function(s,d){ try{ var x={entity_id:e}; for(var q in (d||{})) x[q]=d[q]; svc('media_player',s,x); }catch(z){} };
+    if(m.live&&window._nxpHost){ try{ window._nxpHost(document.getElementById('nxms-ctl'), m._e); }catch(x){} } }
+  function tap(ev){ var b=ev.target.closest&&ev.target.closest('[data-ms]'); if(!b||!cur) return; var a=b.dataset.ms, e=cur._e;
     var frac=function(el){ var r=el.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width))); };
-    if(a==='prev') call('media_previous_track'); else if(a==='next') call('media_next_track'); else if(a==='pp') call('media_play_pause');
-    else if(a==='queue'){ try{ openPlayer(e); }catch(z){} }
+    if(a==='queue'){ try{ openPlayer(e); }catch(z){} }
     else if(a==='room'){ try{ _nxmuRooms(); }catch(z){} }
     else if(a==='search'){ var s=document.getElementById('music-search'); if(s){ try{ s.scrollIntoView({block:'center'}); }catch(z){} s.focus(); } }
-    else if(a==='seek'){ var bar=b.querySelector('b'); if(bar&&cur.dur) call('media_seek',{seek_position:Math.round(cur.dur*frac(bar))}); }
-    else if(a==='vol'){ var vb=b.querySelector('b'); if(vb) call('volume_set',{volume_level:Math.round(frac(vb)*100)/100}); }
     else if(a.indexOf('chip:')===0){ var c=(cur._ch||[])[+a.slice(5)]; if(c&&c.el){ c.el.click(); } }
     setTimeout(paint,80); }
   function start(){ paint(); clearInterval(tick); tick=setInterval(function(){ if(!on()||document.body.dataset.page!=='music'){ clearInterval(tick); tick=null; return; } paint(); },700); }
