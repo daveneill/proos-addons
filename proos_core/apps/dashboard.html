@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121002';
+const PROOS_BUILD='2026121003';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9986,7 +9986,7 @@ const WIDGET_LIBRARY = [
    requires:()=>_deviceCandidates(curRoom===-1?null:CONFIG.rooms[curRoom]).length>0,
    desc:'Any one light, switch, fan, lock, blind, scene or script'},
   // A SMALL LIVE THUMBNAIL (register 607): large stays; small is added.
-  {id:'camera',    name:'Camera Feed', size:'full', phone:['L','S','M'], sizes:[[2,2],[1,1],[2,1]], requires:()=>CONFIG.cameras&&CONFIG.cameras.length>0, desc:'A camera, live'},
+  {id:'camera',    name:'Camera Feed', size:'full', phone:['L','S'], sizes:[[2,2],[1,1]] /* 1840: two sizes — the Cameras page's large tile, and its tile */, requires:()=>CONFIG.cameras&&CONFIG.cameras.length>0, desc:'A camera, live'},
 ];
 
 // Get page key for widget storage
@@ -26905,6 +26905,11 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxww-hrs span{display:block;font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
 .nxww-hrs svg{width:18px;height:18px;margin:3px auto;display:block;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .nxww-hrs b{font-size:13px;font-weight:600}
+/* REGISTER 1840 — the Camera Feed widget: the Cameras page's tile, in the widget grid's shape */
+.nxw.nxw-cam{aspect-ratio:auto;padding:0;border-radius:24px;display:block}
+.nxw.nxw-cam .pic{position:absolute;inset:0;background:center/cover}
+.nxw.nxw-cam .age:empty{display:none}
+.nxw.nxw-cam.lg .nm{left:16px;bottom:14px;font-size:18px}
 /* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
 .nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
 .nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
@@ -27849,12 +27854,32 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   // Now the card names its camera and takes its picture from a page-wide value (--nxcam-…): a new picture is loaded out of sight,
   // then the value is set — the picture changes where it stands and nothing is redrawn.
   var _nxCamVar=function(e){ return '--nxcam-'+String(e).replace(/[^a-zA-Z0-9]/g,'_'); };
-  var _nxCamGet=function(e){ var st=camStill[e]; if(st&&st.busy) return; camStill[e]={u:(st&&st.u)||'', t:Date.now(), busy:1};
+  var _nxCamGet=function(e){ var st=camStill[e]; if(st&&st.busy) return; camStill[e]={u:(st&&st.u)||'', t:Date.now(), busy:1, at:(st&&st.at)||0};
     var done=function(){ if(camStill[e]) camStill[e].busy=0; };
     try{ Promise.resolve(fetchCamWS(e)).then(function(u){ if(!u){ done(); return; } var im=new Image();
-      im.onload=function(){ camStill[e]={u:u, t:Date.now()}; try{ document.documentElement.style.setProperty(_nxCamVar(e), "url('"+String(u).replace(/'/g,'%27')+"')"); }catch(x){} };
+      im.onload=function(){ camStill[e]={u:u, t:Date.now(), at:Date.now()};   /* 1840: at — when this picture arrived */ try{ document.documentElement.style.setProperty(_nxCamVar(e), "url('"+String(u).replace(/'/g,'%27')+"')"); }catch(x){} };
       im.onerror=done; im.src=u; }).catch(done); }catch(x){ done(); } };
   var _nxCamMark=function(e, card){ return String(card).replace("style=\"background-image:url('nxcam')\"", 'data-nxcam="'+e7(e)+'" style="background-image:var('+_nxCamVar(e)+')"'); };
+  /* CMW — REGISTER 1840 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board, register 1790). The
+     Camera Feed widget is the Cameras page's tile: the picture edge to edge, how old it is, the camera's name (its room under it).
+     Small, or Large (two by two) — the page's large tile; the 2×1 is gone and one saved before draws as the small tile. The picture
+     is the widgets' own (1508): loaded out of sight and swapped where it stands. How old it is is written beside it every second,
+     never into the card's own text — the page is not redrawn for a picture or for its age. */
+  function _nxCamTile(w, cam, o){ var e=cam&&cam.entity, uid=(w&&(w.uid||w.id))||'camera';
+    if(e&&!camStill[e]) _nxCamGet(e);
+    var a=e&&(typeof entityAreaMap!=='undefined')?entityAreaMap[e]:'', room=a?((roomById(a)||{}).name||''):'', name=o.name||(cam&&cam.name)||'Camera';
+    return '<div class="nxw nxw-cam nxv-cam'+(o.large?' w2 h2 lg':' w1')+(o.bell?' bell':'')+'" data-nwu="'+(o.go?act(o.go,'cm:'+uid):'')+'" data-nwuid="'+e7((w&&w.uid)||'')+'"><div class="ph"><svg viewBox="0 0 24 24">'+IC.cam+'</svg></div>'+
+      (e?'<i class="pic" data-nxcam="'+e7(e)+'" style="background-image:var('+_nxCamVar(e)+')"></i>':'')+
+      (o.bell?'<span class="bl"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></span>':'')+
+      (o.pill!=null?'<span class="age">'+e7(o.pill)+'</span>':(e?'<span class="age" data-nxage="'+e7(e)+'"></span>':''))+
+      '<span class="nm">'+e7(name)+(room&&room!==name?'<small>'+e7(room)+'</small>':'')+'</span></div>'; }
+  window._nxCamWidget=function(w, dm){ var L=CONFIG.cameras||[]; if(!L.length) return '';
+    var ci=-1; if(w&&w.entity) ci=L.findIndex(function(c){ return c&&c.entity===w.entity; });
+    if(ci<0) ci=Math.max(0,Math.min(parseInt(w&&w.cam)||0,L.length-1)); var cam=L[ci]; if(!cam||!cam.entity) return '';
+    return _nxCamTile(w, cam, {large:!!(dm&&dm.h===2), go:function(){ try{ openProtectCamera(ci); }catch(x){} }}); };
+  if(typeof setInterval==='function') setInterval(function(){ try{ if(document.hidden||!document.body.classList.contains('nx-on')) return;
+    [].forEach.call(document.querySelectorAll('[data-nxage]'), function(el){ var st=camStill[el.dataset.nxage], t=(st&&st.at&&window._nxvAge)?window._nxvAge(st.at):''; if(el.textContent!==t) el.textContent=t; }); }catch(x){} }, 1000);
+  /* /CMW */
   if(typeof setInterval==='function') setInterval(function(){ try{ if(document.hidden||!document.body.classList.contains('nx-on')) return; var seen={};
     [].forEach.call(document.querySelectorAll('[data-nxcam]'), function(el){ var e=el.dataset.nxcam; if(seen[e]) return; seen[e]=1; var st=camStill[e]; if(!st||Date.now()-st.t>10000) _nxCamGet(e); }); }catch(x){} }, 2000);
   // a tap's name is fixed for its widget (its uid and what it is), so a page that did not change keeps working taps
@@ -27957,6 +27982,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(w.id==='irrigation'&&window._nxIrrWidget){ var _dmI={w:1,h:1}; try{ _dmI=_widgetDims(w); }catch(x){} var _hi=null; try{ _hi=_nxIrrWidget(w,_dmI,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hi=null; } if(_hi!=null) return _hi; }
     // 1839: Weather is drawn by the Weather page's own code — the top of the page, or the top and its hours
     if(w.id==='weather'&&window._nxWeatherWidget){ var _dmW={w:1,h:1}; try{ _dmW=_widgetDims(w); }catch(x){} var _hw=null; try{ _hw=_nxWeatherWidget(w,_dmW,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hw=null; } if(_hw!=null) return _hw; }
+    // 1840: Camera Feed is the Cameras page's tile — small, or large
+    if(w.id==='camera'&&window._nxCamWidget){ var _dmV={w:1,h:1}; try{ _dmV=_widgetDims(w); }catch(x){} var _hv=null; try{ _hv=_nxCamWidget(w,_dmV); }catch(x){ _hv=null; } if(_hv!=null) return _hv; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
     if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
