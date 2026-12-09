@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120902';
+const PROOS_BUILD='2026120903';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -15571,6 +15571,19 @@ function _navListFromOrder(order, allowed, cfg){
   return [...inOrder.map(p=>({page:p,on:true})),
           ...rest.map(p=>({page:p,on:_navShownByDefault(p,cfg)}))];
 }
+/* ONT — 1795 (Dave 9 Dec 2026: "a section in Pro that can enable disable device types to be including in On Now"): one switch per
+   device type. Garage & Gates and Locks have none — an open door or an unlocked lock always shows. Plugs are chosen plug by plug. */
+const ON_NOW_TYPES=[['light','Lights'],['fan','Fans'],['climate','Climate'],['shade','Shades'],['vacuum','Vacuums'],['irrigation','Irrigation']];
+function _navOnNowFrom(cfg){ const m=(cfg&&cfg.on_now&&typeof cfg.on_now==='object')?cfg.on_now:{}, o={};
+  ON_NOW_TYPES.forEach(t=>{ o[t[0]]=(typeof m[t[0]]==='boolean')?m[t[0]]:(t[0]!=='light'); }); return o; }
+function _navOnNowRows(){ const m=(_navDraft&&_navDraft.onNow)||{};
+  return ON_NOW_TYPES.map(t=>{ const on=!!m[t[0]];
+    return '<div data-onnow="'+esc(t[0])+'" style="display:flex;align-items:center;gap:10px;padding:9px 12px;margin-bottom:5px;background:'+(on?'rgba(33,57,240,0.10)':'rgba(255,255,255,0.03)')+';border:0.5px solid var(--line);border-radius:9px">'
+      +'<span style="flex:1;font-size:13px;color:'+(on?'var(--t1)':'var(--t3)')+'">'+esc(t[1])+'</span>'
+      +'<button class="btn-ghost" style="padding:3px 12px;font-size:13px;min-width:48px" onclick="navOnNowToggle(\''+esc(t[0])+'\')">'+(on?'On':'Off')+'</button>'
+      +'</div>'; }).join(''); }
+function navOnNowToggle(k){ if(!_navDraft) return; _navDraft.onNow=_navDraft.onNow||_navOnNowFrom({}); _navDraft.onNow[k]=!_navDraft.onNow[k]; renderNavLayout(); }
+/* /ONT */
 async function openNavLayout(){
   show('navlayout');
   _navOpen=new Set(['home']);
@@ -15583,6 +15596,7 @@ async function openNavLayout(){
   const homeCaps=(Array.isArray(caps.home)&&caps.home.length)?caps.home:allPages;
   const projectPages=allPages.filter(p=>homeCaps.includes(p));   // pages the project actually has
   _navDraft={ home:_navListFromOrder((Array.isArray(cfg.home)&&cfg.home.length)?cfg.home:NAV_DEF_HOME, projectPages, cfg), areas:{} };
+  _navDraft.onNow=_navOnNowFrom(cfg);   // 1795: both loaders carry it, so neither Save drops it
   _navDraft._offered=projectPages;   // snapshot: what THIS save could offer — absent pages were never a choice
   // register 440: rooms are their area ids; the name is read from the
   // platform's registry at render time and never used as a key
@@ -15624,6 +15638,7 @@ function renderNavLayout(){
   };
   let html=section('home',_navDraft.home,'Home page');
   Object.keys(_navDraft.areas).forEach(aid=>{ html+=section('area:'+aid,_navDraft.areas[aid],_navAreaName(aid)); });
+  html+='<details data-navsec="onnow" ontoggle="navToggleOpen(this)" style="margin-bottom:12px"'+(_navOpen.has('onnow')?' open':'')+'><summary style="font-size:13px;font-weight:600;color:var(--t1);cursor:pointer;padding:8px 2px">On Now</summary>'+_navOnNowRows()+'</details>';   // 1795
   html+='<div style="position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin-top:6px"><button class="btn-primary" style="width:100%" onclick="navSaveLayout()">Save to Dashboard</button></div>';
   body.innerHTML=html;
 }
@@ -15631,7 +15646,8 @@ function navToggle(key,i){ const arr=_navByKey(key); if(arr&&arr[i]){ arr[i].on=
 function navToggleOpen(el){ const k=el.getAttribute('data-navsec'); if(!k) return; if(el.open) _navOpen.add(k); else _navOpen.delete(k); }
 function _navBuildCfg(){
   const cfg={ home:_navDraft.home.filter(x=>x.on).map(x=>x.page), areas:{},
-              offered:(_navDraft && _navDraft._offered) || [] };
+              offered:(_navDraft && _navDraft._offered) || [],
+              on_now:Object.assign({},_navDraft.onNow||{}) };
   Object.keys(_navDraft.areas).forEach(aid=>{ cfg.areas[aid]=_navDraft.areas[aid].filter(x=>x.on).map(x=>x.page); });
   return cfg;
 }
@@ -23462,6 +23478,7 @@ async function _v2NavLoad(){
   const homeCaps=(Array.isArray(caps.home)&&caps.home.length)?caps.home:allPages;
   const projectPages=allPages.filter(p=>homeCaps.includes(p));
   _navDraft={ home:_navListFromOrder((Array.isArray(cfg.home)&&cfg.home.length)?cfg.home:NAV_DEF_HOME, projectPages, cfg), areas:{} };
+  _navDraft.onNow=_navOnNowFrom(cfg);   // 1795: both loaders carry it, so neither Save drops it
   _navDraft._offered=projectPages;   // snapshot: what THIS save could offer — absent pages were never a choice
   let roomIds=(caps.rooms&&Object.keys(caps.rooms).length)?Object.keys(caps.rooms):_areas.filter(a=>a.area_id&&!_systemAreas.has(a.area_id)).map(a=>a.area_id);
   _navDraft._roomCaps=caps.rooms||{};

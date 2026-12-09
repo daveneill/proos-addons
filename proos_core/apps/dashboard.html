@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120926';
+const PROOS_BUILD='2026120927';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9206,7 +9206,7 @@ function loadScenePhotos(){
 }
 let _navSite=null;   // per-site nav layout, fetched from ProCore /navconfig
 function loadNavConfig(){
-  try{ fetch(proosCoreBase()+'/navconfig').then(r=>r.ok?r.json():null).then(o=>{ if(!o) return; _installEpoch(o.install_id); if(o.home||o.areas){ _navSite=o; renderBottomNav(); } }).catch(()=>{}); }catch(e){}
+  try{ fetch(proosCoreBase()+'/navconfig').then(r=>r.ok?r.json():null).then(o=>{ if(!o) return; _installEpoch(o.install_id); window._nxOnNowTypes=(o.on_now&&typeof o.on_now==='object')?o.on_now:{}; if(o.home||o.areas){ _navSite=o; renderBottomNav(); } }).catch(()=>{}); }catch(e){}
 }
 // ── Factory-reset boundary ──
 // Core's install_id changes ONLY on a factory reset (the reset deletes it; a
@@ -9940,6 +9940,12 @@ const PHONE_FACE={S:[1,1],M:[2,1],L:[2,2]};
 // be added with a widget if required in each room"): On Now carries no lights tile — Home or room. The Lights widget is the way to
 // have one on a room's page. Kept behind one switch, not deleted.
 window.NX_ON_NOW_LIGHTS=false;
+/* ONT — 1795 (Dave 9 Dec 2026: "a section in Pro that can enable disable device types to be including in On Now"): which device types
+   show in On Now is the installer's, switched in Pro and kept by Core with the pages. A type nobody has changed shows as it always
+   did — Lights off (register 1546), the rest on. A warning (a door open, a lock unlocked) is never asked here: it always shows. */
+window._nxOnNowTypes=window._nxOnNowTypes||{};
+window._nxOnNowType=function(kind){ var m=window._nxOnNowTypes||{}; if(typeof m[kind]==='boolean') return m[kind]; return kind!=='light'; };
+/* /ONT */
 const WIDGET_LIBRARY = [
   {id:'lights',    name:'Lights',      size:1, phone:['S','M'], sizes:[[1,1],[2,1]] /* 1779: two sizes — the Devices-page tile, and the Lights page's rows */, requires:r=>r&&r.lights&&r.lights.length>0,  desc:'Each light by what it can do'},
   {id:'climate',   name:'Climate',     size:1, phone:['S','M'], sizes:[[1,1],[2,1]] /* 1780: two sizes — the Devices-page tile, and the Climate page's card */, requires:r=>r?!!r.climate:CONFIG.rooms.some(x=>x.climate),                    desc:'The temperature and the thermostat'},
@@ -25560,8 +25566,8 @@ body.nx-on #nx-page.open{display:block}
     // 1791: a device one of THIS room page's widgets already shows gets no On Now card here
     var _onwL=function(){ try{ return (typeof loadWidgetLayout==='function'?loadWidgetLayout():[])||[]; }catch(x){ return []; } };
     var _onwR=window._nxWidgetShows?window._nxWidgetShows(_onwL(), r, CONFIG.rooms||[]):function(){ return false; };
-    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn)&&!_onwR(d); }).forEach(function(d){ cards.push((window._nxOnNowCard&&window._nxOnNowCard(d,r,false))||_nxrCard(d,r)); });   // 1792: the widget's own small tile where the thing has one
-    if(window.NX_ON_NOW_LIGHTS&&litN&&!(_onwR.has&&_onwR.has('lights'))) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
+    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn)&&!_onwR(d)&&(d.r.warn||_nxOnNowType(d.k.kind)); }).forEach(function(d){ cards.push((window._nxOnNowCard&&window._nxOnNowCard(d,r,false))||_nxrCard(d,r)); });   // 1792: the widget's own small tile where the thing has one
+    if((window.NX_ON_NOW_LIGHTS||_nxOnNowType('light'))&&litN&&!(_onwR.has&&_onwR.has('lights'))) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
     // your widgets: the favourites pinned to this room
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
     var sig=JSON.stringify([line,aware,tiles,cards,wids,lv,banner]); if(window._nxeDragging) return; if(p._sig===sig) return; p._sig=sig;   // 1769: never redrawn under a widget in hand
@@ -25800,8 +25806,8 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // 1498 (Dave 26 Nov: "a tile that just gives home summary of lights … a home with 20 rooms the home page would be full of
     // these tiles at night"): ONE card for the house — how many are on, of how many, in how many rooms. A room's own card is on its page.
     var lOn=[], lAll=0, lRooms=0; order.forEach(function(a){ var g=byRoom[a]; lAll+=g.all; if(g.on.length){ lRooms++; lOn=lOn.concat(g.on); } });
-    if(window.NX_ON_NOW_LIGHTS&&lOn.length) cards.push({t:'lights',area:'',room:'',ri:-1,n:lOn.length,of:lAll,rooms:lRooms,ents:lOn});
-    on.filter(function(d){ return !d.r.warn && !MEDIA[d.k.kind] && d.k.kind!=='light'; }).forEach(function(d){ cards.push({t:'dev',d:d}); });
+    if((window.NX_ON_NOW_LIGHTS||_nxOnNowType('light'))&&lOn.length) cards.push({t:'lights',area:'',room:'',ri:-1,n:lOn.length,of:lAll,rooms:lRooms,ents:lOn});
+    on.filter(function(d){ return !d.r.warn && !MEDIA[d.k.kind] && d.k.kind!=='light' && _nxOnNowType(d.k.kind); }).forEach(function(d){ cards.push({t:'dev',d:d}); });
     var an=function(a){ return (roomOf[a]||{}).name||(a&&typeof areaNameById!=='undefined'&&areaNameById[a])||''; };   // 1378a: an area that is not a room keeps its name
     cards.forEach(function(c){ if(c.d) c.room=an(c.d.area); else if(c.t==='lights') c.room=an(c.area); });
     return {hero:hero, heroes:heroes, heroRooms:heroes.map(function(d){ return (roomOf[d.area]||{}).name||''; }), heroRoom:hero?((roomOf[hero.area]||{}).name||''):'', cards:cards, rooms:(rooms||[]).length, devices:devs.length,

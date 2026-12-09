@@ -102,6 +102,9 @@ def save_caps(caps: dict, areas=None) -> dict:
         return {"error": str(exc)}
 
 
+ON_NOW_KINDS = ("light", "fan", "climate", "shade", "vacuum", "irrigation")
+
+
 def _clean(cfg: dict) -> dict:
     out = {}
     if isinstance(cfg, dict):
@@ -119,6 +122,14 @@ def _clean(cfg: dict) -> dict:
             # defaults it to visible when its capability later appears.
             # "A choice nobody makes leaves the room broken forever."
             out["offered"] = [str(x) for x in cfg["offered"]]
+        on_now = cfg.get("on_now")
+        if isinstance(on_now, dict):
+            # Register 1795 (Dave, 9 Dec 2026: "a section in Pro that can
+            # enable disable device types to be including in On Now"). One
+            # true/false per type that has a switch. A type absent here was
+            # never changed: the dashboard shows it as it always did.
+            out["on_now"] = {k: on_now[k] for k in ON_NOW_KINDS
+                             if isinstance(on_now.get(k), bool)}
     return out
 
 
