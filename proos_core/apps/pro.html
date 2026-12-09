@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120904';
+const PROOS_BUILD='2026120905';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -24872,6 +24872,16 @@ async function v3Software(){
     if(typeof _systemAreas!=='undefined'&&_systemAreas.has(area)) _hvOnNowLoad().then(hvDraw);   // 1796
   };
   window.hvClose=function(){ var ov=document.getElementById('hv-ov'); if(ov){ ov.classList.remove('open'); ov.innerHTML=''; } };
+  /* HVNAV — 1797 (Dave 9 Dec 2026: "I can hit anything on the side menu and the home owner view stays"): the view is drawn over the
+     page, so the side menu changed the page underneath and the view stayed. A tap on the side menu (or the phone's bottom tabs)
+     closes it; the tap still does what it was for. Slide Back and the account button leave it. */
+  window._hvNavTap=function(t){ if(!t||!t.closest) return false;
+    var ov=document.getElementById('hv-ov'); if(!ov||!ov.classList.contains('open')) return false;
+    if(!t.closest('#v2rail,#v2tabs')) return false;
+    if(t.closest('[onclick^="v2RailToggle"],[onclick^="toggleWhoMenu"]')) return false;
+    hvClose(); return true; };
+  document.addEventListener('click',function(e){ window._hvNavTap(e.target); },true);
+  /* /HVNAV */
 })();
 </script>
 <script>
