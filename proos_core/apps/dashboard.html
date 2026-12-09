@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121003';
+const PROOS_BUILD='2026121004';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9958,7 +9958,7 @@ const WIDGET_LIBRARY = [
   {id:'covers',    name:'Shades' /* 1783: as its page is called (was Covers) */,      size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:r=>r&&r.covers&&r.covers.length>0,  desc:'Blinds & shutters'},
   {id:'media',     name:'Now Playing', size:2, phone:['M','L'], min:2, sizes:[[2,1],[2,2]], requires:r=>true, desc:'Music and TV playing in the house'},
   {id:'protect_detect',   name:'Latest Detection', size:2, phone:['M'], min:2, sizes:[[2,1]], requires:()=>_detectEventIds().length>0,   desc:'The newest thing a camera saw'},
-  {id:'protect_doorbell', name:'Doorbell',         size:1, phone:['S'], sizes:[[1,1],[2,1]], requires:()=>_doorbellEventIds().length>0, desc:'The last ring at the door'},
+  {id:'protect_doorbell', name:'Doorbell',         size:1, phone:['S'], sizes:[[1,1]] /* 1841: one size — the Cameras page's tile, the bell and the last ring */, requires:()=>_doorbellEventIds().length>0, desc:'The last ring at the door'},
   {id:'activities',name:'Activities',  size:1, phone:['S','M'], single:true, hidden:true /* 1777: not offered — hold-and-favourite does this; a placed one still draws */, sizes:[[1,1],[2,1]], requires:r=>_roomHasActivities(r),      desc:'What\'s on, and the room\'s chain'},
   // ENERGY (register 620): the platform's own Energy settings — offered only
   // where a meter or inverter has been set up there.
@@ -26910,6 +26910,10 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-cam .pic{position:absolute;inset:0;background:center/cover}
 .nxw.nxw-cam .age:empty{display:none}
 .nxw.nxw-cam.lg .nm{left:16px;bottom:14px;font-size:18px}
+/* REGISTER 1841 — the Doorbell widget: the bell top left, when it rang top right */
+.nxw.nxw-cam.bell .age{left:auto;right:10px}
+.nxw.nxw-cam .bl{position:absolute;left:12px;top:10px;z-index:2;display:flex}
+.nxw.nxw-cam .bl svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 /* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
 .nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
 .nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
@@ -27880,6 +27884,18 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   if(typeof setInterval==='function') setInterval(function(){ try{ if(document.hidden||!document.body.classList.contains('nx-on')) return;
     [].forEach.call(document.querySelectorAll('[data-nxage]'), function(el){ var st=camStill[el.dataset.nxage], t=(st&&st.at&&window._nxvAge)?window._nxvAge(st.at):''; if(el.textContent!==t) el.textContent=t; }); }catch(x){} }, 1000);
   /* /CMW */
+  /* DBW — REGISTER 1841 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board, register 1790). The
+     Doorbell widget, one size: the Cameras page's tile for the doorbell's own camera, the bell top left, when it last rang top
+     right. The ring is the one today's widget reads (the latest doorbell event). A tap opens that camera. */
+  function _nxRang(t, now){ var d=new Date(t); if(!t||isNaN(d)) return 'No ring yet'; var m=Math.max(0,((now||Date.now())-d)/60000);
+    return 'Rang '+(m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'); }
+  window._nxRang=_nxRang;
+  window._nxBellWidget=function(w, dm, back){ var d=window._pcLatest&&window._pcLatest.doorbell;
+    if(!d){ try{ var ids=_doorbellEventIds(); if(ids.length){ var id=ids.slice().sort(function(a,b){ return new Date(_evWhen(b)||0)-new Date(_evWhen(a)||0); })[0]; d={cam:_evCamName(id), when:_evWhen(id), ent:_eventCam(id)}; } }catch(x){} }
+    if(!d) return '';
+    var L=CONFIG.cameras||[], ci=d.ent?L.findIndex(function(c){ return c&&c.entity===d.ent; }):L.findIndex(function(c){ return c&&c.name===d.cam; }), cam=ci>=0?L[ci]:null;
+    return _nxCamTile(w, cam, {bell:true, name:(cam&&cam.name)||d.cam||'Front Door', pill:_nxRang(d.when), go:ci>=0?function(){ try{ openProtectCamera(ci); }catch(x){} }:function(){ if(window._nxCameras) window._nxCameras(back); }}); };
+  /* /DBW */
   if(typeof setInterval==='function') setInterval(function(){ try{ if(document.hidden||!document.body.classList.contains('nx-on')) return; var seen={};
     [].forEach.call(document.querySelectorAll('[data-nxcam]'), function(el){ var e=el.dataset.nxcam; if(seen[e]) return; seen[e]=1; var st=camStill[e]; if(!st||Date.now()-st.t>10000) _nxCamGet(e); }); }catch(x){} }, 2000);
   // a tap's name is fixed for its widget (its uid and what it is), so a page that did not change keeps working taps
@@ -27984,6 +28000,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(w.id==='weather'&&window._nxWeatherWidget){ var _dmW={w:1,h:1}; try{ _dmW=_widgetDims(w); }catch(x){} var _hw=null; try{ _hw=_nxWeatherWidget(w,_dmW,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hw=null; } if(_hw!=null) return _hw; }
     // 1840: Camera Feed is the Cameras page's tile — small, or large
     if(w.id==='camera'&&window._nxCamWidget){ var _dmV={w:1,h:1}; try{ _dmV=_widgetDims(w); }catch(x){} var _hv=null; try{ _hv=_nxCamWidget(w,_dmV); }catch(x){ _hv=null; } if(_hv!=null) return _hv; }
+    // 1841: Doorbell is the Cameras page's tile for the doorbell's camera, with the bell and the last ring
+    if(w.id==='protect_doorbell'&&window._nxBellWidget){ var _hb=null; try{ _hb=_nxBellWidget(w,null,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hb=null; } if(_hb!=null) return _hb; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
     if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
