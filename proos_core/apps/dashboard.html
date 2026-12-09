@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121001';
+const PROOS_BUILD='2026121002';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26891,6 +26891,20 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxwi-z button{flex:none;height:44px;padding:0 15px;border-radius:12px;border:0;background:#33343b;color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer}
 .nxwi-z button.pri{background:#4D63FF}
 .nxwi-z.gone{opacity:.6}
+/* REGISTER 1839 — the Weather widget: the top of the Weather page; wide, with the page's hours */
+.nxw.nxw-wx{justify-content:space-between;gap:8px}
+.nxww-now{display:flex;align-items:center;gap:10px;min-width:0}
+.nxww-now svg{width:34px;height:34px;stroke:#ffd27a;fill:rgba(255,210,122,.12);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.nxww-now b{font-size:34px;font-weight:200;letter-spacing:-.03em;line-height:1}
+.nxww-wd{min-width:0}
+.nxww-wd .n,.nxww-wd .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-wx.w2{padding:14px}
+.nxww-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+.nxww-top .nxww-wd{text-align:right}
+.nxww-hrs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:7px 6px;border-radius:14px;background:#26272d;text-align:center}
+.nxww-hrs span{display:block;font-size:10.5px;color:rgba(255,255,255,.55);white-space:nowrap}
+.nxww-hrs svg{width:18px;height:18px;margin:3px auto;display:block;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nxww-hrs b{font-size:13px;font-weight:600}
 /* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
 .nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
 .nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
@@ -27941,6 +27955,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(w.id==='lights'&&window._nxLightsWidget){ var _dmL={w:1,h:1}; try{ _dmL=_widgetDims(w); }catch(x){} var _hl=null; try{ _hl=_nxLightsWidget(w,_dmL,act,r); }catch(x){ _hl=null; } if(_hl!=null) return _hl; }
     // 1838: Irrigation is drawn by the Irrigation page's own code — its Devices-page tile, or its zones
     if(w.id==='irrigation'&&window._nxIrrWidget){ var _dmI={w:1,h:1}; try{ _dmI=_widgetDims(w); }catch(x){} var _hi=null; try{ _hi=_nxIrrWidget(w,_dmI,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hi=null; } if(_hi!=null) return _hi; }
+    // 1839: Weather is drawn by the Weather page's own code — the top of the page, or the top and its hours
+    if(w.id==='weather'&&window._nxWeatherWidget){ var _dmW={w:1,h:1}; try{ _dmW=_widgetDims(w); }catch(x){} var _hw=null; try{ _hw=_nxWeatherWidget(w,_dmW,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hw=null; } if(_hw!=null) return _hw; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
     if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
@@ -29588,6 +29604,23 @@ body.nx-on #nx-page.nx-home-pg .nxh-photo::after{background:linear-gradient(180d
       if(M.days.length) h+='<div class="nxw-days">'+M.days.map(function(d){ return '<div class="nxw-day"><span class="d">'+esc(d.d)+'</span><span class="c">'+esc(d.c)+'</span><span class="lo">'+(d.lo!=null?R(d.lo)+'°':'')+'</span><div class="nxw-bar"><i style="left:'+d.a.toFixed(0)+'%;right:'+(100-d.b).toFixed(0)+'%"></i></div><span class="hi">'+(d.hi!=null?R(d.hi)+'°':'')+'</span></div>'; }).join('')+'</div>';
       else if(!fc.t||Date.now()-fc.t<4000) h+='<div class="nxr-quiet" style="margin-top:12px">Asking for the forecast…</div>'; }
     h+='</div>'; if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y; back(p,'[data-wb]',function(){ _nxGo('home'); }); }
+  /* WXW — REGISTER 1839 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board, register 1790). The
+     Weather widget, drawn by the Weather page's own code from the page's own reading (_nxwModel). Small: the top of the page — the
+     sky, the temperature, the condition, High · Low. Wide: the same with the wind, and the page's next six hours. The forecast is
+     asked as the page asks it (at most every ten minutes); an hour it does not give is not drawn. */
+  window._nxWeatherWidget=function(w, dm, act, back){
+    var M=_nxwModel(); if(!M) return '';
+    if(fc.t&&!fc.daily.length&&!fc.hourly.length&&Date.now()-fc.t>15000) fc.t=0;   // asked before the platform could answer: ask again
+    try{ _nxwLoad(); }catch(x){}
+    var uid=(w&&(w.uid||w.id))||'weather', wide=!!(dm&&dm.w>=2), open=function(){ if(window._nxWeather) window._nxWeather(back); };
+    var now='<div class="nxww-now">'+ic(M.c,(typeof _wxIsDay==='function')?_wxIsDay():true)+'<b>'+R(M.temp)+'°</b></div>';
+    var facts=wide?M.facts:String(M.facts||'').split(' · ').filter(function(x){ return x.indexOf('Wind')!==0; }).join(' · ');
+    var words='<div class="nxww-wd"><div class="n">'+esc(M.cond||'')+'</div>'+(facts?'<div class="s">'+esc(facts)+'</div>':'')+'</div>';
+    var head='<div class="nxw nxw-wx '+(wide?'w2':'w1')+'" data-nwu="'+act(open,'wx:'+uid)+'" data-nwuid="'+esc((w&&w.uid)||'')+'">';
+    if(!wide) return head+now+words+'</div>';
+    return head+'<div class="nxww-top">'+now+words+'</div>'+((M.hours||[]).length?'<div class="nxww-hrs">'+M.hours.map(function(x){ return '<div><span>'+esc(x.t)+'</span>'+ic(x.c,x.day)+'<b>'+R(x.v)+'°</b></div>'; }).join('')+'</div>':'')+'</div>';
+  };
+  /* /WXW */
   window._nxWeather=function(b){ _nxwPage('nx-wx-pg'); from=b||null; _nxwDraw(); _nxwLoad(); clearInterval(timer); timer=setInterval(function(){ _nxwDraw(); _nxwLoad(); },1000); };
   // ── ENERGY: today's reader, drawn as the mock
   function _nxeModel(){ var E=window._energy; if(!E||!E.ok) return null; var T=[];
