@@ -4690,7 +4690,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120905';
+const PROOS_BUILD='2026120906';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -24867,7 +24867,7 @@ async function v3Software(){
   window.hvOpen=function(){
     var area=_roomHubArea; if(!area) return;
     var ov=document.getElementById('hv-ov'); if(!ov){ ov=document.createElement('div'); ov.id='hv-ov'; ov.onclick=function(ev){ if(ev.target===ov) hvClose(); }; document.body.appendChild(ov); }
-    ov.innerHTML='<div class="hv-cd"><button type="button" class="hv-x" onclick="hvClose()" aria-label="Close">×</button><iframe title="Homeowner View" src="/local/dashboard.html?nxview='+encodeURIComponent(area)+'&t='+Date.now()+'"></iframe><div class="hv-side"></div></div>';
+    ov.innerHTML='<div class="hv-cd"><button type="button" class="hv-x" onclick="hvClose()" aria-label="Close">×</button><iframe title="Homeowner View" src="/local/dashboard.html?nxview='+encodeURIComponent(area)+((typeof _systemAreas!=='undefined'&&_systemAreas.has(area))?'&nxhome=1':'')+'&t='+Date.now()+'"></iframe><div class="hv-side"></div></div>';
     ov.classList.add('open'); hvDraw();
     if(typeof _systemAreas!=='undefined'&&_systemAreas.has(area)) _hvOnNowLoad().then(hvDraw);   // 1796
   };

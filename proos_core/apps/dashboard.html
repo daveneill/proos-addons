@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120927';
+const PROOS_BUILD='2026120928';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28034,14 +28034,20 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   window.svc=held; window.proosFireActivity=held; window.triggerScene=held; window.openPinOverlay=held; window.openAssist=held;
   var _snd=window.snd; window.snd=function(msg){ if(msg&&msg.type==='call_service') return held(); return _snd.apply(this,arguments); };
   try{ window.localStorage.setItem=(function(orig){ return function(k,v){ if(k==='proos_new_ui') return; return orig.call(this,k,v); }; })(window.localStorage.setItem); }catch(e){}
+  // 1798 (Dave 9 Dec 2026, of Home's Homeowner View: "Seems to be old look home page"): Home is not a room, so its id was never found
+  // and nothing was drawn — the old Home stood under the New Look's colours. Pro says when the view is Home's; it gets the Home page.
+  var isHome=/[?&]nxhome=1(&|$)/.test(location.search||''), tries=0;
   var go=function(){
     document.body.classList.add('nx-on','nx-av','nx-preview');
+    if(isHome){ if(typeof window._nxHome!=='function'||(!(CONFIG.rooms||[]).length&&tries<10)) return false;
+      try{ if(typeof _nxHoist==='function') _nxHoist(); }catch(e){}
+      window._nxHome(); return true; }
     var i=(CONFIG.rooms||[]).findIndex(function(r){ return r.id===room; });
     if(i<0||typeof window._nxRoom!=='function') return false;
     try{ if(typeof _nxHoist==='function') _nxHoist(); }catch(e){}
     window._nxRoom(i); return true;
   };
-  var tries=0, t=setInterval(function(){ tries++; if(go()||tries>40) clearInterval(t); }, 500);
+  var t=setInterval(function(){ tries++; if(go()||tries>40) clearInterval(t); }, 500);
 })();
 </script>
 <style>body.nx-preview #nx-bar,body.nx-preview #nx-avatar{display:none!important}</style>
