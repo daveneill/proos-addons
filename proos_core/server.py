@@ -5628,10 +5628,19 @@ def _site_app_names():
     so ProOS's own ledger stands in. One list, so ONE tile pack covers every
     device — which is the whole point of keeping artwork central."""
     names = set()
+    # register 1824 (read on Dave's box, 9 Dec 2026: 26 of 48 "missing tiles" were Sonos favourites and stations): the source
+    # list of a speaker ProOS plays music through is its favourites, not apps — it is not read. Decided by the registry's own
+    # word for the device (the one rule for a music speaker). If the registry cannot be read, nothing is dropped by guess.
+    speakers = set()
+    try:
+        from proos import speakermusic as _spm0
+        speakers = set(e.get("entity_id") for e in (_client.entity_registry() or []) if _spm0.can_speak(e))
+    except Exception:
+        speakers = set()
     try:
         for st in (_all_states(_client) or []):
             eid = st.get("entity_id") or ""
-            if not eid.startswith("media_player."):
+            if not eid.startswith("media_player.") or eid in speakers:
                 continue
             for nm in ((st.get("attributes") or {}).get("source_list") or []):
                 if isinstance(nm, str) and nm.strip():
