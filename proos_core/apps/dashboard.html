@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121008';
+const PROOS_BUILD='2026121009';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26668,7 +26668,16 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var R=Ls.map(function(L){ return _nxsRead(L.e,states[L.e],pend); }), N=Ls.length, n=R.filter(function(x){ return x.open; }).length;
     var uid=(w&&(w.uid||w.id))||'covers', where=room?room.name:'Whole Home', count=n?n+' of '+N+' open':'All closed';
     var open=function(){ if(window._nxShades) window._nxShades(back, room?room.id:undefined); };
-    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'shade', n:'Shades', s:room?count+' · '+where:count, go:open});
+    // REGISTER 1846 (Dave 10 Dec 2026 06:28: "all six as I wanted to keep animations"): the old look's blind (601) — five slats, lit from the
+    // top by how far the shades are shut; while one is opening or closing the slats travel. While they travel the slats are drawn the
+    // same every time (three down), so the card's text does not change with every step of the shade and restart the motion.
+    var mv=Ls.some(function(L){ return (states[L.e]||{}).state==='opening'; })?'rise':Ls.some(function(L){ return (states[L.e]||{}).state==='closing'; })?'fall':'';
+    var ps=R.map(function(x){ return x.pos; }).filter(function(v){ return v!=null&&isFinite(v); }), lv=R.filter(function(x){ return !x.gone; }).length;
+    var pct=ps.length?Math.round(ps.reduce(function(a,b){ return a+b; },0)/ps.length):(lv?Math.round(100*n/N):null);
+    var shut=mv?3:(pct==null?0:Math.round((100-pct)/20)), sl='', mo=mv?' mo-'+mv:'';
+    for(var k=0;k<5;k++) sl+='<rect x="7" y="'+(9+k*7)+'" width="32" height="5" rx="1.5" fill="rgba(255,255,255,'+(k<shut?'0.4':'0.12')+')"/>';
+    var blind='<svg class="cvw-blind" viewBox="0 0 46 46" aria-hidden="true"><rect x="4" y="3" width="38" height="4" rx="2" fill="rgba(255,255,255,0.55)"/><g class="cvw-slats">'+sl+'</g></svg>';
+    if(!(dm&&dm.w>=2)) return '<div class="nxw w1 nxw-shs'+mo+'" data-nwu="'+act(open,'sh:'+uid+':o')+'" data-nwuid="'+nxsEsc((w&&w.uid)||'')+'">'+blind+'<div><div class="n">Shades</div><div class="s">'+nxsEsc(room?count+' · '+where:count)+'</div></div></div>';
     var send=function(cmd, list){ if(!list.length) return; list.forEach(function(L){ pend[L.e]={cmd:cmd, t:Date.now()}; });
       svc('cover', cmd==='open'?'open_cover':cmd==='close'?'close_cover':'stop_cover', {entity_id:list.map(function(L){ return L.e; })}); };
     var live=Ls.filter(function(L,i){ return !R[i].gone; });
@@ -26681,7 +26690,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var bt=[['open','Open'],['stop','Stop'],['close','Close']].filter(function(x){ return canL(x[0]).length; }).map(function(x){
       return '<button type="button" data-nwu="'+act(function(){ send(x[0], canL(x[0])); },'sh:'+uid+':'+x[0])+'">'+x[1]+'</button>'; }).join('');
     var ca=closable.length?'<button type="button" class="nxwl-off" data-nwu="'+act(function(){ send('close', closable); },'sh:'+uid+':all')+'">Close All</button>':'';
-    return '<div class="nxw nxw-sh w2" data-nwu="'+act(open,'sh:'+uid+':o')+'" data-nwuid="'+nxsEsc((w&&w.uid)||'')+'"><div class="nxwl-hd"><div><b>Shades</b><span>'+nxsEsc(where+' · '+count)+'</span></div>'+ca+'</div>'+
+    return '<div class="nxw nxw-sh w2'+mo+'" data-nwu="'+act(open,'sh:'+uid+':o')+'" data-nwuid="'+nxsEsc((w&&w.uid)||'')+'"><div class="nxwl-hd nxwi-hd">'+blind+'<div><b>Shades</b><span>'+nxsEsc(where+' · '+count)+'</span></div>'+ca+'</div>'+
       '<div class="nxs-row'+(live.length?'':' nxs-gone')+'"><div style="min-width:0"><b>'+nxsEsc(name)+'</b><small class="'+(mv?'mv':'')+'">'+nxsEsc(word)+'</small></div>'+(bt?'<div class="nxs-bt">'+bt+'</div>':'')+'</div></div>';
   };
   /* /SHW */
@@ -26887,6 +26896,13 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-sh .nxs-row{min-height:56px;padding:7px 7px 7px 13px;min-width:0}
 .nxw.nxw-sh .nxs-row b,.nxw.nxw-sh .nxs-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxw.nxw-sh .nxs-bt button{padding:0 12px}
+/* REGISTER 1846 — the Shades widget wears the old look's blind (601): the slats travel while a shade moves */
+.nxw .cvw-blind{width:44px;height:44px;flex:none;display:block}
+.nxw.nxw-shs{justify-content:space-between}.nxw.nxw-shs .cvw-blind{width:50px;height:50px}
+.nxw.nxw-shs>div{min-width:0}.nxw.nxw-shs .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.mo-rise .cvw-slats{animation:cvw-up 1.8s ease-in-out infinite}
+.nxw.mo-fall .cvw-slats{animation:cvw-down 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.nxw.mo-rise .cvw-slats,.nxw.mo-fall .cvw-slats{animation:none!important}}
 /* REGISTER 1838 — the Irrigation widget, wide: the heading and the Irrigation page's zones two across — name, word, Run */
 .nxw.nxw-ir{padding:14px;justify-content:space-between;gap:8px}
 .nxwi-z{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;height:56px;padding:0 6px 0 13px;border-radius:16px;background:#26272d}
