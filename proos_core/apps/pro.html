@@ -2495,6 +2495,8 @@ html.pnx .v3kp>.pnx-door:hover{background:var(--card-hi)}
 html.pnx .pnx-devh{display:flex;align-items:baseline;gap:10px;padding:14px 16px 6px;font-size:15px;font-weight:600;color:#fff}
 html.pnx .pnx-devh em{font-style:normal;font-size:13px;font-weight:500;color:var(--t3)}
 html.pnx .v3rows>.v3row.pnx-sub{padding-left:28px}
+html.pnx .v3row.v3part[hidden]{display:none!important}
+html.pnx .v3rows>.v3row.v3part{padding-left:34px;background:rgba(255,255,255,.025)}
 </style>
 <style>
 /* REGISTER 1413 — PRO NEW LOOK, STAGE 5: DIAGNOSTICS (mock Health Sweep + Setting Up): Setting Up at the top, read when
@@ -4690,7 +4692,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120907';
+const PROOS_BUILD='2026120908';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -24483,6 +24485,24 @@ function v3DevGroups(){
   return by;
 }
 // 1010: the rooms are in the menu once, under Areas — on the Devices pages a room is chosen here, on the page
+/* DVL — 1800 (Dave 9 Dec 2026, of Devices › a room: "most of these are not devices they are entities"; "okay 2"): a device is one row
+   — the part the homeowner's page leads with — and its other parts sit behind that row's own button. The order of kinds is the
+   dashboard's own (its ORDER), so both pick the same part; a settings part never leads while the device has anything else. */
+const V3LEAD_ORDER=['camera','media_player','climate','cover','light','fan','lock','alarm_control_panel','vacuum','lawn_mower','valve','water_heater','humidifier','switch','binary_sensor','sensor'];
+function v3LeadOf(list){
+  const rank=e=>{ const i=V3LEAD_ORDER.indexOf(String(e.entity_id).split('.')[0]); return i<0?99:i; };
+  const by=(x,y)=>rank(x)-rank(y)||String(x.entity_id).localeCompare(String(y.entity_id));
+  const real=list.filter(e=>!e.entity_category&&rank(e)<99).sort(by); if(real.length) return real[0];
+  return list.slice().sort((x,y)=>(x.entity_category?1:0)-(y.entity_category?1:0)||by(x,y))[0]; }
+function v3DevGroups(mine){
+  const by={}, order=[]; mine.forEach(e=>{ const k=e.device_id||('e:'+e.entity_id); if(!by[k]){ by[k]=[]; order.push(k); } by[k].push(e); });
+  return order.map(k=>{ const lead=v3LeadOf(by[k]); return {key:k, lead, parts:by[k].filter(e=>e!==lead).sort((x,y)=>v3EntName(x).localeCompare(v3EntName(y)))}; })
+    .sort((x,y)=>v3EntName(x.lead).localeCompare(v3EntName(y.lead))); }
+/* /DVL */
+const _v3partsOpen=new Set();
+function v3PartsToggle(k){ if(_v3partsOpen.has(k)) _v3partsOpen.delete(k); else _v3partsOpen.add(k);
+  document.querySelectorAll('.v3row.v3part').forEach(r=>{ if(r.dataset.partof===k) r.hidden=!_v3partsOpen.has(k); });
+  document.querySelectorAll('[data-parts]').forEach(b=>{ if(b.dataset.parts===k) b.classList.toggle('on',_v3partsOpen.has(k)); }); }
 function v3RoomChips(cur){
   return '<div class="v3rooms" role="group" aria-label="By room"><span class="v3rooms-l">By Room</span>'
     +_v3homeAreas().map(a=>'<button type="button" class="v3chip btn'+(cur===a.area_id?' on':'')+'" onclick="v3Devices(\''+esc(a.area_id)+'\')">'+esc(a.name||'Room')+' <span class="v3ct">'+(_perAreaDev[a.area_id]||0)+'</span></button>').join('')+'</div>';
@@ -24529,16 +24549,19 @@ async function v3Devices(sel){
     const a=_areas.find(x=>x.area_id===_v3dev);
     const mine=ctrls.filter(e=>v3AreaOfEnt(e)===_v3dev).sort((x,y)=>v3EntName(x).localeCompare(v3EntName(y)));
     await v3EnsureAliases(mine.map(e=>e.entity_id));
-    const rows=mine.map(e=>{
+    // 1800: one row a device — the part the homeowner's page leads with; its other parts behind that row's own button
+    const row=(e,extra,btn)=>{
       const chk=v3NameCheck(v3EntName(e),a&&a.name,dupes);
       const al=v3Words(e.aliases); (window._v3alWords=window._v3alWords||{})[e.entity_id]=al;   // the words as drawn — a later site reload can't change what × removes
       const dev=e.device_id&&_devices.find(x=>x.id===e.device_id);
       const kind=[e.entity_id.split('.')[0].replace(/_/g,' '),dev&&dev.model].filter(Boolean).join(' · ');
       const open=dev?"openDeviceManage('"+esc(dev.id)+"')":"openEntityInfo('"+esc(e.entity_id)+"')";
-      return '<div class="v3row static"><div class="rt" style="cursor:pointer" onclick="'+open+'"><div class="t1">'+esc(v3EntName(e))+'</div><div class="t2">'+esc(kind)+'</div></div>'
+      return '<div class="v3row static'+extra+'><div class="rt" style="cursor:pointer" onclick="'+open+'"><div class="t1">'+esc(v3EntName(e))+'</div><div class="t2">'+esc(kind)+'</div></div>'
         +'<div style="flex:1.2;min-width:0">'+al.map((x,i)=>'<span class="v3al">'+esc(x)+'<button aria-label="Remove alias" onclick="v3AliasDel(\''+esc(e.entity_id)+'\','+i+')">×</button></span>').join('')+'<button class="v3add" onclick="v3AliasAdd(\''+esc(e.entity_id)+'\')">+ Alias</button></div>'
-        +'<div class="rr">'+(chk?'<span class="v3chip amber" title="'+esc(chk)+'" style="cursor:pointer" onclick="v3Rename(\''+esc(e.entity_id)+'\')">'+esc(chk.split(' — ')[0])+'</span>':'<span class="v3chip ok">Good Name</span>')+'</div></div>';
-    }).join('');
+        +'<div class="rr">'+(btn||'')+(chk?'<span class="v3chip amber" title="'+esc(chk)+'" style="cursor:pointer" onclick="v3Rename(\''+esc(e.entity_id)+'\')">'+esc(chk.split(' — ')[0])+'</span>':'<span class="v3chip ok">Good Name</span>')+'</div></div>';
+    };
+    const rows=v3DevGroups(mine).map(g=>row(g.lead,'"',g.parts.length?'<span class="v3chip btn" data-parts="'+esc(g.key)+'" onclick="event.stopPropagation();v3PartsToggle(\''+esc(g.key)+'\')">'+g.parts.length+(g.parts.length===1?' Part':' Parts')+'</span>':'')
+      +g.parts.map(e=>row(e,' v3part" data-partof="'+esc(g.key)+'"'+(_v3partsOpen.has(g.key)?'':' hidden'))).join('')).join('');
     setHTML(body,'<div class="v3card"><div class="v3dh2"><div class="t">Devices &amp; Names</div><div class="s">Names and aliases are the platform\'s own — what you set here is what voice hears</div></div>'
       +v3RoomChips(_v3dev)
       +'<div class="v3sec"><div class="v3rows">'+(rows||'<div class="v3empty">Nothing in '+esc((a&&a.name)||'this room')+' can be controlled yet.</div>')+'</div></div>'
@@ -25103,6 +25126,7 @@ async function v3Software(){
   //     under one Shield) — today's rows, each untouched, only gathered ──
   function _pnxRoomDevices(){
     var p=document.getElementById('panel-v3devices'); if(!p) return; var box=p.querySelector('.v3sec .v3rows'); if(!box||box.dataset.pnx) return;
+    if(box.querySelector('[data-parts],[data-partof]')){ box.dataset.pnx='1'; return; }   // 1800: one row a device, parts behind its button — nothing to gather
     var rows=[].slice.call(box.children).filter(function(r){ return r.classList&&r.classList.contains('v3row'); }); if(rows.length<2) return;
     var key=function(r){ var rt=r.querySelector('.rt'); var o=rt?(rt.getAttribute('onclick')||''):''; var m=/openDeviceManage\('([^']+)'\)/.exec(o); return m?m[1]:''; };
     var groups={}, order=[]; rows.forEach(function(r){ var k=key(r)||('_'+order.length); if(!groups[k]){ groups[k]=[]; order.push(k); } groups[k].push(r); });
