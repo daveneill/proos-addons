@@ -4705,21 +4705,20 @@ async function autoDiscover(haUrl, token) {
   const allStates = Object.values(states);
 
   // ── IRRIGATION ──
-  // Committed label ONLY (dashboard_irrigation). Identity standard: no keyword
-  // bootstrap — an uncommissioned home shows no irrigation until the installer
-  // labels the zones in Pro. Names never select devices.
+  /* IRRV — REGISTER 1852 (Dave 10 Dec 2026 07:04: "where did my irrigation tile go ?"; 07:24: "What I don't want to change is how the
+     platform already classes say a valve as irrigation etc remember the rule don't build anything that the platform already
+     supports"; the direction put to him, 07:29: "go"). ONE answer to "what is irrigation", the platform's: a zone is a VALVE that
+     is not hidden. A switch that waters becomes one through the platform's own Show as › Valve (in Pro, on the switch's page); one
+     left alone stays a switch. Was: a ProOS-only mark (dashboard_irrigation, 608) set in a Pro section of its own, while Devices
+     went by the platform's class — two answers, and on his box they disagreed. The second mark (dashboard_irrigation_control, 609)
+     gathered the controller's own switches onto the page: gone with it — they are switches. Names never select devices. */
   const _irrRec = eid => { const s=allStates.find(x=>x.entity_id===eid); return s?{entity:eid, name:s.attributes.friendly_name||eid.split('.')[1].replace(/_/g,' ')}:null; };
-  const irrigation = (labelledEntities[LABEL_IRRIGATION]||[])
-    .filter(e => !hiddenEntities.has(e))
+  const irrigation = allStates.map(s=>s.entity_id)
+    .filter(e => String(e).indexOf('valve.')===0 && !hiddenEntities.has(e))
     .map(_irrRec)
     .filter(Boolean);
-  // THE CONTROLLER'S OWN CONTROLS (register 609): rain, rain delay, standby …
-  // committed in Pro as Controls. The page used to name three entity ids that
-  // exist on no box but the first.
-  const irrigationCtl = (labelledEntities[LABEL_IRRIGATION_CTL]||[])
-    .filter(e => !hiddenEntities.has(e) && !irrigation.some(z=>z.entity===e))
-    .map(_irrRec)
-    .filter(Boolean);
+  const irrigationCtl = [];
+  /* /IRRV */
   // One controller names everything after itself ("Home Back Lawn", "Home
   // Rain delay"). The words EVERY zone and control share at the front are
   // the controller's name, not the zone's — said once, not on every tile.
@@ -5123,7 +5122,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121014';
+const PROOS_BUILD='2026121015';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -7418,9 +7417,7 @@ setInterval(async ()=>{
 }, 30000);
 
 // ── ENTITY REGISTRY ──
-// Label convention: dashboard_irrigation, dashboard_scene (dashboard_security retired — register 704)
-const LABEL_IRRIGATION = 'dashboard_irrigation';
-const LABEL_IRRIGATION_CTL = 'dashboard_irrigation_control';   // register 609 — set in Pro → Irrigation
+// Label convention: dashboard_scene (dashboard_security retired — register 704; the two irrigation marks retired — register 1852: a zone is the platform's valve)
 const LABEL_SCENE      = 'dashboard_scene';
 const LABEL_SYSTEM     = 'dashboard_system';   // an AREA with this label is infrastructure-only (UniFi, security, etc.): excluded from rooms AND from the refresh loop
 // proos_tv_combined / proos_tv_separate area labels retired 6 Aug — TV-audio mode
@@ -14686,7 +14683,7 @@ function renderIrrigation(){
   // sensor is a pill that lights when it is on; a switch is a pill you tap.
   const sb=document.getElementById('irr-status-bar');
   if(sb){
-    const runningZones=CONFIG.irrigation.filter(z=>st(z.entity)==='on');
+    const runningZones=CONFIG.irrigation.filter(z=>{ const v=st(z.entity); return v==='on'||v==='open'||v==='opening'; });   // 1852: a valve that is open is watering
     const dropI='<svg viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" fill="currentColor" stroke="none"/></svg>';
     const ctl=(CONFIG.irrigationCtl||[]).map(c=>{
       const d=c.entity.split('.')[0], v=st(c.entity), on=v==='on';
@@ -14704,11 +14701,11 @@ function renderIrrigation(){
   g.innerHTML=CONFIG.irrigation.map(z=>{
     const sv=st(z.entity);
     const p0=_irrPending[z.entity];
-    if(p0 && ((p0.want==='on'&&sv==='on')||(p0.want==='off'&&sv==='off'))){
+    if(p0 && ((p0.want==='on'&&(sv==='on'||sv==='open'))||(p0.want==='off'&&(sv==='off'||sv==='closed')))){
       clearTimeout(p0.t); delete _irrPending[z.entity];
     }
     const pend=_irrPending[z.entity];
-    const on=sv==='on';                                       // the READING
+    const on=sv==='on'||sv==='open'||sv==='opening';          // the READING (1852: a valve that is open is watering)
     const label=pend?(pend.want==='on'?'Starting…':'Stopping…')
                :on?'● Running':'Off';
     const id=z.entity.replace(/\W/g,'');
@@ -14734,7 +14731,7 @@ function _irrCtlTap(entity){
 
 function togIrr(entity,tile){
   if(_irrPending[entity]) return;                             // one command at a time
-  const on=st(entity)==='on';
+  const sv0=st(entity), on=sv0==='on'||sv0==='open'||sv0==='opening';   // 1852: a zone is a valve now — open is watering
   // the zone's own domain (register 609): a valve opens and closes, anything
   // else turns on and off — the page no longer assumes every zone is a switch
   const d=entity.split('.')[0];
@@ -25309,6 +25306,7 @@ body.nx-on #nx-page.open{display:block}
     if(c==='Music'||c==='TVs & Media') return on.length?on.length+(on.length===1?' playing':' on'):L.length+' · all off';
     if(c==='Security'){ var a=L[0]; return a?a.r.word:''; }
     if(c==='Cameras') return L.length+(L.length===1?' camera':' cameras');
+    if(c==='Irrigation'){ var zn=(CONFIG.irrigation||[]).length, wt=(CONFIG.irrigation||[]).filter(function(z){ var v=st(z.entity); return v==='on'||v==='open'||v==='opening'; }).length; return zn?zn+(zn===1?' zone':' zones')+' · '+(wt?wt+' watering':'off'):(on.length?on.length+' on':L.length+(L.length===1?' device':' devices')); }   // 1852: the tile says what the Irrigation page holds
     if(c==='Shades'){ var open=L.filter(function(d){ return /Open|open/.test(d.r.word); }).length; return open?open+' of '+L.length+' open':'All closed'; }
     if(gone.length===L.length) return 'Can’t reach '+(L.length===1?'it':'them');
     return on.length?on.length+' on':L.length+(L.length===1?' device':' devices');
