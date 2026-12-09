@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120911';
+const PROOS_BUILD='2026120912';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9953,7 +9953,7 @@ const WIDGET_LIBRARY = [
   {id:'media',     name:'Now Playing', size:2, phone:['M','L'], min:2, sizes:[[2,1],[2,2]], requires:r=>true, desc:'Music and TV playing in the house'},
   {id:'protect_detect',   name:'Latest Detection', size:2, phone:['M'], min:2, sizes:[[2,1]], requires:()=>_detectEventIds().length>0,   desc:'The newest thing a camera saw'},
   {id:'protect_doorbell', name:'Doorbell',         size:1, phone:['S'], sizes:[[1,1],[2,1]], requires:()=>_doorbellEventIds().length>0, desc:'The last ring at the door'},
-  {id:'activities',name:'Activities',  size:1, phone:['S','M'], single:true, sizes:[[1,1],[2,1]], requires:r=>_roomHasActivities(r),      desc:'What\'s on, and the room\'s chain'},
+  {id:'activities',name:'Activities',  size:1, phone:['S','M'], single:true, hidden:true /* 1777: not offered — hold-and-favourite does this; a placed one still draws */, sizes:[[1,1],[2,1]], requires:r=>_roomHasActivities(r),      desc:'What\'s on, and the room\'s chain'},
   // ENERGY (register 620): the platform's own Energy settings — offered only
   // where a meter or inverter has been set up there.
   {id:'energy',    name:'Energy',      size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>!!(window._energy&&window._energy.ok), desc:'What the house is using, and the sun is making'},
@@ -9962,7 +9962,7 @@ const WIDGET_LIBRARY = [
   {id:'act1',      name:'Activity button', size:1, phone:['S'], sizes:[[1,1]], requires:r=>r?_roomHasActivities(r):CONFIG.rooms.some(x=>_roomHasActivities(x)), desc:'One press starts an activity'},
   {id:'assist',    name:'Assistant',   size:2, phone:['M'], single:true, sizes:[[2,1]], requires:()=>true, desc:'Ask, control, create'},
   {id:'irrigation',name:'Irrigation',  size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>CONFIG.irrigation&&CONFIG.irrigation.length>0, desc:'Garden zones'},
-  {id:'scene',     name:'Scenes',      size:1, phone:['S','M','L'], sizes:[[1,1],[2,1],[2,2]], requires:()=>CONFIG.scenes&&CONFIG.scenes.length>0, desc:'One tap for a scene'},
+  {id:'scene',     name:'Scenes',      size:1, phone:['S','M','L'], hidden:true /* 1777 */, sizes:[[1,1],[2,1],[2,2]], requires:()=>CONFIG.scenes&&CONFIG.scenes.length>0, desc:'One tap for a scene'},
   // App Shortcut: added by pressing & holding an app in a device's app grid
   // (the device is implicit), so it stays out of the Add-widget sheet. Fixed 1x1.
   {id:'apps',      name:'App Shortcut', size:1, phone:['S'], hidden:true, sizes:[[1,1]], requires:r=>!!(r&&r.id), desc:'One-tap launch for a favourite app'},
