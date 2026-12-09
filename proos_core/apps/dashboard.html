@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120919';
+const PROOS_BUILD='2026120920';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26750,7 +26750,11 @@ body.nx-on #pin-overlay{z-index:9060}
 @media (min-width:820px) and (max-width:1099px){ .nxq2-groups{grid-template-columns:minmax(0,1fr)} }
 /* REGISTER 1713 — Garage & Gates, its own page */
 .nxg-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
-.nxg-card{background:#15151a;border:1px solid rgba(255,255,255,.08);border-radius:26px;overflow:hidden}
+.nxg-card{position:relative;background:#15151a;border:1px solid rgba(255,255,255,.08);border-radius:26px;overflow:hidden}
+.nxg-campick{position:absolute;left:12px;top:12px;z-index:1;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer}   /* 1785: the camera with a plus, as on the widget */
+.nxg-campick svg{width:19px;height:19px;fill:none;stroke:rgba(255,255,255,.9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.nxg-campick::before{content:"";position:absolute;inset:-7px}
+.nxg-t .tg.act{background:rgba(138,152,255,.16);color:#8A98FF}
 .nxg-pic{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#0e0e11;cursor:pointer;overflow:hidden}
 .nxg-pic.draw{cursor:default;display:grid;place-items:center}
 .nxg-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
@@ -26765,7 +26769,7 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxg-pic.draw svg .pn path{stroke:rgba(255,255,255,.26);stroke-width:1}
 .nxg-pic.draw svg .gd{stroke:rgba(255,255,255,.5);stroke-width:2}
 .nxg-pic.draw.open svg .fr{stroke:rgba(255,182,92,.7)}
-.nxg-b{padding:14px 16px 16px}
+.nxg-b{padding:14px 16px 14px}   /* 1785: the door's button stands evenly between the name and the card's foot */
 .nxg-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nxg-t b{font-size:19px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxg-t .tg{height:24px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);display:flex;align-items:center;font-size:11.5px;font-weight:500;flex:none}
@@ -27018,11 +27022,15 @@ body.nx-on #pin-overlay{z-index:9060}
     var cam=_nxgCam(d);
     var pic=cam?'<button type="button" class="nxg-pic cam" data-gcam="'+cam.i+'" data-gce="'+nxqEsc(cam.entity)+'" aria-label="'+nxqEsc(cam.name||'Camera')+'"><img alt=""/><span class="age"></span><span class="cn">'+nxqEsc(cam.name)+'</span></button>'
       :'<div class="nxg-pic draw'+(open&&!dead?' open':'')+'">'+_nxgDoorSvg(open, moving)+'</div>';
-    return '<div class="nxg-card'+(open&&!dead?' open':'')+(dead?' dead':'')+'" data-gd="'+nxqEsc(d.lead)+'">'+pic+
-      '<div class="nxg-b"><div class="nxg-t"><b>'+nxqEsc(d.name)+'</b><span class="tg'+(dead?'':open?' on':' ok')+'">'+nxqEsc(R.word)+'</span></div>'+
-      '<small class="'+(pr?'act':open?'warn':'')+'">'+nxqEsc(R.word+(open&&s==='open'&&mins(d.lead)?' · '+mins(d.lead):''))+(where?' · '+nxqEsc(where):'')+(pr?' · Pressed':'')+'</small>'+
-      (act?'<button type="button" class="nxg-act'+(act[0]==='close'?' pri':'')+'" data-qg="'+nxqEsc(d.lead)+'" data-qc="'+act[0]+'">'+act[1]+'</button>':'')+
-      ((CONFIG.cameras||[]).length?'<button type="button" class="nxg-cam" data-gpick="'+nxqEsc(d.lead)+'">'+(cam?'Change Camera':'Add Camera')+'</button>':'')+'</div></div><!--/gd-->';
+    // REGISTER 1785 (Dave 9 Dec 2026 12:47: "keep [the camera+ icon] on both views … get rid of the words add/change cameras on the
+    // larger view then centre the open door button and should not need closed home etc as the open button should just change to
+    // close door if its open"). The camera is chosen from the camera-with-a-plus button on the picture's corner — no words. The line
+    // that said the state again and the room is gone: the tag says the state (how long it has been open, and "Pressed"). The door's
+    // one button is the last thing on the card.
+    var pickB=(CONFIG.cameras||[]).length?'<button type="button" class="nxg-campick" data-gpick="'+nxqEsc(d.lead)+'" aria-label="'+(cam?'Change Camera':'Add Camera')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3.200l1.800-2.400h5L14.800 9H18v10H3z"/><circle cx="10.500" cy="14" r="2.800"/><path d="M20 2.500v5M17.500 5h5"/></svg></button>':'';
+    return '<div class="nxg-card'+(open&&!dead?' open':'')+(dead?' dead':'')+'" data-gd="'+nxqEsc(d.lead)+'">'+pic+pickB+
+      '<div class="nxg-b"><div class="nxg-t"><b>'+nxqEsc(d.name)+'</b><span class="tg'+(dead?'':pr?' act':open?' on':' ok')+'">'+nxqEsc(R.word+(open&&s==='open'&&mins(d.lead)?' · '+mins(d.lead):'')+(pr?' · Pressed':''))+'</span></div>'+
+      (act?'<button type="button" class="nxg-act'+(act[0]==='close'?' pri':'')+'" data-qg="'+nxqEsc(d.lead)+'" data-qc="'+act[0]+'">'+act[1]+'</button>':'')+'</div></div><!--/gd-->';
   }
   function _nxgDraw(p){
     var gar=(window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='garage'; });
