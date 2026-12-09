@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120942';
+const PROOS_BUILD='2026120943';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29080,6 +29080,22 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 #nxm-show #nxms-ctl .ctl .sk svg{width:28px;height:28px}
 .nxms-src{display:flex;gap:12px;margin-top:18px;padding:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 1811 (Dave: "scroll in one row like all the albums below"): one row, one tile size, it slides */
 .nxms-src::-webkit-scrollbar{display:none}
+/* 1817 — stage 2: scrolled, the player tucks into the top bar */
+#nxms-mini{display:none;flex:1;min-width:0;align-items:center;gap:10px;height:42px;box-sizing:border-box;padding:0 3px 0 5px;border-radius:21px;background:rgba(255,255,255,.13);color:#fff;font-family:Inter,-apple-system,sans-serif;cursor:pointer}
+body.nx-on #page-music.nxms.nxms-tucked #nxms-mini{display:flex}
+body.nx-on #page-music.nxms.nxms-tucked .page-header>div:first-child,body.nx-on #page-music.nxms.nxms-tucked #nxms-top :is(.nxms-faces,.nxms-chip){display:none}
+#nxms-mini .art{width:32px;height:32px;border-radius:9px;flex:none;background:#232429 center/cover no-repeat}
+#nxms-mini .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+#nxms-mini .tx b{font:600 13px/1.25 Inter,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nxms-mini .tx span{font:400 12px/1.25 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nxms-mini #nxms-mini-ctl{flex:none}
+#nxms-mini #nxms-mini-ctl :is(.vol,.vrooms,.times,.prog){display:none!important}
+#nxms-mini #nxms-mini-ctl .ctl{margin-top:0;gap:2px}
+#nxms-mini #nxms-mini-ctl .ctl [data-pc="prev"]{display:none}
+#nxms-mini #nxms-mini-ctl .ctl .pp{width:36px;height:36px;box-shadow:none}
+#nxms-mini #nxms-mini-ctl .ctl .pp svg{width:16px;height:16px}
+#nxms-mini #nxms-mini-ctl .ctl .sk{width:40px;height:36px}
+#nxms-mini #nxms-mini-ctl .ctl .sk svg{width:22px;height:22px}
 /* 1816 — stage 2: the doors, the feature card, the shelves */
 .nxms-doors{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:4px 0 24px;padding:2px}
 .nxms-doors::-webkit-scrollbar{display:none}
@@ -29211,7 +29227,11 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
       '<div class="fan" aria-hidden="true">'+f.arts.map(function(u){ return '<i style="'+bg(u)+'"></i>'; }).join('')+'</div></div>';
   }
   window._nxmsModel=model; window._nxmsTop=htmlTop; window._nxmsShow=htmlShow; window._nxmsClock=clock;
-  window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat;
+  // 1817 (stage 2, second half): scrolled past the player card, a small one stands in the top bar. Its buttons are the player's own.
+  function htmlMini(m){ if(!m.live) return ''; var u=m.art?String(m.art).replace(/'/g,'%27'):'';
+    return '<i class="art"'+(u?' style="background-image:url(\''+esc(u)+'\')"':'')+'></i><div class="tx"><b>'+esc(m.title)+'</b><span>'+esc([String(m.artist||'').split(' — ')[0],m.room].filter(Boolean).join(' · '))+'</span></div><div id="nxms-mini-ctl"></div>'; }
+  function tucked(live,scrollTop,heroBottom){ return !!live&&scrollTop>heroBottom; }
+  window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat; window._nxmsMini=htmlMini; window._nxmsTucked=tucked;
   /* /NXMS */
   var tick=null, sig='';
   function on(){ return document.body.classList.contains('nx-on'); }
@@ -29226,16 +29246,21 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var pg=document.getElementById('page-music'), mc=document.getElementById('music-content'), hd=pg&&pg.querySelector('.page-header'); if(!pg||!mc||!hd) return null;
     var s=document.getElementById('nxm-show');
     if(!s){ pg.classList.add('nxms'); var bg=document.createElement('div'); bg.className='nxms-bg'; bg.setAttribute('aria-hidden','true'); bg.innerHTML='<i></i>'; pg.insertBefore(bg,pg.firstChild);
+      var mini=document.createElement('div'); mini.id='nxms-mini'; mini.setAttribute('data-ms','open'); mini.setAttribute('role','button'); mini.setAttribute('aria-label','Open the Player'); hd.appendChild(mini);
+      mc.addEventListener('scroll',tuck,{passive:true});
       var top=document.createElement('div'); top.id='nxms-top'; hd.appendChild(top);
       s=document.createElement('div'); s.id='nxm-show'; mc.insertBefore(s,mc.firstChild);
       pg.addEventListener('click',tap); }
-    return {pg:pg, top:document.getElementById('nxms-top'), show:s, bg:pg.querySelector('.nxms-bg i')}; }
+    return {pg:pg, top:document.getElementById('nxms-top'), mini:document.getElementById('nxms-mini'), show:s, bg:pg.querySelector('.nxms-bg i')}; }
+  function tuck(){ var pg=document.getElementById('page-music'), mc=document.getElementById('music-content'), h=document.querySelector('#nxm-show .nxms-hero'); if(!pg||!mc) return;
+    pg.classList.toggle('nxms-tucked', tucked(!!(cur&&cur.live), mc.scrollTop, h?(h.offsetTop+h.offsetHeight):1e9)); }
   var cur=null;
   function paint(){ var H=ensure(); if(!H) return; var m=cur=read();
     var k=JSON.stringify([m.live,m._e,m.room,m.title,m.artist,m.art,m.srcs,m.faces,m.adds,m.gone]);
-    if(k!==sig){ sig=k; H.top.innerHTML=htmlTop(m); H.show.innerHTML=htmlShow(m); H.bg.style.backgroundImage=m.art?"url('"+String(m.art).replace(/'/g,'%27')+"')":''; }
-    if(m.live&&window._nxpHost){ try{ window._nxpHost(document.getElementById('nxms-ctl'), m._e); }catch(x){} } }
-  function tap(ev){ if(ev.target.closest&&ev.target.closest('#nxms-ctl')) return;   // 1815: the three buttons do their own job; the rest of the card opens the player
+    if(k!==sig){ sig=k; H.top.innerHTML=htmlTop(m); H.mini.innerHTML=htmlMini(m); H.show.innerHTML=htmlShow(m); H.bg.style.backgroundImage=m.art?"url('"+String(m.art).replace(/'/g,'%27')+"')":''; }
+    if(m.live&&window._nxpHost){ try{ window._nxpHost(document.getElementById('nxms-ctl'), m._e); }catch(x){} try{ window._nxpHost(document.getElementById('nxms-mini-ctl'), m._e); }catch(x){} }
+    tuck(); }
+  function tap(ev){ if(ev.target.closest&&ev.target.closest('#nxms-ctl,#nxms-mini-ctl')) return;   // 1815: the player's buttons do their own job; the rest of the card (1817: and of the small one) opens the player
     var b=ev.target.closest&&ev.target.closest('[data-ms]'); if(!b||!cur) return; var a=b.dataset.ms, e=cur._e;
     var frac=function(el){ var r=el.getBoundingClientRect(); return Math.max(0,Math.min(1,(ev.clientX-r.left)/Math.max(1,r.width))); };
     if(a==='open'){ try{ openPlayer(e); }catch(z){} }
