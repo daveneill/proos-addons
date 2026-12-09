@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120951';
+const PROOS_BUILD='2026120952';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29355,7 +29355,12 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     else if(a==='search'){ var s=document.getElementById('music-search'); if(s){ try{ s.scrollIntoView({block:'center'}); }catch(z){} s.focus(); } }
     else if(a.indexOf('chip:')===0){ var c=(cur._ch||[])[+a.slice(5)]; if(c&&c.el){ c.el.click(); } }
     setTimeout(paint,80); }
-  function start(){ paint(); clearInterval(tick); tick=setInterval(function(){ if(!on()||document.body.dataset.page!=='music'){ clearInterval(tick); tick=null; return; } paint(); },700); }
+  // 1834 (Dave: a tile he makes "will sync when needed"): each time the Music page opens, a service whose tile was missing is asked
+  // about again — so a tile that reached the box since shows without the app being restarted
+  function reask(){
+    try{ chipsNow().forEach(function(c){ if(c.sep||!c.t) return; var k=_appSlug(String(c.t).trim()); if(_artState[k]===false) delete _artState[k]; }); }catch(e){}
+  }
+  function start(){ reask(); paint(); clearInterval(tick); tick=setInterval(function(){ if(!on()||document.body.dataset.page!=='music'){ clearInterval(tick); tick=null; return; } paint(); },700); }
   var _sp=window.showPage; if(typeof _sp==='function') window.showPage=function(p){ var r=_sp.apply(this,arguments); try{ if(p==='music'&&on()) start(); }catch(e){} return r; };
 })();
 </script>
