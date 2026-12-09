@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120917';
+const PROOS_BUILD='2026120918';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9949,7 +9949,7 @@ const WIDGET_LIBRARY = [
   {id:'people',    name:'People',      size:2, phone:['M'], single:true, sizes:[[2,1]], requires:()=>_peopleList().length>0, desc:'Who\'s home and where'},
   {id:'security',  name:'Security',    size:1, phone:['S','M'], sizes:[[1,1],[2,1],[2,2]], requires:()=>{ try{ return _alarmPanels().length>0; }catch(e){ return !!CONFIG.security.alarm; } }, desc:'The alarm and its sensors'},
   {id:'garage',    name:'Garage Doors', size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>_garageDoors().length>0, desc:'Garage doors and gates, read from their sensors'},   // register 974
-  {id:'covers',    name:'Covers',      size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:r=>r&&r.covers&&r.covers.length>0,  desc:'Blinds & shutters'},
+  {id:'covers',    name:'Shades' /* 1783: as its page is called (was Covers) */,      size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:r=>r&&r.covers&&r.covers.length>0,  desc:'Blinds & shutters'},
   {id:'media',     name:'Now Playing', size:2, phone:['M','L'], min:2, sizes:[[2,1],[2,2]], requires:r=>true, desc:'Music and TV playing in the house'},
   {id:'protect_detect',   name:'Latest Detection', size:2, phone:['M'], min:2, sizes:[[2,1]], requires:()=>_detectEventIds().length>0,   desc:'The newest thing a camera saw'},
   {id:'protect_doorbell', name:'Doorbell',         size:1, phone:['S'], sizes:[[1,1],[2,1]], requires:()=>_doorbellEventIds().length>0, desc:'The last ring at the door'},
@@ -26585,6 +26585,32 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     try{ _proosHaptic&&_proosHaptic('tick'); }catch(x){}
   }
   window._nxsSend=_nxsSend;
+  /* SHW — REGISTER 1783 (Dave 9 Dec 2026: two sizes a widget at most, no blank areas, "They all need to reflect how they look on
+     their pages"; on the drawing: "build all the rest as you displayed them"). The Shades widget, drawn by the Shades page's own code.
+     Small: the Devices-page tile (the shade, "Shades", the count). Wide: the heading, Close All, and ONE row in the page's own shape —
+     the room's shades together (or the one shade by its own name) with Open · Stop · Close, each only if a shade can do it. */
+  window._nxShadesWidget=function(w, dm, act, room, back){
+    var all=_nxsAll(), Ls=room?all.filter(function(L){ return L.area===room.id; }):all; if(!Ls.length) return '';
+    var R=Ls.map(function(L){ return _nxsRead(L.e,states[L.e],pend); }), N=Ls.length, n=R.filter(function(x){ return x.open; }).length;
+    var uid=(w&&(w.uid||w.id))||'covers', where=room?room.name:'Whole Home', count=n?n+' of '+N+' open':'All closed';
+    var open=function(){ if(window._nxShades) window._nxShades(back, room?room.id:undefined); };
+    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'shade', n:'Shades', s:room?count+' · '+where:count, go:open});
+    var send=function(cmd, list){ if(!list.length) return; list.forEach(function(L){ pend[L.e]={cmd:cmd, t:Date.now()}; });
+      svc('cover', cmd==='open'?'open_cover':cmd==='close'?'close_cover':'stop_cover', {entity_id:list.map(function(L){ return L.e; })}); };
+    var live=Ls.filter(function(L,i){ return !R[i].gone; });
+    var canL=function(k){ return live.filter(function(L){ return _nxsCan(states[L.e])[k]; }); };
+    var closable=live.filter(function(L){ var S=states[L.e]; return S&&_nxsCan(S).close&&(S.state==='open'||S.state==='opening'||(S.attributes&&S.attributes.current_position>1)); });
+    var name, word, mv;
+    if(N===1){ name=Ls[0].name; word=R[0].word; mv=!!R[0].moving; }
+    else { var g=N-live.length, cl=live.length-n; name=room?'All '+room.name:'All Shades'; mv=R.some(function(x){ return x.moving; });
+      word=[n?n+' open':'', cl?cl+' closed':'', g?g+' can’t be reached':''].filter(Boolean).join(' · '); }
+    var bt=[['open','Open'],['stop','Stop'],['close','Close']].filter(function(x){ return canL(x[0]).length; }).map(function(x){
+      return '<button type="button" data-nwu="'+act(function(){ send(x[0], canL(x[0])); },'sh:'+uid+':'+x[0])+'">'+x[1]+'</button>'; }).join('');
+    var ca=closable.length?'<button type="button" class="nxwl-off" data-nwu="'+act(function(){ send('close', closable); },'sh:'+uid+':all')+'">Close All</button>':'';
+    return '<div class="nxw nxw-sh w2" data-nwu="'+act(open,'sh:'+uid+':o')+'" data-nwuid="'+nxsEsc((w&&w.uid)||'')+'"><div class="nxwl-hd"><div><b>Shades</b><span>'+nxsEsc(where+' · '+count)+'</span></div>'+ca+'</div>'+
+      '<div class="nxs-row'+(live.length?'':' nxs-gone')+'"><div style="min-width:0"><b>'+nxsEsc(name)+'</b><small class="'+(mv?'mv':'')+'">'+nxsEsc(word)+'</small></div>'+(bt?'<div class="nxs-bt">'+bt+'</div>':'')+'</div></div>';
+  };
+  /* /SHW */
   function _nxsAll(){ return (window._nxAll?_nxAll():[]).filter(function(d){ return d.k.kind==='shade'; }).map(function(d){ return {e:d.lead, area:d.area||'', name:d.name}; }); }
   function _nxsSections(all){ var rs=(CONFIG.rooms||[]).slice(), seen={}; rs.forEach(function(r){ seen[r.id]=1; });
     all.forEach(function(L){ if(L.area&&!seen[L.area]){ seen[L.area]=1; rs.push({id:L.area, name:(typeof areaNameById!=='undefined'&&areaNameById[L.area])||L.area}); } });
@@ -26772,6 +26798,11 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-lt .nxl-tog{width:44px;height:26px}
 .nxw.nxw-lt .nxl-tog::after{width:20px;height:20px}
 .nxw.nxw-lt .nxl-tog.on::after{transform:translateX(18px)}
+/* REGISTER 1783 — the Shades widget, wide: the heading, Close All, and the Shades page's row, filling the tile */
+.nxw.nxw-sh{padding:14px;justify-content:space-between;gap:8px}
+.nxw.nxw-sh .nxs-row{min-height:56px;padding:7px 7px 7px 13px;min-width:0}
+.nxw.nxw-sh .nxs-row b,.nxw.nxw-sh .nxs-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxw.nxw-sh .nxs-bt button{padding:0 12px}
 /* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
 .nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
 .nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
@@ -27777,6 +27808,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     var areaLights=function(a){ return D.filter(function(d){ return d.k.kind==='light'&&(a==null||d.area===a); }); };
     // 1715: Garage Doors draws its own widgets too
     if(w.id==='garage'&&window._nxGarWidget){ var _dmG={w:1,h:1}; try{ _dmG=_widgetDims(w); }catch(x){} var _hg=null; try{ _hg=_nxGarWidget(w,_dmG,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hg=null; } if(_hg!=null) return _hg; }
+    // 1783: Shades is drawn by the Shades page's own code — its Devices-page tile, or its row
+    if(w.id==='covers'&&window._nxShadesWidget){ var _dmH={w:1,h:1}; try{ _dmH=_widgetDims(w); }catch(x){} var _hh=null; try{ _hh=_nxShadesWidget(w,_dmH,act,r,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hh=null; } if(_hh!=null) return _hh; }
     // 1779: Lights is drawn by the Lights page's own code — its Devices-page tile, or its rows
     if(w.id==='lights'&&window._nxLightsWidget){ var _dmL={w:1,h:1}; try{ _dmL=_widgetDims(w); }catch(x){} var _hl=null; try{ _hl=_nxLightsWidget(w,_dmL,act,r); }catch(x){ _hl=null; } if(_hl!=null) return _hl; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
