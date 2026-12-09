@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121013';
+const PROOS_BUILD='2026121014';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -35017,10 +35017,19 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
   var AR={};   // url -> width/height, read once
   window._nxArtAR=function(u){ return AR[u]||0; };   // 1697: a shape already measured can be drawn straight away
   function url(el){ var m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||''); return m?m[1]:''; }
-  function ar(u,cb){ if(AR[u]){ cb(AR[u]); return; } var i=new Image(); i.onload=function(){ if(i.naturalWidth&&i.naturalHeight){ AR[u]=i.naturalWidth/i.naturalHeight; cb(AR[u]); } }; i.src=u; }
+  // REGISTER 1851 (Dave 10 Dec 2026 06:54, the same song at the same moment on his Mac — cover stretched across the banner — and his
+  // iPad — cover whole at the right: "getting stuck between the full background and the art to the right side"). Since 1640 a page is
+  // changed where it stands: a new song changes only the banner's picture ADDRESS, and takes off the marks the measuring left. The
+  // watcher below heard elements come and go, never that — so the new cover was not measured and stayed at the stock width. Now: the
+  // watcher hears an address change; a cover still loading is asked for once (Q), not once per redraw; and when it arrives it is
+  // fitted if the element still shows that picture, whatever the redraws in between took off it.
+  var Q={};
+  function ar(u,cb){ if(AR[u]){ cb(AR[u]); return; } if(Q[u]){ Q[u].push(cb); return; } Q[u]=[cb]; var i=new Image();
+    i.onload=function(){ var q=Q[u]||[]; delete Q[u]; if(i.naturalWidth&&i.naturalHeight){ AR[u]=i.naturalWidth/i.naturalHeight; q.forEach(function(f){ try{ f(AR[u]); }catch(e){} }); } };
+    i.onerror=function(){ delete Q[u]; }; i.src=u; }
   function fit(root){
-    root.querySelectorAll('.nxh-hero .art').forEach(function(el){ var u=url(el); if(!u||el.dataset.artu===u) return; el.dataset.artu=u;
-      ar(u,function(a){ if(el.dataset.artu!==u) return; el.style.setProperty('--ar',a.toFixed(4)); el.setAttribute('data-ar',''); }); });
+    root.querySelectorAll('.nxh-hero .art').forEach(function(el){ var u=url(el); if(!u||(el.dataset.artu===u&&el.hasAttribute('data-ar'))) return; el.dataset.artu=u;
+      ar(u,function(a){ if(url(el)!==u) return; el.dataset.artu=u; el.style.setProperty('--ar',a.toFixed(4)); el.setAttribute('data-ar',''); }); });
     root.querySelectorAll('.nxr-live.art,.nxw.art').forEach(function(el){ var u=url(el)||el.dataset.artu; if(!u||(el.dataset.artu===u&&el.dataset.artd)) return; el.dataset.artu=u;
       ar(u,function(a){ if(el.dataset.artu!==u) return; el.dataset.artd='1'; var r=el.getBoundingClientRect(); if(!r.height) return;
         if(a < (r.width/r.height)*0.8){ if(!el.querySelector(':scope>.nxa-sq')){ var bg=document.createElement('i'), sq=document.createElement('i'); bg.className='nxa-bg'; sq.className='nxa-sq';
@@ -35029,7 +35038,7 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
           el.style.setProperty('--ar',a.toFixed(4)); el.classList.add('fit'); } else el.classList.remove('fit'); }); });
   }
   function _nxArtGo(){ var p=document.getElementById('nx-page'); if(!p) return setTimeout(_nxArtGo,500); fit(p);
-    var t=0; new MutationObserver(function(){ clearTimeout(t); t=setTimeout(function(){ fit(p); },60); }).observe(p,{childList:true,subtree:true});
+    var t=0; new MutationObserver(function(){ if(t) return; t=setTimeout(function(){ t=0; fit(p); },120); }).observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});   // 1851: and a picture's address changing where it stands. Once per 120 ms at most, and never put off — a thing that moves all the time (a fan's blades, a slider) must not hold it back
     var rt=0; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){ p.querySelectorAll('.nxr-live.art,.nxw.art').forEach(function(el){ delete el.dataset.artd; }); fit(p); },200); }); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',_nxArtGo); else _nxArtGo();
 })();
