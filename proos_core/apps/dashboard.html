@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120914';
+const PROOS_BUILD='2026120915';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -9942,7 +9942,7 @@ const PHONE_FACE={S:[1,1],M:[2,1],L:[2,2]};
 window.NX_ON_NOW_LIGHTS=false;
 const WIDGET_LIBRARY = [
   {id:'lights',    name:'Lights',      size:1, phone:['S','M'], sizes:[[1,1],[2,1]] /* 1779: two sizes — the Devices-page tile, and the Lights page's rows */, requires:r=>r&&r.lights&&r.lights.length>0,  desc:'Each light by what it can do'},
-  {id:'climate',   name:'Climate',     size:1, phone:['S','M','L'], sizes:[[1,1],[2,1],[2,2]], requires:r=>r?!!r.climate:CONFIG.rooms.some(x=>x.climate),                    desc:'The temperature and the thermostat'},
+  {id:'climate',   name:'Climate',     size:1, phone:['S','M'], sizes:[[1,1],[2,1]] /* 1780: two sizes — the Devices-page tile, and the Climate page's card */, requires:r=>r?!!r.climate:CONFIG.rooms.some(x=>x.climate),                    desc:'The temperature and the thermostat'},
   {id:'awareness', name:'Awareness',   size:2, phone:['M'], min:2, sizes:[[2,1]], requires:()=>true,      desc:'How the house is, live'},
   {id:'weather',   name:'Weather',     size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>!!CONFIG.weather, desc:'Outside, now and next'},
   {id:'sun',       name:'Sun',         size:1, phone:['S','M'], sizes:[[1,1],[2,1]], requires:()=>true,                           desc:'Sunrise, sunset and daylight'},
@@ -26772,6 +26772,18 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-lt .nxl-tog{width:44px;height:26px}
 .nxw.nxw-lt .nxl-tog::after{width:20px;height:20px}
 .nxw.nxw-lt .nxl-tog.on::after{transform:translateX(18px)}
+/* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
+.nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
+.nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
+.nxw.nxw-cl.dead{justify-content:center}
+.nxwc-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-width:0}
+.nxwc-hd>div:first-child{min-width:0}
+.nxwc-hd b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxwc-hd span{display:block;margin-top:3px;font-size:12.5px;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxwc-big{flex:none;font-size:46px;font-weight:300;line-height:.9;letter-spacing:-.03em}
+.nxwc-modes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.nxwc-modes span{height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);display:grid;place-items:center;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden}
+.nxwc-modes span.on{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55)}
 /* REGISTER 1715 — the Garage widgets */
 .nxw.nxw-gar{display:block;padding:0}
 .nxw.nxw-gar .nxwg-pic{position:absolute;inset:0;background:#0e0e11 center/cover}
@@ -27730,6 +27742,23 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(w.id==='climate') return !_nxwClimateOf(w, r);
     if(w.id==='covers') return !(window._nxAll?_nxAll():[]).some(function(d){ return d.k.kind==='shade'&&(!r||d.area===r.id); });
   }catch(x){} return false; }
+  /* CLW — REGISTER 1780 (Dave 9 Dec 2026: two sizes a widget at most, no blank areas, "They all need to reflect how they look on
+     their pages"; on the drawing: "build all the rest as you displayed them"). Small: the Devices-page tile — the thermometer, the
+     temperature top right, "Climate", the room and what the unit is doing. Wide: the Climate page's card — the room, its line, the
+     large temperature — and the unit's own modes in a row. The temperature is the one it is set to, else the room's (as on its page). */
+  function _nxwClimate(w, c, cr, M, dm){
+    var uid=w.uid||w.id, nm=(cr?cr.name:'')||att(c,'friendly_name')||'Climate', big=M.t!=null?_cpFmt(M.t)+'°':(M.now!=null?Math.round(M.now)+'°':'–');
+    var go=function(){ window._nxClimate&&window._nxClimate(c, function(){ window._nxBack&&window._nxBack(); }); };
+    var doing='', tone=''; try{ doing=M.dead?'Can’t reach it':_nxcDoing(M); }catch(x){ doing=M.mode?String(M.mode).charAt(0).toUpperCase()+String(M.mode).slice(1):''; } try{ tone=_nxcTone(M); }catch(x){}
+    if(!(dm&&dm.w>=2)) return _nxwCard(w,{ic:'climate', cls:(!M.dead&&!M.off)?'blue':'', n:'Climate', s:nm+' · '+doing, right:'<span class="nxwc-t">'+e7(big)+'</span>', go:go});
+    var line=M.dead?'Can’t reach it':((function(){ try{ return _cpLine(c); }catch(x){ return doing; } })()+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':''));
+    var all=M.dead?[]:(M.modes||[]), md=all;
+    if(all.length>4){ var must=all.filter(function(x){ return x===M.mode||x==='off'; }), rest=all.filter(function(x){ return must.indexOf(x)<0; }).slice(0,4-must.length);
+      md=all.filter(function(x){ return must.indexOf(x)>=0||rest.indexOf(x)>=0; }); }
+    var modes=md.map(function(x){ return '<span role="button" class="'+(x===M.mode?'on':'')+'" data-nwu="'+act(function(){ svc('climate','set_hvac_mode',{entity_id:c,hvac_mode:x}); },'cm:'+x+':'+uid)+'">'+e7((function(){ try{ return _cpWord(x); }catch(z){ return x; } })())+'</span>'; }).join('');
+    return '<div class="nxw nxw-cl w2'+(tone?' '+tone:'')+(M.dead?' dead':'')+'" data-nwu="'+act(go,'c:'+uid)+'" data-nwuid="'+e7(w.uid||'')+'"><div class="nxwc-hd"><div><b>'+e7(nm)+'</b><span>'+e7(line)+'</span></div><div class="nxwc-big">'+e7(big)+'</div></div>'+(modes?'<div class="nxwc-modes">'+modes+'</div>':'')+'</div>';
+  }
+  /* /CLW */
   function _nxwOne(w, room){
     var D=(window._nxAll?_nxAll():[]), r=room||null, lib=(typeof WIDGET_LIBRARY!=='undefined'?WIDGET_LIBRARY:[]).filter(function(x){ return x.id===w.id; })[0]||{};
     var areaLights=function(a){ return D.filter(function(d){ return d.k.kind==='light'&&(a==null||d.area===a); }); };
@@ -27753,20 +27782,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
       case 'climate': { if(_nxwAbsent(w,r)) return ''; var cr=r||(w.room?roomById(w.room):null), c=(cr&&cr.climate)||((CONFIG.rooms||[]).filter(function(x){ return x.climate; })[0]||{}).climate;
         if(!c||!states[c]) return _nxwCard(w,{ic:'climate', n:'Climate', s:'No thermostat'});
         var M=window._nxcModel?_nxcModel(states[c],window._nxcPend?_nxcPend(c):null):{}; var big=M.t!=null?(_cpFmt?_cpFmt(M.t):M.t)+'°':(M.now!=null?Math.round(M.now)+'°':'–');
-        if(window._nxcOrb){   // 1638 — the orb, small · wide · large
-          var uid=w.uid||w.id, dm={w:1,h:1}; try{ dm=_widgetDims(w); }catch(x){}
-          var tone=_nxcTone(M), col=(window._nxcTONE||{})[tone]||'#8d8f99', nm=(cr?cr.name:'')||att(c,'friendly_name')||'Climate', can=M.t!=null&&!M.dead&&!M.off;
-          var open=act(function(){ window._nxClimate&&_nxClimate(c, function(){ window._nxBack&&_nxBack(); }); },'c:'+uid);
-          var pm=function(d){ return can?'<span class="nxo-pm" role="button" aria-label="'+(d<0?'Lower':'Raise')+'" data-nwu="'+act(function(){ _nxcNudge(c,d); },'c'+(d<0?'d':'u')+':'+uid)+'">'+(d<0?'−':'+')+'</span>':''; };
-          var doing=M.dead?'Can’t reach it':_nxcDoing(M), wd='<div class="nxo-wd" style="color:'+col+'">'+e7(doing)+'</div>';
-          var now=M.now!=null&&!M.off?Math.round(M.now)+'°':'', hd='<div class="nxw nxo-w ', tl=_nxwSize(w)+'" data-nwu="'+open+'" data-nwuid="'+e7(w.uid||'')+'" style="--c:'+col+'">';
-          if(dm.w<2) return hd+'sm'+tl+'<div class="k">'+e7(nm)+'</div>'+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+wd+'</div>';
-          if(dm.h!==2) return hd+'md'+tl+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b>'})+'<div class="nxo-wt"><div class="k">'+e7(nm)+'</div>'+wd+(can?'<div class="nxo-pms">'+pm(-1)+pm(1)+'</div>':'')+'</div></div>';
-          var md=(M.dead?[]:(M.modes||[])).slice(0,4).map(function(x){ return '<span role="button" class="'+(x===M.mode?'on':'')+'" data-nwu="'+act(function(){ svc('climate','set_hvac_mode',{entity_id:c,hvac_mode:x}); },'cm:'+x+':'+uid)+'">'+e7((function(){ try{ return _cpWord(x); }catch(z){ return x; } })())+'</span>'; }).join('');
-          return hd+'lg'+tl+'<div class="k">'+e7(nm)+'</div><div class="nxo-wr">'+(pm(-1)||'<span></span>')+_nxcOrb(M,M.t,{e:c,c:'<b>'+e7(big)+'</b><em>'+e7(doing)+'</em>'})+(pm(1)||'<span></span>')+'</div>'+
-            '<div class="s">'+[now,(M.hum!=null?Math.round(M.hum)+'%':'')].filter(Boolean).join(' · ')+'</div>'+(md?'<div class="nxo-wm">'+md+'</div>':'')+'</div>'; }
-        return _nxwCard(w,{ic:'climate', cls:M.mode==='cool'||M.mode==='heat'||M.mode==='heat_cool'?'blue':'', k:(cr?cr.name:'')||att(c,'friendly_name'), v:big, s:(function(){ try{ return _cpLine(c); }catch(x){ return ''; } })()+(M.t!=null&&M.now!=null?' · '+Math.round(M.now)+'° now':''),
-          go:function(){ window._nxClimate&&_nxClimate(c, function(){ window._nxBack&&_nxBack(); }); }}); }
+        // 1780: the Devices-page tile, or the Climate page's card with the unit's modes (the orb of 1638 stays on the Climate page)
+        var _dmC={w:1,h:1}; try{ _dmC=_widgetDims(w); }catch(x){} return _nxwClimate(w,c,cr,M,_dmC); }
       case 'awareness': { var A=window._nxHomeAware?_nxHomeAware(typeof _awareOk!=='undefined'?_awareOk:null, typeof _awareItems!=='undefined'?_awareItems:[], document.body.dataset.homeState):{t:''};
         return _nxwCard(w,{ic:'dot', cls:A.c==='warn'?'warn':A.c===''?'ok':'', k:'The House', n:A.t, go:function(){ try{ openAwareness(); }catch(x){} }}); }
       case 'weather': { var wx=CONFIG.weather, s=st(wx), t=att(wx,'temperature');
