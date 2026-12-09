@@ -6788,6 +6788,9 @@ class Handler(BaseHTTPRequestHandler):
             # App tile artwork is public brand imagery loaded by <img>/CSS.
             if path.startswith("apps/art/tile/"):
                 return True
+            # register 1827: a music service's logo, as Sonos publishes it — public brand imagery loaded by CSS, numbers only
+            if re.fullmatch(r"speakers/music/logo/\d+\.png", path) and self.command == "GET":
+                return True
             # 969w: a room photo made to fit a screen, by its platform image id — open exactly as the platform's own
             # /api/image/serve/<id>/... is (the platform serves its uploaded images without a sign-in, by an id that
             # cannot be guessed). Loaded by CSS backgrounds, which cannot carry a sign-in.
@@ -8934,6 +8937,23 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, _spm.queue(_sp))
                 except Exception as e:                           # noqa: BLE001
                     return self._send(502, {"error": str(e)[:300]})
+            if len(parts) == 4 and parts[:3] == ["speakers", "music", "logo"]:
+                # register 1827: the logo Sonos publishes for a music service, by the service's number — served from the
+                # box's own copy (fetched from Sonos once), so a tile never waits on the internet
+                try:
+                    from proos import sonoslogos as _sl
+                    _data = _sl.picture(re.sub(r"\.png$", "", parts[3]))
+                except Exception:                                # noqa: BLE001
+                    _data = None
+                if not _data:
+                    return self._send(404, {"error": "no logo"})
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg" if _data[:3] == b"\xff\xd8\xff" else "image/png")
+                self.send_header("Content-Length", str(len(_data)))
+                self.send_header("Cache-Control", "public, max-age=86400")
+                self.end_headers()
+                self.wfile.write(_data)
+                return
             if parts == ["speakers", "music", "listing"]:
                 # register 1821: everything the speaker lists for ONE service, and the documents that listing names —
                 # a read, so the place a service's logo is served can be SEEN on the box before anything is built on it

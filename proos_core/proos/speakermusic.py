@@ -606,6 +606,18 @@ def can_link(sp, service_id):
         return False
 
 
+def _with_logo(x):
+    """The service with the logo Sonos publishes for it (register 1827) — by its number; none listed, none added."""
+    try:
+        from proos import sonoslogos as _sl
+        u = _sl.url_for(x.get("service_id"))
+        if u:
+            return dict(x, logo=u)
+    except Exception:                                            # noqa: BLE001
+        pass
+    return x
+
+
 def services(sp):
     """The services to offer: those that ANSWER (Dave, 768). Those that don't are named with why; any of
     them the person can sign in to on the service's own page is listed under "connect"."""
@@ -625,11 +637,11 @@ def services(sp):
         ok, why = res.get(x["service_id"], (False, "%s didn't answer in time" % x["service"]))
         if ok:
             x = dict(x, own_sign_in=bool(own_sign_in(sp.household_id, x["service_id"], x["default"])))
-            shown.append(x)
+            shown.append(_with_logo(x))
         else:
             hidden.append(why)
             if can_link(sp, x["service_id"]):
-                connect.append({"service_id": x["service_id"], "service": x["service"], "why": why})
+                connect.append(_with_logo({"service_id": x["service_id"], "service": x["service"], "why": why}))
     return {"services": shown, "connect": connect, "not_shown": hidden, "accounts": how}
 
 

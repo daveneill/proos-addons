@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120946';
+const PROOS_BUILD='2026120947';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16717,6 +16717,11 @@ async function musicSpeakerHome(entity){
   _spmChips(); _spmHome();
 }
 function _spmService(){ return _spm.services.find(s=>s.service_id===_spm.sid)||null; }
+// REGISTER 1827 (Dave 9 Dec 2026: "Sonos has art for all services … And any service added to Sonos"): the logo Sonos publishes for
+// a service, as Core hands it with the service — '' when there is none.
+function _spmLogo(name){
+  try{ const x=((_spm&&_spm.services)||[]).concat((_spm&&_spm.connect)||[]).find(s=>s&&s.service===name); return (name&&x&&x.logo)?proosCoreBase()+x.logo:''; }catch(e){ return ''; }
+}
 function _spmAcctName(a, s){ return (a&&a.name) || (s?s.service:'') ; }
 function _spmChips(fav){
   const c=document.getElementById('music-cats'); if(!c) return;
@@ -29314,7 +29319,10 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
     var e=(typeof _musicSpeaker!=='undefined')?_musicSpeaker:null, st=e&&typeof states!=='undefined'?states[e]:null, art='';
     try{ var ap=(typeof _artOf==='function')?_artOf(e):(st&&st.attributes&&st.attributes.entity_picture); art=ap?artSrc(ap):''; }catch(x){}
     var w=window._nxmuWords?_nxmuWords():{room:''}, ch=chipsNow();
-    var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{ var a=(typeof _appArt==='function')?_appArt(n):null; return (a&&a.u)||''; }catch(x){ return ''; } }});
+    var m=model({state:st, room:e?w.room:'', chips:ch, now:Date.now(), art:art, tileArt:function(n){ try{ var a=(typeof _appArt==='function')?_appArt(n):null; if(a&&a.u) return a.u;
+        // 1827: the pack's tile is first choice; only once the pack is KNOWN to have none does the tile take the logo Sonos publishes
+        if(typeof _artState!=='undefined'&&typeof _appSlug==='function'&&_artState[_appSlug(n)]===false&&typeof _spmLogo==='function') return _spmLogo(n);
+        return ''; }catch(x){ return ''; } }});
     m._e=e; m._ch=ch; return m; }
   function ensure(){
     var pg=document.getElementById('page-music'), mc=document.getElementById('music-content'), hd=pg&&pg.querySelector('.page-header'); if(!pg||!mc||!hd) return null;
