@@ -2016,17 +2016,6 @@ body.aws-open .v2tabs{display:none!important}
 .sav-dot.bad{background:#E0564B}
 .sav-sel{flex:0 0 auto;max-width:46%;background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.16);border-radius:10px;color:#fff;font:inherit;font-size:13px;padding:7px 10px;-webkit-appearance:none;appearance:none}
 .sav-steps{margin:8px 0 0;padding-left:18px;font-size:13px;color:rgba(255,255,255,.72);line-height:1.6}
-.irr-find{width:100%;box-sizing:border-box;margin:4px 0 14px;padding:10px 13px;border-radius:12px;border:.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:15px;outline:none}
-.irr-dev{border:.5px solid rgba(255,255,255,.1);border-radius:14px;background:rgba(255,255,255,.035);padding:6px 12px;margin-bottom:10px}
-.irr-dev-h{font-size:13px;font-weight:600;color:#fff;padding:8px 0 4px}
-.irr-row{display:flex;align-items:center;gap:10px;min-height:44px;border-top:.5px solid rgba(255,255,255,.07)}
-.irr-row:first-of-type{border-top:0}
-.irr-nm{flex:1;min-width:0;font-size:13px;color:rgba(255,255,255,.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.irr-st{margin-left:8px;font-size:11px;color:rgba(255,255,255,.5)}
-.irr-segs{display:flex;flex:0 0 auto;border-radius:10px;overflow:hidden;border:.5px solid rgba(255,255,255,.16)}
-.irr-seg{min-height:36px;min-width:44px;padding:0 10px;border:0;background:transparent;color:rgba(255,255,255,.72);font:inherit;font-size:13px;cursor:pointer}
-.irr-seg+.irr-seg{border-left:.5px solid rgba(255,255,255,.12)}
-.irr-seg.on{background:#fff;color:#111;font-weight:600}
 /* ============ V3 — THE JOSH.AI FLOW (16 Oct 2026, approved page catalogue AR/DV/SC/DG/SS/TB) ============
    One menu down the left (Home · Areas · Devices · Scenes · Diagnostics · System Setup · Toolbox), sliding
    back to icons as Pro Studio and today's Pro do; each section's own list beside it; Assist is the command
@@ -3417,16 +3406,6 @@ html.pnx #savant-body .sav-row{min-height:50px;padding:8px 0;border-top:1px soli
 html.pnx #savant-body .sav-t+.sav-row,html.pnx #savant-body .sav-card>.sav-row:first-child{border-top:0}
 html.pnx #savant-body .sav-nm{font-size:15px;font-weight:600;color:#fff}
 html.pnx #savant-body .sav-v{font-size:13px;color:var(--px-t3)}
-/* Irrigation */
-html.pnx #irrigation-body .irr-find{height:44px;border:0;border-radius:14px;background:var(--px-card);color:#fff;font:inherit;font-size:15px;padding:0 16px;margin:0 0 14px;width:100%;box-sizing:border-box}
-html.pnx #irr-list .irr-dev{background:var(--px-card);border:0;border-radius:20px;padding:4px 18px;margin:0 0 14px}
-html.pnx #irr-list .irr-dev-h{font-size:17px;font-weight:600;color:#fff;padding:12px 0 6px}
-html.pnx #irr-list .irr-row{min-height:62px;border-top:1px solid var(--px-line);padding:8px 0;align-items:center}
-html.pnx #irr-list .irr-nm{font-size:15px;font-weight:600;color:#fff}
-html.pnx #irr-list .irr-st{display:block;font-size:13px;font-weight:400;color:var(--px-t3);margin:2px 0 0}
-html.pnx #irr-list .irr-segs{background:none;border:0;gap:4px}
-html.pnx #irr-list .irr-seg{height:34px;padding:0 14px;border-radius:10px;border:0;background:none;font-size:13px;font-weight:600;color:var(--px-t2)}
-html.pnx #irr-list .irr-seg.on{background:#fff;color:#111}
 /* Wall Panel */
 html.pnx #wallpanel-body>.cred-card{background:var(--px-card)!important;border:0!important;border-radius:20px!important;box-shadow:none!important;padding:16px 18px!important;margin:0 0 12px!important}
 html.pnx #wallpanel-body .cred-name{font-size:15px;font-weight:600;color:#fff}
@@ -4396,10 +4375,6 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
       <div class="panel-head"><button class="back" onclick="goHome()">‹ Home</button><div class="panel-title">Savant</div></div>
       <div id="savant-body"></div>
     </div>
-    <div class="panel" id="panel-irrigation">
-      <div class="panel-head"><button class="back" onclick="goHome()">‹ Home</button><div class="panel-title">Irrigation</div></div>
-      <div id="irrigation-body"></div>
-    </div>
     <div class="panel" id="panel-helpers">
       <div class="panel-head"><button class="back" onclick="goHome()">‹ Home</button><div class="panel-title">Helpers</div></div>
       <div id="helpers-body"></div>
@@ -4692,7 +4667,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026120908';
+const PROOS_BUILD='2026121001';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -6484,8 +6459,6 @@ function unifiActive(){ return !!(_unifiStatus && (_unifiStatus.status==='ok' ||
 // REGISTER 1256 — the one flow for every certified integration (Dave 8 Nov 17:33): not added → under Add Integration
 // (and the Certified list); added → ONE tile in Configured that opens everything for it.
 const _ONE_TILE=new Set(['unifi','unifiprotect','savant_ha']);
-// Irrigation is whichever controller the home has (Dave: "irrigation is Rachio or any other irrigation integration")
-const IRR_DOMAINS=new Set(['rachio','rainmachine','hydrawise','rainbird','opensprinkler','bhyve','melnor','gardena_bluetooth','hunter_hydrawise']);
 function uniAdded(){ return unifiActive() || _liveEntries().some(e=>(e.domain==='unifi'||e.domain==='unifiprotect')); }
 function _savSt(){ try{ return _savStatus; }catch(e){ return null; } }   // declared with the Savant page, further down
 function savAdded(){ const s=_savSt(); return !!(s&&s.enabled) || _liveEntries().some(e=>e.domain==='savant_ha'); }
@@ -7193,12 +7166,10 @@ function _ipHeadHTML(dom, rows){
   const maker=Object.keys(makers).sort((a,b)=>makers[b]-makers[a])[0]||'';
   const nE=(_ents||[]).filter(e=>e.platform===dom).length;
   const sub=[maker, rows.length+' device'+(rows.length===1?'':'s'), nE+' entit'+(nE===1?'y':'ies'), (entries.length===1?_pxAddr(entries[0].entry_id):''), intgBuild(dom)].filter(Boolean).join(' · ');
-  // 1256: an irrigation controller's page carries its zones (the Irrigation page — Rachio or any other controller).
   // UniFi's pieces no longer open here (openIntegration sends them to the one UniFi card).
-  const setup=(typeof IRR_DOMAINS!=='undefined'&&IRR_DOMAINS.has(dom))?'openIrrigation()':'';
+  // 1853: no zones button here any more — a zone is the platform's valve (Show as › Valve on the switch's own page); Pro marks nothing.
   const canAdd=intgCanAdd(dom);
-  const acts=(setup?`<button type="button" class="ip-btn" onclick="${setup}">Irrigation Zones</button>`:'')
-    + (entries.length===1?`<button type="button" class="ip-btn" onclick="openEntryManage('${esc(entries[0].entry_id)}')">Options</button>`:'')
+  const acts=(entries.length===1?`<button type="button" class="ip-btn" onclick="openEntryManage('${esc(entries[0].entry_id)}')">Options</button>`:'')
     + (faulted.length?`<button type="button" class="ip-btn" onclick="fixEntrySetup('${esc(faulted[0].entry_id)}','${esc(dom)}','Reconnect')">Reconnect</button>`:'')
     + (canAdd===false?'':`<button type="button" class="ip-btn p" onclick="addIntegration('${esc(dom)}')">${esc(intgAddLabel(dom).replace(/^\+ /,''))}</button>`);
   return `<div class="ip-headcard"><div class="ip-logo">${intgLogo(dom)}</div>`
@@ -8347,7 +8318,7 @@ function openShowAs(switchId){
   const cur=showAsCurrent(switchId);
   openChoice({
     title:'Show as', sub:switchId, cur,
-    hint:'Reclassify this switch so the dashboard treats it as another type — e.g. a relay wired to downlights shown as a <b>Light</b>. The dashboard stays in sync with the change.',
+    hint:'Reclassify this switch so the dashboard treats it as another type — e.g. a relay wired to downlights shown as a <b>Light</b>. A switch that waters the garden shown as a <b>Valve</b> is an irrigation zone on the dashboard. The dashboard stays in sync with the change.',
     rows:[['switch','Switch (default)']].concat(SHOW_AS_DOMAINS),
     pick:dom=>pickShowAs(switchId,dom),
   });
@@ -10056,24 +10027,6 @@ async function saveScene(){
   }
 }
 
-// ── IRRIGATION: WHICH SWITCHES ARE GARDEN ZONES (register 608, 24 Sep 2026) ──
-// Dave added a controller to his box; the homeowner's Irrigation page and widget
-// stayed empty, because both read ONE committed label (dashboard_irrigation —
-// "an uncommissioned home shows no irrigation until the installer labels the
-// zones in Pro") and Pro had nowhere to set it. The page also named three
-// entities by id (switch.irrigation_standby, …) that exist on no one's box but
-// the first. Now the installer says, per entity, what it is:
-//   Zone     — a switch or valve that waters (dashboard_irrigation)
-//   Control  — the controller's own switches and sensors: rain, rain delay,
-//              standby… (dashboard_irrigation_control), shown on the page
-//              under their own names
-// Any brand: nothing is chosen by name or integration. Devices are listed by
-// how likely they are to be a controller (the most switches first), and a
-// device already committed comes first.
-const IRR_ZONE='dashboard_irrigation', IRR_CTL='dashboard_irrigation_control';
-let _irrQ='';
-function openIrrigation(){ show('irrigation'); const h=document.getElementById('irrigation-body'); if(h) h.innerHTML=''; renderIrrigationPanel(); }
-function _irrRole(e){ const l=e.labels||[]; return l.includes(IRR_ZONE)?'zone':(l.includes(IRR_CTL)?'ctl':''); }
 // ── SHARE WITH ANOTHER CONTROL SYSTEM (register 1311) ──────────────────────
 // The platform's Mosquitto is the broker and one platform automation publishes every ProOS room's activity and the
 // home summary, retained. The other system's login is the installer's: typed here, handed to Mosquitto, never shown.
@@ -10284,65 +10237,6 @@ function renderSavantPanel(){
       <li>Savant → ProOS: a state trigger per service on the zone calls <code>ReportZone</code> (Zone, <code>service</code>, the service). Map each one above and ProOS runs the devices.</li></ol></div>`;
   host.innerHTML=h;
 }
-function renderIrrigationPanel(){
-  const host=document.getElementById('irrigation-body'); if(!host) return;
-  const doms={switch:1,valve:1,binary_sensor:1};
-  // Only the device's own PRIMARY switches and sensors (a config or diagnostic
-  // switch is a setting, not a zone) — or anything already committed. And a
-  // device that is a camera, a player, a light or a thermostat is not a
-  // controller: measured on his box, a camera's 37 setting switches put it at
-  // the top of the list above the real controller.
-  const notCtl={camera:1,media_player:1,light:1,climate:1};
-  const hasOther={}; _ents.forEach(e=>{ if(e.device_id&&notCtl[DOM(e)]) hasOther[e.device_id]=1; });
-  const ents=_ents.filter(e=>doms[DOM(e)]&&!e.hidden_by&&!e.disabled_by
-    &&(_irrRole(e)||(!e.entity_category&&!(e.device_id&&hasOther[e.device_id]))));
-  const byDev={};
-  ents.forEach(e=>{ const k=e.device_id||('_'+e.entity_id); (byDev[k]=byDev[k]||[]).push(e); });
-  const devName=k=>{ const d=_devices.find(x=>x.id===k); return (d&&(d.name_by_user||d.name))||entName(byDev[k][0].entity_id); };
-  let keys=Object.keys(byDev).filter(k=>byDev[k].some(e=>DOM(e)!=='binary_sensor'));
-  const committed=k=>byDev[k].some(e=>_irrRole(e));
-  const nSw=k=>byDev[k].filter(e=>DOM(e)!=='binary_sensor').length;
-  keys.sort((a,b)=>(committed(b)-committed(a))||(nSw(b)-nSw(a))||devName(a).localeCompare(devName(b)));
-  const q=_irrQ.trim().toLowerCase();
-  if(q) keys=keys.filter(k=>devName(k).toLowerCase().includes(q)||byDev[k].some(e=>entName(e.entity_id).toLowerCase().includes(q)));
-  const nZ=ents.filter(e=>_irrRole(e)==='zone').length;
-  const seg=(e)=>{ const r=_irrRole(e), eid=esc(e.entity_id), zoneOK=DOM(e)!=='binary_sensor';
-    const b=(v,t)=>`<button type="button" class="irr-seg${r===v?' on':''}" onclick="setIrrRole('${eid}','${v}')">${t}</button>`;
-    return `<div class="irr-segs">${zoneOK?b('zone','Zone'):''}${b('ctl','Control')}${b('','\u2014')}</div>`; };
-  const st_=eid=>{ const x=_states.find(s=>s.entity_id===eid); return x?x.state:''; };
-  const listHtml=keys.map(k=>`<div class="irr-dev"><div class="irr-dev-h">${esc(devName(k))}</div>`
-      +byDev[k].slice().sort((a,b)=>entName(a.entity_id).localeCompare(entName(b.entity_id))).map(e=>
-        `<div class="irr-row"><div class="irr-nm">${esc(entName(e.entity_id))}<span class="irr-st">${esc(st_(e.entity_id))}</span></div>${seg(e)}</div>`).join('')
-      +`</div>`).join('')
-    +(keys.length?'':'<div class="empty"><div class="et">Nothing found</div></div>');
-  // typing re-draws the list only, so the search box keeps its focus
-  const list=document.getElementById('irr-list');
-  if(list && document.getElementById('irr-find')){ list.innerHTML=listHtml; const h=document.getElementById('irr-hint'); if(h) h.innerHTML=_irrHint(nZ); return; }
-  host.innerHTML=`<div class="wiz-hint" id="irr-hint">${_irrHint(nZ)}</div>`
-    +`<input class="irr-find" id="irr-find" type="search" placeholder="Find a device or switch" value="${esc(_irrQ)}" oninput="_irrQ=this.value;renderIrrigationPanel()">`
-    +`<div id="irr-list">${listHtml}</div>`;
-}
-function _irrHint(nZ){
-  return `Mark the switches that water the garden as <b>Zones</b>. The controller's own switches and sensors — rain, rain delay, standby — are <b>Controls</b>; they show on the homeowner's Irrigation page under their own names. ${nZ?nZ+' zone'+(nZ===1?'':'s')+' committed.':'Nothing is committed yet, so the homeowner sees no irrigation.'}`;
-}
-async function _ensureLabel(id,color,icon){
-  if((_labels||[]).some(l=>l.label_id===id)) return;
-  try{ await snd({type:'config/label_registry/create', name:id, color, icon}); }catch(e){ /* may already exist */ }
-}
-async function setIrrRole(entityId, role){
-  const e=_ents.find(x=>x.entity_id===entityId); if(!e) return;
-  const labels=(Array.isArray(e.labels)?e.labels:[]).filter(l=>l!==IRR_ZONE&&l!==IRR_CTL);
-  try{
-    if(role==='zone'){ await _ensureLabel(IRR_ZONE,'blue','mdi:sprinkler-variant'); labels.push(IRR_ZONE); }
-    if(role==='ctl'){ await _ensureLabel(IRR_CTL,'blue','mdi:water-sync'); labels.push(IRR_CTL); }
-    await snd({type:'config/entity_registry/update', entity_id:entityId, labels});
-    e.labels=labels; renderIrrigationPanel();
-    toast(role==='zone'?'Zone':(role==='ctl'?'Control':'Not irrigation'));
-    _pushDashReload();
-    loadSite();
-  }catch(err){ toast("Couldn't update"); }
-}
-
 // ── activities: publish / unpublish scenes (the dashboard_scene label) ──
 async function ensureSceneLabel(){
   if(_hasSceneLabel) return;
@@ -21260,7 +21154,7 @@ function ahRemove(){
     });
 }
 
-const PANELS=['home','library','manage','backups','channels','maintenance','site','credentials','unifi-suite','unifi','unifi-net','unifi-connect','unifi-access','users','room','integration','rooms','activities','automations','scripts','irrigation','savant','share','rack','helpers','blueprints','labels','tech','music','applehome','dashremote','wallpanel','remotecfg','wpedit','navlayout','hub','assist2','systems','toolbox','device','history'];
+const PANELS=['home','library','manage','backups','channels','maintenance','site','credentials','unifi-suite','unifi','unifi-net','unifi-connect','unifi-access','users','room','integration','rooms','activities','automations','scripts','savant','share','rack','helpers','blueprints','labels','tech','music','applehome','dashremote','wallpanel','remotecfg','wpedit','navlayout','hub','assist2','systems','toolbox','device','history'];
 // REGISTER 1728 (7 Dec 2026) — A CLICK LEAVES NO TEXT CARET ON THE PAGE. Measured on Dave's Mac during 8.7 s and 6.7 s
 // freezes of the Pro app: the page was answering the app's "what is under the pointer?" and each time working out the word
 // around a text caret, by searching backwards through the page's text — seconds of it. A mouse click on Pro's text puts
@@ -23627,7 +23521,6 @@ const SYS_ICO={
   scenes:()=>_sv('<path d="M12 3l1.9 5L19 9.9l-5.1 1.9L12 17l-1.9-5.2L5 9.9 10.1 8z"/><path d="M18 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'),
   helper:()=>_sv('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h8M16 18h4"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="18" r="2"/>'),
   blue:  ()=>_sv('<path d="M12 2.5L21 7l-9 4.5L3 7l9-4.5z"/><path d="M3 12l9 4.5L21 12"/><path d="M3 17l9 4.5L21 17"/>'),
-  irr:   ()=>_sv('<path d="M12 3.5c-3.3 4.4-5.5 7.3-5.5 10a5.5 5.5 0 0 0 11 0c0-2.7-2.2-5.6-5.5-10z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.5"/>'),
   label: ()=>_sv('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0l-7.2-7.2a2 2 0 0 1-.6-1.4V4.5A1.5 1.5 0 0 1 4.3 3H12a2 2 0 0 1 1.4.6l7.2 7.2a2 2 0 0 1 0 2.6z"/><circle cx="7.5" cy="7.5" r="1.4"/>'),
   // ── ProOS Music settings (the same page language, one depth down)
   services:      ()=>_sv('<path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A6 6 0 0 0 6.2 8.6 4.4 4.4 0 0 0 6.5 19h11z"/><path d="M10.5 15.5V10l4-.8v5.1"/><circle cx="9.2" cy="15.8" r="1.4"/><circle cx="13.2" cy="14.9" r="1.4"/>'),
@@ -23676,11 +23569,6 @@ function renderSystems(){
       ['us','Users and access','People, roles, sign-in, keys',()=>openUsers()],
       ['cr','Credentials','Service credentials and API keys',()=>openCredentials()],
       ['nt','Notifications','Phone alerts: the Apple push key and a test to each phone',()=>openTech('notify')],
-      // THE GARDEN IS COMMISSIONED HERE (register 608). The homeowner's
-      // Irrigation page and widget read ONE committed label, and until now
-      // nothing in Pro could set it — so a controller added to the box showed
-      // nowhere. Any brand: the installer says which switches are zones.
-      ['irr','Irrigation','Which switches are garden zones',()=>openIrrigation()],
       ['st','Site','Site details and identity',()=>openSite()],
       // MOVED OUT OF TOOLBOX, AND SPLIT IN TWO (19 Aug 2026, register 247).
       // Dave: "not sure when Activities & Scripts (same thing) and Scenes
@@ -23988,7 +23876,7 @@ function v3SecOf(p){
   if(p==='v3devices'||p==='device'||p==='library'||p==='integration') return 'devices';
   // REGISTER 1256 (Dave 8 Nov 17:29: "They are all an integration"; 17:33 the one flow): UniFi, Apple Home, Savant and
   // Irrigation are integrations — their pages live in Devices › Integrations, not a Systems group in System Setup.
-  if(['unifi-suite','unifi','unifi-net','unifi-access','unifi-connect','applehome','savant','irrigation'].includes(p)) return 'devices';   // 1329: 'share' is System Setup's now
+  if(['unifi-suite','unifi','unifi-net','unifi-access','unifi-connect','applehome','savant'].includes(p)) return 'devices';   // 1329: 'share' is System Setup's now
   if(p==='activities'||p==='scripts'||p==='automations') return 'scenes';
   if(p==='v3diag'||p==='manage') return 'diagnostics';
   // register 1352: Notifications is a Toolbox test page now (tech and developer only); ProOS Connect sits in System Setup
@@ -26136,7 +26024,7 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
 </script>
 <script>
 (function(){
-  ['panel-applehome','panel-savant','panel-irrigation'].forEach(function(id){ PX.reg(id,function(p){ PX.inplace(p); }); });
+  ['panel-applehome','panel-savant'].forEach(function(id){ PX.reg(id,function(p){ PX.inplace(p); }); });
   PX.reg('panel-wallpanel',function(p){ PX.inplace(p); var s=p.querySelector('#wp-bigcap+div'); if(s){ p.setAttribute('data-pxsub',PX.t(s)); PX._hRun(); } });
 })();
 </script>
