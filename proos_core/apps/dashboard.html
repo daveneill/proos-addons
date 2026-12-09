@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120955';
+const PROOS_BUILD='2026121001';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26880,6 +26880,17 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-sh .nxs-row{min-height:56px;padding:7px 7px 7px 13px;min-width:0}
 .nxw.nxw-sh .nxs-row b,.nxw.nxw-sh .nxs-row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxw.nxw-sh .nxs-bt button{padding:0 12px}
+/* REGISTER 1838 — the Irrigation widget, wide: the heading and the Irrigation page's zones two across — name, word, Run */
+.nxw.nxw-ir{padding:14px;justify-content:space-between;gap:8px}
+.nxwi-z{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;height:56px;padding:0 6px 0 13px;border-radius:16px;background:#26272d}
+.nxwi-z>div{min-width:0}
+.nxwi-z b,.nxwi-z small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxwi-z b{font-size:14px;font-weight:600}
+.nxwi-z small{margin-top:2px;font-size:12px;color:rgba(255,255,255,.62)}
+.nxwi-z small.act{color:#7FC4FF}
+.nxwi-z button{flex:none;height:44px;padding:0 15px;border-radius:12px;border:0;background:#33343b;color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer}
+.nxwi-z button.pri{background:#4D63FF}
+.nxwi-z.gone{opacity:.6}
 /* REGISTER 1780 — the Climate widget: the temperature on the small tile; wide, the Climate page's card and the modes row */
 .nxw .nxwc-t{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.02em}
 .nxw.nxw-cl{padding:16px;justify-content:space-between;gap:10px}
@@ -27740,6 +27751,23 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     var fu=p.querySelector('[data-ifull]'); if(fu) fu.onclick=function(){ var f=from; _nx6Stop(); p.classList.remove('open'); window._nxRet=function(){ _nxIrrigation(f); }; try{ showPage('irrigation'); }catch(x){} };   // 1508
     p.querySelectorAll('[data-irun]').forEach(function(b){ b.onclick=function(){ _nxiRun(b.dataset.irun); p._sig=''; _nxiDraw(); }; });
   }
+  /* IRW — REGISTER 1838 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board he was shown, register
+     1790). The Irrigation widget, drawn by the Irrigation page's own code. Small: the Devices-page tile (the drop, "Irrigation",
+     the zones and whether any is watering). Wide: the heading and the page's zones two across — name, its word, Run or Stop (the
+     same command the page sends). No drop on a row. A zone that is watering comes first; one that can't be reached has no button. */
+  window._nxIrrWidget=function(w, dm, act, back){
+    var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }); if(!Z.length) return '';
+    var rd=function(z){ return _nxiRead(states[z.entity]); }, run=Z.filter(function(z){ return rd(z).on; });
+    var uid=(w&&(w.uid||w.id))||'irrigation', line=Z.length+(Z.length===1?' zone':' zones')+' · '+(run.length?run.length+' watering':'off');
+    var open=function(){ if(window._nxIrrigation) window._nxIrrigation(back); };
+    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'drop', cls:run.length?'blue':'', n:'Irrigation', s:line, go:open});
+    var show=run.concat(Z.filter(function(z){ return run.indexOf(z)<0; })).slice(0,2);
+    var rows=show.map(function(z){ var R=rd(z), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
+      return '<div class="nxwi-z'+(R.on?' on':'')+(R.gone?' gone':'')+'"><div><b>'+esc6(z.name||z.entity)+'</b><small class="'+(R.on||pr?'act':'')+'">'+esc6(R.word+(pr?' · Sent':''))+'</small></div>'+
+        (R.gone?'':'<button type="button" class="'+(R.on?'':'pri')+'" data-nwu="'+act(function(){ _nxiRun(z.entity); },'ir:'+uid+':'+z.entity)+'">'+(R.on?'Stop':'Run')+'</button>')+'</div>'; }).join('');
+    return '<div class="nxw nxw-ir w2" data-nwu="'+act(open,'ir:'+uid+':o')+'" data-nwuid="'+esc6((w&&w.uid)||'')+'"><div class="nxwl-hd"><div><b>Irrigation</b><span>'+esc6(line)+'</span></div></div><div class="nxwl-rows'+(show.length===1?' one':'')+'">'+rows+'</div></div>';
+  };
+  /* /IRW */
   function _nx6Stop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p){ p.classList.remove('nx-tv-pg','nx-irr-pg'); } }
   // 1564: the plain list is kept (not routed to) — the media page is the cards page now, speakers and TVs together
   window._nxMediaList=function(back){ _nx6Page('nx-tv-pg'); from=back||null; _nxtDraw(); clearInterval(timer); timer=setInterval(_nxtDraw,1000); };
@@ -27911,6 +27939,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(w.id==='covers'&&window._nxShadesWidget){ var _dmH={w:1,h:1}; try{ _dmH=_widgetDims(w); }catch(x){} var _hh=null; try{ _hh=_nxShadesWidget(w,_dmH,act,r,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hh=null; } if(_hh!=null) return _hh; }
     // 1779: Lights is drawn by the Lights page's own code — its Devices-page tile, or its rows
     if(w.id==='lights'&&window._nxLightsWidget){ var _dmL={w:1,h:1}; try{ _dmL=_widgetDims(w); }catch(x){} var _hl=null; try{ _hl=_nxLightsWidget(w,_dmL,act,r); }catch(x){ _hl=null; } if(_hl!=null) return _hl; }
+    // 1838: Irrigation is drawn by the Irrigation page's own code — its Devices-page tile, or its zones
+    if(w.id==='irrigation'&&window._nxIrrWidget){ var _dmI={w:1,h:1}; try{ _dmI=_widgetDims(w); }catch(x){} var _hi=null; try{ _hi=_nxIrrWidget(w,_dmI,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hi=null; } if(_hi!=null) return _hi; }
     // 1711: Security draws its own widgets (the approved drawings) — an area, every area at a glance, or the circle
     if(w.id==='security'&&window._nxSecWidget){ var _dmS={w:1,h:1}; try{ _dmS=_widgetDims(w); }catch(x){} var _hs=null; try{ _hs=_nxSecWidget(w,_dmS,act,function(){ window._nxBack&&_nxBack(); }); }catch(x){ _hs=null; } if(_hs!=null) return _hs; }
     if(!_NXW_TILE[w.id]){ if(_nxwAbsent(w,r)) return ''; var _ff=_nxwFace(w,r,_nxwGo(w,r)); if(_ff!=null) return _ff; }   // 1507b
