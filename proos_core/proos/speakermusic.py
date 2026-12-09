@@ -612,7 +612,10 @@ def _with_logo(x):
         from proos import sonoslogos as _sl
         u = _sl.url_for(x.get("service_id"))
         if u:
-            return dict(x, logo=u)
+            x = dict(x, logo=u)
+            bg = _sl.bg_for(x.get("service_id"))                 # register 1830: the colour its tile takes
+            if bg:
+                x["logo_bg"] = bg
     except Exception:                                            # noqa: BLE001
         pass
     return x

@@ -181,3 +181,76 @@ def picture(service_id, now=None, fetch=None, fetch_bytes=None):
     except Exception:                                            # noqa: BLE001
         pass
     return data
+
+
+# ── THE COLOUR AT THE LOGO'S EDGE (register 1830) ─────────────────────────────────────────────────────────
+# Dave, 9 Dec 2026 20:46: "They look shocking" — each logo a small square on a plain grey tile. The tile must be the logo's own
+# colour so the logo sits IN it. 1829 had the page read that colour in the browser; on his box the read failed. It is worked out
+# here instead, from the picture's own bytes: a PNG's first row, first pixel (whichever way the row is packed, the first pixel of
+# the first row is stored as itself). No picture library. Anything it cannot read gives '' — never a guess.
+def edge_colour(data):
+    import struct
+    import zlib
+    try:
+        if not data or data[:8] != b"\x89PNG\r\n\x1a\n":
+            return ""
+        pos, ihdr, plte, trns, idat = 8, None, b"", b"", b""
+        while pos + 8 <= len(data):
+            n = struct.unpack(">I", data[pos:pos + 4])[0]
+            kind, body = data[pos + 4:pos + 8], data[pos + 8:pos + 8 + n]
+            pos += 12 + n
+            if kind == b"IHDR":
+                ihdr = body
+            elif kind == b"PLTE":
+                plte = body
+            elif kind == b"tRNS":
+                trns = body
+            elif kind == b"IDAT":
+                idat += body
+                if len(idat) > 8192:
+                    break
+            elif kind == b"IEND":
+                break
+        _w, _h, depth, ctype, _c, _f, _i = struct.unpack(">IIBBBBB", ihdr[:13])
+        raw = zlib.decompressobj().decompress(idat, 64)
+        if len(raw) < 2:
+            return ""
+        px = raw[1:]
+        if ctype == 3:
+            idx = px[0] if depth == 8 else px[0] >> (8 - depth)
+            if idx < len(trns) and trns[idx] < 200:
+                return ""
+            r, g, b = plte[idx * 3], plte[idx * 3 + 1], plte[idx * 3 + 2]
+        else:
+            if depth not in (8, 16):
+                return ""
+            step = 2 if depth == 16 else 1
+            ch = [px[i * step] for i in range({0: 1, 2: 3, 4: 2, 6: 4}[ctype])]
+            if ctype in (4, 6) and ch[-1] < 200:                 # a see-through corner (a rounded icon) has no colour to give
+                return ""
+            r, g, b = (ch[0], ch[0], ch[0]) if ctype in (0, 4) else (ch[0], ch[1], ch[2])
+        return "rgb(%d,%d,%d)" % (r, g, b)
+    except Exception:                                            # noqa: BLE001
+        return ""
+
+
+_BG = {}
+
+
+def bg_for(service_id, now=None, fetch=None, fetch_bytes=None):
+    """The colour at the edge of the service's logo, from the box's own copy of it ('' when there is none or it can't be read)."""
+    try:
+        sid = int(service_id)
+    except (TypeError, ValueError):
+        return ""
+    u = logos(now, fetch).get(sid)
+    if not u:
+        return ""
+    key = (sid, _mark(u))
+    if key not in _BG:
+        data = picture(sid, now, fetch, fetch_bytes)
+        if data is None:
+            return ""                                            # not fetched yet — asked again next time
+        _BG[key] = edge_colour(data)
+    return _BG[key]
+
