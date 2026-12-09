@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120924';
+const PROOS_BUILD='2026120925';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25556,8 +25556,11 @@ body.nx-on #nx-page.open{display:block}
     var _MED={tv:1,source:1,receiver:1,speaker:1};
     var heroL=window._nxHeroPick?_nxHeroPick(on,states):[], banner=window._nxHeroRow?_nxHeroRow(heroL,null):'';
     var cards=[];
-    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn); }).forEach(function(d){ cards.push(_nxrCard(d,r)); });
-    if(window.NX_ON_NOW_LIGHTS&&litN) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
+    // 1791: a device one of THIS room page's widgets already shows gets no On Now card here
+    var _onwL=function(){ try{ return (typeof loadWidgetLayout==='function'?loadWidgetLayout():[])||[]; }catch(x){ return []; } };
+    var _onwR=window._nxWidgetShows?window._nxWidgetShows(_onwL(), r, CONFIG.rooms||[]):function(){ return false; };
+    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn)&&!_onwR(d); }).forEach(function(d){ cards.push(_nxrCard(d,r)); });
+    if(window.NX_ON_NOW_LIGHTS&&litN&&!(_onwR.has&&_onwR.has('lights'))) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
     // your widgets: the favourites pinned to this room
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
     var sig=JSON.stringify([line,aware,tiles,cards,wids,lv,banner]); if(window._nxeDragging) return; if(p._sig===sig) return; p._sig=sig;   // 1769: never redrawn under a widget in hand
@@ -25848,6 +25851,10 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-home-pg')) return;
     var devs=(window._nxAll?_nxAll():[]).filter(function(d){ return d.cat!=='Readings'; }), rooms=CONFIG.rooms||[];
     var M=_nxhModel(devs, rooms, states||{});
+    // 1791: a device one of Home's own widgets already shows gets no On Now card on Home (and the lights card goes when a Lights widget is here)
+    var _onwL=function(){ try{ return (typeof loadWidgetLayout==='function'?loadWidgetLayout():[])||[]; }catch(x){ return []; } };
+    var _onwH=window._nxWidgetShows?window._nxWidgetShows(_onwL(), null, rooms):function(){ return false; }, _onwLt=!!(_onwH.has&&_onwH.has('lights'));
+    M.cards=M.cards.filter(function(c){ return !(c.d&&_onwH(c.d))&&!(c.t==='lights'&&_onwLt); });
     var A=_nxhAware(typeof _awareOk!=='undefined'?_awareOk:null, typeof _awareItems!=='undefined'?_awareItems:[], document.body.dataset.homeState);
     var first=((window._haUser&&window._haUser.name)||'').trim().split(/\s+/)[0]||'';
     var h=new Date().getHours(), greet=(h<12?'Good morning':h<17?'Good afternoon':'Good evening');   // 1498: no name — on a wall it is nobody's
@@ -27919,6 +27926,24 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     return '<div class="nxw-gap"></div>'+(html?'<div class="nxw-grid">'+html+'</div>':'<button type="button" class="nxw-add" data-nwadd>+ Add Widget</button>');
   };
   window._nxwOne=_nxwOne;
+  /* ONW — REGISTER 1791 (Dave 9 Dec 2026 13:47: "if you add a widget to the screen that is part of on now then it will remove from on
+     now only on that device that has the widget and then obviously if you delete the widget it comes back to on now"; 13:53 "go with
+     that order" — this is step 1). Which devices a page's own widgets already show: those get no On Now card on THAT page. Worked out
+     from the page's widget list every time the page is drawn, so it is per screen and per page, and taking the widget off needs no undo. */
+  window._nxWidgetShows=function(layout, room, rooms){
+    var L=Array.isArray(layout)?layout:[], R=Array.isArray(rooms)?rooms:[], ents={}, kinds={}, areaKinds={};
+    var has=function(id){ return L.some(function(w){ return w&&w.id===id; }); };
+    L.forEach(function(w){ if(!w||!w.id) return;
+      if(w.id==='garage'){ if(w.entity) ents[w.entity]=1; else kinds.garage=1; }
+      else if(w.id==='device'){ if(w.entity) ents[w.entity]=1; }
+      else if(w.id==='irrigation') kinds.irrigation=1;
+      else if(w.id==='covers'||w.id==='lights'){ var k=w.id==='covers'?'shade':'light'; if(room) areaKinds[k+'|'+room.id]=1; else kinds[k]=1; }
+      else if(w.id==='climate'){ var cr=room||(w.room?R.filter(function(x){ return x.id===w.room; })[0]:null), c=(cr&&cr.climate)||(R.filter(function(x){ return x.climate; })[0]||{}).climate; if(c) ents[c]=1; } });
+    var f=function(d){ if(!d||!d.k) return false; var k=d.k.kind;
+      if(kinds[k]||areaKinds[k+'|'+(d.area||'')]) return true;
+      if(ents[d.lead]) return true; var e=d.ents||[]; for(var i=0;i<e.length;i++) if(ents[e[i]]) return true; return false; };
+    f.has=has; return f; };
+  /* /ONW */
   window._nxwKit={card:_nxwCard, act:act, size:_nxwSize, IC:IC};   // 1401: the card kit, for the widgets redrawn there
   // taps (delegated, so a redraw never loses them); hold a card to remove it, with a confirm
   var holdT=null, held=false;
