@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120931';
+const PROOS_BUILD='2026120932';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25351,8 +25351,7 @@ body.nx-on #nx-page.open{display:block}
       (typeof ssAllowed==='function'&&ssAllowed()?'<div class="nx-lab">Screensaver After</div>'+seg('ss',ssSecs(),times):'')+
       '<div class="nx-lab">Return To Start After</div>'+seg('ret',retSecs(),times)+'</div>'+
       '<div class="nx-card nx-a-as"><h3>Assist</h3>'+tog('voice',voiceConsentGiven(),'Talk To ProOS','')+
-      tog('speak',speakAnswersOn(),'Speak Answers','')+
-      '<button type="button" class="nx-li" data-act="mem" style="width:100%;background:none;border:0;color:#fff;font:inherit;cursor:pointer;margin-top:10px;border-top:1px solid rgba(255,255,255,.07)">What It Remembers<span>›</span></button></div>'+
+      tog('speak',speakAnswersOn(),'Speak Answers','')+'</div>'+   // 1804 (Dave 9 Dec 2026: "get rid of what it remembers page it will never get used")
       '<div class="nx-card nx-a-ins"><h3>Your Installer</h3>'+tog('inst',inst,'Allow Installer Access','')+
       (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>';
     var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
@@ -25372,7 +25371,6 @@ body.nx-on #nx-page.open{display:block}
     var act=function(n,f){ var b=p.querySelector('[data-act="'+n+'"]'); if(b) b.onclick=f; };
     act('pic',function(){ dashAvatarUpload(); }); act('unpic',function(){ dashAvatarRemove(); setTimeout(drawSettings,800); });
     act('out',function(){ dashSignOut(); });
-    act('mem',function(){ var pop=document.getElementById('set-assist-mem-pop'); if(pop&&pop.parentElement!==document.body) document.body.appendChild(pop); if(pop) pop.style.zIndex='10080'; openAssistMem(); });
     if(inst===null && !drawSettings._asked){ drawSettings._asked=true; try{ loadConsentUI().then(function(){ var b2=document.getElementById('set-installer-btn'); if(b2&&b2.dataset.on!==''&&cur==='settings') drawSettings(); }); }catch(e){} }
   }
   // ── the switch ──
