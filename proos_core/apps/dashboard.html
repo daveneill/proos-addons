@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120922';
+const PROOS_BUILD='2026120923';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26840,7 +26840,13 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-gar .nxwg-addcam{position:absolute;top:8px;right:8px;z-index:1;width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer}   /* 1782: the camera with a plus — beside the door, not over it */
 .nxw.nxw-gar .nxwg-addcam svg{width:17px;height:17px;fill:none;stroke:rgba(255,255,255,.85);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .nxw.nxw-gar .nxwg-addcam::before{content:"";position:absolute;inset:-8px}   /* a finger-sized place to press */
-.nxw.nxw-gar.w2.one .nxwg-addcam{right:auto;left:8px}
+/* REGISTER 1788 (Dave 9 Dec 2026 13:08: the gap between the door and the camera button "is close here and on an ipad its further
+   away"). The button was pinned to the tile's corner while the drawing is centred, so the gap was whatever width was left over.
+   It now sits on the drawing's own top corner — the same against the door on every screen and at both sizes. */
+.nxw.nxw-gar .nxwg-pic.draw .nxwg-dw{position:relative;display:block;height:58%}   /* the size the drawing always was; its width follows the door's shape */
+.nxw.nxw-gar .nxwg-pic.draw .nxwg-dw>svg{height:100%;width:auto;display:block}
+.nxw.nxw-gar .nxwg-dw .nxwg-addcam{top:-14px;right:-14px;left:auto;background:#2a2b31;border-color:rgba(255,255,255,.22)}
+.nxw.nxw-gar .nxwg-pic.draw .nxwg-addcam svg{width:17px;height:17px;stroke:rgba(255,255,255,.85);stroke-width:1.6}
 .nxw.nxw-gar .nxwg-pic.cam{background-color:transparent}   /* clear until its picture has been painted */
 .nxw.nxw-gar .nxwg-pic.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}   /* 1786 */
 .nxw.nxw-gar .nxwg-tx{position:absolute;left:16px;right:16px;bottom:14px}
@@ -27116,9 +27122,9 @@ body.nx-on #pin-overlay{z-index:9060}
           var m=_nxgStore(); m[d.lead]=id; try{ localStorage.setItem('nxgcam', JSON.stringify(m)); }catch(x){}
           try{ renderWidgetGrid(); }catch(x){} var pg=document.getElementById('nx-page'); if(pg) pg._sig=''; }); }catch(x){} },'gar:'+uid+':cam')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h3.200l1.800-2.400h5L14.800 9H18v10H3z"/><circle cx="10.500" cy="14" r="2.800"/><path d="M20 2.500v5M17.500 5h5"/></svg></button>':'';
       // 1778: the door in lines, and over it the place the camera's picture is put when it has arrived (see GWPIC)
-      var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'">'+_nxgDoorSvg(r.open||r.moving, r.moving)+'</div>'+(cam?'<div class="nxwg-pic cam"><canvas data-gwc="'+nxqEsc(cam.entity)+'" width="960" height="540"></canvas></div>':'');
+      var pic='<div class="nxwg-pic draw'+(r.open?' open':'')+'"><span class="nxwg-dw">'+_nxgDoorSvg(r.open||r.moving, r.moving)+ask+'</span></div>'+   /* 1788: the camera button belongs to the drawing, not the tile */(cam?'<div class="nxwg-pic cam"><canvas data-gwc="'+nxqEsc(cam.entity)+'" width="960" height="540"></canvas></div>':'');
       var press=(wide&&r.act)?'<button type="button" class="nxwg-act'+(r.act[0]==='close'?' pri':'')+'" data-nwu="'+act(function(){ _nxqPressed[d.lead]=Date.now(); svc('cover',r.act[0]==='open'?'open_cover':r.act[0]==='close'?'close_cover':'stop_cover',{entity_id:d.lead}); },'gar:'+uid+':'+r.act[0])+'">'+r.act[1]+'</button>':'';
-      return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+ask+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
+      return '<div class="nxw nxw-gar'+size+' one'+(r.open?' open':'')+(r.dead?' dead':'')+'" data-nwu="'+go+'"'+tail+'>'+pic+'<div class="nxwg-tx"><b>'+nxqEsc(d.name)+'</b><span class="'+(r.pr?'act':r.open?'warn':'')+'">'+nxqEsc(r.line)+'</span>'+press+'</div></div>';
     }
     var R=G.map(function(d){ return {d:d, r:_nxgRead(d)}; }), op=R.filter(function(x){ return x.r.open; }).length, dd=R.filter(function(x){ return x.r.dead; }).length, cl=R.length-op-dd;
     var line=[op?op+' open':'', dd?dd+' can’t be reached':'', cl?cl+' closed':''].filter(Boolean).join(' · ');
