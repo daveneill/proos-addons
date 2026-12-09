@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120944';
+const PROOS_BUILD='2026120945';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16871,6 +16871,17 @@ async function spmSearchAll(q, again){
   if(err){ if(g) g.innerHTML=_mEmpty('Search unavailable — '+err); return; }
   _npNoteServices((j.services||[]).map(s=>({service_id:s.service_id, service:s.name})));
   let h='', any=false;
+  // 1819 (Browse Music stage 4): in the New Look each service's results are drawn like the rest of the page — same split, same rulings.
+  const NXQ=(document.body&&document.body.classList.contains('nx-on')&&typeof window._nxmsSearch==='function');
+  if(NXQ){ const out=[];
+    (j.services||[]).forEach(s=>{
+      const kinds=s.kinds||{}; const order=['artist','track','album','playlist','station','podcast','genre','other'];
+      const has=order.filter(k=>(kinds[k]||[]).length); let note='';
+      if(!has.length){ if(s.pending) note=s.name+' is still answering…'; else if(s.error) note=s.name+' — '+s.error; else return; }
+      out.push({name:s.name, pic:(()=>{ try{ const a=(typeof _appArt==='function')?_appArt(s.name):null; return (a&&a.u)||''; }catch(e){ return ''; } })(), kinds:has.map(k=>({word:_KIND_WORDS[k], items:kinds[k]})), note:note});
+    });
+    h=window._nxmsSearch({services:out, card:_spmCard, keep:_spmKeep, hold:_spmHoldAttrs});
+  } else
   (j.services||[]).forEach(s=>{
     const kinds=s.kinds||{}; const order=['artist','track','album','playlist','station','podcast','genre','other'];
     const has=order.filter(k=>(kinds[k]||[]).length);
@@ -29083,6 +29094,15 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 #nxm-show #nxms-ctl .ctl .sk svg{width:28px;height:28px}
 .nxms-src{display:flex;gap:12px;margin-top:18px;padding:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}   /* 1811 (Dave: "scroll in one row like all the albums below"): one row, one tile size, it slides */
 .nxms-src::-webkit-scrollbar{display:none}
+/* 1819 — stage 4: search results */
+.nxms-q{grid-column:1/-1;min-width:0;color:#fff;font-family:Inter,-apple-system,sans-serif}
+.nxms-q+.nxms-q{margin-top:30px;padding-top:26px;border-top:1px solid rgba(255,255,255,.12)}
+.nxms-q .qh{display:flex;align-items:center;gap:12px;min-width:0}
+.nxms-q .qh .lg{width:54px;height:36px;flex:none;border-radius:10px;background:#26272d center/cover no-repeat}
+.nxms-q .qh span{font:300 22px/1.2 Inter,-apple-system,sans-serif;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nxms-q .qk{font:600 11px/1 Inter,-apple-system,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);margin:22px 0 12px}
+.nxms-q .qn{font:400 14px/1.4 Inter,-apple-system,sans-serif;color:rgba(255,255,255,.6);margin-top:12px}
+@media (min-width:900px){.nxms-tracks.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px}}
 /* 1818 — stage 3: inside a playlist or album */
 .nxms-in{grid-column:1/-1;display:flex;gap:26px;align-items:flex-end;padding:8px 0 22px;color:#fff;font-family:Inter,-apple-system,sans-serif;min-width:0}
 .nxms-in .ia{width:clamp(140px,20vw,220px);aspect-ratio:1/1;flex:none;border-radius:var(--proos-art-r-l);background:#232429 center/cover no-repeat;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;color:rgba(255,255,255,.45)}
@@ -29267,6 +29287,17 @@ body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
       return '<div class="nxms-tr" role="button" onclick="spmTap('+(+i)+')" '+(o.hold?o.hold(i):'')+'><span class="no">'+(k+1)+'</span>'+(thumbs?'<i class="th"'+(x.art?bg(x.art):'')+'></i>':'')+'<div class="m"><b>'+esc(x.title||'')+'</b>'+(x.artist?'<span>'+esc(x.artist)+'</span>':'')+'</div></div>'; }).join('')+'</div>';
   }
   window._nxmsSplit=split; window._nxmsDoorsHTML=htmlDoors; window._nxmsFeatHTML=htmlFeat; window._nxmsMini=htmlMini; window._nxmsTucked=tucked; window._nxmsInside=inside;
+  // 1819 (stage 4): search results. Dave's rulings kept (1644 a service with nothing is not listed; 1646 services, then kinds under each).
+  function search(o){
+    var bg=function(u){ return ' style="background-image:url(\''+esc(String(u).replace(/'/g,'%27'))+'\')"'; };
+    return (o.services||[]).map(function(s){
+      var h='<div class="nxms-q"><div class="qh">'+(s.pic?'<i class="lg"'+bg(s.pic)+'></i>':'')+'<span>'+esc(s.name)+'</span></div>'+(s.note?'<div class="qn">'+esc(s.note)+'</div>':'');
+      (s.kinds||[]).forEach(function(k){ var op=k.items.filter(function(x){ return x&&x.open; }), pc=k.items.filter(function(x){ return x&&!x.open; });
+        h+='<div class="qk">'+esc(k.word)+'</div>'+(op.length?'<div class="mus-scroller">'+op.map(o.card).join('')+'</div>':'')+
+          (pc.length?'<div class="nxms-tracks two">'+pc.map(function(x){ var i=o.keep(x); return '<div class="nxms-tr" role="button" onclick="spmTap('+(+i)+')" '+(o.hold?o.hold(i):'')+'><i class="th"'+(x.art?bg(x.art):'')+'></i><div class="m"><b>'+esc(x.title||'')+'</b>'+(x.artist?'<span>'+esc(x.artist)+'</span>':'')+'</div></div>'; }).join('')+'</div>':''); });
+      return h+'</div>'; }).join('');
+  }
+  window._nxmsSearch=search;
   /* /NXMS */
   var tick=null, sig='';
   function on(){ return document.body.classList.contains('nx-on'); }
