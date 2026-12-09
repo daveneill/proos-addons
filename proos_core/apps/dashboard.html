@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121006';
+const PROOS_BUILD='2026121007';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26895,6 +26895,19 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxwi-z button{flex:none;height:44px;padding:0 15px;border-radius:12px;border:0;background:#33343b;color:#fff;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer}
 .nxwi-z button.pri{background:#4D63FF}
 .nxwi-z.gone{opacity:.6}
+/* REGISTER 1844 — the Irrigation widget wears the old look's ring (602): a running zone's segment turns and the drops fall */
+.nxwi-ring{width:52px;height:52px;flex:none;overflow:visible;display:block}
+.nxw.nxw-ir .nxwi-ring{width:44px;height:44px}
+.nxw.nxw-irs{justify-content:space-between}
+.nxw.nxw-irs .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxw.nxw-irs>div{min-width:0}
+.nxw.nxw-irs .s.on,.nxw.nxw-ir .nxwl-hd span.on{color:#7FC4FF}
+.nxwl-hd.nxwi-hd{align-items:center;justify-content:flex-start;gap:12px}
+.nxwl-hd.nxwi-hd>div{flex:1}
+.nxw .irw-on{transform-origin:25px 25px;animation:irw-turn 3s linear infinite}
+.nxw .irw-drops circle{animation:w-drop 1.2s ease-in infinite}
+.nxw .irw-drops circle:nth-child(2){animation-delay:.4s}
+.nxw .irw-drops circle:nth-child(3){animation-delay:.8s}
+@media (prefers-reduced-motion:reduce){.nxw .irw-on,.nxw .irw-drops circle{animation:none!important}}
 /* REGISTER 1839 — the Weather widget: the top of the Weather page; wide, with the page's hours */
 .nxw.nxw-wx{justify-content:space-between;gap:8px}
 .nxww-now{display:flex;align-items:center;gap:10px;min-width:0}
@@ -27805,20 +27818,30 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     p.querySelectorAll('[data-irun]').forEach(function(b){ b.onclick=function(){ _nxiRun(b.dataset.irun); p._sig=''; _nxiDraw(); }; });
   }
   /* IRW — REGISTER 1838 (Dave 10 Dec 2026 05:46: "okay build all the rest of the widgets" — the second board he was shown, register
-     1790). The Irrigation widget, drawn by the Irrigation page's own code. Small: the Devices-page tile (the drop, "Irrigation",
-     the zones and whether any is watering). Wide: the heading and the page's zones two across — name, its word, Run or Stop (the
-     same command the page sends). No drop on a row. A zone that is watering comes first; one that can't be reached has no button. */
+     1790). The Irrigation widget, drawn by the Irrigation page's own code. Wide: the heading and the page's zones two across — name,
+     its word, Run or Stop (the same command the page sends). No drop on a row. A zone that is watering comes first; one that can't
+     be reached has no button.
+     REGISTER 1844 (Dave 10 Dec 2026 06:20: "the irrigation widget I want to use the animation from the old look ones can you redesign
+     those please"; 06:24, on the drawing: "go on the irrigation"). The old look's own ring (602) stands where the drop was: one
+     segment a zone, a running zone's segment lit and turning, drops falling inside; still, with the drop's outline, when nothing
+     runs. Running, the words name the zone. Wide: the ring beside the heading, and Stop all only while something runs. The card's
+     text is the same every second while a zone runs, so a redraw never restarts the motion. */
   window._nxIrrWidget=function(w, dm, act, back){
     var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }); if(!Z.length) return '';
-    var rd=function(z){ return _nxiRead(states[z.entity]); }, run=Z.filter(function(z){ return rd(z).on; });
-    var uid=(w&&(w.uid||w.id))||'irrigation', line=Z.length+(Z.length===1?' zone':' zones')+' · '+(run.length?run.length+' watering':'off');
-    var open=function(){ if(window._nxIrrigation) window._nxIrrigation(back); };
-    if(!(dm&&dm.w>=2)) return window._nxwKit.card(w,{ic:'drop', cls:run.length?'blue':'', n:'Irrigation', s:line, go:open});
+    var rd=function(z){ return _nxiRead(states[z.entity]); }, run=Z.filter(function(z){ return rd(z).on; }), n=Z.length;
+    var uid=(w&&(w.uid||w.id))||'irrigation', wide=!!(dm&&dm.w>=2);
+    var line=run.length===1?(run[0].name||run[0].entity)+' running'+(wide&&n>1?' · 1 of '+n+' zones':''):run.length?run.length+' zones running'+(wide?' · of '+n:''):n+(n===1?' zone':' zones')+' · off';
+    var C=2*Math.PI*19, seg=C/n, gap=n>1?3:0, ring='<circle cx="25" cy="25" r="19" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="7"/>';
+    Z.forEach(function(z,i){ if(rd(z).on) ring+='<circle class="irw-on" cx="25" cy="25" r="19" fill="none" stroke="#7fb7ff" stroke-width="7" stroke-dasharray="'+(seg-gap).toFixed(2)+' '+(C-seg+gap).toFixed(2)+'" stroke-dashoffset="'+(-i*seg).toFixed(2)+'" transform="rotate(-90 25 25)"/>'; });
+    ring='<svg class="nxwi-ring" viewBox="0 0 50 50" aria-hidden="true">'+ring+(run.length?'<g class="irw-drops" fill="#9fcbff"><circle cx="20" cy="22" r="1.8"/><circle cx="25" cy="20" r="1.8"/><circle cx="30" cy="22" r="1.8"/></g>':'<path d="M25 16c-3 4-5 6.6-5 9a5 5 0 0 0 10 0c0-2.4-2-5-5-9z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>')+'</svg>';
+    var open=act(function(){ if(window._nxIrrigation) window._nxIrrigation(back); },'ir:'+uid+':o'), on=run.length?' run':'';
+    if(!wide) return '<div class="nxw w1 nxw-irs'+on+'" data-nwu="'+open+'" data-nwuid="'+esc6((w&&w.uid)||'')+'">'+ring+'<div><div class="n">Irrigation</div><div class="s'+(run.length?' on':'')+'">'+esc6(line)+'</div></div></div>';
     var show=run.concat(Z.filter(function(z){ return run.indexOf(z)<0; })).slice(0,2);
     var rows=show.map(function(z){ var R=rd(z), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
       return '<div class="nxwi-z'+(R.on?' on':'')+(R.gone?' gone':'')+'"><div><b>'+esc6(z.name||z.entity)+'</b><small class="'+(R.on||pr?'act':'')+'">'+esc6(R.word+(pr?' · Sent':''))+'</small></div>'+
         (R.gone?'':'<button type="button" class="'+(R.on?'':'pri')+'" data-nwu="'+act(function(){ _nxiRun(z.entity); },'ir:'+uid+':'+z.entity)+'">'+(R.on?'Stop':'Run')+'</button>')+'</div>'; }).join('');
-    return '<div class="nxw nxw-ir w2" data-nwu="'+act(open,'ir:'+uid+':o')+'" data-nwuid="'+esc6((w&&w.uid)||'')+'"><div class="nxwl-hd"><div><b>Irrigation</b><span>'+esc6(line)+'</span></div></div><div class="nxwl-rows'+(show.length===1?' one':'')+'">'+rows+'</div></div>';
+    var all=run.length?'<button type="button" class="nxwl-off" data-nwu="'+act(function(){ Z.filter(function(z){ return rd(z).on; }).forEach(function(z){ _nxiRun(z.entity); }); },'ir:'+uid+':all')+'">Stop all</button>':'';
+    return '<div class="nxw nxw-ir w2'+on+'" data-nwu="'+open+'" data-nwuid="'+esc6((w&&w.uid)||'')+'"><div class="nxwl-hd nxwi-hd">'+ring+'<div><b>Irrigation</b><span class="'+(run.length?'on':'')+'">'+esc6(line)+'</span></div>'+all+'</div><div class="nxwl-rows'+(show.length===1?' one':'')+'">'+rows+'</div></div>';
   };
   /* /IRW */
   function _nx6Stop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p){ p.classList.remove('nx-tv-pg','nx-irr-pg'); } }
