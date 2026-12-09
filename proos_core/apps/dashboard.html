@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120929';
+const PROOS_BUILD='2026120930';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28047,6 +28047,11 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   // 1798 (Dave 9 Dec 2026, of Home's Homeowner View: "Seems to be old look home page"): Home is not a room, so its id was never found
   // and nothing was drawn — the old Home stood under the New Look's colours. Pro says when the view is Home's; it gets the Home page.
   var isHome=/[?&]nxhome=1(&|$)/.test(location.search||''), tries=0;
+  // 1801 (Dave 9 Dec 2026: "it always shows the old look fist then switches"): the app draws the old look as it starts and the room's
+  // page is drawn over it a second or two later. From the first moment the preview is marked waiting — nothing of the app is shown
+  // (the style below) — and the mark comes off once the page is drawn, or when the wait gives up.
+  var _unwait=function(){ try{ document.body.classList.remove('nx-wait'); }catch(e){} };
+  try{ document.body.classList.add('nx-on','nx-av','nx-preview','nx-wait'); }catch(e){}
   var go=function(){
     document.body.classList.add('nx-on','nx-av','nx-preview');
     if(isHome){ if(typeof window._nxHome!=='function'||(!(CONFIG.rooms||[]).length&&tries<10)) return false;
@@ -28057,10 +28062,12 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     try{ if(typeof _nxHoist==='function') _nxHoist(); }catch(e){}
     window._nxRoom(i); return true;
   };
-  var t=setInterval(function(){ tries++; if(go()||tries>40) clearInterval(t); }, 500);
+  var t=setInterval(function(){ tries++; if(go()||tries>40){ clearInterval(t); _unwait(); } }, 500);
 })();
 </script>
-<style>body.nx-preview #nx-bar,body.nx-preview #nx-avatar{display:none!important}</style>
+<style>body.nx-preview #nx-bar,body.nx-preview #nx-avatar{display:none!important}
+body.nx-preview.nx-wait{background:#0e0e10!important}
+body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
 <!-- ══ REGISTER 1391 — THE NEW PLAYER (Dave 17 Nov 05:50 "yes" — after "you say done and you have reused all the old
      widgets, control pages, audio popups"). In the New Look a speaker opens THIS player, drawn new to the mock: the
      artwork's light filling the screen, the room it plays in at the top (tap: play to another speaker), the artwork, the
