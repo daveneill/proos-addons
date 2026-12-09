@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120925';
+const PROOS_BUILD='2026120926';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25443,6 +25443,7 @@ body.nx-on #nx-page.open{display:block}
 .nxr-live .n{font-size:15px;font-weight:600;margin-top:3px;line-height:1.25}
 .nxr-live.lit{box-shadow:0 16px 40px -14px rgba(255,190,110,.45)}
 .nxr-live.warn{background:linear-gradient(180deg,rgba(255,181,71,.10),rgba(255,181,71,.03)),#1b1c20}
+.nxr-live .s{font-size:12.5px;color:rgba(255,255,255,.62);margin-top:3px}.nxr-live .n:first-child{margin-top:0}   /* 1792: an On Now card's words are the widget tile's */
 /* 1561 (Dave 28 Nov 19:16 "Yes" to: small labels to small spaced capitals, as the old look's .mwc-room / .klabel): the room on the
    player card and on a tile, a widget's label, a Devices card's room. A label NAMES the thing; the line under a title stays a line. */
 .nxr-pill{display:inline-flex;gap:6px;align-items:center;padding:7px 11px;border-radius:999px;background:rgba(0,0,0,.4);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;width:max-content;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden}
@@ -25526,7 +25527,7 @@ body.nx-on #nx-page.open{display:block}
         ((k==='speaker'||A.media_title)?'<span class="nxr-pw play" data-pp="'+nxrEsc(d.lead)+'">'+gi(playing?'pause':'play')+'</span>':'')+'</div></button>';
     }
     var cls=d.r.warn?' warn':'', ic={shade:'shade',garage:'garage',lock:'lock',climate:'climate',fan:'fan'}[k]||'other';
-    return '<button type="button" class="nxr-live'+cls+'" data-cat="'+nxrEsc(d.cat)+'" data-lead="'+nxrEsc(d.lead)+'"><div class="nxr-row"><div class="nx-ic">'+gi(ic)+'</div></div><div><div class="k">'+nxrEsc((window._pxShown?_pxShown(d):d.name))+'</div><div class="n">'+nxrEsc(d.r.word)+'</div></div></button>';
+    return '<button type="button" class="nxr-live'+cls+'" data-cat="'+nxrEsc(d.cat)+'" data-lead="'+nxrEsc(d.lead)+'"><div class="nxr-row"><div class="nx-ic">'+gi(ic)+'</div></div><div><div class="n">'+nxrEsc((window._pxShown?_pxShown(d):d.name))+'</div><div class="s">'+nxrEsc(d.r.word)+'</div></div></button>';   // 1792: the widget tile's way round — the name, then the state
   }
   function _nxrDraw(){
     var r=ROOM; if(!r) return; var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-room-pg')) return;
@@ -25559,7 +25560,7 @@ body.nx-on #nx-page.open{display:block}
     // 1791: a device one of THIS room page's widgets already shows gets no On Now card here
     var _onwL=function(){ try{ return (typeof loadWidgetLayout==='function'?loadWidgetLayout():[])||[]; }catch(x){ return []; } };
     var _onwR=window._nxWidgetShows?window._nxWidgetShows(_onwL(), r, CONFIG.rooms||[]):function(){ return false; };
-    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn)&&!_onwR(d); }).forEach(function(d){ cards.push(_nxrCard(d,r)); });
+    on.filter(function(d){ return d.k.kind!=='light'&&(!_MED[d.k.kind]||d.r.warn)&&!_onwR(d); }).forEach(function(d){ cards.push((window._nxOnNowCard&&window._nxOnNowCard(d,r,false))||_nxrCard(d,r)); });   // 1792: the widget's own small tile where the thing has one
     if(window.NX_ON_NOW_LIGHTS&&litN&&!(_onwR.has&&_onwR.has('lights'))) cards.splice(cards.length&&/wide/.test(cards[0])?1:0,0,'<button type="button" class="nxr-live lit" data-lights="1"><div class="nxr-row"><div class="nx-ic" style="background:rgba(255,196,107,.18)">'+gi('light').replace('<svg','<svg style="stroke:#FFC46B"')+'</div><span class="nxr-pw lit" data-lightsoff="1">'+gi('pw')+'</span></div><div><div class="n">'+litN+' of '+lights.length+' on</div></div></button>');
     // your widgets: the favourites pinned to this room
     var wids=window._nxWidgets?_nxWidgets(r):'';   // 1387: every widget this room has, in the New Look
@@ -25831,7 +25832,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     }
     var ic={shade:'shade',garage:'garage',lock:'lock',climate:'climate',fan:'fan'}[k]||'other';
     return '<button type="button" class="nxr-live'+(d.r.warn?' warn':'')+'" data-hcat="'+nxhEsc(d.cat)+'" data-hlead="'+nxhEsc(d.lead)+'"><div class="nxr-row"><div class="nx-ic"'+(d.r.warn?' style="background:rgba(255,181,71,.18)"':'')+'>'+nxhIc(ic).replace('<svg','<svg style="stroke:'+(d.r.warn?'#FFB547':'#fff')+';width:20px;height:20px;fill:none;stroke-width:1.8"')+'</div>'+
-      (d.r.warn?'<span style="font-size:13px;font-weight:600;color:#FFB547">'+nxhEsc(d.r.word)+'</span>':'')+'</div><div><div class="k">'+nxhEsc(c.room||'Around the House')+'</div><div class="n">'+(function(nm){ return nm?nxhEsc(nm)+(d.r.warn?'':' · '+nxhEsc(d.r.word)):nxhEsc(d.r.word); })((window._pxShown?_pxShown(d):d.name))+'</div></div></button>';
+      (d.r.warn?'<span style="font-size:13px;font-weight:600;color:#FFB547">'+nxhEsc(d.r.word)+'</span>':'')+'</div><div>'+(function(nm, rm){ return '<div class="n">'+nxhEsc(nm||d.r.word)+'</div><div class="s">'+nxhEsc([(nm&&!d.r.warn)?d.r.word:'', rm].filter(Boolean).join(' · '))+'</div>'; })((window._pxShown?_pxShown(d):d.name), c.room||'Around the House')+'</div></button>';   // 1792: the widget tile's way round — the name, then the state and the room
   }
   // 1690 (Dave 5 Dec 2026 14:13: an area page "when all off needs to show weather like the home page"): the weather words, once —
   // Core's own line for the home (env_line, "24.2° and partly cloudy outside"), else the weather entity read here, else nothing.
@@ -25929,7 +25930,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
     // 1696: drawn by the one routine a room's page uses too.
     html+=window._nxHeroRow(M.heroes,M.heroRooms);
     var onNow=M.cards.length?'<div class="nxr-sec"><b>On Now</b></div>'+
-      '<div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+M.cards.map(_nxhCard).join('')+'</div>':'';   // 1499: nothing on — nothing shown
+      '<div class="nxr-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">'+M.cards.map(function(c){ return (c.d&&window._nxOnNowCard&&window._nxOnNowCard(c.d,null,true))||_nxhCard(c); }).join('')+'</div>':'';   // 1499: nothing on — nothing shown
     var tiles=scenes.map(function(s,i){ return '<button type="button" class="nxr-scn nxh-scn'+(lit[s.entity]?' on':'')+(ran[s.entity]&&Date.now()-ran[s.entity]<1500?' run':'')+'" data-hscene="'+(CONFIG.scenes||[]).indexOf(s)+'" data-pin="sc:'+nxhEsc(s.entity)+'" data-pinpage="home" style="'+(function(u){ return u?"background-image:url('"+String(u).replace(/'/g,'%27')+"')":''; })(window._nxScenePic?_nxScenePic(s.entity,s.name):s.photo)+'">'+nxhIc('spark','g')+'<b>'+nxhEsc(s.name)+_cap(_roomOf(s.entity))+'</b></button>'; });
     tiles=tiles.concat(xt);
     if((M.hasLights||M.players.length)&&(!window._nxPinShows||_nxPinShows('home','alloff'))) tiles.push('<button type="button" class="nxr-scn" data-halloff data-pin="alloff" data-pinpage="home">'+nxhIc('pw','g')+'<b>All Off</b></button>');
@@ -27944,6 +27945,18 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
       if(ents[d.lead]) return true; var e=d.ents||[]; for(var i=0;i<e.length;i++) if(ents[e[i]]) return true; return false; };
     f.has=has; return f; };
   /* /ONW */
+  /* ONC — REGISTER 1792 (Dave 9 Dec 2026 13:47: "have the widget designs match exacly the same as they come up in on now"; 13:53 "go
+     with that order" — step 2). An On Now card for a thing that has a widget IS that widget's small tile, drawn by the same routine,
+     for that one device: a climate unit, a garage door. It is On Now's, not a widget on the page — a hold cannot pick it up.
+     Anything else (fan, shade, lock, vacuum…) returns nothing here: the page draws its own card, in the same words (name, then a line). */
+  window._nxOnNowCard=function(d, room, home){ try{
+    if(!d||!d.k||!states[d.lead]) return null; var k=d.k.kind, uid='on-'+d.lead, h=null;
+    if(k==='garage'&&window._nxGarWidget) h=window._nxGarWidget({id:'garage',uid:uid,entity:d.lead},{w:1,h:1},act,function(){ window._nxBack&&window._nxBack(); });
+    else if(k==='climate'&&window._nxcModel){ var cr=((CONFIG.rooms||[]).filter(function(x){ return x.id===d.area; })[0])||null;
+      h=_nxwClimate({id:'climate',uid:uid},d.lead,cr,window._nxcModel(states[d.lead],window._nxcPend?window._nxcPend(d.lead):null),{w:1,h:1}); }
+    return h?String(h).replace('data-nwuid="'+e7(uid)+'"','data-nwuid=""'):null;
+  }catch(x){ return null; } };
+  /* /ONC */
   window._nxwKit={card:_nxwCard, act:act, size:_nxwSize, IC:IC};   // 1401: the card kit, for the widgets redrawn there
   // taps (delegated, so a redraw never loses them); hold a card to remove it, with a confirm
   var holdT=null, held=false;
