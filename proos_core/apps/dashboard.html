@@ -5123,7 +5123,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026120936';
+const PROOS_BUILD='2026120937';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -29031,9 +29031,9 @@ body.nx-on #page-music.nxms #nxm-pick{display:none!important}
 .nxms-tm{display:flex;justify-content:space-between;font:400 13px Inter,-apple-system,sans-serif;color:rgba(255,255,255,.66)}
 .nxms-ctl{display:flex;align-items:center;gap:14px;margin-top:12px;flex-wrap:wrap}
 .nxms-vol{display:flex;align-items:center;gap:10px;margin-left:auto;width:170px;height:44px;cursor:pointer}
-.nxms-src{display:grid;grid-template-columns:repeat(auto-fill,130px);gap:12px;margin-top:26px;padding:6px}   /* 1807: they wrap. 1808: one size on every screen — a narrower screen has fewer in a row */
+.nxms-src{display:grid;grid-template-columns:repeat(auto-fill,150px);gap:12px;margin-top:26px;padding:6px}   /* 1807: they wrap. 1808: one size on every screen — a narrower screen has fewer in a row */
 body.nx-on #page-music.nxms #music-content::-webkit-scrollbar{display:none}
-.nxms-tile{position:relative;width:130px;height:84px;border-radius:22px;border:0;color:#fff;padding:12px 14px;box-sizing:border-box;display:flex;align-items:flex-end;text-align:left;font:600 13.5px/1.15 Inter,-apple-system,sans-serif;background:#26272d center/cover no-repeat;cursor:pointer}
+.nxms-tile{position:relative;width:150px;height:96px;border-radius:24px;border:0;color:#fff;padding:14px;box-sizing:border-box;display:flex;align-items:flex-end;text-align:left;font:600 13.5px/1.15 Inter,-apple-system,sans-serif;background:#26272d center/cover no-repeat;cursor:pointer}
 .nxms-tile.on{box-shadow:0 0 0 3px #0e0e10,0 0 0 5px #fff}
 .nxms-tile.pic span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .nxms-tile.add{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.8)}
