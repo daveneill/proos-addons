@@ -4667,7 +4667,7 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121002';
+const PROOS_BUILD='2026121003';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -24388,7 +24388,8 @@ function v3LeadOf(list){
   const by=(x,y)=>rank(x)-rank(y)||String(x.entity_id).localeCompare(String(y.entity_id));
   const real=list.filter(e=>!e.entity_category&&rank(e)<99).sort(by); if(real.length) return real[0];
   return list.slice().sort((x,y)=>(x.entity_category?1:0)-(y.entity_category?1:0)||by(x,y))[0]; }
-function v3DevGroups(mine){
+/* 1869: was a second v3DevGroups — the later one won and All Devices (which calls v3DevGroups() with no list) threw and drew nothing */
+function v3DevParts(mine){
   const by={}, order=[]; mine.forEach(e=>{ const k=e.device_id||('e:'+e.entity_id); if(!by[k]){ by[k]=[]; order.push(k); } by[k].push(e); });
   return order.map(k=>{ const lead=v3LeadOf(by[k]); return {key:k, lead, parts:by[k].filter(e=>e!==lead).sort((x,y)=>v3EntName(x).localeCompare(v3EntName(y)))}; })
     .sort((x,y)=>v3EntName(x.lead).localeCompare(v3EntName(y.lead))); }
@@ -24454,7 +24455,7 @@ async function v3Devices(sel){
         +'<div style="flex:1.2;min-width:0">'+al.map((x,i)=>'<span class="v3al">'+esc(x)+'<button aria-label="Remove alias" onclick="v3AliasDel(\''+esc(e.entity_id)+'\','+i+')">×</button></span>').join('')+'<button class="v3add" onclick="v3AliasAdd(\''+esc(e.entity_id)+'\')">+ Alias</button></div>'
         +'<div class="rr">'+(btn||'')+(chk?'<span class="v3chip amber" title="'+esc(chk)+'" style="cursor:pointer" onclick="v3Rename(\''+esc(e.entity_id)+'\')">'+esc(chk.split(' — ')[0])+'</span>':'<span class="v3chip ok">Good Name</span>')+'</div></div>';
     };
-    const rows=v3DevGroups(mine).map(g=>row(g.lead,'"',g.parts.length?'<span class="v3chip btn" data-parts="'+esc(g.key)+'" onclick="event.stopPropagation();v3PartsToggle(\''+esc(g.key)+'\')">'+g.parts.length+(g.parts.length===1?' Part':' Parts')+'</span>':'')
+    const rows=v3DevParts(mine).map(g=>row(g.lead,'"',g.parts.length?'<span class="v3chip btn" data-parts="'+esc(g.key)+'" onclick="event.stopPropagation();v3PartsToggle(\''+esc(g.key)+'\')">'+g.parts.length+(g.parts.length===1?' Part':' Parts')+'</span>':'')
       +g.parts.map(e=>row(e,' v3part" data-partof="'+esc(g.key)+'"'+(_v3partsOpen.has(g.key)?'':' hidden'))).join('')).join('');
     setHTML(body,'<div class="v3card"><div class="v3dh2"><div class="t">Devices &amp; Names</div><div class="s">Names and aliases are the platform\'s own — what you set here is what voice hears</div></div>'
       +v3RoomChips(_v3dev)
