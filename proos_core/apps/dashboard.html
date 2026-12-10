@@ -3691,28 +3691,17 @@ html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx
   --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff}
 /* the talk button is a colour of its own: its mark stays white, and the ring round it is the bar's */
 html.nx-light #nx-bar .nmic{--nx-ink:255,255,255}
-/* NXL-PHOTO (1860; 1862; 1863; redrawn 1864 — Dave 10 Dec 2026 12:28–12:34, of 1863 on his box: "whats with the strang white horzontal
-   line across I thought it would just be the opposite of the dark exactly … the picture needs to fade into the white rather than
-   the white fade into the picture … So even words summary would be in white still"). Home and a room's page in light are dark's,
-   with only the end of the fade changed: the photo is as rich as dark keeps it, with dark's shade; the name, the line under it and
-   the summary are white on it, as in dark; and BELOW the summary the picture itself melts away into the light page over 90 —
-   quickly at first, then a long soft tail. Nothing white is laid over the picture. For the melt to sit below the words the photo's
-   box is 110 taller in light (the page's own three heights are mirrored in --nx-ph); nothing else moves. With no photo there is
-   no block where it would be, and the name and summary are the page's dark text. */
-html.nx-light{--nx-nameh:59px;--nx-ph:340px}
-@media (max-width:640px){html.nx-light{--nx-nameh:38px}}
-@media (min-width:700px){html.nx-light{--nx-ph:360px}}
-@media (min-width:700px) and (min-height:1000px){html.nx-light{--nx-ph:460px}}
-html.nx-light body.nx-on #nx-page.nx-home-pg .nxh-photo{height:calc(var(--proos-sat,0px) + var(--nx-ph) + 110px)}
-html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]{height:calc(var(--nx-ph) + 110px + var(--proos-sat,0px));margin-bottom:-230px}
+/* NXL-PHOTO (1860; 1862; 1863; 1864; redrawn 1865 — Dave 10 Dec 2026 12:46, of 1863/1864 and with a picture of another maker's app in
+   light: "Maybe you were right the fist time but it needed to be more gradual change … this is what I am expecting similar"). Home
+   and a room's page in light: the picture fades into the light page GRADUALLY over nearly its whole height — whole for the first
+   tenth, then thinning evenly to nothing at its foot — and the name, the line and the summary are the page's dark text on it.
+   1862 was this idea but did all its fading in one band a third of the way down, which read as fog; 1863 and 1864 (white words on
+   a rich photo, a fade under them) are withdrawn. The photo is faded OUT (a mask), not washed over, so a room's photo dimmed
+   because its lights are off still fades to the clean page. With no photo there is no block where it would be. */
 html.nx-light body.nx-on #nx-page.nx-home-pg .nxh-photo,
-html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]{-webkit-mask-image:linear-gradient(180deg,#000 calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 60px),rgba(0,0,0,.6) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 72px),rgba(0,0,0,.32) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 86px),rgba(0,0,0,.14) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 108px),rgba(0,0,0,.05) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 132px),transparent calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 150px));mask-image:linear-gradient(180deg,#000 calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 60px),rgba(0,0,0,.6) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 72px),rgba(0,0,0,.32) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 86px),rgba(0,0,0,.14) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 108px),rgba(0,0,0,.05) calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 132px),transparent calc(var(--proos-sat,0px) + var(--nx-ph) - 100px + var(--nx-nameh) + 150px))}
+html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 10%,rgba(0,0,0,.85) 30%,rgba(0,0,0,.62) 50%,rgba(0,0,0,.4) 66%,rgba(0,0,0,.2) 80%,rgba(0,0,0,.07) 92%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 10%,rgba(0,0,0,.85) 30%,rgba(0,0,0,.62) 50%,rgba(0,0,0,.4) 66%,rgba(0,0,0,.2) 80%,rgba(0,0,0,.07) 92%,transparent 100%)}
 html.nx-light body.nx-on #nx-page.nx-home-pg .nxh-photo::after,
-html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]::after{background:linear-gradient(180deg,rgba(14,14,16,.35) 0,rgba(14,14,16,0) calc(.3 * var(--nx-ph)),rgba(14,14,16,.55) calc(.7 * var(--nx-ph)),rgba(14,14,16,.55) 100%)}
-html.nx-light #nx-page.nx-home-pg .nxh-photo~.nx-in .nxh-h1:not(:empty),
-html.nx-light #nx-page.nx-room-pg .nxr-hero[style*="background-image"]~.nxr-body>.nxr-name:not(:empty){color:#fff}
-html.nx-light #nx-page.nx-home-pg .nxh-photo~.nx-in .nxh-h1+.nxr-line:not(:empty),
-html.nx-light #nx-page.nx-room-pg .nxr-hero[style*="background-image"]~.nxr-body>.nxr-name+.nxr-line:not(:empty){--nx-ink:255,255,255}
+html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]::after{background:none}
 html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"]){background:transparent;filter:none!important}
 html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"])::after{background:none}
 /* NXL-INLINE (1860): colours the drawing code writes straight onto a thing, given their names. Each rule matches ONE written colour and
@@ -5205,7 +5194,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121024';
+const PROOS_BUILD='2026121025';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
