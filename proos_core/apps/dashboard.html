@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121050';
+const PROOS_BUILD='2026121052';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28061,6 +28061,9 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
 .nxi2-s{font:400 13px/1.3 Inter,-apple-system,sans-serif;color:rgba(var(--nx-ink),.6);min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxi2-b{margin-top:10px;height:38px;min-width:86px;padding:0 18px;border-radius:19px;border:0;font:600 15px Inter,-apple-system,sans-serif;background:#4D63FF;color:rgb(var(--nx-ink));cursor:pointer}
 .nxi2-b.stop{background:var(--nx-selbg);color:var(--nx-selfg)}
+/* 1909 (Dave 09:55: "everything is on the left with free space on the right so the Run should be on the right and status and off should be under the zone name") */
+.nxi2-z .nxi2-n{margin:0 0 6px}.nxi2-st{display:flex;align-items:center;gap:8px;min-width:0}.nxi2-st .nxi2-s{min-height:0;flex:1;min-width:0}
+.nxi2-z>.nxi2-b{margin:0;flex:none}
 .nxi2-sec{font:600 18px/1.2 Inter,-apple-system,sans-serif;margin:26px 0 12px}
 .nxi2-c{height:104px;border-radius:22px;background:var(--nx-card);padding:14px 16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
 .nxi2-c .r{display:flex;justify-content:space-between;align-items:center;color:rgba(var(--nx-ink),.6)}.nxi2-c .r>svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -28145,10 +28148,10 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   try{ _irStart=JSON.parse(localStorage.getItem('proos_ir_start')||'{}')||{}; }catch(x){ _irStart={}; }
   function _irKeep(){ try{ localStorage.setItem('proos_ir_start',JSON.stringify(_irStart)); }catch(x){} }
   async function _nxiLoadCtl(){
-    var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }); if(!Z.length||Date.now()-_irCtlAt<300000) return; _irCtlAt=Date.now();
+    var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }); if(!Z.length||Date.now()-_irCtlAt<15000) return; _irCtlAt=Date.now();   // 1908: read again every 15 s while open, so a change in Pro shows
     try{ var r=await snd({type:'config/entity_registry/list_for_display'}); var E=(r&&r.result&&r.result.entities)||[];
       var zs={}; Z.forEach(function(z){ zs[z.entity]=1; }); var dev={}; E.forEach(function(e){ if(zs[e.ei]&&e.di) dev[e.di]=1; });
-      var C=[]; E.forEach(function(e){ if(!dev[e.di]||String(e.ei).indexOf('switch.')!==0||zs[e.ei]) return; var S=states[e.ei], a=(S&&S.attributes)||{};
+      var C=[]; E.forEach(function(e){ if(!dev[e.di]||String(e.ei).indexOf('switch.')!==0||zs[e.ei]||e.hb) return;   /* 1908: Hidden in Pro (On the Dashboard › Hidden) is not shown here, as a hidden zone is not */ var S=states[e.ei], a=(S&&S.attributes)||{};
         if(a['Zone number']!=null) return;   // a zone of its own, not a control
         C.push({e:e.ei, name:e.en||a.friendly_name||e.ei, sched:a.Duration!=null}); });
       _irCtl=C; var p=document.getElementById('nx-page'); if(p) p._sig='';
@@ -28173,8 +28176,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     else h+='<div class="nxi2-grid">'+Z.map(function(z){ var R=_nxiRead(states[z.entity]), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
       if(_irlWas[z.entity]&&!R.on) _irlT=Date.now()-295000; _irlWas[z.entity]=!!R.on;   // 1856: just stopped — ask again soon when it last ran
       var T=_nxiTime(z,R), la=(!R.on&&!R.gone)?_nxiLast(z.entity):0, sub=(pr?'Sent':'')+(la?(pr?' · ':'')+'Last ran '+_nxiWhen(la):'');
-      return '<div class="nxi2-z'+(R.on?' on':'')+'">'+_nxiBig(R,T)+'<div class="nxi2-t"><div class="nxi2-k'+(R.on?' on':'')+'">'+esc6(R.word)+'</div><div class="nxi2-n">'+esc6(z.name||z.entity)+'</div><div class="nxi2-s">'+esc6(sub)+'</div>'+
-        (R.gone?'':'<button type="button" class="nxi2-b'+(R.on?' stop':' pri')+'" data-irun="'+esc6(z.entity)+'">'+(R.on?'Stop':'Run')+'</button>')+'</div></div>'; }).join('')+'</div>';
+      return '<div class="nxi2-z'+(R.on?' on':'')+'">'+_nxiBig(R,T)+'<div class="nxi2-t"><div class="nxi2-n">'+esc6(z.name||z.entity)+'</div><div class="nxi2-st"><span class="nxi2-k'+(R.on?' on':'')+'">'+esc6(R.word)+'</span>'+(sub?'<span class="nxi2-s">'+esc6(sub)+'</span>':'')+'</div></div>'+
+        (R.gone?'':'<button type="button" class="nxi2-b'+(R.on?' stop':' pri')+'" data-irun="'+esc6(z.entity)+'">'+(R.on?'Stop':'Run')+'</button>')+'</div>'; }).join('')+'</div>';   // 1909: name, its state under it, the button at the right
     if(_irCtl&&_irCtl.length){ var DROP='<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
       h+='<div class="nxi2-sec">Controller</div><div class="nxi2-grid">'+_irCtl.map(function(c){ var S=states[c.e], v=S&&S.state, a=(S&&S.attributes)||{}, on=v==='on', dead=!v||v==='unavailable';
         var sub=c.sched?[a.Summary,a.Duration].filter(Boolean).join(' · ').replace(/(\d+) minutes/,'$1 min'):(dead?'Can’t reach it':(on?'On':'Off'));
