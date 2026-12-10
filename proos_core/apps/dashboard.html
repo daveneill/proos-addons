@@ -3698,7 +3698,10 @@ html.nx-light body.nx-on #page-music,
 html.nx-light body.nx-on[data-page="music"] #nx-oldback,
 html.nx-light body.nx-on[data-page="music"] #nx-bar,
 html.nx-light #mus-ask,
-html.nx-light #pa-detail{
+html.nx-light #pa-detail,
+html.nx-light body.nx-on #screensaver,
+html.nx-light #proos-reboot,
+html.nx-light #proos-dashupd{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
   --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1;--nx-selfg0:#ffffff;--nx-join:#2f55e6;--nx-sheet:#ffffff;--nx-pick:rgba(250,250,252,.92);--nx-pvcell:rgba(20,20,23,.05);--nx-row2:#f3f3f7;--nx-pinbg:#f2f2f5;--nx-key:#e6e6ec;--nx-jvbg:rgba(242,242,245,.78);--nx-jvy:#ffffff;--nx-addbar:rgba(255,255,255,.94)}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
@@ -3827,6 +3830,22 @@ html.nx-light #pa-detail .pa-fs-name{text-shadow:none;background:rgba(255,255,25
 html.nx-light #pa-detail :is(.pa-fs-listen.on,.pa-fs-talk.talking){color:#fff}
 html.nx-light #pa-detail.nxd-ring .pa-fs-ctrls .pa-fs-talk{color:#fff}
 html.nx-light #pa-detail .pa-fs-livedot{background:rgb(var(--nx-ink))}
+/* 1890 (Dave 10 Dec 2026 18:07, pictures of the Family Room and the waiting screen): the screensaver in light — the same photo under
+   a light wash (the page colour .34 → .46 → .72) where dark dims it, the clock and date the ink, the playing card a pale glass with
+   the near-black play button; the waiting screens (Reconnecting, the update) a light wash over the home's photo, the mark dark. */
+html.nx-light body.nx-on #screensaver{color:rgb(20,20,23)!important}
+html.nx-light body.nx-on #screensaver .nxs-ph{filter:brightness(1.05) saturate(1.05)}
+html.nx-light body.nx-on #screensaver .nxs-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(242,242,245,.34) 0%,rgba(242,242,245,.46) 50%,rgba(242,242,245,.72) 100%)}
+html.nx-light body.nx-on #screensaver :is(.ss-time,.ss-mt,.ss-wx,.ss-dt){color:rgb(var(--nx-ink))!important}
+html.nx-light body.nx-on #screensaver .ss-card{background:rgba(255,255,255,.72)!important}
+html.nx-light body.nx-on #screensaver .ss-card .mpb.play{background:#17171a!important;color:#fff}
+html.nx-light body.nx-on #screensaver .ss-card .mpb.play svg{fill:#fff!important;stroke:#fff!important}
+html.nx-light :is(#proos-reboot,#proos-dashupd){background-color:#f2f2f5!important}
+html.nx-light.proos-has-bg :is(#proos-reboot,#proos-dashupd)::before{background:rgba(242,242,245,.78)!important}
+html.nx-light #proos-reboot .pcr-logo img{filter:brightness(0)}
+/* 1890 (Dave 18:07: "white app shortcuts disappear … same for dark mode with black … a slight border"): an app shortcut tile carries a
+   faint ring in the text colour — a white tile on the light page, a black one on the dark page, both keep their edge. */
+body.nx-on .nxw-grid>.widget-cell.w-app{box-shadow:0 0 0 1px rgba(var(--nx-ink),.1)!important}
 /* 1867: what pops up stands outside the page, so it does not take the page's text colour — each is given its own */
 html.nx-light #nxl-sheet,
 html.nx-light #nxm-sheet,
@@ -5311,7 +5330,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121039';
+const PROOS_BUILD='2026121040';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
