@@ -3581,6 +3581,10 @@ html.nx-light :is(#danger-confirm,#reset-confirm,#factory-confirm,#bk-create,#bk
 html.nx-light .uni-bar{background:rgba(20,20,23,.06)!important}
 html.nx-light .ucam{--nx-ink:255,255,255;color:#fff}
 html.nx-light :is(.itile-ico,.ri.pnx-lg):has(.intg-logo){background:#26272d!important;--nx-ink:255,255,255;color:#fff}
+/* 1885 (Dave 10 Dec 2026 17:12, pictures from his box): a room's picture (Areas' tiles, the house banner, a room's heading) keeps white
+   words — the picture stays dark in light; the chosen filter chip's count is the chip's own words, not the page's grey. */
+html.nx-light .px-photo{--nx-ink:255,255,255;color:#fff}
+html.nx-light .ip-chip.on b{color:inherit;opacity:.72}
 </style>
 </head>
 <body>
@@ -4696,7 +4700,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121006';
+const PROOS_BUILD='2026121007';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running

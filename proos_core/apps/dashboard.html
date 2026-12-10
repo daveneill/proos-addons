@@ -3811,6 +3811,10 @@ html.nx-light .nxv-events .pe-chip.on{background:#17171a;color:#fff}
 /* 1883 (Dave 16:54, the Mac: "Mac has scroll line at bottom"): the window's own scroll bars are hidden as every inner one is (dark hid them by colour) */
 html.nx-light{scrollbar-width:none}
 html.nx-light::-webkit-scrollbar{display:none;width:0;height:0}
+/* 1886 (Dave 10 Dec 2026 17:15 "Play symbols on every cover cant see play"): the play button stands on a cover, so it keeps
+   dark's look in light — a white disc, the black mark. */
+html.nx-light body.nx-on #page-music .mus-card:not(.artist) .mus-play,html.nx-light body.nx-on #page-music .mus-feat .feat-play{background:rgba(255,255,255,.92)!important}
+html.nx-light body.nx-on #page-music :is(.mus-play,.feat-play) svg{fill:#000}
 /* 1867: what pops up stands outside the page, so it does not take the page's text colour — each is given its own */
 html.nx-light #nxl-sheet,
 html.nx-light #nxm-sheet,
@@ -5294,7 +5298,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121035';
+const PROOS_BUILD='2026121036';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
