@@ -1478,7 +1478,7 @@ html.proos-panel #widget-add-btn{display:none!important}
 .wl-ds{font-size:13px;color:rgba(var(--nx-ink),.66);line-height:1.35}
 .wl-tz{display:flex;gap:6px;flex-wrap:wrap}
 .wl-tz button{border:0;font:inherit;font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:8px;background:rgba(var(--nx-ink),.08);color:rgba(var(--nx-ink),.72);cursor:pointer;transition:background var(--m-move) var(--e-standard),color var(--m-move) var(--e-standard)}
-.wl-tz button.on{background:rgba(var(--nx-ink),.92);color:#000}
+.wl-tz button.on{background:rgba(var(--nx-ink),.92);color:var(--nx-selfg0)}
 .wl-add{margin-left:auto;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#fff;color:#000;border:0;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform var(--m-tap) var(--e-standard)}
 .wl-add:active{transform:scale(.88)}
 .wl-add svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
@@ -3679,16 +3679,25 @@ html,html *{scrollbar-width:none}
    dark values and looks as it always has. Things that sit on a picture or on a colour keep dark's values wherever they are
    (NXL-ISLANDS). Every light-only rule in the product is inside this block. */
 :root{--nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
-  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff;--nx-selfg0:#000;--nx-join:#C3CAFF}
-/* NXL-PAGES: every page (1866: Music and TVs & Media were the last) — and the bar while one is open. The full player, the Apple TV remote, Browse Music and anything that pops up are not pages: they stand outside #nx-page and keep dark's values. */
+  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff;--nx-selfg0:#000;--nx-join:#C3CAFF;--nx-sheet:#17181c;--nx-pick:rgba(24,24,30,.86);--nx-pvcell:rgba(22,22,28,.42);--nx-row2:#26272c;--nx-pinbg:#0b0b0d;--nx-key:#2a2b31;--nx-jvbg:rgba(10,10,14,.46);--nx-jvy:#15151b;--nx-addbar:rgba(40,41,47,.92)}
+/* NXL-PAGES: every page (1866) and the bar while one is open — and, since 1867, what pops up over them: a light's sheet, the speaker
+   sheets, Add a Widget, Assist, the keypad and the edit bar. The full player, the Apple TV remote and Browse Music stand on their own
+   picture and keep dark's values. */
 html.nx-light #nx-page,
-html.nx-light body:has(#nx-page.open) #nx-bar{
+html.nx-light body:has(#nx-page.open) #nx-bar,
+html.nx-light #nxl-sheet,
+html.nx-light #nxm-sheet,
+html.nx-light #nxp-sheet,
+html.nx-light #widget-picker,
+html.nx-light #jv,
+html.nx-light #pin-overlay,
+html.nx-light #nxe-bar{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
-  --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1;--nx-selfg0:#ffffff;--nx-join:#2f55e6}
+  --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1;--nx-selfg0:#ffffff;--nx-join:#2f55e6;--nx-sheet:#ffffff;--nx-pick:rgba(250,250,252,.92);--nx-pvcell:rgba(20,20,23,.05);--nx-row2:#f3f3f7;--nx-pinbg:#f2f2f5;--nx-key:#e6e6ec;--nx-jvbg:rgba(242,242,245,.78);--nx-jvy:#ffffff;--nx-addbar:rgba(255,255,255,.94)}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
-html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:not(.w2):has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri,html.nx-light #nx-page .pri,html.nx-light .nxq-modes button.dis,html.nx-light .nxq2-modes button.dis,html.nx-light .nxc-pw.on,html.nx-light .nxws-mds.one .nxws-md,html.nx-light .nxg-pic.cam,html.nx-light .nxg-campick,html.nx-light .nxw.nxo-w{
+html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:not(.w2):has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri,html.nx-light #jv .jv-m.u,html.nx-light #jv:not(.idle) .jv-q,html.nx-light #jv .nxa-ty button,html.nx-light #jv .jv-orb,html.nx-light #widget-picker .wl-add,html.nx-light #pin-overlay .pin-go,html.nx-light #nxe-bar .done,html.nx-light #nx-page .pri,html.nx-light .nxq-modes button.dis,html.nx-light .nxq2-modes button.dis,html.nx-light .nxc-pw.on,html.nx-light .nxws-mds.one .nxws-md,html.nx-light .nxg-pic.cam,html.nx-light .nxg-campick,html.nx-light .nxw.nxo-w{
   --nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
-  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff;--nx-selfg0:#000;--nx-join:#C3CAFF}
+  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff;--nx-selfg0:#000;--nx-join:#C3CAFF;--nx-sheet:#17181c;--nx-pick:rgba(24,24,30,.86);--nx-pvcell:rgba(22,22,28,.42);--nx-row2:#26272c;--nx-pinbg:#0b0b0d;--nx-key:#2a2b31;--nx-jvbg:rgba(10,10,14,.46);--nx-jvy:#15151b;--nx-addbar:rgba(40,41,47,.92)}
 /* the talk button is a colour of its own: its mark stays white, and the ring round it is the bar's */
 html.nx-light #nx-bar .nmic{--nx-ink:255,255,255}
 /* NXL-PHOTO (1860; 1862; 1863; 1864; redrawn 1865 — Dave 10 Dec 2026 12:46, of 1863/1864 and with a picture of another maker's app in
@@ -3707,26 +3716,38 @@ html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"])::af
 /* NXL-INLINE (1860): colours the drawing code writes straight onto a thing, given their names. Each rule matches ONE written colour and
    gives the name whose dark value is that same colour — so dark is unchanged, and a light page gets the light value. The drawn
    marks are matched with no weight (:where), so any styling that already coloured one still wins. */
-#nx-page .nxr-live svg[style*="stroke:#fff;"]{stroke:rgb(var(--nx-ink))!important}
-#nx-page .nxr-live svg[style*="stroke:#FFB547;"]{stroke:var(--nx-warn)!important}
-#nx-page .nxr-live svg[style*="stroke:#FFC46B;"]{stroke:var(--nx-lit)!important}
-#nx-page .nxr-live span[style*="color:#FFB547"]{color:var(--nx-warn)!important}
-:where(#nx-page svg [stroke="#e8edf5"]){stroke:var(--nx-cloud)}
-:where(#nx-page svg [stroke="#c4ccd8"]){stroke:var(--nx-cloud2)}
-:where(#nx-page svg [stroke="#dfe6f5"]){stroke:var(--nx-moon)}
-:where(#nx-page svg [stroke="#dbe7f5"]){stroke:var(--nx-snow)}
-:where(#nx-page svg [stroke="#ffd35a"]){stroke:var(--nx-sun)}
-:where(#nx-page svg [fill="#ffd35a"]){fill:var(--nx-sun)}
-:where(#nx-page svg [stroke="#7fc4ff"]){stroke:var(--nx-water)}
-:where(#nx-page svg [stroke="#7fb7ff"]){stroke:var(--nx-ringon)}
-:where(#nx-page svg [fill="#9fcbff"]){fill:var(--nx-ringdrop)}
-:where(#nx-page svg [stroke="rgba(255,255,255,.13)"]){stroke:rgba(var(--nx-ink),.13)}
-#nx-page .sew-sh[style*="color:rgba(255,255,255,0.5)"]{color:rgba(var(--nx-ink),.5)!important}
-#nx-page .nx-chip svg[style*="stroke:#fff;"]{stroke:rgb(var(--nx-ink))!important}
-#nx-page .nxe-t svg[style="stroke:#fff"]{stroke:rgb(var(--nx-ink))!important}
-#nx-page .nxe-t svg[style="stroke:#ffd27a"]{stroke:var(--nx-esun)!important}
-#nx-page .nxe-t svg[style="stroke:#8fd6ff"]{stroke:var(--nx-egrid)!important}
-:where(#nx-page svg [stroke="rgba(255,255,255,.55)"]){stroke:rgba(var(--nx-ink),.55)}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxr-live svg[style*="stroke:#fff;"]{stroke:rgb(var(--nx-ink))!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxr-live svg[style*="stroke:#FFB547;"]{stroke:var(--nx-warn)!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxr-live svg[style*="stroke:#FFC46B;"]{stroke:var(--nx-lit)!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxr-live span[style*="color:#FFB547"]{color:var(--nx-warn)!important}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#e8edf5"]){stroke:var(--nx-cloud)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#c4ccd8"]){stroke:var(--nx-cloud2)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#dfe6f5"]){stroke:var(--nx-moon)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#dbe7f5"]){stroke:var(--nx-snow)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#ffd35a"]){stroke:var(--nx-sun)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [fill="#ffd35a"]){fill:var(--nx-sun)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#7fc4ff"]){stroke:var(--nx-water)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="#7fb7ff"]){stroke:var(--nx-ringon)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [fill="#9fcbff"]){fill:var(--nx-ringdrop)}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="rgba(255,255,255,.13)"]){stroke:rgba(var(--nx-ink),.13)}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .sew-sh[style*="color:rgba(255,255,255,0.5)"]{color:rgba(var(--nx-ink),.5)!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nx-chip svg[style*="stroke:#fff;"]{stroke:rgb(var(--nx-ink))!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxe-t svg[style="stroke:#fff"]{stroke:rgb(var(--nx-ink))!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxe-t svg[style="stroke:#ffd27a"]{stroke:var(--nx-esun)!important}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nxe-t svg[style="stroke:#8fd6ff"]{stroke:var(--nx-egrid)!important}
+:where(:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) svg [stroke="rgba(255,255,255,.55)"]){stroke:rgba(var(--nx-ink),.55)}
+:is(#nx-page,#widget-picker,#nxl-sheet,#nxp-sheet,#nxm-sheet) .nx-chip[style*="background:#26272d"]{background:var(--nx-row)!important}
+/* 1867: what pops up stands outside the page, so it does not take the page's text colour — each is given its own */
+html.nx-light #nxl-sheet,
+html.nx-light #nxm-sheet,
+html.nx-light #nxp-sheet,
+html.nx-light #widget-picker,
+html.nx-light #jv,
+html.nx-light #pin-overlay,
+html.nx-light #nxe-bar{color:rgb(var(--nx-ink))}
+html.nx-light #jv:not(.idle) .jv-q{color:#fff}
+/* the keypad is a screen of its own: its backdrop is the light page, not 1448's dark frost */
+html.nx-light body.nx-on #pin-bg{background:#f2f2f5!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 <script>
 /* LOOK — REGISTER 1859 (Dave 10 Dec 2026 08:19: light mode "needs to be an option to change in the app settings"; 08:48: "1. Per device
@@ -5194,7 +5215,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121026';
+const PROOS_BUILD='2026121027';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26148,7 +26169,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 #nxl-sheet{position:fixed;inset:0;z-index:9050;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.55);font-family:Inter,-apple-system,sans-serif;color:rgb(var(--nx-ink))}
 #nxl-sheet.open{display:flex;animation:nxlFade var(--m-page) var(--e-standard)}
 @keyframes nxlFade{from{opacity:0}}
-#nxl-sheet .cd{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:#17181c;border-radius:28px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:nxrArrive var(--m-page) var(--e-spring)}
+#nxl-sheet .cd{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:var(--nx-sheet);border-radius:28px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:nxrArrive var(--m-page) var(--e-spring)}
 #nxl-sheet .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 #nxl-sheet h2{font-size:24px;font-weight:600;letter-spacing:-.01em}
 #nxl-sheet .sub{font-size:13px;color:rgba(var(--nx-ink),.62);margin-top:4px}
@@ -26170,11 +26191,11 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxl-sws .nxl-pw small{display:block;font-size:12px;font-weight:500;color:rgba(var(--nx-ink),.55);margin-top:2px}
 .nxl-cols{display:flex;gap:10px;flex-wrap:wrap}
 .nxl-cols button{width:42px;height:42px;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.12);transition:transform var(--m-tap) var(--e-spring)}
-.nxl-cols button.on{box-shadow:0 0 0 3px #17181c,0 0 0 5px #fff}
+.nxl-cols button.on{box-shadow:0 0 0 3px var(--nx-sheet),0 0 0 5px var(--nx-selbg)}
 .nxl-cols button:active{transform:scale(.9)}
 .nxl-wt{display:flex;gap:8px}
 .nxl-wt button{flex:1;height:44px;border-radius:14px;border:0;color:#2a1a05;font:600 13px Inter,-apple-system,sans-serif;cursor:pointer}
-.nxl-wt button.on{box-shadow:0 0 0 2px #17181c,0 0 0 4px #fff}
+.nxl-wt button.on{box-shadow:0 0 0 2px var(--nx-sheet),0 0 0 4px var(--nx-selbg)}
 @media (prefers-reduced-motion:reduce){.nxl-bar i,.nxl-fd .tr i,.nxl-tog,.nxl-tog::after{transition:none}#nxl-sheet.open,#nxl-sheet .cd{animation:none}}
 </style>
 <script>
@@ -28513,7 +28534,7 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
 }
 #nxp-sheet{position:fixed;inset:0;z-index:9200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.55);font-family:Inter,-apple-system,sans-serif;color:rgb(var(--nx-ink))}
 #nxp-sheet.open{display:flex;animation:nxlFade var(--m-page) var(--e-standard)}
-#nxp-sheet .cd{width:100%;max-width:480px;max-height:82vh;overflow-y:auto;background:#17181c;border-radius:28px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:nxrArrive var(--m-page) var(--e-spring)}
+#nxp-sheet .cd{width:100%;max-width:480px;max-height:82vh;overflow-y:auto;background:var(--nx-sheet);border-radius:28px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:nxrArrive var(--m-page) var(--e-spring)}
 #nxp-sheet .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 #nxp-sheet h2{font-size:22px;font-weight:600}
 #nxp-sheet .sub{font-size:13px;color:rgba(var(--nx-ink),.62);margin-top:3px}
@@ -28967,7 +28988,7 @@ body.nx-on #pin-overlay .pin-title{font-size:22px;font-weight:600;letter-spacing
 body.nx-on #pin-overlay .pin-mode{margin-top:4px;font-size:13px;letter-spacing:0;text-transform:none;color:rgba(var(--nx-ink),.62)}
 body.nx-on #pin-overlay .pin-dots{gap:16px;margin:22px 0;justify-content:center}
 body.nx-on #pin-overlay .pin-dot{width:14px;height:14px;background:none;border:0;box-shadow:inset 0 0 0 2px rgba(var(--nx-ink),.4)}
-body.nx-on #pin-overlay .pin-dot.filled{background:#fff;box-shadow:none}
+body.nx-on #pin-overlay .pin-dot.filled{background:var(--nx-selbg);box-shadow:none}
 body.nx-on #pin-overlay .pin-dot.error{background:#E0564B;box-shadow:none}
 body.nx-on #pin-overlay .pin-msg{margin:-8px 0 12px;font-size:13px;color:#ffb0a8}
 body.nx-on #pin-overlay .pin-pad{gap:14px 10px;padding:0 6px}
@@ -28982,7 +29003,7 @@ body.nx-on #pin-overlay .pin-cancel{margin-top:8px;font-size:14px;color:rgba(var
 /* PINPAD-MOCK */
 /* REGISTER 1708 — the keypad as the mock (set 3, batch 7): the whole screen, a glow behind a shield, the words, four
    ringed dots, round glass keys, Cancel as words. Red glow to disarm, blue to arm, green when it is done. */
-body.nx-on #pin-overlay{background:#0b0b0d;--pk:min(82px,calc((100vh - 400px) / 4))}
+body.nx-on #pin-overlay{background:var(--nx-pinbg);--pk:min(82px,calc((100vh - 400px) / 4))}
 body.nx-on #pin-overlay::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 50% at 50% 16%,rgba(255,90,110,.28),rgba(0,0,0,0));transition:background .8s}
 body.nx-on #pin-overlay.arming::before{background:radial-gradient(80% 50% at 50% 16%,rgba(33,57,240,.34),rgba(0,0,0,0))}
 body.nx-on #pin-overlay.done::before{background:radial-gradient(80% 50% at 50% 16%,rgba(87,220,143,.30),rgba(0,0,0,0))}
@@ -28996,7 +29017,7 @@ body.nx-on #pin-overlay .pin-title{font-size:26px;font-weight:300;letter-spacing
 body.nx-on #pin-overlay .pin-mode{margin-top:6px;font-size:14px;color:rgba(var(--nx-ink),.62);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.nx-on #pin-overlay .pin-dots{gap:20px;margin:26px 0 24px}
 body.nx-on #pin-overlay .pin-dot{width:16px;height:16px;background:none;border:2px solid rgba(var(--nx-ink),.6);box-shadow:none;transition:background .2s,transform .3s cubic-bezier(.3,1.7,.5,1),border-color .3s}
-body.nx-on #pin-overlay .pin-dot.filled{background:#fff;border-color:#fff;transform:scale(1.15)}
+body.nx-on #pin-overlay .pin-dot.filled{background:var(--nx-selbg);border-color:var(--nx-selbg);transform:scale(1.15)}
 body.nx-on #pin-overlay .pin-dot.error{background:#E0564B;border-color:#E0564B}
 body.nx-on #pin-overlay .pin-dot.ok{background:#57dc8f;border-color:#57dc8f}
 body.nx-on #pin-overlay .pin-pad{width:auto;grid-template-columns:repeat(3,var(--pk));gap:calc(var(--pk) * .22) 24px;padding:0}
@@ -29300,7 +29321,7 @@ body.nx-on #mus-ask .ma-row .ma-on{color:var(--nx-blue);font-weight:600}
 #nxm-sheet .nxm-card{width:min(520px,100%);max-height:80vh;overflow-y:auto;background:var(--nx-card);border-radius:28px 28px 0 0;padding:22px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 @media (min-width:700px){#nxm-sheet{align-items:center}#nxm-sheet .nxm-card{border-radius:28px}}
 #nxm-sheet h3{margin:0 4px 14px;font-size:20px;font-weight:600}
-#nxm-sheet .nxm-row{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#26272c;color:rgb(var(--nx-ink));font:600 15px Inter,-apple-system,sans-serif;cursor:pointer;text-align:left}
+#nxm-sheet .nxm-row{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:14px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:var(--nx-row2);color:rgb(var(--nx-ink));font:600 15px Inter,-apple-system,sans-serif;cursor:pointer;text-align:left}
 #nxm-sheet .nxm-row.on{background:#2139F0}
 #nxm-sheet .nxm-row small{font-size:12px;color:var(--nx-blue);font-weight:600}
 #nxm-sheet .nxm-row.on small{color:rgb(var(--nx-ink))}
@@ -29922,7 +29943,7 @@ body.nxe-edit #nx-page .nxw-add{display:none}
 #nxe-bar{position:fixed;left:18px;right:18px;bottom:calc(var(--proos-dock-h,84px) + env(safe-area-inset-bottom,0px) + 14px);z-index:9050;display:none;gap:10px;max-width:520px;margin:0 auto}
 body.nxe-edit #nxe-bar{display:flex}
 #nxe-bar button{height:52px;border-radius:16px;border:0;font:600 15px Inter,-apple-system,sans-serif;color:rgb(var(--nx-ink));cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-#nxe-bar .add{flex:1;background:rgba(40,41,47,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#nxe-bar .add{flex:1;background:var(--nx-addbar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #nxe-bar .done{width:110px;background:#2139F0}
 #nxe-bar svg{width:18px;height:18px;stroke:rgb(var(--nx-ink));fill:none;stroke-width:2;stroke-linecap:round}
 /* 1770: where it stands is measured (_nxeBarPlace); the line above is only what is drawn before the first measurement */
@@ -29935,7 +29956,7 @@ body.nx-on #widget-picker .widget-picker-sub{font-size:13px;color:rgba(var(--nx-
 body.nx-on #widget-picker .wl-search-w{height:44px;border-radius:14px;background:var(--nx-row);border:0;margin-top:14px}
 body.nx-on #widget-picker .wl-chips{flex-wrap:wrap;overflow:visible;margin:12px 0 16px}
 body.nx-on #widget-picker .wl-chip{height:34px;border-radius:17px;padding:0 14px;background:var(--nx-row);border:0;color:rgb(var(--nx-ink));font-weight:600;font-size:13px}
-body.nx-on #widget-picker .wl-chip.on{background:#fff;color:#111}
+body.nx-on #widget-picker .wl-chip.on{background:var(--nx-selbg);color:var(--nx-selfg)}
 body.nx-on #widget-picker .widget-picker-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
 @media (min-width:820px){body.nx-on #widget-picker .widget-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 body.nx-on #widget-picker .widget-picker-grid{grid-auto-rows:max-content!important;align-items:stretch}
@@ -30454,7 +30475,7 @@ body.nx-on #scene-edit .scene-edit-in{height:46px;border-radius:14px;background:
 body.nx-on #scene-edit .scene-edit-prev{border-radius:18px;overflow:hidden}
 body.nx-on #scene-edit .scene-edit-btn{min-height:44px;border-radius:14px}
 #nxp-sheet .ib.dh{cursor:grab;touch-action:none;font-size:18px}
-#nxp-sheet .li.nxq-drag{opacity:.92;z-index:5;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.55);background:#2a2b31}
+#nxp-sheet .li.nxq-drag{opacity:.92;z-index:5;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.55);background:var(--nx-key)}
 #nxp-sheet .li.nxq-over{box-shadow:inset 0 2px 0 var(--nx-blue)}
 </style>
 <script>
@@ -32339,13 +32360,13 @@ html.proos-panel #page-scenes #scenes-grid .scene-card{height:172px!important}  
 #page-home .home-identity{padding-bottom:22px!important}
 /* THE LIBRARY SHEET (968k, Dave: "the widget library look will need to change to suit"): the widget page's sheet —
    the panel's dark glass, a grab handle, tiles that rise in turn and lift under a finger, previews on a soft light. */
-.widget-picker-sheet{background:rgba(24,24,30,.86)!important;-webkit-backdrop-filter:blur(40px)!important;backdrop-filter:blur(40px)!important;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.12),0 -20px 60px rgba(0,0,0,.5);animation:wv-sheet var(--m-page) var(--e-sheet) both}
+.widget-picker-sheet{background:var(--nx-pick)!important;-webkit-backdrop-filter:blur(40px)!important;backdrop-filter:blur(40px)!important;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.12),0 -20px 60px rgba(0,0,0,.5);animation:wv-sheet var(--m-page) var(--e-sheet) both}
 .widget-picker-sheet::before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:rgba(var(--nx-ink),.3);margin:-4px auto 12px}
 @keyframes wv-sheet{from{transform:translateY(40px);opacity:.5}}
 .wl-it{background:rgba(var(--nx-ink),.04)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.10);transition:transform var(--m-move) var(--e-standard),background var(--m-move) var(--e-standard)}
 @media (hover:hover){.wl-it:not(.already-added):hover{transform:translateY(-3px);background:rgba(var(--nx-ink),.07)!important}}
 .wl-pv{background:radial-gradient(120% 120% at 30% 0%,rgba(var(--nx-ink),.07),rgba(var(--nx-ink),.015))}
-.wl-pv .widget-cell{background:rgba(22,22,28,.42)!important;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.10)!important}
+.wl-pv .widget-cell{background:var(--nx-pvcell)!important;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.10)!important}
 /* ── the rest (968j) ── */
 /* weather */
 .wxv{position:relative;z-index:1}
@@ -32875,7 +32896,7 @@ html.pp-on #app{visibility:hidden}
    suggestions. The page behind is frosted (its own room photo — never a second photo, 1 Nov ruling); the conversation
    since the screen opened scrolls above, the newest question and answer large; the orb and what it is doing below
    (phone) or to the left (wide screens). Nothing scrolls under a dark band — the log fades out by a mask (31 Oct). */
-#jv{position:fixed;inset:0;z-index:9500;display:none;color:rgb(var(--nx-ink));font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;-webkit-user-select:none;user-select:none;background:rgba(10,10,14,.46);-webkit-backdrop-filter:blur(34px) saturate(1.15);backdrop-filter:blur(34px) saturate(1.15);opacity:0;transition:opacity var(--m-move) var(--e-standard)}
+#jv{position:fixed;inset:0;z-index:9500;display:none;color:rgb(var(--nx-ink));font-family:'Inter',-apple-system,'Helvetica Neue',sans-serif;-webkit-user-select:none;user-select:none;background:var(--nx-jvbg);-webkit-backdrop-filter:blur(34px) saturate(1.15);backdrop-filter:blur(34px) saturate(1.15);opacity:0;transition:opacity var(--m-move) var(--e-standard)}
 #jv.on{display:block}
 #jv.shown{opacity:1}
 #jv .jv-c{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;padding:calc(var(--proos-sat) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateY(16px);transition:transform var(--m-page) var(--e-sheet)}
@@ -32913,7 +32934,7 @@ html.pp-on #app{visibility:hidden}
 #jv .jv-ac{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:10px}
 #jv .jv-ac:empty{display:none}
 #jv .jv-ac button{height:44px;padding:0 20px;border:0;border-radius:999px;background:rgba(var(--nx-ink),.10);box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.16);color:rgb(var(--nx-ink));font:500 15px 'Inter',-apple-system,sans-serif}
-#jv .jv-ac button.y{background:rgba(var(--nx-ink),.92);color:#15151b;box-shadow:none}
+#jv .jv-ac button.y{background:rgba(var(--nx-ink),.92);color:var(--nx-jvy);box-shadow:none}
 #jv .jv-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:34px;padding-top:44px}
 #jv .jv-ow{position:relative;width:72px;height:72px;margin:0}   /* 1196 (Dave 16:59 "font is too large"; 19:11 "yes" to the canvas sizes): question 20, answer 17, earlier lines 15, orb 72 — was 27/22/18/88 */
 #jv .jv-st{font-size:14px;font-weight:400;color:rgba(var(--nx-ink),.88);min-height:20px;text-align:center}
