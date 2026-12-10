@@ -3077,6 +3077,11 @@ html.pnx #panel-device #sp-cols>*{background:var(--px-card)!important;border:0!i
 html.pnx #panel-integration .ip-headcard{background:var(--px-card)!important;border:0!important;border-radius:20px!important;padding:16px 18px!important;box-shadow:none!important}
 html.pnx #panel-integration .ip-list{background:var(--px-card);border-radius:20px;overflow:hidden;padding:0 4px}
 html.pnx #panel-integration .ip-list>*+*{border-top:1px solid var(--px-line)}
+/* REGISTER 1902 (Dave 11 Dec 2026 06:38: Shelly's list could not scroll; the Security System device page scrolled sideways; 06:57 "okay").
+   The New Look held these to the screen's height (_fitCols): the list's rounded card hid the rest, a device's two columns spilled
+   sideways into more. Here they are as long as they are, and the page scrolls. */
+html.pnx #panel-integration .ip-body{height:auto!important}
+html.pnx #panel-device #dp-cols{height:auto!important}
 html.pnx #panel-library .itile,html.pnx #panel-library .sys-tile{background:var(--px-card)!important;border:0!important;border-radius:18px!important;box-shadow:none!important}
 @media (max-width:700px){ html.pnx #panel-device #dp-cols{column-count:1} }
 </style>
@@ -4708,7 +4713,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121008';
+const PROOS_BUILD='2026121009';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
