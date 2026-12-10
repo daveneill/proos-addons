@@ -5311,7 +5311,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121038';
+const PROOS_BUILD='2026121039';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28573,6 +28573,9 @@ body.nx-preview.nx-wait>*{visibility:hidden!important}</style>
    centred the old look's player, not this one). On the open Duo the artwork and everything under it stand in the middle of the
    height; the header stays at the top. Read in a 717 × 1020 frame: 78–738 before, 194–854 after. Phones and iPads: unchanged. */
 @media (orientation:portrait){ html.duo-open #nxp .in{max-width:534px} html.duo-open #nxp .art{width:min(440px,74vw)} html.duo-open #nxp .in>.art{margin-top:auto} html.duo-open #nxp .in>:last-child{margin-bottom:auto} }   /* upright only: on its side the player is a two-column page and these would push its halves apart */
+/* 1889 (Dave 10 Dec 2026 17:57 "when ipad in portrait the full screen now playing is sitting to the top not centre vertically"):
+   an iPad held upright does the same as the open Duo (1574). Phones (narrower than 700) unchanged. */
+@media (orientation:portrait) and (min-width:700px){ #nxp .in{max-width:534px} #nxp .art{width:min(440px,74vw)} #nxp .in>.art{margin-top:auto} #nxp .in>:last-child{margin-bottom:auto} }
 #nxp .art svg{width:56px;height:56px;stroke:rgba(var(--nx-ink),.5);fill:none;stroke-width:1.4}
 #nxp .tt{margin-top:26px;font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #nxp .wh{font-size:15px;color:rgba(var(--nx-ink),.7);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
