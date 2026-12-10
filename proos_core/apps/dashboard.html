@@ -3686,20 +3686,27 @@ html.nx-light body:has(#nx-page.open:not(.nx-mus-pg):not(.nx-tv-pg)) #nx-bar{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
   --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
-html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri,html.nx-light #nx-page .pri,html.nx-light .nxq-modes button.dis,html.nx-light .nxq2-modes button.dis,html.nx-light .nxc-pw.on,html.nx-light .nxws-mds.one .nxws-md,html.nx-light .nxg-pic.cam,html.nx-light .nxg-campick,html.nx-light .nxw.nxo-w{
+html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:not(.w2):has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri,html.nx-light #nx-page .pri,html.nx-light .nxq-modes button.dis,html.nx-light .nxq2-modes button.dis,html.nx-light .nxc-pw.on,html.nx-light .nxws-mds.one .nxws-md,html.nx-light .nxg-pic.cam,html.nx-light .nxg-campick,html.nx-light .nxw.nxo-w{
   --nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
   --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff}
 /* the talk button is a colour of its own: its mark stays white, and the ring round it is the bar's */
 html.nx-light #nx-bar .nmic{--nx-ink:255,255,255}
-/* NXL-PHOTO (1860, redrawn 1862 — Dave 10 Dec 2026 12:00, of Home in light on his box: "The backgrounds need to be faded in like in dark
-   mode but obviously in white"). Home and a room's page in light: the photo fades into the page as dark's does, into the light page
-   instead of the dark one — clear at the top, nearly gone by the time the name begins, the page itself at the foot. The photo is
-   faded OUT (a mask) rather than washed over, so a room's photo dimmed because its lights are off still fades to the clean page.
-   The name and the words under it are the page's dark text. With no photo there is no block where it would be. */
+/* NXL-PHOTO (1860; 1862; redrawn 1863 — Dave 10 Dec 2026 12:14, of 1862's long white fade on his box: "Doesnt look right … the dark
+   looks awesome but the white does not look right"; shown two fades on the real page, he chose "A: rich photo, white name"). Home
+   and a room's page in light: the photo is kept as rich as dark keeps it, with dark's shade behind the name and the name white on
+   it; then, from just under the name, it fades softly out into the light page (48 high, centred on where the line under the name
+   stood — that line is not drawn). Nothing white is laid over the photo. With no photo there is no block where it would be, and
+   the name is the page's dark text. */
+html.nx-light{--nx-nameh:59px}
+@media (max-width:640px){html.nx-light{--nx-nameh:38px}}
 html.nx-light body.nx-on #nx-page.nx-home-pg .nxh-photo,
-html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 34%,rgba(0,0,0,.14) 62%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 34%,rgba(0,0,0,.14) 62%,transparent 100%)}
+html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 100px + var(--nx-nameh) - 14px),transparent calc(100% - 100px + var(--nx-nameh) + 34px));mask-image:linear-gradient(180deg,#000 calc(100% - 100px + var(--nx-nameh) - 14px),transparent calc(100% - 100px + var(--nx-nameh) + 34px))}
 html.nx-light body.nx-on #nx-page.nx-home-pg .nxh-photo::after,
-html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]::after{background:none}
+html.nx-light body.nx-on #nx-page.nx-room-pg .nxr-hero[style*="background-image"]::after{background:linear-gradient(180deg,rgba(14,14,16,.35) 0%,rgba(14,14,16,0) 30%,rgba(14,14,16,.5) 72%,rgba(14,14,16,.5) 100%)}
+html.nx-light #nx-page.nx-home-pg .nxh-photo~.nx-in .nxh-h1:not(:empty),
+html.nx-light #nx-page.nx-room-pg .nxr-hero[style*="background-image"]~.nxr-body>.nxr-name:not(:empty){color:#fff}
+html.nx-light #nx-page.nx-home-pg .nxh-photo~.nx-in .nxh-h1+.nxr-line:not(:empty),
+html.nx-light #nx-page.nx-room-pg .nxr-hero[style*="background-image"]~.nxr-body>.nxr-name+.nxr-line:not(:empty){border-top-color:transparent;box-shadow:none}
 html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"]){background:transparent;filter:none!important}
 html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"])::after{background:none}
 /* NXL-INLINE (1860): colours the drawing code writes straight onto a thing, given their names. Each rule matches ONE written colour and
@@ -5192,7 +5199,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121022';
+const PROOS_BUILD='2026121023';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
