@@ -3585,6 +3585,14 @@ html.nx-light :is(.itile-ico,.ri.pnx-lg):has(.intg-logo){background:#26272d!impo
    words — the picture stays dark in light; the chosen filter chip's count is the chip's own words, not the page's grey. */
 html.nx-light .px-photo{--nx-ink:255,255,255;color:#fff}
 html.nx-light .ip-chip.on b{color:inherit;opacity:.72}
+/* 1892 (Dave 10 Dec 2026 18:46, the closed Duo in light: "Missed the duo closed"): on a phone the shading under the header and
+   behind the bottom bar, the closed Duo's upright bar and its fade behind Ask Assist, and the menu opened over the page were dark by
+   number. In light they are the light page's own colour. */
+html.nx-light #app.v2::before{background:linear-gradient(180deg,rgba(var(--pro-scrimrgb),.97) 0%,rgba(var(--pro-scrimrgb),.92) 48%,rgba(var(--pro-scrimrgb),0) 100%)}
+html.nx-light .v2tabs::before{background:linear-gradient(180deg,rgba(var(--pro-scrimrgb),0) 0%,rgba(var(--pro-scrimrgb),.92) 52%,rgba(var(--pro-scrimrgb),.97) 100%)}
+html.nx-light.pnx.duo-rail #app.v2 .v2tabs{background:rgba(var(--pro-scrimrgb),.94)!important;box-shadow:inset 1px 0 0 rgba(var(--nx-ink),.08)}
+html.nx-light.pnx.duo-rail #app.v3::after{background:linear-gradient(0deg,rgba(var(--pro-scrimrgb),.97) 0%,rgba(var(--pro-scrimrgb),.92) 58%,rgba(var(--pro-scrimrgb),0) 100%)}
+html.nx-light body.v3menu-open #app.v3 .v2rail{background:rgba(var(--pro-cardrgb),.97);box-shadow:0 30px 80px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -4700,7 +4708,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121007';
+const PROOS_BUILD='2026121008';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
