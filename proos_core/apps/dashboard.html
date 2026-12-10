@@ -3693,7 +3693,10 @@ html.nx-light #jv,
 html.nx-light #pin-overlay,
 html.nx-light #nxe-bar,
 html.nx-light #player-overlay .player-panel:not(.is-remote),
-html.nx-light #nxp{
+html.nx-light #nxp,
+html.nx-light body.nx-on #page-music,
+html.nx-light body.nx-on[data-page="music"] #nx-oldback,
+html.nx-light body.nx-on[data-page="music"] #nx-bar{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
   --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1;--nx-selfg0:#ffffff;--nx-join:#2f55e6;--nx-sheet:#ffffff;--nx-pick:rgba(250,250,252,.92);--nx-pvcell:rgba(20,20,23,.05);--nx-row2:#f3f3f7;--nx-pinbg:#f2f2f5;--nx-key:#e6e6ec;--nx-jvbg:rgba(242,242,245,.78);--nx-jvy:#ffffff;--nx-addbar:rgba(255,255,255,.94)}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
@@ -3784,6 +3787,21 @@ html.nx-light #nxp .art{box-shadow:0 30px 60px rgba(0,0,0,.22)}
 html.nx-light #nxp .ctl .pp{background:#17171a}
 html.nx-light #nxp .ctl .pp svg{fill:#fff}
 html.nx-light #nxp .prog .tr i,html.nx-light #nxp .vol .bar .tr i,html.nx-light #nxp .vrooms .bar .tr i{background:rgb(var(--nx-ink))}
+/* 1881: Browse Music in light (Dave 10 Dec 2026 16:27 "you can do the browse music now with same"): the page takes the light values,
+   its blurred cover at the top keeps its wash (the page colour at .26, now the light page); what was white on the page is the
+   ink, what was a white button is the chosen colour (near-black, white words). The arrow and the bar beside it are light too. */
+html.nx-light body.nx-on #page-music{background:var(--nx-page);min-height:100%}
+html.nx-light body.nx-on #page-music.nxms .nxms-bg i{filter:blur(64px) saturate(1.4) brightness(1.1)}
+html.nx-light body.nx-on #page-music .mus-ibtn.play,html.nx-light body.nx-on #page-music .nxms-fplay,html.nx-light body.nx-on #page-music .mus-libchip.on{background:#17171a!important;color:#fff!important}
+html.nx-light body.nx-on #page-music .nxms-face.on{box-shadow:0 0 0 2px var(--nx-page),0 0 0 4px rgb(var(--nx-ink))}
+html.nx-light body.nx-on #page-music .nxms-tile.on{box-shadow:0 0 0 3px var(--nx-page),0 0 0 5px rgb(var(--nx-ink))}
+html.nx-light body.nx-on #page-music .ctl .pp{background:#17171a}
+html.nx-light body.nx-on #page-music .ctl .pp svg{fill:#fff}
+html.nx-light body.nx-on #page-music .prog .tr i,html.nx-light body.nx-on #page-music .vol .bar .tr i,html.nx-light body.nx-on #page-music .vrooms .bar .tr i{background:rgb(var(--nx-ink))}
+html.nx-light body.nx-on[data-page="music"] #nx-oldback{background:rgba(255,255,255,.62)}
+html.nx-light body.nx-on[data-page="music"]{background:#f2f2f5}
+html.nx-light body.nx-on[data-page="music"] .room-bg-layer{visibility:hidden}
+html.nx-light body.nx-on #page-music [style*="color:rgba(255,255,255"]{color:rgba(var(--nx-ink),.55)!important}
 /* 1867: what pops up stands outside the page, so it does not take the page's text colour — each is given its own */
 html.nx-light #nxl-sheet,
 html.nx-light #nxm-sheet,
@@ -3793,7 +3811,8 @@ html.nx-light #jv,
 html.nx-light #pin-overlay,
 html.nx-light #nxe-bar,
 html.nx-light #player-overlay .player-panel:not(.is-remote),
-html.nx-light #nxp{color:rgb(var(--nx-ink))}
+html.nx-light #nxp,
+html.nx-light body.nx-on #page-music{color:rgb(var(--nx-ink))}
 html.nx-light #jv:not(.idle) .jv-q{color:#fff}
 /* the keypad is a screen of its own: its backdrop is the light page, not 1448's dark frost */
 html.nx-light body.nx-on #pin-bg{background:#f2f2f5!important;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -5265,7 +5284,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121033';
+const PROOS_BUILD='2026121034';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
