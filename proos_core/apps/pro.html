@@ -4713,7 +4713,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121009';
+const PROOS_BUILD='2026121010';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -26483,6 +26483,24 @@ async function tokCopy(){
   // so Add Integration knows, before the sheet is ever opened, whether to offer it
   setTimeout(async function(){ try{ var n=await ask('GET','/nest/link'); if(n.state!=='error'&&!S) S=n; }catch(e){} },6000);
 // END 1628
+})();
+</script>
+<script>
+// REGISTER 1904 — BACK GOES UP, NEVER INTO OLD PAGES (Dave 11 Dec 2026 07:55 "go", on 1903's walk: on Integrations, Back said
+// "Wyoming" and went back into it, then on to Sun; All Devices' Back said "Sun"). A page reached from the menu — the side menu, its
+// lists, the phone's bar and its More sheet — is a fresh start: nothing behind it, so it shows no Back (as a section's first page has
+// none). Pages opened from it go back up to it, as before; a room's own views keep their way back to the room.
+(function(){
+  var at=0; window._v2menuPanel=null;
+  document.addEventListener('click',function(e){ var t=e.target;
+    if(t&&t.closest&&t.closest('#v2rail .v2item,#v2rail .v3si,#v3side .v3si,#v2tabs .v2t,#px-more .px-row')) at=Date.now(); },true);
+  var _s=show;
+  show=function(p){ var menu=at&&(Date.now()-at<3000)&&!_v2backing; if(menu) at=0;
+    _s(p);
+    if(menu){ _v2hist=[]; window._v2menuPanel=p; try{ v2BackSync(); }catch(e){} } };
+  var _b=v2BackSync;
+  v2BackSync=function(){ _b(); var btn=document.getElementById('v2back'); if(!btn||btn.hidden) return;
+    if(_v2panel===window._v2menuPanel && !_v2hist.length && !_v2InPageBack() && !(_v2panel==='room'&&typeof _v3roomView!=='undefined'&&_v3roomView!=='overview')) btn.hidden=true; };
 })();
 </script>
 </body>
