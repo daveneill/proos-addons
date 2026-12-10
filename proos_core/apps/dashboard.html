@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121046';
+const PROOS_BUILD='2026121047';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25984,6 +25984,15 @@ body.nx-on #nx-page.open{display:block}
    wide box sits whole at the right; wide art in a square/tall box sits whole in the middle. */
 .nxa-fit-r{background-size:contain!important;background-repeat:no-repeat!important;background-position:right center!important;background-color:rgba(0,0,0,.28)}
 .nxa-fit-c{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:rgba(0,0,0,.28)}
+/* REGISTER 1899 (Dave 10 Dec 2026 21:32 "artwork needs filled in not sure if they are different sizes"; shown A fade-fill and B
+   crop-fill on his Bedroom Apple TV, 21:35 "A"): on a control page (Apple TV, TV, Shield) a picture narrower than its frame no longer
+   sits shrunk at the right with a dark gap — it stays whole at the right and its own edge colour, stretched and softened, fills the
+   rest, as the On Now cards (1427, 1874); here the fill runs edge to edge (it is a frame, not a card fading into the page). */
+#atv-page .atv-art.fit{background-image:none!important}
+#atv-page .atv-art.fit>.nxa-bg,#atv-page .atv-art.fit>.nxa-sq{position:absolute;top:0;bottom:0;background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none;z-index:0}
+#atv-page .atv-art.fit>.nxa-bg{left:0;right:0;background-size:1200% 100%;background-position:0 center;filter:blur(24px);transform:scale(1.15)}
+#atv-page .atv-art.fit>.nxa-sq{right:0;height:100%;aspect-ratio:var(--ar);max-width:70%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%)}
+#atv-page .atv-art.fit>.atv-appchip{z-index:2}
 img.nxa-fit-r{object-fit:contain!important;object-position:right center!important;background:rgba(0,0,0,.28)}
 img.nxa-fit-c{object-fit:contain!important;object-position:center!important;background:rgba(0,0,0,.28)}
 .nxh-hero .art{position:absolute;right:0;top:0;bottom:0;width:58%;background:var(--nx-row) center/cover;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%)}
@@ -35327,7 +35336,14 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
   function _nxaAr(u,cb){ if(AR[u]){ cb(AR[u]); return; } var i=new Image(); i.onload=function(){ if(i.naturalWidth&&i.naturalHeight){ AR[u]=i.naturalWidth/i.naturalHeight; cb(AR[u]); } }; i.src=u; }
   function _nxaSrc(el){ if(el.tagName==='IMG') return el.getAttribute('src')||''; var m=/url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage||''); return m?m[1]:''; }
   function _nxaClear(el){ el.classList.remove('nxa-fit-r','nxa-fit-c'); }
-  function _nxaOne(el){ var u=_nxaSrc(el); if(u&&!SEEN[u]&&/\/api\/media_player_proxy\//.test(u)){ SEEN[u]=1; n++; }   // the platform's own art address
+  // 1899: a control page's artwork frame is filled (Dave's A) — the picture whole at the right, its own edge colour filling the rest
+  function _nxaFill(el,u,a,on){ var bg=el.querySelector(':scope>.nxa-bg'), sq=el.querySelector(':scope>.nxa-sq');
+    if(!on){ if(bg) bg.remove(); if(sq) sq.remove(); el.classList.remove('fit'); return; }
+    if(!bg||!sq){ bg=document.createElement('i'); bg.className='nxa-bg'; bg.setAttribute('aria-hidden','true'); sq=document.createElement('i'); sq.className='nxa-sq'; sq.setAttribute('aria-hidden','true'); el.insertBefore(sq,el.firstChild); el.insertBefore(bg,el.firstChild); }
+    var v='url("'+u+'")'; if(bg.style.backgroundImage!==v) bg.style.backgroundImage=v; if(sq.style.backgroundImage!==v) sq.style.backgroundImage=v;
+    el.style.setProperty('--ar',a.toFixed(4)); el.classList.add('fit'); }
+  function _nxaOne(el){ if(el.classList.contains('nxa-bg')||el.classList.contains('nxa-sq')) return;   // 1899: the fill's own layers are not pictures to fit
+    var u=_nxaSrc(el); if(u&&!SEEN[u]&&/\/api\/media_player_proxy\//.test(u)){ SEEN[u]=1; n++; }   // the platform's own art address
     if(!u||!SEEN[u]){ if(el.dataset.nxau){ _nxaClear(el); delete el.dataset.nxau; } return; }
     if(el.closest('.nxh-hero,.nxr-live.art,.nxw.art')) return;
     var r=el.getBoundingClientRect(); if(!r.width||!r.height) return;
@@ -35335,6 +35351,7 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
     if(/blur/.test(getComputedStyle(el).filter||'')) return;
     var key=u+'|'+Math.round(r.width)+'x'+Math.round(r.height); if(el.dataset.nxau===key) return; el.dataset.nxau=key;
     _nxaAr(u,function(a){ if(_nxaSrc(el)!==u) return; var b=r.width/r.height; _nxaClear(el);
+      if(el.matches('#atv-page .atv-art')){ _nxaFill(el,u,a,a<b*0.8); if(a>b*1.25) el.classList.add('nxa-fit-c'); return; }   // 1899
       if(a<b*0.8) el.classList.add('nxa-fit-r'); else if(a>b*1.25) el.classList.add('nxa-fit-c'); }); }
   var t=0; function _nxaScan(){ clearTimeout(t); t=setTimeout(function(){ document.querySelectorAll('img[src],[style*="url("]').forEach(_nxaOne); },120); }
   function _nxaStart(){ _nxaScan(); new MutationObserver(_nxaScan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});
