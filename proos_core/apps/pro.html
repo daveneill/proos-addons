@@ -4688,7 +4688,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121004';
+const PROOS_BUILD='2026121005';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -19327,7 +19327,7 @@ function proSignOut(){
   try{ location.reload(); }catch(e){ try{ location.href=location.href; }catch(_){}}
 }
 document.addEventListener('click', function(e){ try{ var t=e.target; if(t && (t.id==='signout-link' || (t.closest && t.closest('#signout-link')))) proSignOut(); }catch(_){}}, true);
-function toggleWhoMenu(e){ if(e&&e.stopPropagation) e.stopPropagation(); var m=document.getElementById('who-menu'); if(m) m.classList.toggle('open'); }
+function toggleWhoMenu(e){ if(e&&e.stopPropagation) e.stopPropagation(); try{ if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.proos){ try{ window.webkit.messageHandlers.proos.postMessage('settings'); }catch(x){} return; } }catch(x){} /* 1876 (Dave 10 Dec 2026): in the app the picture opens the app's Settings at once */ var m=document.getElementById('who-menu'); if(m) m.classList.toggle('open'); }
 document.addEventListener('click', function(e){ var m=document.getElementById('who-menu'); if(!m||!m.classList.contains('open')) return; var av=document.getElementById('who-av'); if(e.target===av||(av&&av.contains&&av.contains(e.target))||(m.contains&&m.contains(e.target))) return; m.classList.remove('open'); }, true);
 // A homeowner (non-admin) authenticated but the installer console does not accept
 // them. Tear the connection down and drop back to the installer login with a
