@@ -3847,7 +3847,8 @@ html.nx-light.proos-has-bg :is(#proos-reboot,#proos-dashupd)::before{background:
 html.nx-light #proos-reboot .pcr-logo img{filter:brightness(0)}
 /* 1890 (Dave 18:07: "white app shortcuts disappear … same for dark mode with black … a slight border"): an app shortcut tile carries a
    faint ring in the text colour — a white tile on the light page, a black one on the dark page, both keep their edge. */
-body.nx-on .nxw-grid>.widget-cell.nxw-face.w-app .awt::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.18);pointer-events:none;z-index:1}   /* 1897 (Dave 20:13 "They don't seem any stronger"): 1890/1896's ring was never drawn (cleared by .nxw-face's box-shadow:none); it now lies on the picture */
+body.nx-on .nxw-grid>.widget-cell.nxw-face.w-app{overflow:visible}   /* 1898 (Dave 20:21 "the corners seem stronger so the rest needs to match"): the frame no longer cuts the picture's corners */
+body.nx-on .nxw-grid>.widget-cell.nxw-face.w-app .awt::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.24);pointer-events:none;z-index:1}   /* 1897 (Dave 20:13 "They don't seem any stronger"): 1890/1896's ring was never drawn (cleared by .nxw-face's box-shadow:none); it now lies on the picture */
 /* 1893 (Dave 10 Dec 2026 19:06, "Go just make sure they match the feel and look we already have and all device orientations"):
    light: the control pages (Apple TV, TV, Shield) — the frosted picture behind under a pale wash, as the player (#nxp); the glass is
    white glass; what dark makes white (play, the chosen chip, a primary button, the marks on a tile) is near-black with white in light;
@@ -5358,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121045';
+const PROOS_BUILD='2026121046';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
