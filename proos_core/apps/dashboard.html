@@ -496,7 +496,7 @@ body[data-home-state="noticing"] .home-state-go,body[data-home-state="attention"
 #awareness-overlay .aw-sec{font-size:11px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:rgba(var(--nx-ink),0.50);margin:14px 0 7px}
 #awareness-overlay .aw-item{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:12px;background:rgba(var(--nx-ink),0.045);border-left:3px solid rgba(var(--nx-ink),0.2)}
 #awareness-overlay .aw-item+.aw-item{margin-top:7px}
-#awareness-overlay .aw-ok{border-left-color:#5FB98C}
+#awareness-overlay .aw-ok{border-left-color:var(--nx-hold)}
 #awareness-overlay .aw-att{border-left-color:#E0564B}
 #awareness-overlay .aw-nm{font-size:15px;color:rgba(var(--nx-ink),0.95)}
 #awareness-overlay .aw-sub{font-size:13px;color:rgba(var(--nx-ink),0.55);line-height:1.4}
@@ -3679,16 +3679,16 @@ html,html *{scrollbar-width:none}
    dark values and looks as it always has. Things that sit on a picture or on a colour keep dark's values wherever they are
    (NXL-ISLANDS). Every light-only rule in the product is inside this block. */
 :root{--nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
-  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent}
-/* NXL-PAGES: Home, a room's page (1860), Devices, Rooms and Settings — and the bar while one of them is open. A page named here as :not() is not ready, and stays dark. */
-html.nx-light #nx-page:not(.nx-lights-pg):not(.nx-clim-pg):not(.nx-shade-pg):not(.nx-sec-pg):not(.nx-lock-pg):not(.nx-cam-pg):not(.nx-mus-pg):not(.nx-tv-pg):not(.nx-irr-pg):not(.nx-scn-pg):not(.nx-wx-pg):not(.nx-en-pg),
-html.nx-light body:has(#nx-page.open:not(.nx-lights-pg):not(.nx-clim-pg):not(.nx-shade-pg):not(.nx-sec-pg):not(.nx-lock-pg):not(.nx-cam-pg):not(.nx-mus-pg):not(.nx-tv-pg):not(.nx-irr-pg):not(.nx-scn-pg):not(.nx-wx-pg):not(.nx-en-pg)) #nx-bar{
+  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff}
+/* NXL-PAGES: every page but Music and TV (1861: the device pages joined Home, a room's page, Devices, Rooms and Settings) — and the bar while one of them is open. A page named here as :not() is not ready, and stays dark. */
+html.nx-light #nx-page:not(.nx-mus-pg):not(.nx-tv-pg),
+html.nx-light body:has(#nx-page.open:not(.nx-mus-pg):not(.nx-tv-pg)) #nx-bar{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
-  --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#a3acba;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5}
+  --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
-html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri{
+html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri,html.nx-light #nx-page .pri,html.nx-light .nxq-modes button.dis,html.nx-light .nxq2-modes button.dis,html.nx-light .nxc-pw.on,html.nx-light .nxws-mds.one .nxws-md,html.nx-light .nxg-pic.cam,html.nx-light .nxg-campick,html.nx-light .nxw.nxo-w{
   --nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
-  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent}
+  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff}
 /* the talk button is a colour of its own: its mark stays white, and the ring round it is the bar's */
 html.nx-light #nx-bar .nmic{--nx-ink:255,255,255}
 /* NXL-PHOTO (1860): Home and a room's page in light. The photo is a picture, so what stands on it stays white: the photo keeps a dark
@@ -3724,6 +3724,11 @@ html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"])::af
 :where(#nx-page svg [fill="#9fcbff"]){fill:var(--nx-ringdrop)}
 :where(#nx-page svg [stroke="rgba(255,255,255,.13)"]){stroke:rgba(var(--nx-ink),.13)}
 #nx-page .sew-sh[style*="color:rgba(255,255,255,0.5)"]{color:rgba(var(--nx-ink),.5)!important}
+#nx-page .nx-chip svg[style*="stroke:#fff;"]{stroke:rgb(var(--nx-ink))!important}
+#nx-page .nxe-t svg[style="stroke:#fff"]{stroke:rgb(var(--nx-ink))!important}
+#nx-page .nxe-t svg[style="stroke:#ffd27a"]{stroke:var(--nx-esun)!important}
+#nx-page .nxe-t svg[style="stroke:#8fd6ff"]{stroke:var(--nx-egrid)!important}
+:where(#nx-page svg [stroke="rgba(255,255,255,.55)"]){stroke:rgba(var(--nx-ink),.55)}
 </style>
 <script>
 /* LOOK — REGISTER 1859 (Dave 10 Dec 2026 08:19: light mode "needs to be an option to change in the app settings"; 08:48: "1. Per device
@@ -5191,7 +5196,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121020';
+const PROOS_BUILD='2026121021';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26401,7 +26406,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-rd{display:inline-block;height:1em;overflow:hidden;vertical-align:top}
 .nxc-rd .nxc-rs{display:block;line-height:1;transition:transform var(--m-move) var(--e-standard)}
 .nxc-word{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:10px;color:rgba(var(--nx-ink),.55)}
-.nxc-word.heat{color:#F39A4A}.nxc-word.cool{color:#4FA8FF}.nxc-word.hold{color:#5FB98C}.nxc-word.auto{color:#A078FF}
+.nxc-word.heat{color:var(--nx-heat)}.nxc-word.cool{color:var(--nx-cool)}.nxc-word.hold{color:var(--nx-hold)}.nxc-word.auto{color:var(--nx-auto)}
 /* REGISTER 1638 — THE ORB (Dave 2 Dec 2026 17:23, of three playable mocks: "probably orb", then "go"). A ball of the colour of what the
    unit is doing, turning and breathing; a ring round it filled to the setpoint; a white dot on the ring where the room is now. Nothing
    on it takes a finger: the temperature moves from − and + only, so a scroll can never move it (his 16:49). */
@@ -26416,7 +26421,7 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxo-rg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .nxo-rg circle,.nxo-rg path{fill:none}
 .nxo-rg .t{stroke:rgba(var(--nx-ink),.1);stroke-width:2.9;stroke-linecap:round;stroke-dasharray:270 360}
-.nxo-rg .core{fill:rgba(0,0,0,.35);stroke:rgba(var(--nx-ink),.07);stroke-width:.4}
+.nxo-rg .core{fill:var(--nx-dcore);stroke:rgba(var(--nx-ink),.07);stroke-width:.4}
 .nxo-rg .w{stroke:var(--c);stroke-opacity:.16;stroke-width:10.7;stroke-dasharray:calc(var(--of) * 1px) 360px;transition:stroke-dasharray var(--m-move) var(--e-standard)}
 .nxo-rg .f{stroke-width:2.9;stroke-linecap:round;stroke-dasharray:calc(var(--of) * 1px) 360px;transition:stroke-dasharray var(--m-move) var(--e-standard)}
 .nxo.drag .nxo-rg .f,.nxo.drag .nxo-rg .w{transition:none}
@@ -26436,12 +26441,12 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxo-knob{position:absolute;left:0;top:calc(var(--s) * -.4214);width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;pointer-events:auto;touch-action:none;cursor:grab}
 .nxo-knob::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;border:4px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .nxo.drag{transition:none}
-.nxo-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:rgb(var(--nx-ink));text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.nxo-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:rgb(var(--nx-ink));text-shadow:var(--nx-tsh)}
 .nxo-c b{display:flex;justify-content:center;font-size:calc(var(--s) * .19);font-weight:200;letter-spacing:-.04em;line-height:1}
 .nxw .nxo-c b{font-size:calc(var(--s) * .22)}
-.nxo-c em{font-style:normal;font-size:max(9px,calc(var(--s) * .034));font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-top:calc(var(--s) * .014);color:var(--c);text-shadow:none}
+.nxo-c em{font-style:normal;font-size:max(9px,calc(var(--s) * .034));font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-top:calc(var(--s) * .014);color:var(--c);color:color-mix(in srgb,var(--c) var(--nx-cmix),#000);text-shadow:none}
 .nxo-lay{max-width:560px;margin:14px auto 0}
-.nxo-l{display:flex;flex-direction:column;align-items:center;padding:16px 0 18px;border-radius:32px;background:rgba(18,19,24,.46);border:1px solid rgba(var(--nx-ink),.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35)}
+.nxo-l{display:flex;flex-direction:column;align-items:center;padding:16px 0 18px;border-radius:32px;background:var(--nx-glass);border:1px solid rgba(var(--nx-ink),.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35)}
 .nxo-l .nxo{--s:min(340px,calc(82vw - var(--duo-r,0px)))}
 .nxo-sub{margin-top:6px;min-height:18px;font-size:14px;color:rgba(var(--nx-ink),.72);text-align:center}
 .nxo-r .nxc-step{margin-top:14px}
@@ -26472,15 +26477,15 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxo-wm{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-self:stretch}
 .nxo-wm span{height:42px;border-radius:14px;display:grid;place-items:center;font-size:13px;font-weight:600;color:rgba(var(--nx-ink),.72);background:rgba(var(--nx-ink),.06);border:1px solid rgba(var(--nx-ink),.1);cursor:pointer;white-space:nowrap;overflow:hidden}
 .nxo-wm span.on{color:rgb(var(--nx-ink));background:rgba(var(--nx-ink),.14);border-color:var(--c)}
-.nxc-glass{max-width:560px;margin:14px auto 0;padding:8px 12px 24px;border-radius:32px;background:rgba(18,19,24,.46);border:1px solid rgba(var(--nx-ink),.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35)}
+.nxc-glass{max-width:560px;margin:14px auto 0;padding:8px 12px 24px;border-radius:32px;background:var(--nx-glass);border:1px solid rgba(var(--nx-ink),.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35)}
 .nxc-fl{display:flex;align-items:center;gap:10px}
 .nxc-fan{width:26px;height:26px;flex:none}
 .nxc-fan path{fill:rgba(var(--nx-ink),.85)}
-.nxc-fan circle{fill:#1d1d26;stroke:rgb(var(--nx-ink));stroke-width:5}
+.nxc-fan circle{fill:var(--nx-fanhub);stroke:rgb(var(--nx-ink));stroke-width:5}
 .nxc-step{display:flex;justify-content:center;gap:56px}
 .nxc-step button{width:58px;height:58px;border-radius:50%;border:0;background:rgba(var(--nx-ink),.09);color:rgb(var(--nx-ink));font-size:28px;font-weight:300;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
 .nxc-step button:active{transform:scale(.9)}
-.nxc-panel{background:rgba(18,19,24,.46);border:1px solid rgba(var(--nx-ink),.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35);border-radius:24px;padding:12px;margin-top:22px;max-width:560px;margin-left:auto;margin-right:auto}
+.nxc-panel{background:var(--nx-glass);border:1px solid rgba(var(--nx-ink),.08);-webkit-backdrop-filter:blur(28px) saturate(1.35);backdrop-filter:blur(28px) saturate(1.35);border-radius:24px;padding:12px;margin-top:22px;max-width:560px;margin-left:auto;margin-right:auto}
 .nxc-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
 .nxc-modes button{height:76px;border-radius:16px;border:0;background:var(--nx-row);color:rgb(var(--nx-ink));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 13px Inter,-apple-system,sans-serif;cursor:pointer;
   transition:background var(--m-tap) var(--e-standard),box-shadow var(--m-tap) var(--e-standard)}
@@ -26488,9 +26493,9 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxc-modes button.on{background:rgba(77,99,255,.16);box-shadow:inset 0 0 0 1.5px #4D63FF}
 .nxc-modes button.on svg{stroke:var(--nx-blue)}
 .nxc-modes button{background:rgba(var(--nx-ink),.07)}
-.nxc-modes button.on.m-heat{background:rgba(243,154,74,.14);box-shadow:inset 0 0 0 1.5px #F39A4A;color:#F39A4A}.nxc-modes button.on.m-heat svg{stroke:#F39A4A}
-.nxc-modes button.on.m-cool{background:rgba(79,168,255,.14);box-shadow:inset 0 0 0 1.5px #4FA8FF;color:#4FA8FF}.nxc-modes button.on.m-cool svg{stroke:#4FA8FF}
-.nxc-modes button.on.m-auto{background:rgba(160,120,255,.14);box-shadow:inset 0 0 0 1.5px #A078FF;color:#A078FF}.nxc-modes button.on.m-auto svg{stroke:#A078FF}
+.nxc-modes button.on.m-heat{background:rgba(243,154,74,.14);box-shadow:inset 0 0 0 1.5px var(--nx-heat);color:var(--nx-heat)}.nxc-modes button.on.m-heat svg{stroke:var(--nx-heat)}
+.nxc-modes button.on.m-cool{background:rgba(79,168,255,.14);box-shadow:inset 0 0 0 1.5px var(--nx-cool);color:var(--nx-cool)}.nxc-modes button.on.m-cool svg{stroke:var(--nx-cool)}
+.nxc-modes button.on.m-auto{background:rgba(160,120,255,.14);box-shadow:inset 0 0 0 1.5px var(--nx-auto);color:var(--nx-auto)}.nxc-modes button.on.m-auto svg{stroke:var(--nx-auto)}
 .nxc-modes button.on.m-off{background:rgba(var(--nx-ink),.1);box-shadow:inset 0 0 0 1.5px rgba(var(--nx-ink),.45);color:rgb(var(--nx-ink))}.nxc-modes button.on.m-off svg{stroke:rgb(var(--nx-ink))}
 .nxc-row{display:flex;justify-content:space-between;align-items:center;padding:12px 8px 6px;font-size:15px}
 .nxc-row .cy{display:flex;align-items:center;gap:6px}
@@ -26868,8 +26873,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxq2 .st-ok{--o1:#1f5a3c;--o2:#0a2418;--og:rgba(87,220,143,.4);--or:rgba(87,220,143,.1);--os:#6fe3a2;--oh:rgba(87,220,143,.16)}
 .nxq2-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px 0 4px}
 .nxq2-chips::-webkit-scrollbar{display:none}
-.nxq2-chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(var(--nx-ink),.1);background:rgba(24,24,29,.58);color:rgb(var(--nx-ink));font:500 13px Inter,-apple-system,sans-serif;display:flex;align-items:center;gap:7px;white-space:nowrap;flex:none;cursor:pointer}
-.nxq2-chip.on{background:#fff;color:#111;border-color:#fff}
+.nxq2-chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(var(--nx-ink),.1);background:var(--nx-glass2);color:rgb(var(--nx-ink));font:500 13px Inter,-apple-system,sans-serif;display:flex;align-items:center;gap:7px;white-space:nowrap;flex:none;cursor:pointer}
+.nxq2-chip.on{background:var(--nx-selbg);color:var(--nx-selfg);border-color:var(--nx-selbg)}
 .nxq2-chip i,.nxq2-area i{width:8px;height:8px;border-radius:50%;background:var(--os);flex:none}
 .nxq2-hero{position:relative;padding:22px 0 6px;text-align:center}
 .nxq2-hero::before{content:"";position:absolute;left:-18px;right:-18px;top:-150px;height:520px;pointer-events:none;background:radial-gradient(50% 48% at 50% 52%,var(--oh),rgba(0,0,0,0));z-index:-1}
@@ -26879,8 +26884,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxq2-hero .nm{margin-top:4px;font-size:13px;color:rgba(var(--nx-ink),.62)}
 .nxq2-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
 .nxq2-dots i{width:6px;height:6px;border-radius:50%;background:rgba(var(--nx-ink),.28)}
-.nxq2-dots i.on{background:#fff}
-.nxq2 .nxq2-modes button{border-radius:20px;background:rgba(24,24,29,.58);border:1px solid rgba(var(--nx-ink),.1);height:74px}
+.nxq2-dots i.on{background:var(--nx-selbg)}
+.nxq2 .nxq2-modes button{border-radius:20px;background:var(--nx-glass2);border:1px solid rgba(var(--nx-ink),.1);height:74px}
 .nxq2 .nxq2-modes button.dis{background:#4D63FF;border-color:#4D63FF;height:56px}
 .nxq2-areas{display:none}
 .nxq2-area{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 16px;border:0;border-top:1px solid rgba(var(--nx-ink),.06);background:none;color:rgb(var(--nx-ink));font:500 15px Inter,-apple-system,sans-serif;text-align:left;cursor:pointer}
@@ -26890,8 +26895,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxq2-area em{font-style:normal;font-size:13px;font-weight:400;color:rgba(var(--nx-ink),.62)}
 .nxq2 .nxq-li .zn{font-size:12.5px;color:rgba(var(--nx-ink),.5);min-width:22px;text-align:right;flex:none}
 .nxq2 .nxq-li .w{height:24px;padding:0 10px;border-radius:12px;background:rgba(var(--nx-ink),.08);color:rgba(var(--nx-ink),.7);display:flex;align-items:center;font-size:11.5px;font-weight:500}
-.nxq2 .nxq-li .w.ok{background:rgba(87,220,143,.14);color:#6fe3a2}
-.nxq2 .nxq-li .w.on{background:rgba(255,170,60,.16);color:#ffb65c}
+.nxq2 .nxq-li .w.ok{background:rgba(87,220,143,.14);color:var(--nx-ok2)}
+.nxq2 .nxq-li .w.on{background:rgba(255,170,60,.16);color:var(--nx-warn2)}
 @media (min-width:820px){
   .nxq2{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:34px;align-items:start}
   .nxq2-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
@@ -26903,12 +26908,12 @@ body.nx-on #pin-overlay{z-index:9060}
 @media (min-width:820px) and (max-width:1099px){ .nxq2-groups{grid-template-columns:minmax(0,1fr)} }
 /* REGISTER 1713 — Garage & Gates, its own page */
 .nxg-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
-.nxg-card{position:relative;background:#15151a;border:1px solid rgba(var(--nx-ink),.08);border-radius:26px;overflow:hidden}
+.nxg-card{position:relative;background:var(--nx-gcard);border:1px solid rgba(var(--nx-ink),.08);border-radius:26px;overflow:hidden}
 .nxg-campick{position:absolute;left:12px;top:12px;z-index:1;width:34px;height:34px;padding:0;border-radius:50%;border:1px solid rgba(var(--nx-ink),.18);background:rgba(0,0,0,.5);display:grid;place-items:center;cursor:pointer}   /* 1785: the camera with a plus, as on the widget */
 .nxg-campick svg{width:19px;height:19px;fill:none;stroke:rgba(var(--nx-ink),.9);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .nxg-campick::before{content:"";position:absolute;inset:-7px}
 .nxg-t .tg.act{background:rgba(138,152,255,.16);color:var(--nx-blue)}
-.nxg-pic{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#0e0e11;cursor:pointer;overflow:hidden}
+.nxg-pic{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:var(--nx-gpic);cursor:pointer;overflow:hidden}
 .nxg-pic.draw{cursor:default;display:grid;place-items:center}
 .nxg-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .nxg-pic img.in{opacity:1}
@@ -26926,8 +26931,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxg-t{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .nxg-t b{font-size:19px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxg-t .tg{height:24px;padding:0 10px;border-radius:12px;background:rgba(var(--nx-ink),.08);color:rgba(var(--nx-ink),.7);display:flex;align-items:center;font-size:11.5px;font-weight:500;flex:none}
-.nxg-t .tg.ok{background:rgba(87,220,143,.14);color:#6fe3a2}
-.nxg-t .tg.on{background:rgba(255,170,60,.16);color:#ffb65c}
+.nxg-t .tg.ok{background:rgba(87,220,143,.14);color:var(--nx-ok2)}
+.nxg-t .tg.on{background:rgba(255,170,60,.16);color:var(--nx-warn2)}
 .nxg-b small{display:block;margin-top:4px;font-size:13px;color:rgba(var(--nx-ink),.62)}
 .nxg-b small.warn{color:var(--nx-warn)}
 .nxg-b small.act{color:var(--nx-blue)}
@@ -26956,9 +26961,9 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-lt .nxl-tog::after{width:20px;height:20px}
 .nxw.nxw-lt .nxl-tog.on::after{transform:translateX(18px)}
 /* REGISTER 1784 — the Security widget: the small tile's chip in the state's colour; wide, the page's ring with the ways to arm */
-.nxw.nxws-t.st-ok .nx-ic{background:rgba(87,220,143,.16)}.nxw.nxws-t.st-ok .nx-ic svg{stroke:#6fe3a2}
-.nxw.nxws-t.st-armed .nx-ic,.nxw.nxws-t.st-trig .nx-ic{background:rgba(255,90,110,.2)}.nxw.nxws-t.st-armed .nx-ic svg,.nxw.nxws-t.st-trig .nx-ic svg{stroke:#ff7a8c}
-.nxw.nxws-t.st-busy .nx-ic{background:rgba(255,182,92,.18)}.nxw.nxws-t.st-busy .nx-ic svg{stroke:#ffb65c}
+.nxw.nxws-t.st-ok .nx-ic{background:rgba(87,220,143,.16)}.nxw.nxws-t.st-ok .nx-ic svg{stroke:var(--nx-ok2)}
+.nxw.nxws-t.st-armed .nx-ic,.nxw.nxws-t.st-trig .nx-ic{background:rgba(255,90,110,.2)}.nxw.nxws-t.st-armed .nx-ic svg,.nxw.nxws-t.st-trig .nx-ic svg{stroke:var(--nx-red2)}
+.nxw.nxws-t.st-busy .nx-ic{background:rgba(255,182,92,.18)}.nxw.nxws-t.st-busy .nx-ic svg{stroke:var(--nx-warn2)}
 .nxw.nxws-t.st-dead .nx-ic svg{stroke:#8b8d98}
 .nxw.nxws-t .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nxw.nxws-t>div:last-child{min-width:0}
 /* REGISTER 1849 — the Security tile washes red while the alarm is triggered (the old look's secw-alert) */
@@ -27083,8 +27088,8 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw.nxw-gar .nxwg-hd span{font-size:12.5px;color:rgba(var(--nx-ink),.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxw.nxw-gar .nxwg-cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .nxw.nxw-gar .nxwg-cell{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border-radius:14px;background:rgba(var(--nx-ink),.06);min-width:0}
-.nxw.nxw-gar .nxwg-cell i{width:8px;height:8px;border-radius:50%;background:#6fe3a2;flex:none}
-.nxw.nxw-gar .nxwg-cell.on i{background:#ffb65c}
+.nxw.nxw-gar .nxwg-cell i{width:8px;height:8px;border-radius:50%;background:var(--nx-ok2);flex:none}
+.nxw.nxw-gar .nxwg-cell.on i{background:var(--nx-warn2)}
 .nxw.nxw-gar .nxwg-cell.dead i{background:#8b8d98}
 .nxw.nxw-gar .nxwg-cell div{min-width:0}
 .nxw.nxw-gar .nxwg-cell b{display:block;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -27121,7 +27126,7 @@ body.nx-on #pin-overlay{z-index:9060}
 .nxw-sec.large .nxws-st{position:relative;margin-top:16px;font-size:22px;font-weight:300}
 .nxw-sec.large .nxws-nm{position:relative;margin-top:3px}
 .nxw.nxw-sec .nxws-mds{position:absolute;left:12px;right:12px;bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:8px}
-.nxw.nxw-sec .nxws-md{height:62px;border-radius:18px;border:1px solid rgba(var(--nx-ink),.1);background:rgba(24,24,29,.58);color:rgb(var(--nx-ink));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 12.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:0}
+.nxw.nxw-sec .nxws-md{height:62px;border-radius:18px;border:1px solid rgba(var(--nx-ink),.1);background:var(--nx-glass2);color:rgb(var(--nx-ink));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:500 12.5px Inter,-apple-system,sans-serif;cursor:pointer;min-width:0}
 .nxw.nxw-sec .nxws-md svg{width:19px;height:19px;stroke:rgb(var(--nx-ink));fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .nxw.nxw-sec .nxws-mds.one .nxws-md{flex-direction:row;height:52px;font-size:15px;background:#4D63FF;border-color:#4D63FF}
 /* REGISTER 1784 — two wide: the page's ring, the state and the area, and the ways to arm in a row */
@@ -28986,9 +28991,9 @@ body.nx-on #pin-overlay.done::before{background:radial-gradient(80% 50% at 50% 1
 body.nx-on #pin-overlay .pin-panel{width:100%;height:100%;background:none;border:0;border-radius:0;box-shadow:none;padding:max(28px,env(safe-area-inset-top)) 24px max(22px,env(safe-area-inset-bottom));gap:0;justify-content:safe center;overflow-y:auto}
 body.nx-on #pin-overlay .pin-panel>*{flex-shrink:0}
 body.nx-on #pin-overlay .pin-shield{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(var(--nx-ink),.08);margin-bottom:18px}
-body.nx-on #pin-overlay .pin-shield svg{width:30px;height:30px;fill:none;stroke:#ff7a8c;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+body.nx-on #pin-overlay .pin-shield svg{width:30px;height:30px;fill:none;stroke:var(--nx-red2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
 body.nx-on #pin-overlay.arming .pin-shield svg{stroke:#8ea0ff}
-body.nx-on #pin-overlay.done .pin-shield svg{stroke:#6fe3a2}
+body.nx-on #pin-overlay.done .pin-shield svg{stroke:var(--nx-ok2)}
 body.nx-on #pin-overlay .pin-title{font-size:26px;font-weight:300;letter-spacing:-.01em}
 body.nx-on #pin-overlay .pin-mode{margin-top:6px;font-size:14px;color:rgba(var(--nx-ink),.62);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.nx-on #pin-overlay .pin-dots{gap:20px;margin:26px 0 24px}
@@ -28997,7 +29002,7 @@ body.nx-on #pin-overlay .pin-dot.filled{background:#fff;border-color:#fff;transf
 body.nx-on #pin-overlay .pin-dot.error{background:#E0564B;border-color:#E0564B}
 body.nx-on #pin-overlay .pin-dot.ok{background:#57dc8f;border-color:#57dc8f}
 body.nx-on #pin-overlay .pin-pad{width:auto;grid-template-columns:repeat(3,var(--pk));gap:calc(var(--pk) * .22) 24px;padding:0}
-body.nx-on #pin-overlay .pin-key{width:var(--pk);height:var(--pk);border-radius:50%;background:rgba(24,24,29,.58);border:1px solid rgba(var(--nx-ink),.1);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);font-size:calc(var(--pk) * .39);font-weight:300;transition:transform .15s,background .15s}
+body.nx-on #pin-overlay .pin-key{width:var(--pk);height:var(--pk);border-radius:50%;background:var(--nx-glass2);border:1px solid rgba(var(--nx-ink),.1);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);font-size:calc(var(--pk) * .39);font-weight:300;transition:transform .15s,background .15s}
 body.nx-on #pin-overlay .pin-key:active{transform:scale(.9);background:rgba(var(--nx-ink),.3)}
 body.nx-on #pin-overlay .pin-key.del{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:24px}
 body.nx-on #pin-overlay .pin-go{width:min(294px,100%);margin-top:26px}
@@ -30601,7 +30606,7 @@ html.mx-js .widget-cell .mo-fan{animation:none!important}
 #proos-acard .ic{fill:none;stroke:rgba(var(--nx-ink),.55);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #proos-acard .tick,#proos-acard .cross{fill:none;stroke:rgb(var(--nx-ink));stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
 #proos-acard .wait .arc{opacity:1;animation:pacSpin var(--m-hold) linear infinite}
-#proos-acard .ok .bgc{fill:#5FB98C;stroke:#5FB98C}#proos-acard .ok .ic,#proos-acard .no .ic{stroke:transparent}
+#proos-acard .ok .bgc{fill:#5FB98C;stroke:var(--nx-hold)}#proos-acard .ok .ic,#proos-acard .no .ic{stroke:transparent}
 #proos-acard .ok .tick{stroke-dashoffset:0;transition:stroke-dashoffset var(--m-move) var(--e-standard)}
 #proos-acard .ok .mx-rg{animation:mxPop var(--m-move) var(--e-spring)}
 #proos-acard .no .bgc{fill:#E0564B;stroke:#E0564B}#proos-acard .no .cross{stroke-dashoffset:0;transition:stroke-dashoffset var(--m-move)}
@@ -30652,7 +30657,7 @@ html.mx-js .widget-cell .mo-fan{animation:none!important}
 #mx-sweep .arc{fill:none;stroke:rgb(var(--nx-ink));stroke-width:2.4;stroke-linecap:round;stroke-dasharray:28 100;transform-origin:18px 18px;animation:pacSpin var(--m-hold) linear infinite}
 #mx-sweep .tick,#mx-sweep .cross{fill:none;stroke:rgb(var(--nx-ink));stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
 #mx-sweep .mx-rt.ok .arc,#mx-sweep .mx-rt.no .arc{display:none}
-#mx-sweep .mx-rt.ok .bgc{fill:#5FB98C;stroke:#5FB98C}#mx-sweep .mx-rt.ok .tick{stroke-dashoffset:0;transition:stroke-dashoffset var(--m-move)}
+#mx-sweep .mx-rt.ok .bgc{fill:#5FB98C;stroke:var(--nx-hold)}#mx-sweep .mx-rt.ok .tick{stroke-dashoffset:0;transition:stroke-dashoffset var(--m-move)}
 #mx-sweep .mx-rt.no .bgc{fill:#E0564B;stroke:#E0564B}#mx-sweep .mx-rt.no .cross{stroke-dashoffset:0;transition:stroke-dashoffset var(--m-move)}
 #mx-sweep .mx-rt.dark{filter:brightness(.34) saturate(.6)}
 #mx-sweep .mx-rt.dark b,#mx-sweep .mx-rt.dark i{filter:brightness(2.6)}
