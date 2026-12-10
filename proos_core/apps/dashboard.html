@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121049';
+const PROOS_BUILD='2026121050';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28048,24 +28048,23 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
    the heading over a glow, each zone a large tile whose ring counts down while it waters, then the controller's own controls. */
 #nx-page.nx-irr-pg .nxi2-glow{position:absolute;left:0;right:0;top:0;height:520px;pointer-events:none;z-index:0;background:radial-gradient(70% 90% at 18% 0%,rgba(64,140,255,.36),transparent 70%),radial-gradient(60% 80% at 85% 5%,rgba(0,194,168,.22),transparent 72%)}
 #nx-page.nx-irr-pg .nx-in{position:relative;z-index:1}
-.nxi2-k{font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(var(--nx-ink),.62)}
-.nxi2-h1{font:200 60px/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:10px 0 26px}
+.nxi2-k{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:rgba(var(--nx-ink),.08);color:rgba(var(--nx-ink),.7);font:500 11.5px Inter,-apple-system,sans-serif}   /* 1907: the Garage card's tag */
 .nxi2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .nxi2-z{border-radius:26px;background:var(--nx-card);padding:18px;display:flex;gap:18px;align-items:center;min-height:150px;box-sizing:border-box}
 .nxi2-z.on{background:linear-gradient(140deg,rgba(64,140,255,.3),var(--nx-card) 70%)}
 .nxi2-ring{position:relative;width:100px;height:100px;flex:none}.nxi2-ring>svg{width:100px;height:100px;display:block}
 .nxi2-rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(var(--nx-ink),.5)}
 .nxi2-rc svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nxi2-rc b{font:200 34px/1 Inter,system-ui,sans-serif;color:rgb(var(--nx-ink))}.nxi2-rc small{font:400 12px/1.3 Inter,system-ui,sans-serif;color:var(--nx-water)}
-.nxi2-t{flex:1;min-width:0}.nxi2-t .nxi2-k.on{color:var(--nx-water)}
-.nxi2-n{font:400 21px/1.15 Inter,system-ui,sans-serif;margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nxi2-s{font:400 12.5px/1.3 Inter,system-ui,sans-serif;color:rgba(var(--nx-ink),.6);min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nxi2-b{margin-top:10px;height:38px;min-width:86px;padding:0 18px;border-radius:19px;border:0;font:600 14px Inter,system-ui,sans-serif;background:#4D63FF;color:rgb(var(--nx-ink));cursor:pointer}
+.nxi2-rc b{font:200 34px/1 Inter,-apple-system,sans-serif;color:rgb(var(--nx-ink))}.nxi2-rc small{font:400 13px/1.3 Inter,-apple-system,sans-serif;color:var(--nx-water)}
+.nxi2-t{flex:1;min-width:0}.nxi2-t .nxi2-k.on{background:rgba(87,170,255,.16);color:var(--nx-water)}
+.nxi2-n{font:500 19px/1.2 Inter,-apple-system,sans-serif;margin:8px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxi2-s{font:400 13px/1.3 Inter,-apple-system,sans-serif;color:rgba(var(--nx-ink),.6);min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxi2-b{margin-top:10px;height:38px;min-width:86px;padding:0 18px;border-radius:19px;border:0;font:600 15px Inter,-apple-system,sans-serif;background:#4D63FF;color:rgb(var(--nx-ink));cursor:pointer}
 .nxi2-b.stop{background:var(--nx-selbg);color:var(--nx-selfg)}
-.nxi2-sec{font:600 18px/1.2 Inter,system-ui,sans-serif;margin:26px 0 12px}
+.nxi2-sec{font:600 18px/1.2 Inter,-apple-system,sans-serif;margin:26px 0 12px}
 .nxi2-c{height:104px;border-radius:22px;background:var(--nx-card);padding:14px 16px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
 .nxi2-c .r{display:flex;justify-content:space-between;align-items:center;color:rgba(var(--nx-ink),.6)}.nxi2-c .r>svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nxi2-c b{font:600 15px/1.25 Inter,system-ui,sans-serif;display:block}.nxi2-c .nxi2-b{margin:0;height:34px}
+.nxi2-c b{font:600 15px/1.25 Inter,-apple-system,sans-serif;display:block}.nxi2-c .nxi2-b{margin:0;height:34px}
 @media (max-width:1100px){.nxi2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.nxi2-grid{grid-template-columns:minmax(0,1fr)}.nxi2-h1{font-size:46px}.nxi2-z{min-height:128px}.nxi2-ring,.nxi2-ring>svg{width:84px;height:84px}}
 </style>
@@ -28169,7 +28168,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     try{ _nxiLoadCtl(); }catch(x){}    // 1906: the controller's own controls
     var Z=(CONFIG.irrigation||[]).filter(function(z){ return z&&z.entity; }), run=Z.filter(function(z){ return _nxiRead(states[z.entity]).on; });
     var h='<div class="nxi2-glow" aria-hidden="true"></div><div class="nx-in"><button type="button" class="nx-back" data-ib>'+BACK+'</button>'+
-      '<div style="margin:22px 0 0"><div class="nxi2-k">'+(Z.length?(run.length?run.length+' watering · ':'')+Z.length+(Z.length===1?' zone':' zones'):'')+'</div><div class="nxi2-h1">Irrigation</div></div>';   // 1854: no Controller button
+      '<div class="nx-hd"><div><h1>Irrigation</h1><div class="nx-sub">'+(Z.length?(run.length?run.length+' watering · ':'')+Z.length+(Z.length===1?' zone':' zones'):'')+'</div></div></div>';   // 1907: every page's own heading, same place and size   // 1854: no Controller button
     if(!Z.length) h+='<div class="nxr-quiet">No irrigation yet</div>';
     else h+='<div class="nxi2-grid">'+Z.map(function(z){ var R=_nxiRead(states[z.entity]), pr=pressed[z.entity]&&Date.now()-pressed[z.entity]<6000&&!R.gone;
       if(_irlWas[z.entity]&&!R.on) _irlT=Date.now()-295000; _irlWas[z.entity]=!!R.on;   // 1856: just stopped — ask again soon when it last ran
