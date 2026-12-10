@@ -3773,12 +3773,13 @@ html.nx-light body.nx-on #pin-bg{background:#f2f2f5!important;-webkit-backdrop-f
 <script>
 /* LOOK — REGISTER 1859 (Dave 10 Dec 2026 08:19: light mode "needs to be an option to change in the app settings"; 08:48: "1. Per device
    2. All 3 if possible"). This device's own choice — Dark, Light or Automatic (the device's own light or dark setting) — kept on the
-   device and put on the page before anything is drawn. Dark is what it always was. */
-function nxLook(){ try{ var v=localStorage.getItem('dash_look'); return (v==='light'||v==='auto')?v:'dark'; }catch(e){ return 'dark'; } }
+   device and put on the page before anything is drawn. Dark is what it always was. 1872 (Dave 10 Dec 2026 14:11, "yes"): a device
+   that has never chosen is Automatic, as Pro is. */
+function nxLook(){ try{ var v=localStorage.getItem('dash_look'); return (v==='light'||v==='dark')?v:'auto'; }catch(e){ return 'auto'; } }
 function nxLookIsLight(v, deviceLight){ return v==='light'||(v==='auto'&&!!deviceLight); }
 function nxLookApply(){ var dl=false; try{ dl=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches); }catch(e){}
   try{ document.documentElement.classList.toggle('nx-light', nxLookIsLight(nxLook(), dl)); }catch(e){} }
-function setLook(v){ try{ localStorage.setItem('dash_look', (v==='light'||v==='auto')?v:'dark'); }catch(e){} nxLookApply(); }
+function setLook(v){ try{ localStorage.setItem('dash_look', (v==='light'||v==='dark')?v:'auto'); }catch(e){} nxLookApply(); }
 nxLookApply();
 try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', nxLookApply); }catch(e){}
 /* /LOOK */
@@ -5236,7 +5237,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121028';
+const PROOS_BUILD='2026121029';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
