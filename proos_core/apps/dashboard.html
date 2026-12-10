@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121047';
+const PROOS_BUILD='2026121048';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25989,6 +25989,7 @@ body.nx-on #nx-page.open{display:block}
    sits shrunk at the right with a dark gap — it stays whole at the right and its own edge colour, stretched and softened, fills the
    rest, as the On Now cards (1427, 1874); here the fill runs edge to edge (it is a frame, not a card fading into the page). */
 #atv-page .atv-art.fit{background-image:none!important}
+#atv-page .atv-art[style*="url("]:not([data-nxad]){background-image:none!important}   /* 1900: not drawn until fitted */
 #atv-page .atv-art.fit>.nxa-bg,#atv-page .atv-art.fit>.nxa-sq{position:absolute;top:0;bottom:0;background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none;z-index:0}
 #atv-page .atv-art.fit>.nxa-bg{left:0;right:0;background-size:1200% 100%;background-position:0 center;filter:blur(24px);transform:scale(1.15)}
 #atv-page .atv-art.fit>.nxa-sq{right:0;height:100%;aspect-ratio:var(--ar);max-width:70%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%)}
@@ -35350,10 +35351,15 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
     if(r.width*r.height>0.5*innerWidth*innerHeight) return;
     if(/blur/.test(getComputedStyle(el).filter||'')) return;
     var key=u+'|'+Math.round(r.width)+'x'+Math.round(r.height); if(el.dataset.nxau===key) return; el.dataset.nxau=key;
+    if(!el.dataset.nxad&&el.matches('#atv-page .atv-art')) setTimeout(function(){ el.dataset.nxad='1'; },1500);   // 1900: a picture that never loads is not hidden for good
     _nxaAr(u,function(a){ if(_nxaSrc(el)!==u) return; var b=r.width/r.height; _nxaClear(el);
-      if(el.matches('#atv-page .atv-art')){ _nxaFill(el,u,a,a<b*0.8); if(a>b*1.25) el.classList.add('nxa-fit-c'); return; }   // 1899
+      if(el.matches('#atv-page .atv-art')){ _nxaFill(el,u,a,a<b*0.8); if(a>b*1.25) el.classList.add('nxa-fit-c'); el.dataset.nxad='1'; return; }   // 1899; 1900: decided — show it
       if(a<b*0.8) el.classList.add('nxa-fit-r'); else if(a>b*1.25) el.classList.add('nxa-fit-c'); }); }
-  var t=0; function _nxaScan(){ clearTimeout(t); t=setTimeout(function(){ document.querySelectorAll('img[src],[style*="url("]').forEach(_nxaOne); },120); }
+  var t=0; function _nxaScan(){
+    // 1900 (Dave 22:10: "Seem to load the cropped version then switch to the fade fill"): a control page's artwork is fitted at once, before
+    // the screen is drawn (a known picture's shape is remembered), and hidden until it is — never first drawn cropped.
+    document.querySelectorAll('#atv-page .atv-art[style*="url("]:not([data-nxad])').forEach(_nxaOne);
+    clearTimeout(t); t=setTimeout(function(){ document.querySelectorAll('img[src],[style*="url("]').forEach(_nxaOne); },120); }
   function _nxaStart(){ _nxaScan(); new MutationObserver(_nxaScan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','src']});
     addEventListener('resize',function(){ document.querySelectorAll('[data-nxau]').forEach(function(el){ delete el.dataset.nxau; }); _nxaScan(); }); }
   if(document.body) _nxaStart(); else document.addEventListener('DOMContentLoaded',_nxaStart);
