@@ -3679,16 +3679,16 @@ html,html *{scrollbar-width:none}
    dark values and looks as it always has. Things that sit on a picture or on a colour keep dark's values wherever they are
    (NXL-ISLANDS). Every light-only rule in the product is inside this block. */
 :root{--nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
-  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff}
-/* NXL-PAGES: every page but Music and TV (1861: the device pages joined Home, a room's page, Devices, Rooms and Settings) — and the bar while one of them is open. A page named here as :not() is not ready, and stays dark. */
-html.nx-light #nx-page:not(.nx-mus-pg):not(.nx-tv-pg),
-html.nx-light body:has(#nx-page.open:not(.nx-mus-pg):not(.nx-tv-pg)) #nx-bar{
+  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff;--nx-selfg0:#000;--nx-join:#C3CAFF}
+/* NXL-PAGES: every page (1866: Music and TVs & Media were the last) — and the bar while one is open. The full player, the Apple TV remote, Browse Music and anything that pops up are not pages: they stand outside #nx-page and keep dark's values. */
+html.nx-light #nx-page,
+html.nx-light body:has(#nx-page.open) #nx-bar{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
-  --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1}
+  --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1;--nx-selfg0:#ffffff;--nx-join:#2f55e6}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
 html.nx-light .nx-room,html.nx-light .nxr-scn[style*="background-image"],html.nx-light .nxr-scn.on,html.nx-light .nxr-top,html.nx-light .nxw.nxw-gar:not(.w2):has(.nxwg-pic.cam),html.nx-light .nxh-hero,html.nx-light .nxv-cam,html.nx-light .nxw.art,html.nx-light .nxr-live.art,html.nx-light .nx-big,html.nx-light button.pri,html.nx-light #nx-page .pri,html.nx-light .nxq-modes button.dis,html.nx-light .nxq2-modes button.dis,html.nx-light .nxc-pw.on,html.nx-light .nxws-mds.one .nxws-md,html.nx-light .nxg-pic.cam,html.nx-light .nxg-campick,html.nx-light .nxw.nxo-w{
   --nx-ink:255,255,255;--nx-pagergb:14,14,16;--nx-page:#0e0e10;--nx-card:#1b1c20;--nx-row:#26272d;--nx-chip:#2c2d33;--nx-btn2:#33343b;--nx-well:#232429;--nx-bar:#151518;--nx-backb:rgba(0,0,0,.38);
-  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff}
+  --nx-lit:#ffc46b;--nx-warn:#ffb547;--nx-blue:#8a98ff;--nx-water:#7fc4ff;--nx-ok:#5fd39a;--nx-red:#ff6b5e;--nx-track:#3a3b42;--nx-doorfr:rgba(255,182,92,.7);--nx-cloud:#e8edf5;--nx-cloud2:#c4ccd8;--nx-moon:#dfe6f5;--nx-snow:#dbe7f5;--nx-sun:#ffd35a;--nx-ringon:#7fb7ff;--nx-ringdrop:#9fcbff;--nx-skyink:255,255,255;--nx-pagebg:transparent;--nx-glass:rgba(18,19,24,.46);--nx-glass2:rgba(24,24,29,.58);--nx-dcore:rgba(0,0,0,.35);--nx-tsh:0 2px 14px rgba(0,0,0,.45);--nx-heat:#F39A4A;--nx-cool:#4FA8FF;--nx-auto:#A078FF;--nx-hold:#5FB98C;--nx-cmix:100%;--nx-fanhub:#1d1d26;--nx-ok2:#6fe3a2;--nx-warn2:#ffb65c;--nx-red2:#ff7a8c;--nx-selbg:#fff;--nx-selfg:#111;--nx-gcard:#15151a;--nx-gpic:#0e0e11;--nx-esun:#ffd27a;--nx-egrid:#8fd6ff;--nx-selfg0:#000;--nx-join:#C3CAFF}
 /* the talk button is a colour of its own: its mark stays white, and the ring round it is the bar's */
 html.nx-light #nx-bar .nmic{--nx-ink:255,255,255}
 /* NXL-PHOTO (1860; 1862; 1863; 1864; redrawn 1865 — Dave 10 Dec 2026 12:46, of 1863/1864 and with a picture of another maker's app in
@@ -5194,7 +5194,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121025';
+const PROOS_BUILD='2026121026';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25589,7 +25589,7 @@ body.nx-on #nx-page.open{display:block}
 .nxr-pw{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--nx-chip);cursor:pointer;flex:none}
 .nxr-pw svg{width:18px;height:18px;stroke:rgb(var(--nx-ink));fill:none;stroke-width:2;stroke-linecap:round}
 .nxr-pw.lit{background:radial-gradient(circle at 50% 40%,#FFE6BF,#FFB765 75%);box-shadow:0 0 18px rgba(255,190,110,.5)}.nxr-pw.lit svg{stroke:#5a3a10}
-.nxr-pw.play{background:#fff}.nxr-pw.play svg{fill:#000;stroke:none}
+.nxr-pw.play{background:var(--nx-selbg)}.nxr-pw.play svg{fill:var(--nx-selfg0);stroke:none}
 .nxr-quiet{background:var(--nx-card);border-radius:20px;padding:16px;font-size:15px;color:rgba(var(--nx-ink),.62)}
 .nxr-quiet small{display:block;font-size:13px;color:rgba(var(--nx-ink),.55);margin-top:3px}
 .nxr-wid{border-radius:22px;overflow:hidden;background:var(--nx-card);min-height:96px;position:relative;cursor:pointer}
@@ -25787,7 +25787,7 @@ body.nx-on #nx-page.open{display:block}
 .nxh-heroes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:18px;animation:nxrArrive var(--m-page) var(--e-spring)}
 .nxh-heroes::-webkit-scrollbar{display:none}
 .nxh-heroes>.nxh-hero{flex:0 0 100%;scroll-snap-align:start;margin-top:0;animation:none}
-.nxh-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}.nxh-dots i{width:6px;height:6px;border-radius:50%;background:rgba(var(--nx-ink),.3)}.nxh-dots i.on{background:#fff}
+.nxh-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}.nxh-dots i{width:6px;height:6px;border-radius:50%;background:rgba(var(--nx-ink),.3)}.nxh-dots i.on{background:var(--nx-selbg)}
 .nxh-aware{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:var(--nx-card);border:0;color:rgb(var(--nx-ink));font:500 13px Inter,-apple-system,sans-serif;cursor:pointer;
   transition:background var(--m-page) var(--e-standard)}
 .nxh-aware i{width:7px;height:7px;border-radius:50%;background:var(--nx-ok);box-shadow:0 0 8px var(--nx-ok);flex:none}
@@ -27579,7 +27579,7 @@ body.nx-on #pa-detail{z-index:9070}
 .nxm-top small.on{color:var(--nx-blue)}
 .nxm-btn{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--nx-chip);cursor:pointer;flex:none}
 .nxm-btn svg{width:17px;height:17px;fill:rgb(var(--nx-ink))}
-.nxm-btn.play{background:#fff}.nxm-btn.play svg{fill:#000}
+.nxm-btn.play{background:var(--nx-selbg)}.nxm-btn.play svg{fill:var(--nx-selfg0)}
 .nxm-btn.grp svg{fill:none;stroke:rgb(var(--nx-ink));stroke-width:2;stroke-linecap:round}
 .nxm-btn.grp.on{background:#4D63FF}
 /* REGISTER 1589 — stage 1 of 1588 (Dave 29 Nov 2026 15:27: "change all volume sliders from the thick blue sliders to the volume
@@ -27593,7 +27593,7 @@ body.nx-on #pa-detail{z-index:9070}
 .nxm-vol:has(.l.m) .tr i{background:rgba(var(--nx-ink),.45)}
 .nxm-vol .l svg{width:20px;height:20px;stroke:rgb(var(--nx-ink));fill:none;stroke-width:1.8}
 .nxm-vol .tr{position:relative;flex:1;min-width:0;height:8px;border-radius:4px;background:rgba(var(--nx-ink),.22);overflow:hidden;pointer-events:none}
-.nxm-vol .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff;transition:width var(--m-tap) var(--e-standard)}
+.nxm-vol .tr i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgb(var(--nx-ink));transition:width var(--m-tap) var(--e-standard)}
 .nxm-vol.drag .tr i{transition:none}
 .nxm-vol .r{flex:none;width:30px;text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nxm-vol .tr i{transition:none}}
@@ -27605,7 +27605,7 @@ body.nx-on #pa-detail{z-index:9070}
    room's own slider above the group's */
 .nxm-join{position:relative;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--nx-row);font-size:15px}
 .nxm-card.has-art .nxm-join{background:rgba(var(--nx-ink),.09)}
-.nxm-join svg{flex:none;width:18px;height:18px;stroke:#C3CAFF;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nxm-join svg{flex:none;width:18px;height:18px;stroke:var(--nx-join);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nxm-join b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nxm-own{position:relative;margin-top:12px}
 .nxm-own>b{display:block;font-size:14px;font-weight:600;margin-bottom:-6px}
@@ -30142,8 +30142,8 @@ body.nx-on #widget-picker .wl-tz button{border-radius:10px;font-size:12px;paddin
      moment (today's _paOpenAndPlay). Also: Weather's tap opens the New Look Weather (1399), and Now Playing gains its
      play/pause, as the mock (the same media_play_pause today's card sends). A widget with nothing to show is not drawn. -->
 <style>
-.nxw .nxw-pp{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
-.nxw .nxw-pp svg{width:18px;height:18px;fill:#111;stroke:none}
+.nxw .nxw-pp{width:44px;height:44px;border-radius:50%;background:var(--nx-selbg);display:grid;place-items:center;cursor:pointer;flex:none}
+.nxw .nxw-pp svg{width:18px;height:18px;fill:var(--nx-selfg);stroke:none}
 .nxw .nxw-thumb{display:flex;align-items:center;gap:12px;margin-top:10px}
 .nxw .nxw-thumb i{width:96px;height:64px;border-radius:12px;background:var(--nx-row) center/cover;flex:none}
 .nxw .nxw-thumb b{display:block;font-size:15px;font-weight:600}.nxw .nxw-thumb small{display:block;font-size:12.5px;color:rgba(var(--nx-ink),.62)}
@@ -30488,7 +30488,7 @@ body.nx-on #scene-edit .scene-edit-btn{min-height:44px;border-radius:14px}
 .nxv-seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--nx-card);margin:4px 0 14px;max-width:320px}
 .nxv-seg[hidden]{display:none}
 .nxv-seg button{flex:1;height:36px;border-radius:11px;border:0;background:none;color:rgba(var(--nx-ink),.7);font:600 14px Inter,-apple-system,sans-serif;cursor:pointer}
-.nxv-seg button.on{background:#fff;color:#111}
+.nxv-seg button.on{background:var(--nx-selbg);color:var(--nx-selfg)}
 .nxv-counts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .nxv-counts:empty{display:none}
 .nxv-counts span{height:32px;padding:0 12px;border-radius:16px;background:var(--nx-card);display:flex;align-items:center;gap:6px;font-size:13px;color:rgba(var(--nx-ink),.75)}
