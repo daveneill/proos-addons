@@ -3692,7 +3692,8 @@ html.nx-light #widget-picker,
 html.nx-light #jv,
 html.nx-light #pin-overlay,
 html.nx-light #nxe-bar,
-html.nx-light #player-overlay .player-panel:not(.is-remote){
+html.nx-light #player-overlay .player-panel:not(.is-remote),
+html.nx-light #nxp{
   --nx-ink:20,20,23;--nx-pagergb:242,242,245;--nx-page:#f2f2f5;--nx-card:#ffffff;--nx-row:#f3f3f7;--nx-chip:#ececf1;--nx-btn2:#e4e4ea;--nx-well:#e6e6ec;--nx-bar:#ffffff;--nx-backb:#ffffff;
   --nx-lit:#b26a00;--nx-warn:#b26a00;--nx-blue:#2f55e6;--nx-water:#1f6fd1;--nx-ok:#1e8e5a;--nx-red:#d23a4a;--nx-track:#d5d5dc;--nx-doorfr:rgba(178,106,0,.85);--nx-cloud:#7d8696;--nx-cloud2:#8f99a8;--nx-moon:#7d8696;--nx-snow:#7fa3cf;--nx-sun:#d99a00;--nx-ringon:#2f7fe0;--nx-ringdrop:#2f7fe0;--nx-skyink:120,135,160;--nx-pagebg:#f2f2f5;--nx-glass:#ffffff;--nx-glass2:#ffffff;--nx-dcore:rgba(20,20,23,.06);--nx-tsh:none;--nx-heat:#b85a0c;--nx-cool:#1877d6;--nx-auto:#6a3fe0;--nx-hold:#23875a;--nx-cmix:62%;--nx-fanhub:#ffffff;--nx-ok2:#1e8e5a;--nx-warn2:#b26a00;--nx-red2:#d23a4a;--nx-selbg:#17171a;--nx-selfg:#ffffff;--nx-gcard:#ffffff;--nx-gpic:#e9e9ee;--nx-esun:#d99a00;--nx-egrid:#1f7fd1;--nx-selfg0:#ffffff;--nx-join:#2f55e6;--nx-sheet:#ffffff;--nx-pick:rgba(250,250,252,.92);--nx-pvcell:rgba(20,20,23,.05);--nx-row2:#f3f3f7;--nx-pinbg:#f2f2f5;--nx-key:#e6e6ec;--nx-jvbg:rgba(242,242,245,.78);--nx-jvy:#ffffff;--nx-addbar:rgba(255,255,255,.94)}
 /* NXL-ISLANDS: on a picture, or on a colour — dark's values, in any mode */
@@ -3773,6 +3774,16 @@ html.nx-light #player-overlay .player-panel:not(.is-remote)::after{background:li
 html.nx-light #player-overlay .player-panel:not(.is-remote) .mx-amb{filter:blur(60px) saturate(1.4) brightness(1.15)}
 html.nx-light #player-overlay .player-panel:not(.is-remote) .player-close{background:rgba(var(--nx-ink),.08)}
 html.nx-light #player-overlay .player-panel:not(.is-remote) .ptb.play-main{background:#17171a!important;color:#fff!important}
+/* 1880: the New Look's player in light (Dave 10 Dec 2026 16:16 "The full player looks the same as before", 16:18 its picture — the
+   player with the room chip and Rooms · Sources · Queue · Search is #nxp; 1879 had lit the older panel). The same blurred cover,
+   a light wash where dark lays a dark one, the words the ink, the play button and the filled bars the chosen colour. */
+html.nx-light #nxp .bg{filter:blur(60px) brightness(1.12) saturate(1.3)}
+html.nx-light #nxp .bg::after{background:linear-gradient(180deg,rgba(242,242,245,.42),rgba(242,242,245,.85))}
+html.nx-light #nxp .rnd,html.nx-light #nxp .room,html.nx-light #nxp [data-pback]{background:rgba(255,255,255,.62)}
+html.nx-light #nxp .art{box-shadow:0 30px 60px rgba(0,0,0,.22)}
+html.nx-light #nxp .ctl .pp{background:#17171a}
+html.nx-light #nxp .ctl .pp svg{fill:#fff}
+html.nx-light #nxp .prog .tr i,html.nx-light #nxp .vol .bar .tr i,html.nx-light #nxp .vrooms .bar .tr i{background:rgb(var(--nx-ink))}
 /* 1867: what pops up stands outside the page, so it does not take the page's text colour — each is given its own */
 html.nx-light #nxl-sheet,
 html.nx-light #nxm-sheet,
@@ -3781,7 +3792,8 @@ html.nx-light #widget-picker,
 html.nx-light #jv,
 html.nx-light #pin-overlay,
 html.nx-light #nxe-bar,
-html.nx-light #player-overlay .player-panel:not(.is-remote){color:rgb(var(--nx-ink))}
+html.nx-light #player-overlay .player-panel:not(.is-remote),
+html.nx-light #nxp{color:rgb(var(--nx-ink))}
 html.nx-light #jv:not(.idle) .jv-q{color:#fff}
 /* the keypad is a screen of its own: its backdrop is the light page, not 1448's dark frost */
 html.nx-light body.nx-on #pin-bg{background:#f2f2f5!important;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -5253,7 +5265,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121032';
+const PROOS_BUILD='2026121033';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
