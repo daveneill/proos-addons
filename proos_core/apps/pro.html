@@ -3573,6 +3573,14 @@ html.mac-app #app.v3 .v2rail{overflow-y:hidden}
    dark setting. A pale text colour has its own name: dark = itself, light = the same colour deepened until it reads on white. */
 :root{--nx-ink:255,255,255;--pro-glassrgb:18,19,24;--pro-glass2rgb:22,22,26;--pro-scrimrgb:8,8,12;--pro-sel:#fff;--pro-self111:#111;--pro-self000:#000;--pro-cardrgb:27,28,32;--pro-card2rgb:38,39,44;--pro-pg:#0e0e10;--pro-pg0:#000;--pro-rail:#121215;--pro-card:#1b1c20;--pro-card2:#26272c;--pro-card3:#303137;--pro-cardb:#1a1c20;--pro-cardc:#14151a;--pro-cardd:#15171b;--pro-cardn:#1b2230;--pro-linen:#2a3342;--pro-cardg:#131920;--pc-46e3a0:#46e3a0;--pc-4caf82:#4caf82;--pc-5fb98c:#5fb98c;--pc-5fe07a:#5fe07a;--pc-7fb2ff:#7fb2ff;--pc-7fd3a6:#7fd3a6;--pc-7fd6ad:#7fd6ad;--pc-84d9b4:#84d9b4;--pc-8a98ff:#8a98ff;--pc-8ea0ff:#8ea0ff;--pc-8fa0ff:#8fa0ff;--pc-8fd6a8:#8fd6a8;--pc-8fe3b8:#8fe3b8;--pc-9aa6ff:#9aa6ff;--pc-9cc4ff:#9cc4ff;--pc-9fb0c7:#9fb0c7;--pc-aab4ff:#aab4ff;--pc-aeb9ff:#aeb9ff;--pc-c3cbff:#c3cbff;--pc-c4dc6a:#c4dc6a;--pc-cdd7e5:#cdd7e5;--pc-cfd9ff:#cfd9ff;--pc-dbe3ee:#dbe3ee;--pc-e0a23a:#e0a23a;--pc-e0a43a:#e0a43a;--pc-e17055:#e17055;--pc-e3a23c:#e3a23c;--pc-e3b45f:#e3b45f;--pc-e6c34d:#e6c34d;--pc-e78379:#e78379;--pc-e88a6f:#e88a6f;--pc-e8edf5:#e8edf5;--pc-f0aa28:#f0aa28;--pc-f0b866:#f0b866;--pc-f1c27a:#f1c27a;--pc-f2b34a:#f2b34a;--pc-f5a623:#f5a623;--pc-f5b041:#f5b041;--pc-ff7a70:#ff7a70;--pc-ff8a73:#ff8a73;--pc-ffc266:#ffc266;--pc-ffd27a:#ffd27a;--pc-ffd28a:#ffd28a}
 html.nx-light{--nx-ink:20,20,23;--pro-glassrgb:255,255,255;--pro-glass2rgb:255,255,255;--pro-scrimrgb:242,242,245;--pro-sel:#17171a;--pro-self111:#ffffff;--pro-self000:#ffffff;--pro-cardrgb:255,255,255;--pro-card2rgb:243,243,247;--pro-pg:#f2f2f5;--pro-pg0:#f2f2f5;--pro-rail:#ffffff;--pro-card:#ffffff;--pro-card2:#f3f3f7;--pro-card3:#e4e4ea;--pro-cardb:#ffffff;--pro-cardc:#ffffff;--pro-cardd:#e9e9ee;--pro-cardn:#eef1f7;--pro-linen:#d5dbe6;--pro-cardg:#e9edf3;--pc-46e3a0:#2f986b;--pc-4caf82:#419670;--pc-5fb98c:#4c9470;--pc-5fe07a:#409652;--pc-7fb2ff:#6187c2;--pc-7fd3a6:#589273;--pc-7fd6ad:#569276;--pc-84d9b4:#589179;--pc-8a98ff:#7480d6;--pc-8ea0ff:#7382cf;--pc-8fa0ff:#7280cc;--pc-8fd6a8:#608f71;--pc-8fe3b8:#5c9176;--pc-9aa6ff:#7881c7;--pc-9cc4ff:#6c87b0;--pc-9fb0c7:#7a8899;--pc-aab4ff:#7c83ba;--pc-aeb9ff:#7c83b5;--pc-c3cbff:#7f84a6;--pc-c4dc6a:#7d8d44;--pc-cdd7e5:#818790;--pc-cfd9ff:#7e849c;--pc-dbe3ee:#81868c;--pc-e0a23a:#ac7d2d;--pc-e0a43a:#ac7e2d;--pc-e17055:#d1684f;--pc-e3a23c:#af7d2e;--pc-e3b45f:#a18043;--pc-e6c34d:#9c8534;--pc-e78379:#c46f67;--pc-e88a6f:#be715b;--pc-e8edf5:#84878c;--pc-f0aa28:#af7c1d;--pc-f0b866:#a67f46;--pc-f1c27a:#a18252;--pc-f2b34a:#a97d34;--pc-f5a623:#b57b1a;--pc-f5b041:#ae7d2e;--pc-ff7a70:#d4655d;--pc-ff8a73:#c96d5b;--pc-ffc266:#a67e42;--pc-ffd27a:#9e824c;--pc-ffd28a:#9e8256;color-scheme:light}
+/* 1884 (Dave 10 Dec 2026 16:52, pictures from his box: "few parts missed"): the confirm sheet (Update ProOS Core and the like) is a light
+   sheet over a light frost; the UniFi bar of tabs is a faint ink, not a dark slab; a camera's name stays white on its picture; a
+   logo tile holding a brand's logo stays dark, so white logos (Apple TV, Denon, Sonos, Google Cast, LIFX) show. */
+html.nx-light :is(#danger-confirm,#reset-confirm,#factory-confirm) .rp-sheet{background:rgba(255,255,255,.96)!important}
+html.nx-light :is(#danger-confirm,#reset-confirm,#factory-confirm,#bk-create,#bk-auto-edit){background:rgba(242,242,245,.6)!important}
+html.nx-light .uni-bar{background:rgba(20,20,23,.06)!important}
+html.nx-light .ucam{--nx-ink:255,255,255;color:#fff}
+html.nx-light :is(.itile-ico,.ri.pnx-lg):has(.intg-logo){background:#26272d!important;--nx-ink:255,255,255;color:#fff}
 </style>
 </head>
 <body>
@@ -4688,7 +4696,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121005';
+const PROOS_BUILD='2026121006';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
