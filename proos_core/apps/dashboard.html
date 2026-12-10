@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121052';
+const PROOS_BUILD='2026121053';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28062,6 +28062,10 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
 .nxi2-b{margin-top:10px;height:38px;min-width:86px;padding:0 18px;border-radius:19px;border:0;font:600 15px Inter,-apple-system,sans-serif;background:#4D63FF;color:rgb(var(--nx-ink));cursor:pointer}
 .nxi2-b.stop{background:var(--nx-selbg);color:var(--nx-selfg)}
 /* 1909 (Dave 09:55: "everything is on the left with free space on the right so the Run should be on the right and status and off should be under the zone name") */
+/* 1910: a watering zone turns and drops fall, as the widget does (1857) */
+.nxi2-z.on .nxi2-spin{transform-origin:50px 50px;animation:irw-turn 3s linear infinite}
+.nxi2-rc .nxi2-drops circle{fill:var(--nx-water);stroke:none;animation:w-drop 1.2s ease-in infinite}.nxi2-rc .nxi2-drops circle:nth-child(2){animation-delay:.4s}.nxi2-rc .nxi2-drops circle:nth-child(3){animation-delay:.8s}
+@media (prefers-reduced-motion:reduce){.nxi2-z .nxi2-spin,.nxi2-rc .nxi2-drops circle{animation:none!important}}
 .nxi2-z .nxi2-n{margin:0 0 6px}.nxi2-st{display:flex;align-items:center;gap:8px;min-width:0}.nxi2-st .nxi2-s{min-height:0;flex:1;min-width:0}
 .nxi2-z>.nxi2-b{margin:0;flex:none}
 .nxi2-sec{font:600 18px/1.2 Inter,-apple-system,sans-serif;margin:26px 0 12px}
@@ -28162,8 +28166,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     if(mine&&Math.abs(mine-since)<120000){ var left=Math.max(0,_irRunMin*60000-(Date.now()-mine)); return {left:Math.ceil(left/60000), frac:left/(_irRunMin*60000)}; }
     var el=Math.max(0,Date.now()-since); return {ran:Math.floor(el/60000), frac:Math.min(1,el/(_irRunMin*60000))}; }
   function _nxiBig(R,T){ var C=2*Math.PI*40, h='<circle cx="50" cy="50" r="40" fill="none" stroke="var(--nx-track)" stroke-width="8"/>';
-    if(R.on) h+='<circle cx="50" cy="50" r="40" fill="none" stroke="var(--nx-water)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*Math.max(.02,T.frac)).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 50 50)"/>';
-    var mid=R.on?(T.left!=null?'<b>'+T.left+'</b><small>min left</small>':'<b>'+T.ran+'</b><small>min</small>'):'<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
+    if(R.on) h+='<circle class="nxi2-spin" cx="50" cy="50" r="40" fill="none" stroke="var(--nx-water)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(C*.28).toFixed(1)+' '+C.toFixed(1)+'"/>';   // 1910 (Dave 10:15: "It does not report the time left so remove that and just have the animation back"): the widget's turning segment
+    var mid=R.on?'<svg class="nxi2-drops" viewBox="0 0 24 24"><circle cx="8" cy="7" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="16" cy="7" r="1.9"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
     return '<div class="nxi2-ring"><svg viewBox="0 0 100 100" aria-hidden="true">'+h+'</svg><div class="nxi2-rc">'+mid+'</div></div>'; }
   function _nxiDraw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-irr-pg')) return;
