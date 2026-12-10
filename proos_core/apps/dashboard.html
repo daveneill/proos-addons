@@ -3760,10 +3760,8 @@ html.nx-light #nx-page.nx-room-pg .nxr-hero:not([style*="background-image"])::af
 html.nx-light .pwf,html.nx-light .nxm-card.has-art{color:#fff}
 /* 1873: the player card in light (Dave 10 Dec 2026 14:31, of three renders: "A definatley") — the cover stays at the right and fades into
    a pale wash of its own colour; the words take the page's dark ink. A picture widget (.nxw.art) keeps dark's values. */
-html.nx-light .nxh-hero .glow{filter:blur(40px) brightness(1.35) saturate(1.15);opacity:.35}
 html.nx-light .nxh-hero .nxr-pill{background:rgba(255,255,255,.75);color:rgb(var(--nx-ink))}
 html.nx-light .nxr-live.art::before{background:linear-gradient(180deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.92))}
-html.nx-light .nxr-live.art.fit>.nxa-bg{filter:blur(28px) brightness(1.35) saturate(1.15);opacity:.35}
 html.nx-light .nxr-live.art.fit::before{background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,0) 70%)}
 /* 1867: what pops up stands outside the page, so it does not take the page's text colour — each is given its own */
 html.nx-light #nxl-sheet,
@@ -5244,7 +5242,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121030';
+const PROOS_BUILD='2026121031';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25855,13 +25853,13 @@ body.nx-on #nx-page.open{display:block}
    where a square logo was cut off. Once the picture's own shape is read (_nxArtFit) the art panel IS that shape, full height,
    at the right; a very wide picture stops at 72% of the card. A tile keeps cover for a picture its own shape (a TV
    picture in a wide tile); a square cover in a wide tile shows whole at the right over its own blurred copy. */
-.nxh-hero .art[data-ar]{width:auto;aspect-ratio:var(--ar);max-width:72%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%)}
+.nxh-hero .art[data-ar]{width:auto;aspect-ratio:var(--ar);max-width:72%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%)}
 /* REGISTER 1429 (Dave, 21 Nov: "The others have the blurred background fading into the art the widget does not needs to be
    the same across all widget sizes"): a media widget (.nxw.art) is built as an On Now card is, and now fits as one does. */
 :is(.nxr-live,.nxw).art.fit{background-image:none!important}
 :is(.nxr-live,.nxw).art.fit>.nxa-bg,:is(.nxr-live,.nxw).art.fit>.nxa-sq{position:absolute;top:0;bottom:0;background:center/cover;pointer-events:none;z-index:0}
-:is(.nxr-live,.nxw).art.fit>.nxa-bg{left:0;right:0;filter:blur(28px) brightness(.55) saturate(1.2);transform:scale(1.25)}
-:is(.nxr-live,.nxw).art.fit>.nxa-sq{right:0;height:100%;aspect-ratio:var(--ar);max-width:70%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+:is(.nxr-live,.nxw).art.fit>.nxa-bg{left:0;right:0;background-size:1200% 100%;background-position:0 center;background-repeat:no-repeat;filter:blur(24px);transform:scale(1.15);-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 25%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.78) 84%,#000 95%);mask-image:linear-gradient(90deg,transparent 0%,transparent 25%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.78) 84%,#000 95%)}
+:is(.nxr-live,.nxw).art.fit>.nxa-sq{right:0;height:100%;aspect-ratio:var(--ar);max-width:70%;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%)}
 :is(.nxr-live,.nxw).art.fit::before{z-index:1}
 :is(.nxr-live,.nxw).art.fit>*:not(.nxa-bg):not(.nxa-sq){z-index:2}
 /* REGISTER 1428 — …and EVERYWHERE else artwork is drawn (Dave, 21 Nov: "I said everywhere widgets need the change also"):
@@ -25871,8 +25869,10 @@ body.nx-on #nx-page.open{display:block}
 .nxa-fit-c{background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:rgba(0,0,0,.28)}
 img.nxa-fit-r{object-fit:contain!important;object-position:right center!important;background:rgba(0,0,0,.28)}
 img.nxa-fit-c{object-fit:contain!important;object-position:center!important;background:rgba(0,0,0,.28)}
-.nxh-hero .art{position:absolute;right:0;top:0;bottom:0;width:58%;background:var(--nx-row) center/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
-.nxh-hero .glow{position:absolute;inset:0;background:center/cover;filter:blur(40px) brightness(.45) saturate(1.3);transform:scale(1.3);opacity:.9}
+.nxh-hero .art{position:absolute;right:0;top:0;bottom:0;width:58%;background:var(--nx-row) center/cover;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 8%,rgba(0,0,0,.65) 18%,rgba(0,0,0,.9) 28%,#000 38%)}
+/* 1874 (Dave 10 Dec 2026: "Needs a more gradual fade … a dark artwork shows the change"; "go for both modes"): behind the words is the cover's own
+   left edge, drawn out and blurred, fading to the card from a quarter of the way across — so the cover meets its own colour, no line */
+.nxh-hero .glow{position:absolute;inset:0;background-size:1200% 100%;background-position:0 center;background-repeat:no-repeat;filter:blur(24px);transform:scale(1.15);opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 25%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.78) 84%,#000 95%);mask-image:linear-gradient(90deg,transparent 0%,transparent 25%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.78) 84%,#000 95%)}
 .nxh-hero .tx{position:relative;z-index:2;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;width:64%}
 .nxh-hero .tt{font-size:22px;font-weight:600;line-height:1.15;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 /* 1559 (Dave 28 Nov 18:55 "Yes please" to: lines under titles to regular grey — the old look's "bold and non bold"): the small line
