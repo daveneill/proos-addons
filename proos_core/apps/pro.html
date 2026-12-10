@@ -4713,7 +4713,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121010';
+const PROOS_BUILD='2026121011';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -26501,6 +26501,13 @@ async function tokCopy(){
   var _b=v2BackSync;
   v2BackSync=function(){ _b(); var btn=document.getElementById('v2back'); if(!btn||btn.hidden) return;
     if(_v2panel===window._v2menuPanel && !_v2hist.length && !_v2InPageBack() && !(_v2panel==='room'&&typeof _v3roomView!=='undefined'&&_v3roomView!=='overview')) btn.hidden=true; };
+})();
+</script>
+<script>
+// REGISTER 1911 — THE PICTURE STAYS IN THE SIDE MENU (Dave 11 Dec 2026 10:25). The menu's redraw drops the profile picture and
+// it was put back 40 ms later, so the items jumped. Now it goes back in the same step, before anything is drawn.
+(function(){ if(typeof v2Render!=='function') return;
+  var _r=v2Render; v2Render=function(){ var x=_r.apply(this,arguments); try{ if(window.PX&&PX._me) PX._me(); }catch(e){} return x; };
 })();
 </script>
 </body>
