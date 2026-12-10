@@ -3389,6 +3389,7 @@ html[data-link="remote"]{--m-tap:90ms;--m-move:200ms;--m-page:300ms}
 /* register 1042 (Dave 28 Oct 07:56 "Nav look wrong"): the arrows were placed by percentages of the pad, so on a wide
    short pad up/down sat ON the OK circle and left/right far outside. Now OK, the arrows and their one distance are sized
    from the pad's own shorter side (cqmin), so the ring is the same shape at every size */
+#atv-page .atv-dpad{container-type:size}   /* 1894: the arrows measure from the arrow pad (it fills the pad) — the pad's own box can measure 0 high in a scrolling column */
 #atv-page .atv-pad{container-type:size;-webkit-touch-callout:none;-webkit-user-select:none}
 #atv-page .atv-dpad{position:absolute;inset:0;display:grid;place-items:center;--ok:min(118px,38cqmin);--dk:min(64px,21cqmin);--gap:min(14px,4cqmin);--d:calc(var(--ok) / 2 + var(--dk) / 2 + var(--gap))}
 #atv-page .atv-dpad .ok{width:var(--ok);height:var(--ok);border-radius:50%;background:rgba(30,30,38,.6);box-shadow:inset 0 0 0 1px rgba(var(--nx-ink),.12);font-weight:600;font-size:18px;letter-spacing:.04em}
@@ -5357,7 +5358,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121042';
+const PROOS_BUILD='2026121043';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
