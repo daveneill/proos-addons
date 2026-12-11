@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121054';
+const PROOS_BUILD='2026121055';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16179,6 +16179,7 @@ async function liveRediscover(){
     CONFIG.security = discovered.security;
     buildRoomEntityMap();
     renderRoomTabs();
+    try{ if(typeof renderRoomsGrid==='function'&&document.getElementById('rooms-grid')) renderRoomsGrid(); }catch(e){}   // 1933: the Rooms grid follows the new order
     // Re-render the CURRENT context in place (no page jump). If the room we were in
     // no longer exists, fall back to Home.
     let keep = (typeof curRoom!=='undefined' && curRoom>=0 && curRoom < CONFIG.rooms.length) ? curRoom : -1;
