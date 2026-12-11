@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121053';
+const PROOS_BUILD='2026121054';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -16167,6 +16167,7 @@ async function liveRediscover(){
   if(CONFIG.manual) return;
   if(_liveBusy){ _livePending=true; return; }
   _liveBusy=true;
+  const _keepId=(typeof curRoom!=='undefined'&&curRoom>=0&&CONFIG.rooms[curRoom])?CONFIG.rooms[curRoom].id:null;   // 1932: stay in this room wherever it now sits
   try{
     await fetchEntityRegistry();
     const discovered = await autoDiscover(HA, TOK);
@@ -16180,7 +16181,8 @@ async function liveRediscover(){
     renderRoomTabs();
     // Re-render the CURRENT context in place (no page jump). If the room we were in
     // no longer exists, fall back to Home.
-    const keep = (typeof curRoom!=='undefined' && curRoom>=0 && curRoom < CONFIG.rooms.length) ? curRoom : -1;
+    let keep = (typeof curRoom!=='undefined' && curRoom>=0 && curRoom < CONFIG.rooms.length) ? curRoom : -1;
+    if(_keepId!=null){ const _ki=CONFIG.rooms.findIndex(r=>r&&r.id===_keepId); if(_ki>=0) keep=_ki; }
     selectRoom(keep, keep===curRoom);                        // 970f: the same place is a repaint — no jump to the top
   }catch(err){
     console.error('Live re-discover failed:', err);
@@ -23704,6 +23706,7 @@ document.addEventListener('click', function(e){
       // REGISTER 856: an instant voice reply that proved wrong — the device's own state, said once.
       _dashES.addEventListener('panel_said', function(ev){ try{ if(typeof _isPanel==='function' && _isPanel()) panelSaid(JSON.parse(ev.data||'{}')); }catch(e){} });   // 934
       _dashES.addEventListener('voice', function(ev){ try{ var w=String(ev.data||'').trim(); if(w) showToast(w); }catch(e){} });
+      _dashES.addEventListener('room_order', function(){ try{ if(typeof liveRediscover==='function') liveRediscover(); }catch(e){} });   // 1932: the home's room order, saved in Pro
       _dashES.addEventListener('widgets', function(ev){   // 1766: a widget added or taken off for all dashboards, on another screen
         try{ var pg=String(ev.data||'').trim(); if(!pg||typeof _wSharedAt==='undefined') return; delete _wSharedAt[pg]; if(pg===widgetPageKey()) _loadShared(pg); }catch(e){} });
       _dashES.addEventListener('appfavs', function(ev){

@@ -13632,7 +13632,9 @@ class Handler(BaseHTTPRequestHandler):
                 if b.get("clear"):
                     return self._send(200, roomorder.clear_device(dev))
                 if str(b.get("scope") or "device") == "default":
-                    return self._send(200, roomorder.save_default(b.get("order")))
+                    res = roomorder.save_default(b.get("order"))
+                    _dash_ping("room_order", "default")   # register 1932: every open dashboard follows at once
+                    return self._send(200, res)
                 return self._send(200, roomorder.save_device(dev, b.get("order")))
             if parts == ["catalog", "sync"]:
                 u = getattr(self, "_user", None)
