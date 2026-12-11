@@ -2469,6 +2469,7 @@ html.pnx .pnx-pics .p{cursor:pointer}
 html.pnx .pnx-pics .p i{display:block;height:70px;border-radius:12px;background:var(--pro-card2) center/cover}
 html.pnx .pnx-pics .p b{display:block;font-size:13px;font-weight:600;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.pnx .pnx-ord .v3row{cursor:grab;touch-action:none}
+html.pnx .pnx-ord .v3row{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}   /* 1929 */
 html.pnx .pnx-ord .v3row.drag{opacity:.92;position:relative;z-index:5;box-shadow:0 14px 40px rgba(0,0,0,.55);background:#2a2b31}
 html.pnx .pnx-ord .v3row.over{box-shadow:inset 0 2px 0 var(--accent)}
 html.pnx .pnx-ord .hd{color:var(--t3);font-size:17px;width:20px;text-align:center}
@@ -4791,7 +4792,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121027';
+const PROOS_BUILD='2026121029';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -25043,7 +25044,7 @@ async function v3Software(){
       :rooms.map(function(a){ return '<div class="v3row" data-id="'+E(a.area_id)+'"><span class="hd">≡</span><div class="rt"><div class="t1">'+E(a.name)+'</div></div></div>'; }).join('');
     setHTML(host,'<div class="v3dh2" style="padding:0 2px 14px"></div>'
       +'<div class="pnx-dcols"><div><div class="v3card" style="padding:18px"><div class="pnx-grp" style="margin:0">Room Pictures</div><div class="v3dh2" style="padding:2px 0 0"></div><div class="pnx-pics">'+pics+'</div></div>'
-      +'<div class="pnx-grp">On Home</div><div class="v3dh2" style="padding:0 2px 8px"><div class="s">Which scenes start as favourites on Home.</div></div><div class="v3rows">'+sc+'</div></div>'
+      +'<div class="pnx-grp">On Home</div><div class="v3dh2" style="padding:0 2px 8px"></div><div class="v3rows">'+sc+'</div></div>'
       +'<div><div class="pnx-grp" style="margin-top:4px">Room Order</div><div class="v3dh2" style="padding:0 2px 8px"></div><div class="v3rows pnx-ord">'+ord+'</div></div></div>');
   }
   window._pnxScene=async function(eid){ await togglePublish(eid); var h=document.getElementById('pnx-defaults'); if(_dOpen&&h) _dDraw(h); };
@@ -26647,6 +26648,17 @@ async function tokCopy(){
 (function(){
   if(!window.PX||!PX._head||typeof proosWords!=='function') return;
   var _h=PX._head; PX._head=function(){ var x=_h.apply(this,arguments); try{ var h1=document.querySelector('#px-head h1'); if(h1&&!h1.children.length){ var t=proosWords(h1.textContent); if(t!==h1.textContent) h1.textContent=t; } }catch(e){} return x; }; window._pxHead=PX._head;
+})();
+</script>
+<script>
+// REGISTER 1929 — ROOM ORDER DRAGS IN THE MAC APP (Dave 11 Dec 2026 16:50: "this screen has stopped working for arranging the rooms").
+// The Mac app's engine starts its own selection / drag on a held row and then stops sending moves. Stop those on a room row, hold the
+// pointer on the row it went down on, and put the row back if the press is cancelled. The drag itself (the 1400s script) is unchanged.
+(function(){
+  var SEL='#pnx-defaults .pnx-ord .v3row[data-id]';
+  ['mousedown','selectstart','dragstart'].forEach(function(t){ window.addEventListener(t,function(ev){ if(ev.target&&ev.target.closest&&ev.target.closest(SEL)) ev.preventDefault(); },true); });
+  window.addEventListener('pointerdown',function(ev){ var row=ev.target&&ev.target.closest&&ev.target.closest(SEL); if(!row) return; try{ row.setPointerCapture(ev.pointerId); }catch(e){} },true);
+  window.addEventListener('pointercancel',function(){ document.querySelectorAll(SEL).forEach(function(r){ r.classList.remove('drag','over'); r.style.transform=''; }); },true);
 })();
 </script>
 </body>
