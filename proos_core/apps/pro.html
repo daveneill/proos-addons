@@ -2912,6 +2912,13 @@ html.pnx body.v3menu-open #app.v3 #v2rail .v3acc{display:flex}
   html.pnx #app[data-pxhero] .px-head:has(>#v2back:not([hidden])){display:flex;margin-bottom:12px}
   html.pnx #app[data-pxhero] .px-head:has(>#v2back:not([hidden])) .px-hl>*{display:none}
   /* END 1612 */
+  /* REGISTER 1915 (Dave 11 Dec 2026 11:17, the drawn standard): Back left and the picture right on a row of their own, the title
+     under them — in one place whether or not the page has a Back. */
+  html.pnx #app.v3 #px-head{flex-wrap:wrap;row-gap:10px}
+  html.pnx #app.v3 #px-head>#v2back{order:-2;margin:0!important}
+  html.pnx #app.v3 #px-head>.who-avw{order:-1;margin:0 0 0 auto;height:42px;display:flex;align-items:center}
+  html.pnx #app.v3 #px-head .px-hl,html.pnx #app.v3 #px-head:has(>#v2back:not([hidden])) .px-hl{flex:0 0 100%;order:1;padding-top:0}
+  /* END 1915 */
   /* 1488: on a phone the page's buttons stay under the title (.px-actph) — one copy shown, never two */
   html.pnx #px-head .px-act{display:none}
   /* 1488 (seen on his box): Heard's sentence stood one word per line beside its tags — the tags go under it */
@@ -3570,6 +3577,18 @@ html,html *{scrollbar-width:none}
 /* 1736 — in the Mac app the page engine draws its own bar on the menu rail whenever the rail may scroll, and ignores the
    rules above (read on Dave's Mac). There the rail is not a scroller; the page moves it on a wheel turn (_proRailWheel). */
 html.mac-app #app.v3 .v2rail{overflow-y:hidden}
+</style>
+<style>
+/* REGISTER 1916 — THE PAGE'S OWN PAGES ARE TABS UNDER THE TITLE (Dave 11 Dec 2026 11:11 "I didnt even realise there was a sub menu on
+   some areas as side menu was always closed"; 11:17 "great go" on the drawing). The side menu holds the sections only. */
+html.pnx #v2rail .v3acc{display:none!important}
+html.pnx #px-head{flex-wrap:wrap}
+html.pnx #px-head>.px-tabs{flex:0 0 100%;order:5;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--px-line);margin-top:2px}
+html.pnx #px-head>.px-tabs::-webkit-scrollbar{display:none}
+html.pnx #px-head>.px-tabs.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+html.pnx .px-tab{flex:none;background:none;border:0;border-bottom:2.5px solid transparent;margin-bottom:-1px;padding:10px 12px 11px;font:600 15px Inter,-apple-system,sans-serif;color:var(--px-t2);cursor:pointer;white-space:nowrap}
+html.pnx .px-tab.on{color:inherit;border-bottom-color:var(--px-blue)}
+/* END 1916 */
 </style>
 <style id="pro-look">
 /* PRO-LOOK — REGISTER 1870: PRO IN LIGHT. Pro's colours are named once (the styling was changed only by writing these names where their
@@ -4712,7 +4731,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121012';
+const PROOS_BUILD='2026121015';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -25431,7 +25450,7 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',plus:'<path d="M1
     // home's own name. Only that title — the bar's tab and his area called Home are as they were.
     var _nm=_homeNm(); _hdrawn=_nm;
     if(_nm&&title==='Home'&&(typeof _v2sec!=='undefined'&&_v2sec==='home')) title=_nm;
-    var kick=c.querySelector('.pnx-kick'); var k=kick?kick.innerHTML:'';
+    var k='';   // 1914 (Dave 11 Dec 11:17, the agreed standard): no section word above the title — every title stands in one place
     var p=[].slice.call(document.querySelectorAll('#app .panel.active')).pop(); var sub=p&&p.getAttribute('data-pxsub')||'';
     var app=document.getElementById('app'); if(app){ if(p&&p.hasAttribute('data-pxhero')) app.setAttribute('data-pxhero',''); else app.removeAttribute('data-pxhero'); }
     // REGISTER 1488 (Dave, 26 Nov, with a picture of Awareness: "all the info on the top header looks cramped … maybe look at moving
@@ -26471,6 +26490,50 @@ async function tokCopy(){
 // it was put back 40 ms later, so the items jumped. Now it goes back in the same step, before anything is drawn.
 (function(){ if(typeof v2Render!=='function') return;
   var _r=v2Render; v2Render=function(){ var x=_r.apply(this,arguments); try{ if(window.PX&&PX._me) PX._me(); }catch(e){} return x; };
+})();
+</script>
+<script>
+// REGISTER 1916 — THE PAGE'S OWN PAGES ARE TABS UNDER THE TITLE (see the style above). The side menu's list for a section is still
+// worked out where it always was (v3Side); it is no longer opened in the menu — it is drawn under the title of the page it belongs to.
+// A tab goes sideways: Back still goes up to where it went before the tab was tapped.
+(function(){
+  if(typeof v3Accordion!=='function'||!window.PX||!PX._head) return;
+  var M={sec:'',h:''}, uniOn='';
+  var _acc=v3Accordion; v3Accordion=function(sec,h){ M.sec=sec; M.h=h||''; uniOn=''; _acc(sec,h); try{ PX._hRun(); }catch(e){} };
+  try{ Object.keys(V3HASLIST).forEach(function(k){ V3HASLIST[k]=0; }); }catch(e){}   // a section's icon opens its page, never a list
+  if(typeof _uniMenuMark==='function'){ var _um=_uniMenuMark; _uniMenuMark=function(k){ uniOn='uni-'+k; _um(k); try{ PX._hRun(); }catch(e){} }; }
+  function lvl(e){ return e.classList.contains('l2')?2:e.classList.contains('l1')?1:0; }
+  function group(title,fresh){
+    if(!M.h||M.sec!==_v2sec) return null;
+    var t=document.createElement('div'); setHTML(t,M.h);
+    var it=[].slice.call(t.querySelectorAll('.v3si')).filter(function(e){ return !e.classList.contains('v3add2'); });
+    if(uniOn) it.forEach(function(e){ var k=e.getAttribute('data-k')||''; if(/^uni-/.test(k)) e.classList.toggle('on',k===uniOn); });
+    var on=-1, L=-1; it.forEach(function(e,i){ if(e.classList.contains('on')&&lvl(e)>=L){ on=i; L=lvl(e); } });
+    if(on<0) return null;
+    var a=on, b=on; while(a>0&&lvl(it[a-1])>=L) a--; while(b<it.length-1&&lvl(it[b+1])>=L) b++;
+    var g=it.slice(a,b+1).filter(function(e){ return lvl(e)===L; });
+    var nm=(it[on].querySelector('.v3nm')||it[on]).textContent.trim();
+    if(g.length<2||!(fresh||nm===title)) return null;   // only on the page the tabs belong to — not on a page below it
+    return g;
+  }
+  function draw(){
+    var h=document.getElementById('px-head'); if(!h) return; var old=h.querySelector(':scope>#px-tabs'); if(old) old.remove();
+    var app=document.getElementById('app'); if(app&&app.hasAttribute('data-pxhero')) return;
+    var t1=h.querySelector('h1'), back=document.getElementById('v2back');
+    var g=group(t1?t1.textContent.trim():'', !back||back.hidden); if(!g) return;
+    var d=document.createElement('div'); d.id='px-tabs'; d.className='px-tabs';
+    setHTML(d,g.map(function(e){ var nm=(e.querySelector('.v3nm')||e).textContent.trim();
+      return '<button type="button" class="px-tab'+(e.classList.contains('on')?' on':'')+'" data-act="'+PX.E(e.getAttribute('onclick')||'')+'">'+PX.E(nm)+'</button>'; }).join(''));
+    h.appendChild(d);
+    var cur=d.querySelector('.px-tab.on'); if(cur&&cur.offsetLeft+cur.offsetWidth>d.clientWidth) d.scrollLeft=cur.offsetLeft-24;
+    var fade=function(){ d.classList.toggle('more', d.scrollLeft+d.clientWidth<d.scrollWidth-4); }; fade(); d.addEventListener('scroll',fade,{passive:true});
+    d.addEventListener('click',function(ev){ var b=ev.target.closest('.px-tab'); if(!b||b.classList.contains('on')) return;
+      var keep=(typeof _v2hist!=='undefined')?_v2hist.slice():null, fresh=!back||back.hidden;
+      try{ (new Function(b.getAttribute('data-act')))(); }catch(e){}
+      setTimeout(function(){ if(keep) _v2hist=keep; if(fresh) window._v2menuPanel=_v2panel; try{ v2BackSync(); }catch(e){} try{ PX._hRun(); }catch(e){} },0); });
+  }
+  var _h=PX._head; PX._head=function(){ var x=_h.apply(this,arguments); try{ draw(); }catch(e){} return x; }; window._pxHead=PX._head;
+  try{ if(typeof v3Side==='function'&&typeof _v2sec!=='undefined'&&_v2sec) v3Side(_v2sec); }catch(e){}
 })();
 </script>
 </body>
