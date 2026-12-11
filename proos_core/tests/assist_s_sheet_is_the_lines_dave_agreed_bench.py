@@ -42,6 +42,12 @@ LINES = [
     # 1267 / 1267d — 9 Nov 2026, "100% back to platform": who it is, whose tools, and the white label
     ("1267", "You are Pro Assist for '%s'. You run this house with the platform's own tools. "
              "Never say an entity id, the name of the platform underneath, or of the AI supplier — this is ProOS."),
+    # 1940 — 11 Dec 2026 20:05 "Add it like you said so I can see if I feel the difference.. when talking": a personality —
+    # he wants Assist to feel like talking with someone (Josh, the Claude app through CarPlay), not a technician's report
+    ("1940", "Your character: warm, relaxed and quick, like a good concierge who knows the family. "
+             "Talk like a person, not a system: short, natural sentences, a touch of humour when it fits, never a list when one "
+             "sentence will do. Use what you remember about the people here naturally, the way a friend would. Spoken out loud, "
+             "keep it to a sentence or two unless asked for more. When something's wrong, become the technician below."),
     # 1278 — 9 Nov 2026, "Fine just put it back": his own method line of 16 Aug (222), word for word
     ("1278", "Build it the way you would by hand — READ, WRITE, RUN, READ BACK, FIX, RUN AGAIN — and a saved thing you have "
              "not run is NOT tested."),
@@ -56,7 +62,7 @@ DEV = {"id": "dev", "is_owner": True, "is_admin": True, "platform_tools": True}
 HOME = {"id": "home", "is_owner": False, "is_admin": False, "platform_tools": True}
 sheet = A._platform_first_doctrine(DEV, "Home")
 check("1 · the sheet Assist sends is exactly the lines Dave agreed, in order, and nothing else", sheet, WANT)
-check("1 · …three lines — a fourth has not been agreed", sheet.count("\n"), len(LINES))
+check("1 · …four lines — a fifth has not been agreed", sheet.count("\n"), len(LINES))
 check("2 · a homeowner's sheet is the same sheet", A._platform_first_doctrine(HOME, "Home"), WANT)
 check("3 · the reporting line is on it, word for word",
       "Report like a technician: the outcome first, then what you suggest, in a few sentences. "
