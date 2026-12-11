@@ -4791,7 +4791,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121026';
+const PROOS_BUILD='2026121027';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -22837,7 +22837,7 @@ async function renderHub(){
     const chip=(v||_mn)?'<span class="hlt-chip '+(at.provisional?'prov':(off?'off':((_coreOff&&_mn)?'live':(_sc==='manual'?'manual':'live'))))+'">'
       +esc(off?'Off':((_coreOff&&_mn)?_mn:(_sc==='manual'?'On · manual':(at.label||roomStateWord(_sc)))))+'</span>':'';
     // uploaded/generated area picture first; otherwise the curated photograph
-    const pic=a.picture?imgFit(a.picture,640)
+    const pic=a.picture?imgFit(a.picture,svc?'full':640)   // 1928: the Home card is drawn as a wide banner — the full picture
              :((_roomIdent[a.area_id]||{}).fallback_photo||null);
     const ico='<span class="hub-ico">'+roomIcon(a.area_id,a.name)+'</span>';
     const label=svc?'Home':(a.name||'Room');
