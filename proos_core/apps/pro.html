@@ -3591,6 +3591,13 @@ html.pnx .px-tab.on{color:inherit;border-bottom-color:var(--px-blue)}
 /* END 1916 */
 </style>
 <style>
+/* REGISTER 1919 (Dave 11 Dec 2026 12:16, iPad: the tabs row could be held and moved about). It was a box scrolling both ways
+   (40 px in 39); it now only slides sideways and a held tab is not lifted. */
+html.pnx #px-head>.px-tabs{overflow-y:hidden;overscroll-behavior:contain;border-bottom:0;box-shadow:inset 0 -1px 0 var(--px-line)}
+html.pnx .px-tab{margin-bottom:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
+/* END 1919 */
+</style>
+<style>
 /* REGISTER 1917 — UNIFI: THE TITLE SWITCHES BETWEEN ITS APPS (Dave 11 Dec 2026 11:17 "great go" on Pro_Navigation_in_the_Header,
    frames 1–2: "Tap the title to switch: Network · Protect · Access · Connect · Talk"). The row of app buttons is not drawn; the
    console's line stays where it was. */
@@ -3623,6 +3630,13 @@ html.pnx .ip-chips{padding-right:40px;-webkit-mask-image:linear-gradient(90deg,#
   html.pnx #panel-device .dp-head .dcard>.dp-acts{padding:0}
 }
 /* END 1918 */
+</style>
+<style>
+/* REGISTER 1920 (Dave 11 Dec 2026 12:19: "assist window got missed in light mode"). The window was left dark while its words went
+   dark for light mode. */
+html.nx-light .v3drawer{background:var(--px-card);box-shadow:-30px 0 80px rgba(0,0,0,.16)}
+html.nx-light .v3dh .v3di svg{stroke:#fff}
+/* END 1920 */
 </style>
 <style id="pro-look">
 /* PRO-LOOK — REGISTER 1870: PRO IN LIGHT. Pro's colours are named once (the styling was changed only by writing these names where their
@@ -4765,7 +4779,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121017';
+const PROOS_BUILD='2026121019';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
