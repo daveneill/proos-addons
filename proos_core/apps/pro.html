@@ -3645,6 +3645,14 @@ html.nx-light .v3dh .v3di svg{stroke:#fff}
 html.pnx .uni-bar.px-sw-src{display:none!important}
 /* END 1921 */
 </style>
+<style>
+/* REGISTER 1926 (Dave 11 Dec 2026 15:07: "Mac Pro app has vertical and horizontal scroll bars on every screen"). The Mac app's web view
+   draws always-on scroll bars for any box that can scroll; none is drawn here. Scrolling still works. */
+html.mac-app *,html.mac-app *::before,html.mac-app *::after{scrollbar-width:none}
+html.mac-app ::-webkit-scrollbar{display:none;width:0;height:0}
+html.mac-app,html.mac-app body{overflow:hidden}
+/* END 1926 */
+</style>
 <style id="pro-look">
 /* PRO-LOOK — REGISTER 1870: PRO IN LIGHT. Pro's colours are named once (the styling was changed only by writing these names where their
    values stood — proven by putting the values back). Dark holds those values; light is a second set, given when the device's choice is
@@ -4783,7 +4791,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121024';
+const PROOS_BUILD='2026121025';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
