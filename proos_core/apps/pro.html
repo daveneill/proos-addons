@@ -3865,7 +3865,6 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
         <button class="back" onclick="goHome()">‹ Home</button>
         <div class="panel-title">Send to Dashboard</div>
       </div>
-      <div class="wiz-hint">Push a command to the homeowner's dashboard — re-scan devices, reload the app, jump it to a page, or show a message. Works on this home now, and over remote support later.</div>
       <div id="dashremote-body"></div>
     </div>
 
@@ -3916,7 +3915,6 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
         <button class="back" onclick="goHome()">‹ Home</button>
         <div class="panel-title">Maintenance</div>
       </div>
-      <div class="wiz-hint">Restart ProOS to reload its configuration, or reboot the whole machine if it's become unresponsive. Neither touches your rooms, devices or settings.</div>
       <div class="row tappable" onclick="restartHA()"><div class="rl">Restart ProOS<div class="es" style="font-size:11px;color:var(--t3);font-weight:300;margin-top:3px">Reloads config &amp; integrations · ~30–60s offline</div></div><div class="rr">&rsaquo;</div></div>
       <div class="row tappable" onclick="rebootHost()"><div class="rl">Reboot the Machine<div class="es" style="font-size:11px;color:var(--t3);font-weight:300;margin-top:3px">Full power-cycle of the host · ~2–3 min offline</div></div><div class="rr">&rsaquo;</div></div>
       <div class="section-label" style="margin-top:30px">Danger zone</div>
@@ -4786,7 +4784,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121020';
+const PROOS_BUILD='2026121021';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -10180,7 +10178,7 @@ async function _mhPost(path,body,done){
 function makeMatterTest(){ const a=(document.getElementById('mh-area')||{}).value||''; if(!a){ toast('Pick a room'); return; } _mhPost('/test',{area_id:a},'ProOS Bridge made'); }
 async function removeMatterBridge(i){ const b=(((_mhSt||{}).bridges)||[])[i]; if(!b) return; if(await proAsk('Remove "'+b.name+'"?')) _mhPost('/'+encodeURIComponent(b.id)+'/remove',{},'Bridge removed'); }
 function matterCard(){
-  const st=_mhSt, head=`<div class="v3dh2"><div class="t">Google and Alexa</div><div class="s">On test: the community Matter Hub${st&&st.version?' '+esc(st.version):''} publishes devices as a Matter bridge. In Google Home or the Alexa app, add a Matter device and type the pairing code.</div></div>`;
+  const st=_mhSt, head=`<div class="v3dh2"><div class="t">Google and Alexa</div></div>`;
   if(!st) return '<div class="v3card">'+head+'<div class="v3empty">Reading…</div></div>';
   if(st.err) return '<div class="v3card">'+head+'<div class="v3empty">'+esc(st.err)+'.</div></div>';
   if(!st.installed) return '<div class="v3card">'+head+'<div class="v3empty">The Matter Hub is not on this box.</div></div>';
@@ -10207,7 +10205,7 @@ function matterCard(){
 function _trgWhat(e){ const t=(((_trgSt||{}).targets)||[]).find(x=>x.entity_id===e); return t?t.name:(e||'nothing'); }
 function triggersCard(){
   const st=_trgSt;
-  const head=`<div class="v3dh2"><div class="t">Outside Triggers</div><div class="s">Another system — Control4, Savant, a doorbell, a UniFi alarm — starts an activity or a scene here by calling an address (POST, PUT or GET). Each is the platform's own automation, so it keeps working without ProOS. The address is the key: give it only to that system.</div></div>`;
+  const head=`<div class="v3dh2"><div class="t">Outside Triggers</div></div>`;
   if(!st) return '<div class="v3card">'+head+'<div class="v3empty">Reading…</div></div>';
   if(st.err) return '<div class="v3card">'+head+'<div class="v3empty">'+esc(st.err)+'.</div></div>';
   const tr=st.triggers||[];
@@ -10235,7 +10233,7 @@ function renderSharePanel(){
   const chip=(ok,txt)=>`<span class="v3chip ${ok?'ok':'amber'}">${esc(txt)}</span>`;
   const srow=(t1,t2,rr)=>`<div class="v3row static"><div class="rt"><div class="t1">${t1}</div>${t2?`<div class="t2">${t2}</div>`:''}</div><div class="rr v">${rr}</div></div>`;
   const sh=st.shared||[];
-  let h=`<div class="v3stack"><div class="v3card"><div class="v3dh2"><div class="t">Share Room Activity Over MQTT</div><div class="s">Another control system — Control4, Crestron, Savant, Node-RED or a building system — follows every room's activity and the home summary. The platform's own broker and MQTT do the work; ProOS only turns it on.</div></div>
+  let h=`<div class="v3stack"><div class="v3card"><div class="v3dh2"><div class="t">Share Room Activity Over MQTT</div></div>
     <div class="v3sec"><div class="h">Status</div><div class="v3rows">`
     +srow('Sharing', on&&st.up_to_date===false?'The room list changed — switch off and on to update':'', `<button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" ${ready?'':'disabled'} onclick="setShare(${!on})"><span class="sw-knob"></span></button>`)
     +srow('Broker (Mosquitto)','',chip(b.installed&&b.running, b.installed?(b.running?'Running':'Installed, Not Running'):'Not Installed'))
@@ -10248,7 +10246,7 @@ function renderSharePanel(){
       <span class="v3hint">The password is never shown again.</span></div>
     <div class="v3sec"><div class="h">What Is Shared · ${sh.length}</div>`
     +(sh.length?`<div class="v3rows">${sh.map(x=>srow(esc(entName(x.entity_id)),'',`<span class="v3code">${esc(x.topic)}</span>`)).join('')}</div>`:'<div class="v3rows"><div class="v3empty">No ProOS room states yet.</div></div>')
-    +`<span class="v3hint">Each topic carries {"state": …, "attributes": {…}}, retained, sent on every change and again whenever the platform starts.</span></div></div>`;
+    +`</div></div>`;
   h+=triggersCard();   // 1328
   h+=matterCard();     // 1330
   setHTML(host,h+'</div>');
@@ -10305,18 +10303,18 @@ function openRack(){ show('rack'); _rack=null; renderRackPanel(); loadRack(); }
 function renderRackPanel(){
   // 1331: Pro's v3 page look — cards, section headings, striped rows that highlight when pressed, chips
   const host=document.getElementById('rack-body'); if(!host) return; const r=_rack;
-  const head=n=>`<div class="v3dh2"><div class="t">Gear the Network Can't Reach</div><div class="s">Infrared, 433 MHz radio and RS-232. Every brand here is the platform's own${n?', read from it just now ('+n+' integrations)':''}, so a platform update or a driver you add appears by itself. Tap one to set it up; it lands in its room like any other device.</div></div>`;
+  const head=n=>`<div class="v3dh2"><div class="t">Gear the Network Can't Reach</div></div>`;
   if(!r){ setHTML(host,'<div class="v3card">'+head(0)+'<div class="v3empty">Reading the platform\'s list…</div></div>'); return; }
   if(r.err){ setHTML(host,'<div class="v3card">'+head(0)+'<div class="v3empty">'+esc(r.err)+'.</div></div>'); return; }
   const row=x=>!x.flow
     ?`<div class="v3row static"><div class="ri">${intgLogo(x.domain)}</div><div class="rt"><div class="t1">${esc(x.name)}</div></div><div class="rr">Set Up by File Only</div></div>`
     :`<div class="v3row" onclick="addIntegration('${esc(x.domain)}')"><div class="ri">${intgLogo(x.domain)}</div><div class="rt"><div class="t1">${esc(x.name)}</div>${x.set?`<div class="t2">${x.set} Set Up</div>`:''}</div><div class="rr">${x.set?'Add Another':'Set Up'}<svg class="cv" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div></div>`;
   const ad=(ids,label)=>`<div class="v3row static"><div class="rt"><div class="t1">${label}</div>${ids.length?`<div class="t2">${esc(ids.map(entName).join(', '))}</div>`:''}</div><div class="rr"><span class="v3chip ${ids.length?'ok':'amber'}">${ids.length?'Ready':'None on This Box'}</span></div></div>`;
-  const sec=(t,hint,a)=>`<div class="v3sec"><div class="h">${t} · ${a.length}</div><div class="v3rows">${a.map(row).join('')||'<div class="v3empty">None in this platform version.</div>'}</div><span class="v3hint">${hint}</span></div>`;
+  const sec=(t,hint,a)=>`<div class="v3sec"><div class="h">${t} · ${a.length}</div><div class="v3rows">${a.map(row).join('')||'<div class="v3empty">None in this platform version.</div>'}</div>${hint?`<span class="v3hint">${hint}</span>`:''}</div>`;
   let h='<div class="v3card">'+head(r.read)+`<div class="v3sec"><div class="h"><span>Adapters on This Box</span><button onclick="openRack()">Read Again</button></div><div class="v3rows">`+ad(r.adapters.ir,'Infrared')+ad(r.adapters.rf,'433 MHz Radio')+`</div><span class="v3hint">RS-232 and serial: each setup lists the ports this box can see — a Connect AUX-2, a USB serial cable or an ESPHome serial proxy.</span></div>`;
-  h+=sec('Infrared', r.adapters.ir.length?'Sent through the infrared adapter above.':'Needs an infrared adapter first — an ESPHome infrared proxy such as the Seeed XIAO IR Mate. Until one is added, a setup has nothing to send through.', r.ir);
-  h+=sec('433 MHz Radio', r.adapters.rf.length?'Sent through the radio adapter above.':'Needs a 433 MHz radio adapter first — an ESPHome radio proxy.', r.rf);
-  h+=sec('Wired to a Port (RS-232, RS-485, Modbus)','The setup asks which port the device is on.', r.wired);
+  h+=sec('Infrared', r.adapters.ir.length?'':'Needs an infrared adapter first — an ESPHome infrared proxy such as the Seeed XIAO IR Mate. Until one is added, a setup has nothing to send through.', r.ir);
+  h+=sec('433 MHz Radio', r.adapters.rf.length?'':'Needs a 433 MHz radio adapter first — an ESPHome radio proxy.', r.rf);
+  h+=sec('Wired to a Port (RS-232, RS-485, Modbus)','', r.wired);
   setHTML(host,h+'</div>');
 }
 // ── SAVANT (register 630) ─────────────────────────────────────────────────
@@ -14935,7 +14933,7 @@ async function renderSite(){
   const wxName=(wx&&wx.attributes&&wx.attributes.friendly_name)||'';
   const gpsBtn=window.isSecureContext ? `<button class="site-linkbtn" onclick="siteUseGPS()">Use This Device's Location</button>` : '';
   setHTML(body, ``+
-    `<div class="field"><div class="field-label">Home Name</div><input id="site-name" type="text" value="${esc(name)}" placeholder="e.g. Smith Residence"/><div class="field-hint">Shown across the homeowner's app.</div></div>`+
+    `<div class="field"><div class="field-label">Home Name</div><input id="site-name" type="text" value="${esc(name)}" placeholder="e.g. Smith Residence"/></div>`+
     `<div class="section-label" style="margin-top:8px">Location</div>`+
     `<div class="field"><div class="field-label">Search Address or Place</div>`+
       `<div style="display:flex;gap:8px"><input id="site-geo-q" type="text" placeholder="e.g. 12 Main St, Kurunjang VIC" onkeydown="if(event.key==='Enter'){event.preventDefault();siteGeoSearch();}"/>`+
@@ -15050,7 +15048,7 @@ function renderDashRemote(){
   const pages=['home','lights','climate','access','security','irrigation','cameras','media','music','scenes'];
   const fld='background:rgba(255,255,255,0.06);border:0.5px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--t1);font-family:inherit;font-size:13px';
   body.innerHTML=''
-    +'<div class="cred-card" id="wp-card"><div class="cred-top"><span class="cred-name">Wall Panels</span><span style="margin-left:auto;font-size:13px;color:var(--t3)">Pictures taken when you opened this page</span></div>'
+    +'<div class="cred-card" id="wp-card"><div class="cred-top"><span class="cred-name">Wall Panels</span></div>'
       +'<div id="wp-rows" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><div class="cred-meta">Looking for wall panels…</div></div></div>'
     +'<div class="cred-card" id="rm-card"><div class="cred-top"><span class="cred-name">Remotes</span><span style="margin-left:auto;font-size:13px;color:var(--t3)">ProOS Remote on the Astrion HA100</span></div>'
       +'<div id="rm-rows" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"><div class="cred-meta">Looking for remotes…</div></div></div>'
@@ -15174,7 +15172,7 @@ async function _wpCardRender(withShots){
   if(!ids.length){ el.innerHTML='<div class="cred-meta">No wall panels yet</div>'; return; }
   if(withShots) ids.forEach(function(id){ if(_wpList[id].shot) delete _wpShots[id]; });
   el.innerHTML='<div onclick="openWpEdit(\'\')" style="cursor:pointer;display:flex;gap:14px;align-items:center;border-radius:12px;padding:14px;background:linear-gradient(90deg,rgba(91,108,255,.16),rgba(91,108,255,.04));border:0.5px solid rgba(91,108,255,.35)">'
-    +'<div style="flex:1"><div style="font-size:15px;font-weight:600;color:var(--t1)">All Wall Panels</div><div class="cred-meta" style="margin:2px 0 0">The layout every panel starts with — set a room here once and every panel shows it</div></div>'
+    +'<div style="flex:1"><div style="font-size:15px;font-weight:600;color:var(--t1)">All Wall Panels</div></div>'
     +'<button class="btn-ghost" onclick="event.stopPropagation();openWpEdit(\'\')">Edit Layout</button></div>'
     +ids.map(_wpRow).join('');
   try{ if(typeof _dashRemoteRefresh==='function') _dashRemoteRefresh(); }catch(e){}   // 966: fill in the panel's update state
@@ -17311,7 +17309,7 @@ async function renderCredentials(){
   let services=[];
   try{ const r=await fetch(proCoreUrl()+'/credentials'); if(!r.ok) throw new Error('HTTP '+r.status); const d=await r.json(); services=(d&&d.services)||[]; }
   catch(e){ body.innerHTML='<div class="empty"><div class="et">Couldn\'t reach ProOS Core</div><div class="es">Core (:8770) may be unreachable, or this isn\'t an add-on install.</div></div>'; return; }
-  let html='<div class="wiz-hint">API tokens ProOS Core uses to talk to services. They\'re stored on the box and never shown in full — only the last four characters.</div>';
+  let html='';   // 1922: no explanation
   const real=services.filter(s=>s.set||s.service==='music_assistant');
   if(!real.length){
     html+='<div class="empty"><div class="et">No service tokens yet</div><div class="es">Connect Music, or add a token below.</div></div>';
@@ -18318,7 +18316,7 @@ async function renderUsers(){
   _usrPersons={}; _usrById={};
   humans.forEach(u=>{ _usrById[u.id]=u; });
   try{ const pr=await snd({type:'person/list'}); ((pr&&pr.result&&pr.result.storage)||[]).forEach(p=>{ if(p.user_id) _usrPersons[p.user_id]=p; }); }catch(e){}
-  let html='<div class="wiz-hint">People who can sign in to this home. Homeowners get the Dashboard; pros get full ProOS access. Passwords are shown once, when they\'re set.</div>';
+  let html='';   // 1922: no explanation
   try{ const cr=await fetch(proCoreUrl()+'/consent'); if(cr.ok){ const cd=await cr.json(); const on=!!(cd.state&&cd.state.tech_access); const instOn=!!(cd.state&&cd.state.installer_access); html+='<div class="usr-card"><div class="usr-row"><div class="usr-main"><div class="usr-name">Tech Support Access</div><div class="usr-sub" style="font-family:inherit">Let Protech reach this home for support'+(instOn?'':' — needs the homeowner\'s installer access on')+'</div></div><div class="usr-acts"><button class="usr-iconbtn" onclick="toggleTechAccess('+(!on)+')"'+(on?' style="color:#84d9b4;border-color:rgba(76,175,130,0.4)"':'')+'>'+(on?'On':'Off')+'</button></div></div></div>'; } }catch(e){}
   if(!canManage){ html+='<div class="usr-reveal" style="border-color:var(--warn);background:rgba(225,112,85,0.14)">ProOS Core can\'t manage users over its current connection yet — commissioning will need the Developer account token. Check the Core logs.</div>'; }
   if(!humans.length){ html+='<div class="empty"><div class="et">No people yet</div><div class="es">Add a homeowner or a pro below.</div></div>'; }
@@ -18350,7 +18348,7 @@ async function usrHomeAwayLoad(){
   setHTML(host,'<div class="bld-sec" style="margin-top:22px"><div class="bld-sec-h">Home and Away</div>'
     +''
     +(rows||'<div class="wiz-hint">No one has signed in on a phone yet.</div>')
-    +'<div class="row" style="margin-top:10px"><div class="rl">Home Radius<div class="field-hint" style="margin-top:2px">How far from the home\u2019s location counts as home'+((d.home&&d.home.set)?'':' \u2014 the home\u2019s location isn\u2019t set yet')+'.</div></div>'
+    +'<div class="row" style="margin-top:10px"><div class="rl">Home Radius'+((d.home&&d.home.set)?'':'<div class="field-hint" style="margin-top:2px">The home\u2019s location isn\u2019t set yet</div>')+'</div>'
     +'<div class="rr"><input id="usr-radius" type="number" min="50" max="2000" step="10" value="'+esc(String(rad))+'" style="width:84px"> m '
     +'<button class="btn-ghost" style="padding:6px 12px" onclick="usrRadiusSet()">Save</button></div></div></div>');
 }
@@ -24770,7 +24768,7 @@ async function v3Software(){
   await v3ReadCore();
   const j=window._v3health||{}; const ap=j.apps||{};
   const ch=V3ICONS.chev.replace('<svg','<svg class="cv"');
-  setHTML(body,'<div class="v3card"><div class="v3dh2"><div class="t">Software</div><div class="s">ProOS Core and the pages it serves, as the box reports them</div></div>'
+  setHTML(body,'<div class="v3card"><div class="v3dh2"><div class="t">Software</div></div>'
     +'<div class="v3kp"><div><b>'+esc(_v3coreVer||'?')+'</b><span>ProOS Core</span></div><div><b>'+esc(String((ap.pro&&ap.pro.served)||PROOS_BUILD))+'</b><span>Pro</span></div><div><b>'+esc(String((ap.dashboard&&ap.dashboard.served)||'?'))+'</b><span>Dashboard</span></div></div>'
     +'<div class="v3sec"><div class="v3rows">'
     +'<div class="v3row static"><div class="ri">'+V3ICONS.box+'</div><div class="rt"><div class="t1">Update ProOS Core</div><div class="t2"><span id="coreupd-res"></span></div></div><div class="rr"><button class="v3btn" onclick="coreUpdCheck()">Check Now</button><button class="v3btn pri" id="coreupd-go" style="display:none" onclick="coreUpdGo()">Update Core</button></div></div>'
@@ -25190,7 +25188,6 @@ async function v3Software(){
     var cols=el('div','pnx-cols'), home=el('div','pnx-card','<div class="pnx-ct">The Home</div>'), loc=el('div','pnx-card','<div class="pnx-ct">Location</div>');
     cols.appendChild(home); cols.appendChild(loc); b.insertBefore(cols,name);
     [name,units,tzRow].forEach(function(x){ if(x) home.appendChild(x); });
-    home.appendChild(el('div','field-hint','Saved with Save Location.'));
     var lbl=[].slice.call(b.children).find(function(x){ return x.classList&&x.classList.contains('section-label')&&/^Location$/i.test(x.textContent.trim()); });
     if(lbl) lbl.remove();
     var search=fld('site-geo-q'), res=q('site-geo-results'), foot=b.querySelector('.site-map-foot'), lat=q('site-lat'), elev=fld('site-elev'), save=q('site-save'), ver=q('site-verify');
@@ -25274,7 +25271,7 @@ async function v3Software(){
     var sec=[].slice.call(host.querySelectorAll('.v3sec')).find(function(s){ var h=s.querySelector('.h'); return h&&/Adapters on This Box/.test(h.textContent); }); if(!sec) return;
     var rows=sec.querySelector('.v3rows'); if(!rows||rows.classList.contains('pnx-adapt')) return; rows.classList.add('pnx-adapt');
     var hint=sec.querySelector(':scope>.v3hint');
-    rows.appendChild(el('div','v3row static','<div class="rt"><div class="t1">RS-232</div><div class="t2">'+(hint?E(hint.textContent.replace(/^RS-232 and serial:\s*/,'').replace(/^./,function(c){ return c.toUpperCase(); })):'Each setup lists the ports this box can see.')+'</div></div><div class="rr"><span class="v3chip">Ports Listed per Setup</span></div>'));
+    rows.appendChild(el('div','v3row static','<div class="rt"><div class="t1">RS-232</div></div><div class="rr"><span class="v3chip">Ports Listed per Setup</span></div>'));
     if(hint) hint.style.display='none';
   }
   window._pnxRack=_pnxRack;
