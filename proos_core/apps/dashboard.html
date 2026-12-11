@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121055';
+const PROOS_BUILD='2026121056';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -23696,7 +23696,7 @@ document.addEventListener('click', function(e){
       // the token rides the query string, as Pro's own stream already does
       var _dashTok=(typeof _proToken==='function'&&_proToken())||localStorage.getItem('ha_token')||'';
       _dashES=new EventSource(coreUrl()+'/events?device='+encodeURIComponent(_dashId)+'&name='+encodeURIComponent(_dashName())+'&token='+encodeURIComponent(_dashTok));
-      _dashES.addEventListener('hello', function(ev){ var v=parseInt(ev.data||'0',10)||0;
+      _dashES.addEventListener('hello', function(ev){ try{ _roomOrderFresh(); }catch(e){} var v=parseInt(ev.data||'0',10)||0;
         if(_dashAppliedVer>0 && v>_dashAppliedVer){ _dashApply(v); }          // opened/reconnected after a missed publish -> catch up + show "Dashboard updated"
         else { _dashSetApplied(Math.max(_dashAppliedVer,v)); _dashAck(v); }   // first-ever load or already current -> adopt silently
       });
@@ -23722,7 +23722,15 @@ document.addEventListener('click', function(e){
   _dashConnect();
   // Reconnect the push stream when returning to a foregrounded tab whose stream had died.
   // This is a reconnect, not a poll — no timer.
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden && (!_dashES || _dashES.readyState===2)) _dashConnect(); });
+  // 1934 (Dave 11 Dec 2026: "any of them if they are open then they should change"): an app put away comes back with its stream looking
+  // open but dead — coming back always reconnects, and re-reads the room order in case a change was missed.
+  function _roomOrderFresh(){ var before=JSON.stringify(_roomOrderIds||[]); Promise.resolve(loadRoomOrder()).then(function(){ if(JSON.stringify(_roomOrderIds||[])!==before&&typeof liveRediscover==='function'&&CONFIG.rooms&&CONFIG.rooms.length) liveRediscover(); }).catch(function(){}); }
+  window._roomOrderFresh=_roomOrderFresh;
+  var _dashBackAt=0;
+  function _dashBack(){ if(document.hidden) return; var n=Date.now(); if(n-_dashBackAt<5000) return; _dashBackAt=n; _dashConnect(); _roomOrderFresh(); }
+  document.addEventListener('visibilitychange', _dashBack);
+  window.addEventListener('focus', _dashBack);
+  window.addEventListener('pageshow', _dashBack);
 
   window.openProosSheet=function(area){
     sheetArea=area;
