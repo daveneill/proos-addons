@@ -4783,7 +4783,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121023';
+const PROOS_BUILD='2026121024';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -16185,7 +16185,7 @@ async function techViewAssist(view){
   // 113): this page is for configuration. assistCoverage() itself is
   // untouched, and unplaced devices are still placeable from the room pages.
   setHTML(view,
-     '<div class="wiz-hint">Natural-language Pro Assist. The assistant can only act through ProOS tools — activities for AV, committed members for devices — and verifies every action against actual state. </div>'
+     ''
     // ── REGISTER 1347: PROOS'S KEYS LIVE ON PROOS CONNECT. No key of ProOS's own on this box: the AI, scene pictures,
     // iPhone alerts and Apple Music are all served through ProOS Connect, which holds one key per supplier for every home.
     +'<div class="bld-sec" style="margin-top:12px"><div class="bld-sec-h">Pro Assist</div><div id="as-connect" class="wiz-hint">Asking ProOS Connect…</div></div>'
@@ -16298,7 +16298,7 @@ async function tlLoad(){
   }
   // 1335 (Dave 13 Nov "Pause it while we gauge"): Health's automatic hand-overs to Assist, one switch
   h+='<label style="display:flex;align-items:center;gap:10px;margin:14px 0 2px;cursor:pointer"><input type="checkbox" id="hl-auto"'+(st.health_auto!==false?' checked':'')+' onchange="hlSave()"/> <b>Health Hands Problems to Assist</b></label>'
-    +'<div style="margin:0 0 6px 28px">'+(st.health_auto!==false?'On: once a problem a day, Health asks Assist to fix it by itself.':'Paused: problems stay on Health with their Fix button; nothing goes to the AI by itself.')+'</div>';
+    +'<div style="margin:0 0 6px 28px">'+(st.health_auto!==false?'On':'Paused')+'</div>';
   // 1288: the Assist AI decides the road — ChatGPT talks Live; Claude holds the conversation on the ordinary microphone
   if(st.provider==='claude') h+='';
   else if(st.provider && st.provider!=='openai') h+='';
@@ -16451,7 +16451,7 @@ async function techViewNotify(view){
   const viaConnect=!!(cx&&cx.ready&&cx.ready.push);
   setHTML(view,
      '<div class="wiz-hint">'+(cx===null?'<b style="color:#e3a23c">ProOS Connect couldn’t be read</b>'
-      :viaConnect?'<b style="color:#84d9b4">Included in ProOS Connect · Active</b> — alerts from this home are signed and sent by ProOS Connect. Nothing to set up on this box.'
+      :viaConnect?'<b style="color:#84d9b4">Included in ProOS Connect · Active</b>'
       :'<b style="color:#e3a23c">ProOS Connect doesn’t hold the Apple push key yet</b> — alerts can’t reach phones until it does.')+'</div>'
     // REGISTER 1353 (Dave 15 Nov 11:53: "it should be test notification one not multople devices"): ONE button sends
     // the test to every phone; each row below is only the reading — what Apple said, and Apple's receipt for it.
@@ -16538,7 +16538,7 @@ async function techViewTiles(view){
   const tiles=d.tiles||[], cx=d.connect||{};
   const head=cx.live
     ?'<b style="color:#84d9b4">From ProOS Connect</b> · '+(cx.tiles||0)+' tile'+((cx.tiles||0)===1?'':'s')+' in the library'+((cx.failed||[]).length?' · <span style="color:#e3a23c">'+cx.failed.length+' still to arrive</span>':'')
-    :'<b style="color:#e3a23c">Not mirroring yet</b> · ProOS Connect’s library isn’t on for every box yet, so this box shows what it already had';
+    :'<b style="color:#e3a23c">Not mirroring yet</b>';
   const miss=((d.audit||{}).missing)||[];
   let h=''
     +'<div class="field" style="border:0.5px solid var(--line);border-radius:12px;padding:14px;margin-top:12px"><div class="wiz-hint" style="margin:0">'+head+'</div>'
@@ -16987,7 +16987,7 @@ async function techInspect(){
 }
 let _termCwd='/app', _termHist=[], _termHistIdx=-1;
 function techViewTerminal(view){
-  setHTML(view,'<div class="wiz-hint">Full shell inside ProOS Core (Protech only) — pipes, redirects and <code>cd</code> all work; <b>↑ / ↓</b> cycles your command history. Refresh an add-on without leaving ProOS, e.g. restart Core: <code>curl -s -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/addons/self/restart</code></div>'
+  setHTML(view,''
     +'<pre id="tech-term-out" style="margin-top:12px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--t1);background:rgba(0,0,0,0.55);border:0.5px solid var(--line);border-radius:10px;padding:14px;min-height:480px;max-height:74vh;overflow:auto"></pre>'
     +'<div class="tech-prompt"><span id="tech-cwd" class="tech-cwd">'+esc(_termCwd)+' $</span><input id="tech-cmd" type="text" placeholder="run a command…" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="techTermKey(event)"/></div>');
   const i=document.getElementById('tech-cmd'); if(i) i.focus({preventScroll:true});
@@ -17040,7 +17040,7 @@ async function techExec(){
 }
 function techViewActions(view){
   setHTML(view,''
-    +'<div class="cred-card"><div class="cred-top"><span class="cred-name">Check Configuration</span></div><div class="cred-meta">Validates the home\'s configuration before a restart.<span id="cfg-check-res"></span></div><div class="cred-actions"><button class="btn-ghost" onclick="techCheckConfig()">Check Config</button></div></div>'
+    +'<div class="cred-card"><div class="cred-top"><span class="cred-name">Check Configuration</span></div><div class="cred-meta"><span id="cfg-check-res"></span></div><div class="cred-actions"><button class="btn-ghost" onclick="techCheckConfig()">Check Config</button></div></div>'
     +'<div class="cred-card"><div class="cred-top"><span class="cred-name">Update ProOS Core</span></div><div class="cred-meta"><span id="coreupd-res"></span></div><div class="cred-actions"><button class="btn-ghost" onclick="coreUpdCheck()">Check for Update</button><button class="btn-ghost" id="coreupd-go" style="display:none" onclick="coreUpdGo()">Update Core</button></div></div>'
     +'<div class="cred-card"><div class="cred-top"><span class="cred-name">Sync Integration Catalog</span></div><div class="cred-meta"><span id="catsync-res"></span></div><div class="cred-actions"><button class="btn-ghost" onclick="catalogSyncNow()">Sync Now</button></div></div>'
     +'<div class="cred-card"><div class="cred-top"><span class="cred-name">Reload Config</span></div><div class="cred-meta">No restart.</div><div class="cred-actions"><button class="btn-ghost" onclick="techReloadConfig()">Reload</button></div></div>'
@@ -24122,7 +24122,7 @@ if(typeof renderToolbox==='function'){
     const r=_v3rtb.apply(this,arguments);
     const host=document.getElementById('toolbox-body'); if(!host||!(_me.tech||_me.developer)) return r;
     const ch=V3ICONS.chev.replace('<svg','<svg class="cv"');
-    setHTML(host,'<div class="v3card"><div class="v3dh2"><div class="t">Toolbox</div><div class="s">Developer only — installers don\'t see it on the menu</div></div>'
+    setHTML(host,'<div class="v3card"><div class="v3dh2"><div class="t">Toolbox</div></div>'
       +'<div class="v3sec"><div class="v3rows v3rgrid">'+V3TOOLS.map(([k,l,i])=>'<div class="v3row" data-tool="'+k+'" onclick="v3ToolOpen(\''+k+'\')"><div class="ri">'+(V3ICONS[i]||V3ICONS.box)+'</div><div class="rt"><div class="t1">'+esc(l)+'</div><div class="t2">'+esc(V3TOOLSUB[k]||'')+'</div></div><div class="rr">'+ch+'</div></div>').join('')+'</div></div></div>');
     const dev=document.getElementById('tbx-dev'); if(dev) setHTML(dev,'');
     return r;
@@ -25141,7 +25141,7 @@ async function v3Software(){
       if(!n) items.push({t:a.name+' AV not committed',s:'It has a TV but no AV scenes yet — commit them in AV Setup.',room:a.area_id,av:true}); }).catch(function(){}); }));
     if(!document.getElementById('pnx-setup')) return;
     var row=function(it){ return '<div class="v3row" onclick="_pnxSetupGo(\''+E(it.room)+'\','+(it.av?'1':'0')+')"><div class="ri pnx-amb">!</div><div class="rt"><div class="t1">'+E(it.t)+'</div><div class="t2">'+E(it.s)+'</div></div><div class="rr"><span class="v3btn pri">Review</span></div></div>'; };
-    var ok='<div class="v3row static"><div class="ri pnx-ok">✓</div><div class="rt"><div class="t1">'+(items.length?'Everything else is set up':'Everything is set up')+'</div><div class="t2">'+rooms.length+' rooms checked · '+devs+' devices · '+tv+' rooms with AV committed ('+acts+' AV scenes) · devices with no room are fine</div></div></div>';
+    var ok='<div class="v3row static"><div class="ri pnx-ok">✓</div><div class="rt"><div class="t1">'+(items.length?'Everything else is set up':'Everything is set up')+'</div><div class="t2">'+rooms.length+' rooms checked · '+devs+' devices · '+tv+' rooms with AV committed ('+acts+' AV scenes)</div></div></div>';
     setHTML(host,'<div class="pnx-grp" style="margin-top:0">Setting Up'+(items.length?' · '+items.length:'')+'</div><div class="v3rows">'+items.map(row).join('')+ok+'</div>');
   }
   window._pnxSetupGo=function(area,av){ Promise.resolve(openRoomHub(area)).then(function(){ if(av) v3RoomView('av'); }); };
@@ -26249,7 +26249,7 @@ async function techViewTokens(view){
     +'<div class="cred-meta" style="margin:4px 0 10px">Shown Once — copy it now. It lasts '+esc(_tokNew.days)+' days.</div>'
     +'<input type="text" id="tok-secret" readonly value="'+esc(_tokNew.token)+'" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:10px 12px;margin:0 0 10px">'
     +'<div><button type="button" class="btn-primary" onclick="tokCopy()">Copy</button><button type="button" class="btn-ghost" onclick="_tokNew=null;_tokForce=true;renderTech()">Done</button></div></div>':'';
-  setHTML(view,'<div class="wiz-hint">For a tool that signs in to this box as you.</div>'+fresh
+  setHTML(view,fresh
     +'<div class="field"><div class="field-label">Name</div><input type="text" id="tok-name" maxlength="60" autocomplete="off" placeholder="Claude on the Mac"></div>'
     +'<button type="button" class="btn-primary" onclick="tokCreate()">Create Token</button>'
     +'<div class="section-label">Tokens on This Account</div>'+(rows||'<div class="es">No tokens yet</div>'));
