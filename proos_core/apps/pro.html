@@ -4792,7 +4792,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121029';
+const PROOS_BUILD='2026121030';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -4858,6 +4858,8 @@ _proBuildCheck(true);
 setInterval(function(){ _proBuildCheck(false); }, 90000);
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden) _proBuildCheck(false); });
+window.addEventListener('focus', function(){ _proBuildCheck(false); });   // 1931: a Mac app window coming forward was never 'hidden'
+window.addEventListener('pageshow', function(){ _proBuildCheck(false); });
 
 // ── connection config (shared with the homeowner dashboard) ──
 function _isLocalHost(h){ return /\.local$/i.test(h) || h==='localhost' || /^127\./.test(h) || /^192\.168\./.test(h) || /^10\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h); }
