@@ -3590,6 +3590,40 @@ html.pnx .px-tab{flex:none;background:none;border:0;border-bottom:2.5px solid tr
 html.pnx .px-tab.on{color:inherit;border-bottom-color:var(--px-blue)}
 /* END 1916 */
 </style>
+<style>
+/* REGISTER 1917 — UNIFI: THE TITLE SWITCHES BETWEEN ITS APPS (Dave 11 Dec 2026 11:17 "great go" on Pro_Navigation_in_the_Header,
+   frames 1–2: "Tap the title to switch: Network · Protect · Access · Connect · Talk"). The row of app buttons is not drawn; the
+   console's line stays where it was. */
+html.pnx .uni-bar.px-sw-src .uni-tab{display:none!important}
+html.pnx .uni-bar.px-sw-src{justify-content:flex-end}
+html.pnx .uni-bar.px-sw-src:not(:has(.uni-con)){display:none}
+html.pnx #px-head h1.px-sw{cursor:pointer;display:inline-flex;align-items:center;gap:8px;max-width:100%}
+html.pnx #px-head h1.px-sw::after{content:'';flex:none;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:-7px 0 0 2px}
+#px-swdim{position:fixed;inset:0;z-index:9000}
+#px-swm{position:fixed;z-index:9001;min-width:260px;max-width:calc(100vw - 32px);background:var(--px-card);border:1px solid var(--px-line);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.35);padding:6px}
+#px-swm button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-radius:10px;padding:10px 12px;font:500 16px Inter,-apple-system,sans-serif;color:inherit;text-align:left;cursor:pointer}
+#px-swm button.on{background:rgba(77,99,255,.14);color:var(--px-blue)}
+#px-swm button small{margin-left:auto;font-size:13px;color:var(--px-t3);font-weight:400}
+#px-swm button .uni-ico,#px-swm button .uni-logo,#px-swm button svg{width:24px;height:24px;flex:none}
+/* END 1917 */
+</style>
+<style>
+/* REGISTER 1918 — THE DEVICE PAGE READS THE SAME ON EVERY SCREEN (Dave 11 Dec 2026 10:55, the closed Duo: "looks like we have squeezed
+   info in anywhere and is not the same as every other page"; 11:17 "great go" on the drawing, frames 3–4; 11:42 "all device pages need
+   to be done"). One template draws every device page (panel-device), so this is every device of every integration. The facts sit at the
+   left, never centred; on a phone-sized screen they are labelled rows like every other list. A row of filter chips that runs off the
+   edge fades there, so it reads as more to swipe, not as cut off. */
+html.pnx #panel-device .dp-head .dinfo .dfacts{justify-content:flex-start}
+html.pnx .ip-chips{padding-right:40px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+@media (max-width:700px){
+  html.pnx #panel-device .dp-head .dinfo .dfacts{display:block;flex:0 0 100%;padding:0}
+  html.pnx #panel-device .dp-head .dinfo .dfact{flex-direction:row;align-items:baseline;gap:12px;padding:11px 0;border-top:1px solid var(--px-line)}
+  html.pnx #panel-device .dp-head .dinfo .dfact>.rsub{flex:0 0 96px}
+  html.pnx #panel-device .dp-head .dinfo .dfact>.rl{flex:1;min-width:0;text-align:left;word-break:break-all}
+  html.pnx #panel-device .dp-head .dcard>.dp-acts{padding:0}
+}
+/* END 1918 */
+</style>
 <style id="pro-look">
 /* PRO-LOOK — REGISTER 1870: PRO IN LIGHT. Pro's colours are named once (the styling was changed only by writing these names where their
    values stood — proven by putting the values back). Dark holds those values; light is a second set, given when the device's choice is
@@ -4731,7 +4765,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121015';
+const PROOS_BUILD='2026121017';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -7950,7 +7984,7 @@ function renderDeviceManage(deviceId){
   // off, because this one is an identity and not a door. Make and Model move
   // up into the name line where they belong, so nothing is said twice.
   const _dom=_devIntg[deviceId]||'';
-  const _head=[d.manufacturer,d.model].filter(Boolean).join(' ')||devName(d);
+  const _mk=String(d.manufacturer||''), _md=String(d.model||''); const _head=(_mk&&_md&&_md.toLowerCase().indexOf(_mk.toLowerCase())===0?_md:[_mk,_md].filter(Boolean).join(' '))||devName(d);   // 1918: the maker is not said twice
   const _infoHead=`<div class="dinfo-h"><div class="itile-ico">${_dom?intgLogo(_dom):''}</div>`
     +`<div class="itile-body"><div class="itile-nm">${esc(_head)}</div>`
     +(_dom?`<div class="itile-sub">${esc(integrationName(_dom))}</div>`:'')
@@ -26534,6 +26568,36 @@ async function tokCopy(){
   }
   var _h=PX._head; PX._head=function(){ var x=_h.apply(this,arguments); try{ draw(); }catch(e){} return x; }; window._pxHead=PX._head;
   try{ if(typeof v3Side==='function'&&typeof _v2sec!=='undefined'&&_v2sec) v3Side(_v2sec); }catch(e){}
+})();
+</script>
+<script>
+// REGISTER 1917 — UNIFI: THE TITLE SWITCHES BETWEEN ITS APPS (see the style above). The app buttons the page already draws (uniAppBar)
+// stay the one source: the title lists them and a choice presses the same button. Switching apps is sideways — Back still goes up.
+(function(){
+  if(!window.PX||!PX._head) return;
+  function src(){ var p=[].slice.call(document.querySelectorAll('#app .panel.active')).pop(); var b=p&&p.querySelector('.uni-bar'); return b&&b.querySelector('.uni-tab')?b:null; }
+  function close(){ ['px-swdim','px-swm'].forEach(function(id){ var e=document.getElementById(id); if(e) e.remove(); }); }
+  function open(h1,bar){ close();
+    var dim=document.createElement('div'); dim.id='px-swdim'; dim.onclick=close; document.body.appendChild(dim);
+    var m=document.createElement('div'); m.id='px-swm'; m.setAttribute('role','menu');
+    var tabs=[].slice.call(bar.querySelectorAll('.uni-tab'));
+    setHTML(m,tabs.map(function(t,i){ var n=t.querySelector('.uni-tab-note'), ic=t.querySelector('.uni-ico,.uni-logo,svg');
+      var nm=[].slice.call(t.childNodes).filter(function(x){ return x.nodeType===3; }).map(function(x){ return x.textContent; }).join('').trim();
+      return '<button type="button" role="menuitem" data-i="'+i+'" class="'+(t.classList.contains('on')?'on':'')+'">'+(ic?ic.outerHTML:'')+PX.E(nm)+(n?'<small>'+PX.E(n.textContent)+'</small>':'')+'</button>'; }).join(''));
+    document.body.appendChild(m);
+    var r=h1.getBoundingClientRect(); m.style.left=Math.max(16,Math.min(r.left,window.innerWidth-m.offsetWidth-16))+'px'; m.style.top=(r.bottom+8)+'px';
+    m.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-i]'); if(!b) return; close(); var t=tabs[+b.getAttribute('data-i')]; if(!t||t.classList.contains('on')) return;
+      var keep=(typeof _v2hist!=='undefined')?_v2hist.slice():null; t.click(); setTimeout(function(){ if(keep) _v2hist=keep; try{ v2BackSync(); }catch(e){} try{ PX._hRun(); }catch(e){} },0); });
+  }
+  function draw(){
+    var h=document.getElementById('px-head'), h1=h&&h.querySelector('h1'); if(!h1) return; var bar=src(); if(!bar) return;
+    bar.classList.add('px-sw-src');
+    var on=bar.querySelector('.uni-tab.on'), nm=on?[].slice.call(on.childNodes).filter(function(x){ return x.nodeType===3; }).map(function(x){ return x.textContent; }).join('').trim():'';
+    h1.textContent=(nm&&nm!=='Overview')?'UniFi '+nm:'UniFi';   // as drawn: "UniFi Protect", its own pages as the tabs under it
+    h1.classList.add('px-sw'); h1.setAttribute('role','button'); h1.setAttribute('aria-haspopup','menu');
+    h1.onclick=function(){ open(h1,bar); };
+  }
+  var _h=PX._head; PX._head=function(){ var x=_h.apply(this,arguments); try{ draw(); }catch(e){} return x; }; window._pxHead=PX._head;
 })();
 </script>
 </body>
