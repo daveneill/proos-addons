@@ -6446,7 +6446,17 @@ class Handler(BaseHTTPRequestHandler):
             if not pic:
                 return self._send(404, {"error": "this room has no photo"})
             try:
-                ctype, data = _platform_get_bytes(pic.replace("/512x512", "/original") if "/api/image" in pic else pic)
+                # REGISTER 1955 (Dave 12 Dec 17:52 "so slow … no backgrounds"): the remote was sent the whole original (2.7 MB
+                # PNGs). It gets the same small copy the apps get (_room_photo, register 969w): ?w= long side, 480 at most.
+                _m = re.search(r"/api/image/serve/([0-9a-f]{32})/", pic)
+                if _m:
+                    try:
+                        _w = max(32, min(480, int((q.get("w") or ["480"])[0])))
+                    except Exception:  # noqa: BLE001
+                        _w = 480
+                    ctype, data = _room_photo(_m.group(1), _w)
+                else:
+                    ctype, data = _platform_get_bytes(pic)
                 return self._send_bytes(200, ctype, data, cache="private, max-age=3600")
             except Exception as e:  # noqa: BLE001
                 return self._send(502, {"error": str(e)})
