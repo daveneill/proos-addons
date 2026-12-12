@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121301';
+const PROOS_BUILD='2026121302';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25640,7 +25640,7 @@ body.nx-on #nx-page.open{display:block}
     var u=window._haUser||(typeof _haUser!=='undefined'?_haUser:null), inApp=(typeof _proosInApp==='function'&&_proosInApp());
     var seg=function(id,cur,opts){ return '<div class="nx-seg" data-seg="'+id+'">'+opts.map(function(o){ return '<button type="button" data-v="'+nxEsc(o[0])+'" class="'+(String(o[0])===String(cur)?'on':'')+'">'+nxEsc(o[1])+'</button>'; }).join('')+'</div>'; };
     var tog=function(id,onv,title,sub){ return '<div class="nx-tr"><div class="t"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div><button type="button" class="nx-tog'+(onv===null?' unk':onv?' on':'')+'" data-tog="'+id+'" aria-label="'+title+'"></button></div>'; };
-    var appRow=function(title,sub){ return '<button type="button" class="nx-app-r" data-app="1"><div class="t"><b>'+title+'</b><span>'+sub+'</span></div><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>'; };   // 1966
+    var appRow=function(title,page,sub){ return '<button type="button" class="nx-app-r" data-app="'+page+'"><div class="t"><b>'+title+'</b><span>'+sub+'</span></div><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>'; };   // 1966
     var rooms=CONFIG.rooms||[], dr=(localStorage.getItem('dash_default_room')||'');
     var times=[[0,'Off'],[30,'30 Sec'],[60,'1 Min'],[120,'2 Min'],[300,'5 Min']];
     var instBtn=document.getElementById('set-installer-btn'), inst=instBtn?(instBtn.dataset.on===''?null:instBtn.dataset.on==='1'):null;
@@ -25660,8 +25660,8 @@ body.nx-on #nx-page.open{display:block}
       (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>'+
       // REGISTER 1966 (Dave 13 Dec 05:25 "There is no CarPlay setting in the dashboard app"): the app's own settings live in
       // the app's Settings; inside the app this card opens it (the bridge's "settings")
-      (inApp?'<div class="nx-card nx-a-app"><h3>This App</h3>'+appRow('CarPlay','Pro Assist, rooms, scenes and quick buttons in the car')+
-        appRow('Widgets','Home Screen, Lock Screen, StandBy and the CarPlay Dashboard')+appRow('Apple Watch','What the watch shows and can run')+'</div>':'');
+      (inApp?'<div class="nx-card nx-a-app"><h3>This App</h3>'+appRow('CarPlay','carplay','Pro Assist, rooms, scenes and quick buttons in the car')+
+        appRow('Widgets','widgets','Home Screen, Lock Screen, StandBy and the CarPlay Dashboard')+appRow('Apple Watch','watch','What the watch shows and can run')+'</div>':'');
     var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
     var p=_nxPage(html);
     // 1432: Your Installer stands in the left column (sideways); on a phone and upright the columns dissolve and the order comes from the grid
@@ -25669,7 +25669,7 @@ body.nx-on #nx-page.open{display:block}
     var big=document.getElementById('nx-big-av'), a=window._proosAvatar||{}; if(a.url){ big.style.backgroundImage="url('"+a.url+"')"; } else big.textContent=a.initial||'D';
     p.querySelector('[data-b]').onclick=function(){ _nxGoTo('home'); };
     if(inApp){ try{ p.querySelector('.nx-set2').classList.add('app'); }catch(e){} }   // 1966: This App's own row in the layout
-    p.querySelectorAll('[data-app]').forEach(function(b){ b.onclick=function(){ try{ window.webkit.messageHandlers.proos.postMessage('settings'); }catch(e){} }; });   // 1966
+    p.querySelectorAll('[data-app]').forEach(function(b){ b.onclick=function(){ try{ window.webkit.messageHandlers.proos.postMessage('settings:'+b.dataset.app); window.webkit.messageHandlers.proos.postMessage('settings'); }catch(e){} }; });   // 1966 · 1968: straight to the page (an older app: its Settings)
     p.querySelectorAll('[data-seg]').forEach(function(sg){ sg.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ var v=b.dataset.v, k=sg.dataset.seg;
       if(k==='room') setDefaultRoom(v); else if(k==='ss') setScreensaver(v); else if(k==='ret') setReturnAfter(v); else if(k==='look') setLook(v);   // 1859
       sg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); }; }); });
