@@ -18,40 +18,45 @@
 --amber:#FFC46B;--blue:#8a98ff;--mint:#5FB98C;--live:#5FB98C;--red:#ff8f8f;--ease:cubic-bezier(.2,.8,.2,1);
 --f:'Inter',-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0b0b0e;color:var(--ink);font-family:var(--f);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+html{background:#0b0b0e}   /* 1958: the page colour on html only — on body it painted over the room photo, which is why no background ever showed */
+html,body{height:100%;color:var(--ink);font-family:var(--f);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 #ph{position:fixed;top:0;left:0;right:0;bottom:0;background:#0b0b0e center/cover;z-index:-2;transition:opacity .4s}   /* 1955: a 48 px photo, stretched — soft by itself, no blur filter (an Android 8 chip redrew a 20 px blur on every frame) */
-#ph:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.52)}
+#ph:after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.72) 55%,rgba(0,0,0,.9))}   /* 1958: the darkening is part of the photo layer — one layer, not two */
 #ph.warm:after{background:linear-gradient(180deg,rgba(40,22,0,.62),rgba(0,0,0,.8))}
-#ph.deep:after{background:rgba(0,0,0,.7)}
+#ph.deep:after{background:rgba(0,0,0,.8)}
 #ph.sharp:after{background:rgba(0,0,0,.4)}
 #ph.none{opacity:0}
-#sh{position:fixed;top:0;left:0;right:0;bottom:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,.05) 40%,rgba(0,0,0,.45) 100%)}
 #app{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;color:inherit;border:0;background:none}
-.hd{flex:none;height:54px;padding:10px 10px 0;display:flex;align-items:center;gap:10px}
-.cb{width:34px;height:34px;border-radius:17px;flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
+.hd{flex:none;height:70px;padding:0 12px 0 14px;display:flex;align-items:center;gap:10px}   /* 1958: round 4 — thumb-sized header */
+.rn{height:56px;display:flex;align-items:center;gap:7px;padding:0 14px 0 0;max-width:74%;font-size:20px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.rn svg{flex:none;opacity:.7}
+.cb{width:52px;height:52px;border-radius:26px;flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}
 .cb.off{border-color:rgba(255,107,107,.35);background:rgba(255,90,90,.16);color:var(--red)}
-.pill{height:34px;padding:0 14px;border-radius:17px;flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);font-size:12px;font-weight:600;display:flex;align-items:center}
+.pill{height:48px;padding:0 18px;border-radius:24px;flex:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);font-size:14px;font-weight:600;display:flex;align-items:center}
 .ctr{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
 .cap{font-size:11px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dts{display:flex;gap:5px}.dts i{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);transition:width .3s var(--ease),background .3s}.dts i.on{width:14px;background:#fff}
-.tm{width:34px;flex:none;text-align:center;font-size:12px;font-weight:500;color:rgba(255,255,255,.8)}
-.tt{flex:1;min-width:0}.tt b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt span{display:block;font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{margin-left:auto;flex:none;text-align:right;font-size:16px;font-weight:400;color:rgba(255,255,255,.75)}
+.tt{flex:1;min-width:0}.tt b{display:block;font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt span{display:block;font-size:13px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .body{flex:1;min-height:0;padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}
 .scr{overflow-y:auto;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
-.gl{position:relative;border-radius:22px;overflow:hidden;background:rgba(20,21,26,.62);border:1px solid rgba(255,255,255,.09)}   /* 1952: the New Look card */
-.gl.act{background:rgba(20,21,26,.62);border-color:rgba(95,185,140,.5);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.gl{position:relative;border-radius:22px;overflow:hidden;background:#16171c;border:1px solid #26272e}   /* 1952: the New Look card · 1958: solid — nothing see-through */
+.gl.act{background:#17201b;border:2px solid rgba(95,185,140,.9)}
+.acard{flex:1;min-height:96px;max-height:150px;display:flex;align-items:center;gap:16px;padding:0 18px}
+.acard .lg{position:relative;width:92px;height:56px;border-radius:13px;overflow:hidden;flex:none;background:#000;display:flex;align-items:center;justify-content:center}
+.acard .t1{font-size:21px}.acard .t2{font-size:14px}
+.tabs{flex:none;height:72px;display:flex;border-top:1px solid #23242a;background:#0e0f12}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.5)}
+.tab.on{color:#fff}.tab.on svg{stroke:var(--mint)}
 .fill{flex:1;min-height:0}
 .cen{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 14px}
 .t1{font-size:16px;font-weight:600;letter-spacing:-.2px}.t2{font-size:12px;color:var(--ink2);margin-top:3px}
 .glow{position:absolute;left:50%;top:44%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none}
 .ldot{position:absolute;right:16px;top:16px;width:8px;height:8px;border-radius:4px;background:var(--mint);box-shadow:0 0 10px var(--mint)}
 .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:2px}
-.eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-right:4px}.eq i{width:2.5px;background:var(--mint);border-radius:1px;animation:eq 1s ease-in-out infinite}
-.eq i:nth-child(2){animation-delay:-.35s}.eq i:nth-child(3){animation-delay:-.7s}@keyframes eq{0%,100%{height:3px}50%{height:10px}}
-#pager{flex:none;height:100%;display:flex;width:300%;transition:transform .38s var(--ease)}
-#pager.drag{transition:none}
-.pane{width:33.3333%;height:100%;display:flex;flex-direction:column;padding:0 10px 10px;gap:8px}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-right:4px}.eq i{width:2.5px;height:6px;background:var(--mint);border-radius:1px}.eq i:nth-child(2){height:10px}   /* 1958: still — nothing moves when nobody is touching it */
+.pane{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 10px 10px;gap:8px}
 .fav{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
 .fv{width:calc(50% - 4px);position:relative;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08);box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .fv:before{content:"";display:block;padding-top:60%}
@@ -60,15 +65,15 @@ button{font:inherit;color:inherit;border:0;background:none}
 .ph{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .shd{position:absolute;top:0;left:0;right:0;bottom:0}
 .empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink2);font-size:13px;line-height:1.5;padding:20px}
-.row{position:relative;flex:1;min-height:58px;max-height:84px;border-radius:18px;overflow:hidden;background:rgba(20,21,26,.62);border:1px solid rgba(255,255,255,.09);touch-action:pan-y}
-.row .lv{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#F5A443,#FFD38A);box-shadow:0 0 40px rgba(255,196,107,.4)}
+.row{position:relative;flex:none;height:76px;border-radius:18px;overflow:hidden;background:rgba(20,21,26,.62);border:1px solid rgba(255,255,255,.09);touch-action:pan-y}
+.row .lv{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#F5A443,#FFD38A)}
 .row .hn{position:absolute;top:50%;width:4px;height:34px;margin:-17px 0 0 -12px;border-radius:2px;background:rgba(255,255,255,.95)}
 .row .nm{position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
-.row .nm b{font-size:15px;font-weight:600}.row .nm span{font-size:11px;opacity:.75}
-.row .vv{position:absolute;right:18px;top:0;bottom:0;display:flex;align-items:center;font-size:22px;font-weight:300}
+.row .nm b{font-size:18px;font-weight:600}.row .nm span{font-size:12px;opacity:.75}
+.row .vv{position:absolute;right:18px;top:0;bottom:0;display:flex;align-items:center;font-size:24px;font-weight:300}
 .row .vv.o{font-size:15px;color:var(--ink2)}
 .row.lit .nm{color:#2a1800}
-.seg{flex:none;height:56px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;gap:4px;padding:4px}
+.seg{flex:none;height:60px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;gap:4px;padding:4px}
 .seg div{flex:1;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ink2)}
 .seg div.on{background:var(--blue);color:#fff;font-weight:600}.seg.w div.on{background:rgba(255,255,255,.18)}
 .vol{flex:none;position:relative;height:46px;border-radius:23px;overflow:hidden;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);touch-action:none}
@@ -82,7 +87,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 .pb{width:64px;height:64px;border-radius:32px;background:#fff;color:#0b0b0e;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .btns{flex:none;display:flex;gap:8px}.btns div{flex:1;height:44px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500}
 .big2{display:flex;gap:8px;flex:none;height:96px}.big2 div{flex:1;border-radius:24px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center}
-.hud{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.94);z-index:9;width:200px;padding:18px 16px;border-radius:24px;text-align:center;background:rgba(18,18,22,.86);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--hair);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}
+.hud{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.94);z-index:9;width:200px;padding:18px 16px;border-radius:24px;text-align:center;background:#121318;border:1px solid var(--hair);opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}
 .hud.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;z-index:8;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s}#dim.on{opacity:1}
 .toast{position:fixed;left:12px;right:12px;bottom:16px;z-index:7;padding:12px;display:flex;align-items:center;gap:11px;transform:translateY(20px);opacity:0;transition:all .4s var(--ease);border-radius:18px;background:rgba(24,24,30,.9);border:1px solid var(--hair)}
@@ -105,7 +110,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 .corb b{font-size:66px;font-weight:200;letter-spacing:-3px;line-height:1}.corb span{font-size:12px;color:rgba(255,255,255,.85);margin-top:4px}
 .big2 div{border-radius:32px}
 </style></head><body>
-<div id="ph"></div><div id="sh"></div>
+<div id="ph"></div>
 <div id="app"></div>
 <div id="dim"></div><div class="hud" id="hud"></div>
 <div class="toast" id="toast"></div>
@@ -139,7 +144,7 @@ const IC = {
  mute:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  back:'<path d="M15 18l-6-6 6-6"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', tv:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/>',
  fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 1-7 4-7s2 5-2 7M14 12c4 0 7 1 7 4s-5 2-7-2M12 14c0 4-1 7-4 7s-2-5 2-7M10 12c-4 0-7-1-7-4s5-2 7 2"/>',
- minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>', flame:'<path d="M12 3s5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 3 3 3s0-4 0-7z"/>'
+ minus:'<path d="M5 12h14"/>', star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', chev:'<path d="M6 9l6 6 6-6"/>', plus:'<path d="M12 5v14M5 12h14"/>', flame:'<path d="M12 3s5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 2 1 3 3 3 3s0-4 0-7z"/>'
 };
 const FIC = {play:'<path d="M8 5v14l11-7z"/>', pause:'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
  next:'<path d="M16 5h2v14h-2zM4 5v14l11-7z"/>', prev:'<path d="M6 5h2v14H6zM20 5v14L9 12z"/>'};
@@ -165,19 +170,23 @@ function minsLeft(o) { if (!o || !o.duration || o.position == null) return null;
 
 function setPhoto(mode) {
   const ph = $('#ph');
-  const want = AREA && ST && ST.photo ? roomPhoto(AREA, SCREEN === 'rest' ? 480 : 48) : '';
+  const want = AREA && ST && ST.photo ? roomPhoto(AREA, SCREEN === 'rest' ? 480 : 240) : '';
   if (ph.dataset.u !== want) { ph.dataset.u = want; ph.style.backgroundImage = want ? 'url("' + want + '")' : 'none'; }
   ph.className = mode || '';
 }
 
 // ── the header ──
-function hdMain(title) {
-  return '<div class="hd"><button class="cb press" data-go="rooms" aria-label="Rooms">'+ic('menu',16)+'</button>' +
-    '<div class="ctr"><div class="cap">'+esc(title)+'</div><div class="dts">'+[0,1,2].map(i=>'<i class="'+(i===PANE?'on':'')+'"></i>').join('')+'</div></div>' +
+function hdMain(title) {   // 1958: the room name is the menu — one big target, no dots (Dave 18:07 "its far to small")
+  return '<div class="hd"><button class="rn press" data-go="rooms" aria-label="Rooms">'+esc(title)+ic('chev',18,null,2.4)+'</button>' +
     '<div class="tm">'+clock()+'</div></div>';
 }
+function tabBar() {   // 1958: Watch · Favourites · Scenes as tabs, in place of the swipe pages
+  const cur = SCREEN === 'main' ? PANE : 1;
+  return '<div class="tabs">' + [[1, 'tv', 'Watch'], [0, 'star', 'Favourites'], [2, 'sun', 'Scenes']].map(t =>
+    '<button class="tab'+(t[0] === cur ? ' on' : '')+'" data-pane="'+t[0]+'">'+ic(t[1],24)+'<span>'+t[2]+'</span></button>').join('') + '</div>';
+}
 function hdPage(title, sub, lead, right) {
-  return '<div class="hd"><div style="width:34px;flex:none"></div>'+(lead||'') +   // 1952: no back button — swipe right goes back
+  return '<div class="hd">'+(lead||'') +   // 1952: no back button — swipe right goes back
     '<div class="tt"><b>'+esc(title)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+(right||'')+'</div>';
 }
 
@@ -218,21 +227,20 @@ function svcTiles() {
     acts.forEach(a0 => {
       const a = Object.assign({}, a0, {on: isOn(a0)});
       const nm = String(a.label || '').replace(/^(watch|listen to|play)\s+/i, '');
-      const logo = '<div style="position:relative;width:112px;height:67px;border-radius:13px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.5);background:rgba(255,255,255,.1)">' +
-        '<div class="cen" style="padding:0">'+ic(a.kind === 'music' ? 'note' : 'tv', 30)+'</div>'+(GENERIC[nm.toLowerCase()] ? '' : img(TILE(nm), 'ph', nm))+'</div>';
+      const logo = '<div class="lg">'+ic(a.kind === 'music' ? 'note' : 'tv', 28)+(GENERIC[nm.toLowerCase()] ? '' : img(TILE(nm), 'ph', nm))+'</div>';
       let sub = esc(a.kind === 'music' ? 'Music' : 'Watch'), bar = '';
       if (a.on && w && a.kind !== 'music') {
         const left = minsLeft(w), pct = posPct(w);
         sub = esc([w.title, left != null ? left + ' min left' : ''].filter(Boolean).join(' · ') || 'On Now');
-        if (pct != null) bar = '<div class="bar" style="position:absolute;left:18px;right:18px;bottom:14px"><i style="width:'+pct+'%"></i></div>';
+        if (pct != null) bar = '<div class="bar pg" style="margin-top:9px;max-width:170px"><i class="pgi" style="width:'+pct+'%"></i></div>';
       } else if (a.on && mOn) sub = (m.state === 'playing' ? '<span class="eq"><i></i><i></i><i></i></span>' : '') + esc([m.title, m.artist].filter(Boolean).join(' · '));
       else if (a.on) sub = 'On Now';
-      t.push('<div class="gl fill press'+(a.on?' act':'')+'" '+(a.on ? 'data-go="'+(a.kind === 'music' ? 'music' : 'watching')+'"' : 'data-act="'+esc(a.key)+'"')+' style="min-height:120px">' +
-        (a.on ? '<div class="ldot"></div>' : '') + '<div class="cen">' + logo + '<div><div class="t1">'+esc(nm || a.label)+'</div><div class="t2">'+sub+'</div></div></div>' + bar + '</div>');
+      t.push('<div class="gl acard press'+(a.on?' act':'')+'" '+(a.on ? 'data-go="'+(a.kind === 'music' ? 'music' : 'watching')+'"' : 'data-act="'+esc(a.key)+'"')+'>' +
+        (a.on ? '<div class="ldot"></div>' : '') + logo + '<div style="min-width:0;flex:1"><div class="t1">'+esc(nm || a.label)+'</div><div class="t2">'+sub+'</div>' + bar + '</div></div>');
     });
     return t;
   }
-  if (w) t.push('<div class="gl act fill press" data-go="watching" style="min-height:120px"><div class="ldot"></div><div class="cen">'+ic('tv',44,'#fff',1.5)+'<div><div class="t1">'+esc(w.title || w.label || 'Watching')+'</div></div></div></div>');
+  if (w) t.push('<div class="gl acard act press" data-go="watching"><div class="ldot"></div><div class="lg">'+ic('tv',30,'#fff',1.5)+'</div><div class="t1">'+esc(w.title || w.label || 'Watching')+'</div></div>');
   // 1952 (Dave 12 Dec 14:30): no Lights, Climate, Shades or Music tiles — the Light, AC, Curtain and Music keys open them.
   return t;
 }
@@ -254,18 +262,14 @@ function roomSummary() {   // 1952: the room's name and what's on, in words — 
 function paneScenes() {
   const all = (ST.scenes || []).map(s => Object.assign({where: ST.name}, s)).concat((ST.home_scenes || []).map(s => Object.assign({where: 'Whole Home'}, s)));
   const body = all.length ? '<div class="scr fill" style="display:flex;flex-direction:column;gap:8px">' + all.map((s, i) =>
-    '<div class="gl press" data-scene="'+esc(s.entity)+'" data-label="'+esc(s.name)+'" style="flex:1;min-height:150px;border-radius:22px;border-color:rgba(255,255,255,.1)">' +
+    '<div class="gl press" data-scene="'+esc(s.entity)+'" data-label="'+esc(s.name)+'" style="flex:none;height:120px;border-radius:22px;border-color:rgba(255,255,255,.1)">' +
     img(photoUrl(s.photo)) + '<div class="shd" style="background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55))"></div>' +
     '<div class="cen" style="gap:4px"><div style="font-size:24px;font-weight:300;text-shadow:0 2px 12px rgba(0,0,0,.6)">'+esc(s.name)+'</div>' +
     '<div style="font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.85)">'+esc(s.where)+'</div></div></div>').join('') + '</div>'
     : '<div class="empty">No scenes for '+esc(ST.name)+' yet.</div>';
   return '<div class="pane">' + body + '</div>';
 }
-S.main = () => {
-  const titles = ['Favourites', ST.name, 'Scenes'];
-  return hdMain(titles[PANE]) + '<div style="flex:1;min-height:0;overflow:hidden;display:flex"><div id="pager" style="transform:translateX('+(-PANE*33.3333)+'%)">' +
-    paneFav() + paneSvc() + paneScenes() + '</div></div>';
-};
+S.main = () => hdMain(ST.name) + (PANE === 0 ? paneFav() : PANE === 2 ? paneScenes() : paneSvc()) + tabBar();   // 1958: tabs, not swipe pages
 
 S.activities = () => {
   const acts = (ST.activities || []).filter(a => a.key !== 'tv_off');
@@ -291,7 +295,7 @@ S.watching = () => {
   const mid = sc.length ? '<div class="fav scr fill">' + sc.map(x => '<div class="fv press" data-sc="'+x[1]+'"><span>'+esc(x[0].name || cap(x[0].app))+'</span>'+img(TILE(x[0].app))+'</div>').join('') + '</div>'
     : '<div class="fill" style="position:relative;display:flex;align-items:center;justify-content:center">'+(w.art?'<div style="position:relative;width:100%;height:100%;border-radius:20px;overflow:hidden">'+img(artUrl(w.source))+'</div>':'<div style="opacity:.5">'+ic('tv',64,'#fff',1.2)+'</div>')+'</div>';
   return hdPage(w.title || w.label || 'Watching', sub, lead, '<div class="tm">'+clock()+'</div>') +
-    '<div class="body">' + (pct != null ? '<div class="bar" style="flex:none;margin:0 2px"><i style="width:'+pct+'%"></i></div>' : '') + mid + '</div>';
+    '<div class="body">' + (pct != null ? '<div class="bar pg" style="flex:none;margin:0 2px"><i class="pgi" style="width:'+pct+'%"></i></div>' : '') + mid + '</div>' + tabBar();
 };
 function volBar(eid, name, v, muted) {
   if (!eid) return '';
@@ -349,25 +353,23 @@ S.music = () => {
   const fmt = s => s == null ? '' : Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2);
   const pos = m.position != null ? m.position + (m.state === 'playing' && m.updated ? (Date.now() - Date.parse(m.updated)) / 1000 : 0) : null;
   const art = m.art ? img(artUrl(m.entity)) : '';
-  return '<div style="position:absolute;top:-60px;left:-60px;right:-60px;bottom:-60px;z-index:-1;overflow:hidden;background:#1a0d07">' +
-    (m.art ? '<img src="'+esc(artUrl(m.entity))+'" alt="" style="width:100%;height:100%;object-fit:cover;filter:blur(40px) brightness(.55) saturate(1.3)" onerror="this.style.display=\'none\'">' : '<div style="position:absolute;left:0;top:0;width:470px;height:420px;border-radius:50%;background:#c4561f;filter:blur(70px);opacity:.75"></div>') +
-    '<div class="shd" style="background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%)"></div></div>' +
+  return '<div style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:-1;background:linear-gradient(180deg,#1f1712,#0b0b0e 70%)"></div>' +   // 1958: no blurred copy of the art
     hdPage('Music', esc(ST.name + ' · ' + shortName(m.name)), '', '') +
     '<div class="body" style="padding:0 22px 10px;gap:0"><div class="fill" style="display:flex;align-items:center;justify-content:center;min-height:120px;padding:4px 0 14px">' +
     '<div id="art" style="position:relative;height:100%;max-height:261px;aspect-ratio:1/1;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#d4612a,#7c2d12);box-shadow:0 24px 50px rgba(0,0,0,.55)">'+art+'</div></div>' +
     '<div style="flex:none;text-align:center"><div style="font-size:21px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(m.title || (m.state === 'off' ? 'Nothing Playing' : '—'))+'</div>' +
     '<div class="t2" style="font-size:13px">'+esc([m.artist, m.album].filter(Boolean).join(' · '))+'</div></div>' +
-    (pct != null ? '<div style="flex:none;margin-top:14px"><div class="bar" style="height:4px"><i style="width:'+pct+'%"></i></div><div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;font-weight:500;color:var(--ink2)"><span>'+fmt(pos)+'</span><span>'+fmt(m.duration)+'</span></div></div>' : '') +
-    '</div>';   // 1952: OK plays/pauses, ◀ ▶ skip and Vol sets the level — no buttons for them on screen
+    (pct != null ? '<div style="flex:none;margin-top:14px"><div class="bar pg" style="height:4px"><i class="pgi" style="width:'+pct+'%"></i></div><div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12px;font-weight:500;color:var(--ink2)"><span class="pgt">'+fmt(pos)+'</span><span>'+fmt(m.duration)+'</span></div></div>' : '') +
+    '</div>' + tabBar();   // 1952: OK plays/pauses, ◀ ▶ skip and Vol sets the level — no buttons for them on screen
 };
 S.rooms = () => {
   const rs = (ME && ME.rooms_list) || [];
-  return '<div class="hd"><button class="cb press" data-back="1" aria-label="Close">'+ic('x',15,null,2.2)+'</button><div class="ctr"><div class="cap">Rooms</div></div><div class="tm"></div></div>' +
+  return hdPage('Rooms', 'Where is this remote?') +   // 1958: Home, or a tap on the room it is in, closes it
     '<div class="body"><div class="scr fill" style="display:flex;flex-direction:column;gap:7px">' + rs.map(r =>
-      '<div class="gl press" data-room="'+esc(r.area)+'" style="flex:1;min-height:84px;border-radius:20px;'+(r.area===AREA?'border:2px solid rgba(255,255,255,.85)':'border-color:rgba(255,255,255,.1)')+'">' +
+      '<div class="gl press" data-room="'+esc(r.area)+'" style="flex:none;height:84px;border-radius:20px;'+(r.area===AREA?'border:2px solid rgba(255,255,255,.85)':'border-color:rgba(255,255,255,.1)')+'">' +
       (r.photo ? img(roomPhoto(r.area, 360)) : '') + '<div class="shd" style="background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.2) 100%)"></div>' +
-      '<div style="position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:3px"><div style="font-size:18px;font-weight:600;letter-spacing:-.2px">'+esc(r.name)+'</div>' +
-      '<div style="font-size:11px;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:6px">'+(r.now?'<span style="width:6px;height:6px;border-radius:3px;background:var(--mint);box-shadow:0 0 8px var(--mint)"></span>'+esc(r.now):'')+(ME.home_room===r.area?' · Home Room':'')+'</div></div></div>').join('') +
+      '<div style="position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:3px"><div style="font-size:21px;font-weight:600;letter-spacing:-.2px">'+esc(r.name)+'</div>' +
+      '<div style="font-size:13px;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:6px">'+(r.now?'<span style="width:6px;height:6px;border-radius:3px;background:var(--mint);box-shadow:0 0 8px var(--mint)"></span>'+esc(r.now):'')+(ME.home_room===r.area?' · Home Room':'')+'</div></div></div>').join('') +
     '</div></div>';
 };
 S.rest = () => {
@@ -383,6 +385,15 @@ S.voice = st => '<div class="hd"><div class="tm" style="margin-left:auto">'+cloc
   (st.reply ? '<div class="gl" style="width:100%;padding:11px 12px;display:flex;gap:10px;align-items:center;text-align:left;border-radius:18px"><span class="okc'+(st.bad?' bad':'')+'">'+(st.bad?'!':'✓')+'</span><div style="font-size:13px">'+esc(st.reply)+'</div></div>' : '') + '</div>';
 
 let VSTATE = {};
+// 1958: a progress bar or its time moving is not a reason to rebuild the screen on this chip
+const _strip = h => h.replace(/(class="pgi" style="width:)\d+%/g, '$1').replace(/<span class="pgt">[^<]*<\/span>/g, '<span class="pgt"></span>');
+function sameBut(a, b) { return !!b && a.indexOf('class="pg') >= 0 && _strip(a) === _strip(b); }
+function patchProgress(h) {
+  const w = (h.match(/class="pgi" style="width:\d+%/g) || []).map(x => x.match(/\d+%/)[0]);
+  const t = (h.match(/<span class="pgt">[^<]*<\/span>/g) || []).map(x => x.replace(/<[^>]+>/g, ''));
+  document.querySelectorAll('#app .pgi').forEach((el, i) => { if (w[i]) el.style.width = w[i]; });
+  document.querySelectorAll('#app .pgt').forEach((el, i) => { if (t[i] != null) el.textContent = t[i]; });
+}
 let _lastHtml = '';
 function render() {
   let html;
@@ -391,10 +402,10 @@ function render() {
   else if (SCREEN === 'voice') html = S.voice(VSTATE);
   else html = (S[SCREEN] || S.main)();
   if (html === _lastHtml) return;   // 1955: a refresh that changes nothing redraws nothing
+  if (sameBut(html, _lastHtml)) { patchProgress(html); _lastHtml = html; return; }   // 1958: only a bar moved — move the bar
   _lastHtml = html; $('#app').innerHTML = html;
   setPhoto(SCREEN === 'rest' ? 'sharp' : SCREEN === 'lights' || SCREEN === 'shades' ? 'warm' : SCREEN === 'watching' || SCREEN === 'activities' ? 'deep'
     : SCREEN === 'music' || SCREEN === 'climate' || SCREEN === 'pair' || SCREEN === 'msg' ? 'none' : '');
-  if (SCREEN === 'main') pager();
   if (SCREEN === 'watching') touchpad();
   if (SCREEN === 'lights' || SCREEN === 'shades') sliders();
   document.querySelectorAll('#app .vol').forEach(volSlider);
@@ -408,31 +419,15 @@ function back() { if (STACK.length) { SCREEN = STACK.pop(); render(); } else if 
 function mainScreen() { return ST && ST.watching ? 'watching' : 'main'; }
 function home() { STACK = []; PANE = 1; SCREEN = 'main'; render(); }
 
-// ── touch: the screen is the only thing that moves around the screen ──
-function pager() {
-  const pg = $('#pager'); if (!pg) return;
-  let sx = 0, sy = 0, dx = 0, mode = '';
-  const w = () => pg.parentNode.offsetWidth || 349;
-  pg.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; dx = 0; mode = ''; }, {passive: true});
-  pg.addEventListener('touchmove', e => {
-    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
-    if (!mode) { if (Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my)) mode = 'x'; else if (Math.abs(my) > 10) mode = 'y'; }
-    if (mode !== 'x') return;
-    dx = mx; if ((PANE === 0 && dx > 0) || (PANE === 2 && dx < 0)) dx = dx / 3;
-    pg.classList.add('drag'); pg.style.transform = 'translateX(' + (-PANE * w() + dx) / (w() * 3) * 100 + '%)';
-  }, {passive: true});
-  pg.addEventListener('touchend', () => {
-    if (mode !== 'x') return;
-    pg.classList.remove('drag'); BUSYUI = Date.now();
-    if (dx < -50 && PANE < 2) PANE++; else if (dx > 50 && PANE > 0) PANE--;
-    render();
-  });
-}
+// ── touch: the screen is the only thing that moves around the screen · 1958: no swipe pages (tabs) ──
+const EDGE = 30;
 function swipeBack() {   // 1952 (Dave 12 Dec 17:21 "you would not need a back button as you could just swipe screens")
   let sx = null, sy = 0;
   document.addEventListener('touchstart', e => {
-    if (['main', 'rest', 'voice', 'pair', 'msg'].indexOf(SCREEN) >= 0 || e.target.closest('.row,.vol,#pager')) { sx = null; return; }
-    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+    const t = e.touches[0];
+    // 1958: only a swipe that starts at the left edge goes back — anywhere else a touch is a tap or a scroll
+    if (['main', 'rest', 'voice', 'pair', 'msg'].indexOf(SCREEN) >= 0 || t.clientX > EDGE || e.target.closest('.row,.vol')) { sx = null; return; }
+    sx = t.clientX; sy = t.clientY;
   }, {passive: true});
   document.addEventListener('touchend', e => {
     if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
@@ -492,11 +487,27 @@ function volSlider(el) {
 }
 
 // ── taps ──
-document.addEventListener('click', e => {
-  const el = e.target.closest('#app [data-go],#app [data-back],#app [data-sc],#app [data-scene],#app [data-act],#app [data-ctl],#app [data-key],#app [data-room],#app [data-mode],#app [data-fan],#app [data-temp],#app [data-alloff],#app [data-closeall],#app [data-climpwr]');
-  if (!el || Date.now() - BUSYUI < 250) return;
+// 1958 (measured 12 Dec 18:06: of a minute of taps, two arrived): a tap acts the moment the finger lifts, whatever happened
+// just before. A touch that moved is a scroll or a slide, never a tap. The click a browser sends after is ignored.
+const TAPS = '#app [data-go],#app [data-back],#app [data-sc],#app [data-scene],#app [data-act],#app [data-ctl],#app [data-key],#app [data-room],#app [data-mode],#app [data-fan],#app [data-temp],#app [data-alloff],#app [data-closeall],#app [data-climpwr],#app [data-pane]';
+let _tx = null, _ty = 0, _tt = 0, _lastTap = 0;
+document.addEventListener('touchstart', e => { const t = e.touches[0]; _tx = t.clientX; _ty = t.clientY; _tt = Date.now(); }, {passive: true, capture: true});
+function tapUp(e) {
+  if (_tx == null) return;
+  const t = e.changedTouches[0], moved = Math.abs(t.clientX - _tx) > 12 || Math.abs(t.clientY - _ty) > 12; _tx = null;
+  if (moved || Date.now() - _tt > 800) return;
+  const el = e.target.closest(TAPS); if (!el || el.closest('.row,.vol')) return;
+  e.preventDefault(); _lastTap = Date.now(); doTap(el);
+}
+document.addEventListener('touchend', tapUp, {passive: false});
+document.addEventListener('click', e => {   // a mouse in a browser, for the installer's look
+  if (Date.now() - _lastTap < 700) return;
+  const el = e.target.closest(TAPS); if (el) doTap(el);
+});
+function doTap(el) {
   wakeBump(); LASTKEY = Date.now();
   const d = el.dataset;
+  if (d.pane != null) { PANE = +d.pane; STACK = []; SCREEN = 'main'; return render(); }
   if (d.go) return go(d.go);
   if (d.back) return back();
   if (d.sc != null) { const s = (ST.shortcuts || [])[+d.sc]; if (!s) return;
@@ -513,7 +524,7 @@ document.addEventListener('click', e => {
   if (d.alloff) { (ST.lights || []).filter(l => l.on).forEach(l => { l.on = false; ctl(l.entity, 'off'); }); return render(); }
   if (d.closeall) return (ST.covers || []).forEach(c => ctl(c.entity, 'close'));
   if (d.climpwr) return ctl(ST.climate.entity, ST.climate.mode === 'off' ? 'on' : 'off');
-});
+}
 
 // ── doing things ──
 function toast(text, bad) {
