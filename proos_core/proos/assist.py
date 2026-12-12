@@ -8198,10 +8198,38 @@ def _claude_step(usage) -> dict:
     return {"input": fresh + read + wrote, "cached": read, "output": int(u.get("output_tokens") or 0), "web": web}
 
 
+# ── THE EVERYDAY MODEL ANSWERS, AND HANDS UP WHAT IT SHOULDN'T (register 1946) ───────────────────────────────────────
+# Dave 12 Dec 11:48: "do all the most common … ultra fast and only rely on AI when it is a more complex request"; 11:51
+# (ProOS Connect: Installer Jobs = Opus, Everyday Questions = Haiku) "we are already doing the 2 levels"; 12:06 "okay as
+# long as you confirm this has not already been done". READ (1945): _route_model gave the everyday model only a turn of
+# 40 characters or fewer with no question, so every question went to the big model. Now, on the Claude road, a person's
+# turn STARTS on the everyday model; it answers, or calls HAND_UP and the installer model carries on the SAME turn with
+# the whole conversation. The hand-up round is neither run nor stored. Health's own turns (the engine) are installer
+# jobs from the first round. No everyday model set: unchanged. _route_model still serves the OpenAI road.
+HAND_UP = "hand_to_senior"
+_HAND_UP_TOOL = {
+    "name": HAND_UP,
+    "description": ("Hand this request to ProOS's senior technician, who carries on from here with everything said so "
+                    "far. Use it for finding or fixing a fault, building or changing scenes, automations, activities or "
+                    "rooms, anything that takes several steps, or whenever you are not sure you can do it right. "
+                    "Everyday control, questions about the home and conversation you answer yourself. Say nothing "
+                    "before calling it."),
+    "input_schema": {"type": "object", "properties": {}},
+}
+
+
+def _starts_everyday(cfg, runner) -> str:
+    """The everyday model when this turn starts on it (register 1946), else ''."""
+    fast = (cfg.get("fast_model") or "").strip()
+    main = cfg.get("model") or DEFAULT_MODELS["claude"]
+    if not fast or fast == main or ((getattr(runner, "user", None) or {}).get("engine")):
+        return ""
+    return fast
+
+
 def _chat_claude(cfg, doctrine, context, history, runner):
-    model = _route_model(cfg.get("model") or DEFAULT_MODELS["claude"],
-                         (cfg.get("fast_model") or "").strip(),
-                         _last_user_text(history))
+    main_model = cfg.get("model") or DEFAULT_MODELS["claude"]
+    model = _starts_everyday(cfg, runner) or main_model              # register 1946 (was _route_model, A5)
     # REGISTER 489: rebuilt each round, because more_tools can widen it. The
     # list is stable until the model asks for a set, so the cached prefix is
     # re-read as normal on every round but the one after an ask.
@@ -8217,6 +8245,7 @@ def _chat_claude(cfg, doctrine, context, history, runner):
     _t_turn = time.time()
     _rounds = _model_ms = _tool_ms = _cache_r = _cache_w = 0
     _steps, _counted = [], {"done": False}          # register 1334: this turn's rounds, for the cost ledger
+    _by_model = {}                                  # register 1946: each model's rounds go on its own ledger line
 
     def _stamp():
         # _lead is defined below this closure and resolved when it RUNS, not
@@ -8233,7 +8262,8 @@ def _chat_claude(cfg, doctrine, context, history, runner):
         # the turn's rounds go to the same ledger, once.
         if not _counted["done"]:
             _counted["done"] = True
-            _count_turn(runner, model, _steps)
+            for _m, _st in (_by_model.items() if _by_model else [(model, _steps)]):
+                _count_turn(runner, _m, _st)
         return runner.timing
 
     # THE FIRST SENTENCE STARTS THE VOICE (register 487).
@@ -8268,6 +8298,8 @@ def _chat_claude(cfg, doctrine, context, history, runner):
         _rounds += 1
         _lead["text"] = None          # a new round may start a new voice
         tools = _claude_tools(runner)          # register 489: may have widened
+        if model != main_model:
+            tools = list(tools) + [_HAND_UP_TOOL]          # register 1946: only the everyday model may hand up
         _t0 = time.time()
         resp = _http_stream_claude("https://api.anthropic.com/v1/messages",
                           {"model": model, "max_tokens": _CLAUDE_ROUND_TOKENS, "system": system,   # 1300
@@ -8280,7 +8312,13 @@ def _chat_claude(cfg, doctrine, context, history, runner):
         _cache_r += int(_u.get("cache_read_input_tokens") or 0)
         _cache_w += int(_u.get("cache_creation_input_tokens") or 0)
         _steps.append(_claude_step(_u))                               # register 1334
+        _by_model.setdefault(model, []).append(_steps[-1])            # register 1946
         content = resp.get("content") or []
+        if model != main_model and any(b.get("type") == "tool_use" and b.get("name") == HAND_UP for b in content):
+            # REGISTER 1946: handed up. This round is neither run nor stored — the installer model takes the same
+            # conversation from here. Any voice the small model started is dropped by chat()'s lead guard.
+            model = main_model
+            continue
         # WHAT IS IN THE MESSAGE, NOT WHY IT STOPPED (register 467). This asked
         # the provider's stop_reason whether a tool was wanted, and the two
         # questions disagree in exactly one case: the reply ran into max_tokens
