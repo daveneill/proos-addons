@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121056';
+const PROOS_BUILD='2026121057';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -31049,6 +31049,11 @@ html.duo-open .nxr-top{left:44px;right:44px}
 html.duo-open body.nx-on #atv-page{padding-left:44px;padding-right:44px}
 html.duo-rail body.nx-on #nx-bar .nmic{top:0;margin:0;width:58px;height:58px;box-shadow:0 10px 26px rgba(33,57,240,.5)}
 </style>
+<style id="nx-lite">
+/* REGISTER 1949: light glass on screens measured slow; the four decorations rest after 30 s untouched */
+html.nx-lite-glass *,html.nx-lite-glass *::before,html.nx-lite-glass *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.nx-rest .home-state-dot::after,html.nx-rest .wxw-sun,html.nx-rest .wx-sun,html.nx-rest .wxv-ic svg{animation-play-state:paused!important}
+</style>
 <style id="proos-refresh">
 /* THE OLD TILE GLASS, ACROSS THE BOARD (register 623, 26 Sep 2026). Dave: "all
    tiles are to change to the old tile colour and transparency.. accross the
@@ -35501,6 +35506,37 @@ try{ setInterval(_outcomesRead, LV_OUTCOME_EVERY_MS); }catch(e){}
   setInterval(dim,500); document.addEventListener('click',function(){ setTimeout(dim,60); },true);
   go(); window.addEventListener('resize',go); window.addEventListener('orientationchange',go);
   setTimeout(go,300); setTimeout(go,1500);
+})();
+</script>
+<script id="nx-lite-js">
+/* REGISTER 1949 (Dave 12 Dec 13:48 "sure its all yours"). Measured on his 5.5" panel: Home sitting still drew 150 ms frames at 133% CPU
+   because four never-ending decorations sit inside frosted tiles and each frame made the WebView redo the blur. Blur off: 32 ms frames.
+   Decorations paused: CPU 34%. So a screen that measures slow drops the blur (remembered per device), and the decorations rest when
+   nobody has touched the screen for 30 s. Only those four rest: watering, players and the rest keep moving. */
+(function(){
+  var KEY='nxLiteGlass', SLOW_MS=40, REST_MS=30000, root=document.documentElement, saved=null, restT=null;
+  function median(a){ var b=a.slice().sort(function(x,y){return x-y;}); return b.length?b[Math.floor(b.length/2)]:0; }
+  function decide(iv){ if(!iv||iv.length<20) return null; return median(iv)>SLOW_MS; }
+  function apply(on){ root.classList.toggle('nx-lite-glass', !!on); }
+  try{ saved=localStorage.getItem(KEY); }catch(e){}
+  if(saved==='1') apply(true);
+  function measure(){
+    if(saved==='1'||saved==='0'||document.hidden) return;
+    var last=0, t0=0, iv=[];
+    function f(t){
+      if(last) iv.push(t-last); last=t; if(!t0) t0=t;
+      if((t-t0<2000 || iv.length<20) && iv.length<120 && t-t0<8000) { requestAnimationFrame(f); return; }   // a slow screen needs longer for 20 frames
+      if(document.hidden) return;
+      var d=decide(iv); if(d===null) return;
+      apply(d); try{ localStorage.setItem(KEY, d?'1':'0'); }catch(e){}
+    }
+    requestAnimationFrame(f);
+  }
+  setTimeout(measure, 6000);
+  function wake(){ root.classList.remove('nx-rest'); clearTimeout(restT); restT=setTimeout(function(){ root.classList.add('nx-rest'); }, REST_MS); }
+  ['pointerdown','touchstart','keydown','wheel'].forEach(function(n){ window.addEventListener(n, wake, {passive:true, capture:true}); });
+  wake();
+  window._nxLite={decide:decide, median:median, apply:apply, wake:wake, SLOW_MS:SLOW_MS, REST_MS:REST_MS};
 })();
 </script>
 </body>
