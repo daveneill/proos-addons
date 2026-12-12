@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121058';
+const PROOS_BUILD='2026121301';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25392,9 +25392,16 @@ body.nx-on #nx-page.open{display:block}
 .nx-set2 .nx-wl,.nx-set2 .nx-wr{display:contents}
 .nx-set2 .nx-a-pf{grid-area:pf;text-align:center;padding:24px 16px}.nx-set2 .nx-a-dev{grid-area:dev}.nx-set2 .nx-a-as{grid-area:as}.nx-set2 .nx-a-ins{grid-area:ins}
 .nx-set2 .nx-a-sys{grid-area:sys;display:flex;flex-direction:column;gap:12px}
+/* REGISTER 1966: inside the app, This App (CarPlay, Widgets, Apple Watch) sits under Your Installer */
+.nx-set.nx-set2.app{grid-template-areas:"pf" "dev" "as" "ins" "app" "sys"}
+.nx-set2 .nx-a-app{grid-area:app}
+.nx-app-r{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nx-app-r .t{flex:1;min-width:0}.nx-app-r b{display:block;font-size:15px;font-weight:600}.nx-app-r span{display:block;font-size:13px;color:rgba(var(--nx-ink),.55);margin-top:2px;line-height:1.35}
+.nx-app-r svg{width:18px;height:18px;flex:none;fill:none;stroke:rgba(var(--nx-ink),.4);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .nx-a-pf .pf-nm{font-size:24px;font-weight:600;margin-top:12px}
 @media (min-width:700px){
   .nx-set.nx-set2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"pf pf" "dev as" "dev ins" "dev sys";align-items:start}
+  .nx-set.nx-set2.app{grid-template-areas:"pf pf" "dev as" "dev ins" "dev app" "dev sys"}
   .nx-set2 .nx-a-pf{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px;text-align:left;padding:20px 24px}
   .nx-set2 .nx-a-pf .nx-big{margin:0}.nx-set2 .nx-a-pf .pf-nm{margin-top:0}.nx-set2 .nx-a-pf .nx-btns{justify-content:flex-start}
 }
@@ -25402,6 +25409,7 @@ body.nx-on #nx-page.open{display:block}
    box: Assist under This Device left no gap; a shared row grid did) */
 @media (min-width:820px) and (orientation:landscape){
   .nx-set.nx-set2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-areas:none;align-items:start}
+  .nx-set.nx-set2.app{grid-template-areas:none}
   .nx-set2 .nx-wl,.nx-set2 .nx-wr{display:flex;flex-direction:column;gap:12px;min-width:0}
   .nx-set2 .nx-a-pf{display:block;text-align:center;padding:24px 16px}
   .nx-set2 .nx-a-pf .nx-big{margin:4px auto 0}.nx-set2 .nx-a-pf .pf-nm{margin-top:12px}.nx-set2 .nx-a-pf .nx-btns{justify-content:center}
@@ -25632,6 +25640,7 @@ body.nx-on #nx-page.open{display:block}
     var u=window._haUser||(typeof _haUser!=='undefined'?_haUser:null), inApp=(typeof _proosInApp==='function'&&_proosInApp());
     var seg=function(id,cur,opts){ return '<div class="nx-seg" data-seg="'+id+'">'+opts.map(function(o){ return '<button type="button" data-v="'+nxEsc(o[0])+'" class="'+(String(o[0])===String(cur)?'on':'')+'">'+nxEsc(o[1])+'</button>'; }).join('')+'</div>'; };
     var tog=function(id,onv,title,sub){ return '<div class="nx-tr"><div class="t"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div><button type="button" class="nx-tog'+(onv===null?' unk':onv?' on':'')+'" data-tog="'+id+'" aria-label="'+title+'"></button></div>'; };
+    var appRow=function(title,sub){ return '<button type="button" class="nx-app-r" data-app="1"><div class="t"><b>'+title+'</b><span>'+sub+'</span></div><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>'; };   // 1966
     var rooms=CONFIG.rooms||[], dr=(localStorage.getItem('dash_default_room')||'');
     var times=[[0,'Off'],[30,'30 Sec'],[60,'1 Min'],[120,'2 Min'],[300,'5 Min']];
     var instBtn=document.getElementById('set-installer-btn'), inst=instBtn?(instBtn.dataset.on===''?null:instBtn.dataset.on==='1'):null;
@@ -25648,13 +25657,19 @@ body.nx-on #nx-page.open{display:block}
       '<div class="nx-card nx-a-as"><h3>Assist</h3>'+tog('voice',voiceConsentGiven(),'Talk To ProOS','')+
       tog('speak',speakAnswersOn(),'Speak Answers','')+'</div>'+   // 1804 (Dave 9 Dec 2026: "get rid of what it remembers page it will never get used")
       '<div class="nx-card nx-a-ins"><h3>Your Installer</h3>'+tog('inst',inst,'Allow Installer Access','')+
-      (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>';
+      (inApp?'':tog('loc',locationSharingOn(),'Share My Location',''))+'</div>'+
+      // REGISTER 1966 (Dave 13 Dec 05:25 "There is no CarPlay setting in the dashboard app"): the app's own settings live in
+      // the app's Settings; inside the app this card opens it (the bridge's "settings")
+      (inApp?'<div class="nx-card nx-a-app"><h3>This App</h3>'+appRow('CarPlay','Pro Assist, rooms, scenes and quick buttons in the car')+
+        appRow('Widgets','Home Screen, Lock Screen, StandBy and the CarPlay Dashboard')+appRow('Apple Watch','What the watch shows and can run')+'</div>':'');
     var html='<button type="button" class="nx-back" data-b>'+svgOf('back')+'</button><div class="nx-hd"><div><h1>Settings</h1></div></div><div class="nx-set nx-set2"><div class="nx-wl">'+left+'</div><div class="nx-wr">'+right+'</div></div>';
     var p=_nxPage(html);
     // 1432: Your Installer stands in the left column (sideways); on a phone and upright the columns dissolve and the order comes from the grid
     try{ var _wl=p.querySelector('.nx-wl'), _ins=p.querySelector('.nx-a-ins'), _sys=p.querySelector('.nx-a-sys'); if(_wl&&_ins&&_sys) _wl.insertBefore(_ins,_sys); }catch(e){}
     var big=document.getElementById('nx-big-av'), a=window._proosAvatar||{}; if(a.url){ big.style.backgroundImage="url('"+a.url+"')"; } else big.textContent=a.initial||'D';
     p.querySelector('[data-b]').onclick=function(){ _nxGoTo('home'); };
+    if(inApp){ try{ p.querySelector('.nx-set2').classList.add('app'); }catch(e){} }   // 1966: This App's own row in the layout
+    p.querySelectorAll('[data-app]').forEach(function(b){ b.onclick=function(){ try{ window.webkit.messageHandlers.proos.postMessage('settings'); }catch(e){} }; });   // 1966
     p.querySelectorAll('[data-seg]').forEach(function(sg){ sg.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ var v=b.dataset.v, k=sg.dataset.seg;
       if(k==='room') setDefaultRoom(v); else if(k==='ss') setScreensaver(v); else if(k==='ret') setReturnAfter(v); else if(k==='look') setLook(v);   // 1859
       sg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); }; }); });
