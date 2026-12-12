@@ -122,6 +122,24 @@ def mapped_target(cfg: dict, zone: str, value: str):
     return None
 
 
+_ID = re.compile(r"^[a-z0-9_]+$")
+
+
+def direct_target(zone: str, value: str, exists):
+    """REGISTER 1972 (Dave 13 Dec 2026 "a."): the Blueprint workflow names ProOS's own room id and activity key —
+    ReportZone(Zone="bedroom", Key="service", Value="watch_apple_tv"). The values the installer typed ARE the
+    commissioning: (area, script) only when both are exact ProOS ids and the script exists on the platform
+    (exists(eid) -> bool). "off" is the room's TV Off. A Savant zone NAME ("Bedroom") is never turned into a room."""
+    z, v = str(zone or ""), str(value or "")
+    if not _ID.match(z) or not _ID.match(v):
+        return None
+    eid = "script.proos_%s_%s" % (z, "tv_off" if v in ("off", "room_off") else v)
+    try:
+        return (z, eid) if exists(eid) else None
+    except Exception:                                            # noqa: BLE001
+        return None
+
+
 class SavantFeed:
     def __init__(self, port: int = PORT, version: str = "", bind: str = "0.0.0.0"):
         self.port = int(port)

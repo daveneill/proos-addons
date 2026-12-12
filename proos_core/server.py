@@ -113,11 +113,21 @@ def _savant_report(zone, key, value):
     if str(key or "").lower() not in ("service", "state", "activity", "power"):
         return
     hit = _savantfeed_mod.mapped_target(_savantfeed_mod.load_config(), zone, value)
+    if not hit:   # 1972: the Blueprint workflow named ProOS's own room id and activity key
+        hit = _savantfeed_mod.direct_target(zone, value, _savant_script_exists)
     if not hit:
         return
     area, target = hit
     threading.Thread(target=_savant_fire, args=(zone, value, area, target),
                      daemon=True, name="proos-savant-fire").start()
+
+
+def _savant_script_exists(eid):
+    """1972: the activity a Savant service named is a real ProOS activity on the platform."""
+    try:
+        return bool((_client.snapshot([eid]) or {}).get(eid))
+    except Exception:                                            # noqa: BLE001
+        return False
 
 
 def _savant_fire(zone, value, area, target):
