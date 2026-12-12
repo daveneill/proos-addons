@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121057';
+const PROOS_BUILD='2026121058';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -31053,6 +31053,8 @@ html.duo-rail body.nx-on #nx-bar .nmic{top:0;margin:0;width:58px;height:58px;box
 /* REGISTER 1949: light glass on screens measured slow; the four decorations rest after 30 s untouched */
 html.nx-lite-glass *,html.nx-lite-glass *::before,html.nx-lite-glass *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.nx-rest .home-state-dot::after,html.nx-rest .wxw-sun,html.nx-rest .wx-sun,html.nx-rest .wxv-ic svg{animation-play-state:paused!important}
+/* REGISTER 1950 (Dave 14:03 "yup go with rest"): the scrolling song title and artist rest too; the playing bars keep going */
+html.nx-rest .mp-title.scrolling,html.nx-rest .mp-artist.scrolling{animation-play-state:paused!important}
 </style>
 <style id="proos-refresh">
 /* THE OLD TILE GLASS, ACROSS THE BOARD (register 623, 26 Sep 2026). Dave: "all
