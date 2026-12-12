@@ -15,7 +15,7 @@
 -->
 <style>
 :root{color-scheme:dark;--ink:#fff;--ink2:rgba(255,255,255,.7);--ink3:rgba(255,255,255,.45);--hair:rgba(255,255,255,.12);
---amber:#FFC46B;--blue:#5B8CFF;--mint:#5BE38F;--red:#ff8f8f;--ease:cubic-bezier(.2,.8,.2,1);
+--amber:#FFC46B;--blue:#8a98ff;--mint:#5FB98C;--live:#5FB98C;--red:#ff8f8f;--ease:cubic-bezier(.2,.8,.2,1);
 --f:'Inter',-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#0b0b0e;color:var(--ink);font-family:var(--f);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
@@ -38,13 +38,13 @@ button{font:inherit;color:inherit;border:0;background:none}
 .tt{flex:1;min-width:0}.tt b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt span{display:block;font-size:11px;color:var(--ink2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .body{flex:1;min-height:0;padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}
 .scr{overflow-y:auto;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
-.gl{position:relative;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.06);border:1px solid var(--hair)}
-.gl.act{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border-color:rgba(255,255,255,.22);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.gl{position:relative;border-radius:22px;overflow:hidden;background:rgba(20,21,26,.62);border:1px solid rgba(255,255,255,.09)}   /* 1952: the New Look card */
+.gl.act{background:rgba(20,21,26,.62);border-color:rgba(95,185,140,.5);box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .fill{flex:1;min-height:0}
 .cen{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:0 14px}
 .t1{font-size:16px;font-weight:600;letter-spacing:-.2px}.t2{font-size:12px;color:var(--ink2);margin-top:3px}
 .glow{position:absolute;left:50%;top:44%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;pointer-events:none}
-.ldot{position:absolute;left:16px;top:16px;width:8px;height:8px;border-radius:4px;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.ldot{position:absolute;right:16px;top:16px;width:8px;height:8px;border-radius:4px;background:var(--mint);box-shadow:0 0 10px var(--mint)}
 .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:2px}
 .eq{display:inline-flex;gap:2px;align-items:flex-end;height:10px;margin-right:4px}.eq i{width:2.5px;background:var(--mint);border-radius:1px;animation:eq 1s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.35s}.eq i:nth-child(3){animation-delay:-.7s}@keyframes eq{0%,100%{height:3px}50%{height:10px}}
@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;border:0;background:none}
 .ph{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 .shd{position:absolute;top:0;left:0;right:0;bottom:0}
 .empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink2);font-size:13px;line-height:1.5;padding:20px}
-.row{position:relative;flex:1;min-height:58px;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);touch-action:none}
+.row{position:relative;flex:1;min-height:58px;max-height:84px;border-radius:18px;overflow:hidden;background:rgba(20,21,26,.62);border:1px solid rgba(255,255,255,.09);touch-action:pan-y}
 .row .lv{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#F5A443,#FFD38A);box-shadow:0 0 40px rgba(255,196,107,.4)}
 .row .hn{position:absolute;top:50%;width:4px;height:34px;margin:-17px 0 0 -12px;border-radius:2px;background:rgba(255,255,255,.95)}
 .row .nm{position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
@@ -95,6 +95,14 @@ button{font:inherit;color:inherit;border:0;background:none}
 .dots{display:inline-flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#5b8cff;animation:dt 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes dt{0%,100%{opacity:.25}50%{opacity:1}}
 .press{transition:transform .12s}.press:active{transform:scale(.97)}
+/* 1952: a room with no activities shows its name and what's on (the keys open Lights, Shades, Climate and Music) */
+.rsum{margin-top:auto;padding:0 12px 26px}.rsum .rn{font-size:38px;font-weight:200;letter-spacing:-1px;line-height:1.05}.rsum .hr{height:1px;width:66%;background:rgba(255,255,255,.4);margin:12px 0 10px}.rsum .ws{font-size:24px;font-weight:300;letter-spacing:-.3px;color:rgba(255,255,255,.92);line-height:1.3}
+/* 1952: the climate Orb */
+.corb{width:200px;height:200px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 38% 32%,#ffd9a8 0%,#f39a4a 38%,#7a3510 78%,#2a1206 100%);box-shadow:0 0 60px rgba(243,154,74,.35),inset 0 -20px 40px rgba(0,0,0,.35)}
+.corb.cool{background:radial-gradient(circle at 38% 32%,#cfeaff 0%,#4FA8FF 38%,#123f7a 78%,#06162a 100%);box-shadow:0 0 60px rgba(79,168,255,.35),inset 0 -20px 40px rgba(0,0,0,.35)}
+.corb.off{background:radial-gradient(circle at 38% 32%,#4a4b52 0%,#2a2b31 60%,#121216 100%);box-shadow:none}
+.corb b{font-size:66px;font-weight:200;letter-spacing:-3px;line-height:1}.corb span{font-size:12px;color:rgba(255,255,255,.85);margin-top:4px}
+.big2 div{border-radius:32px}
 </style></head><body>
 <div id="ph"></div><div id="sh"></div>
 <div id="app"></div>
@@ -168,7 +176,7 @@ function hdMain(title) {
     '<div class="tm">'+clock()+'</div></div>';
 }
 function hdPage(title, sub, lead, right) {
-  return '<div class="hd"><button class="cb press" data-back="1" aria-label="Back">'+ic('back',16,null,2.2)+'</button>'+(lead||'') +
+  return '<div class="hd"><div style="width:34px;flex:none"></div>'+(lead||'') +   // 1952: no back button — swipe right goes back
     '<div class="tt"><b>'+esc(title)+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+(right||'')+'</div>';
 }
 
@@ -224,33 +232,23 @@ function svcTiles() {
     return t;
   }
   if (w) t.push('<div class="gl act fill press" data-go="watching" style="min-height:120px"><div class="ldot"></div><div class="cen">'+ic('tv',44,'#fff',1.5)+'<div><div class="t1">'+esc(w.title || w.label || 'Watching')+'</div></div></div></div>');
-  if (ls.length) {
-    const on = ls.filter(l => l.on), avg = on.length ? Math.round(on.reduce((a, l) => a + (l.brightness || 100), 0) / on.length) : 0;
-    t.push('<div class="gl fill press" data-go="lights" style="min-height:110px">'+(on.length?'<div class="glow" style="background:radial-gradient(circle,rgba(255,196,107,.38) 0%,rgba(255,196,107,0) 65%)"></div>':'') +
-      '<div class="cen">'+ic('bulb',46,on.length?'#FFC46B':'rgba(255,255,255,.75)',1.5)+'<div><div class="t1">Lights</div><div class="t2">'+(on.length?on.length+' of '+ls.length+' On · '+avg+'%':'All Off')+'</div></div>' +
-      '<div style="display:flex;gap:6px">'+ls.slice(0, 8).map(l => '<div style="width:18px;height:4px;border-radius:2px;background:'+(l.on?'#FFC46B':'rgba(255,255,255,.2)')+'"></div>').join('')+'</div></div></div>');
-  }
-  if (cl) {
-    const heat = cl.action === 'heating' || cl.mode === 'heat';
-    t.push('<div class="gl fill press" data-go="climate" style="min-height:110px">'+(cl.mode!=='off'?'<div class="glow" style="top:50%;margin-top:-100px;width:200px;height:200px;margin-left:-100px;background:radial-gradient(circle,'+(heat?'rgba(255,150,90,.3)':'rgba(91,140,255,.32)')+' 0%,rgba(0,0,0,0) 65%)"></div>':'') +
-      '<div class="cen" style="gap:4px"><div style="font-size:60px;font-weight:200;letter-spacing:-2px;line-height:1">'+(cl.mode==='off'?'Off':(cl.target!=null?cl.target+'°':'—'))+'</div>' +
-      '<div class="t2" style="display:flex;align-items:center;gap:6px">'+(cl.mode!=='off'?ic(heat?'flame':'snow',13,heat?'#ffb08a':'#9db8ff'):'')+'<span>'+esc(cap(cl.action || cl.mode))+(cl.current!=null?' · Room '+cl.current+'°':'')+'</span></div></div></div>');
-  }
-  if (cv.length) {
-    const p = cv[0].position;
-    t.push('<div class="gl fill press" data-go="shades" style="min-height:110px"><div class="cen">'+ic('blind',44,'#cfe3ff',1.5) +
-      '<div><div class="t1">Shades</div><div class="t2">'+(p!=null?(p?'Open '+p+'%':'Closed'):esc(cap(cv[0].state)))+'</div></div></div></div>');
-  }
-  if (m && !w && !mOn) {
-    t.push('<div class="gl fill press" data-go="music" style="min-height:110px"><div class="cen">'+ic('note',44,'#fff',1.5) +
-      '<div><div class="t1">Music</div><div class="t2">'+esc(m.name || '')+'</div></div></div></div>');
-  }
+  // 1952 (Dave 12 Dec 14:30): no Lights, Climate, Shades or Music tiles — the Light, AC, Curtain and Music keys open them.
   return t;
 }
 function paneSvc() {
   const t = svcTiles();
   return '<div class="pane"><div class="scr fill" style="display:flex;flex-direction:column;gap:8px">' +
-    (t.length ? t.join('') : '<div class="empty">Nothing to control in '+esc(ST.name)+' yet.</div>') + '</div></div>';
+    (t.length ? t.join('') : roomSummary()) + '</div></div>';
+}
+function roomSummary() {   // 1952: the room's name and what's on, in words — never "Off" or "Nothing"
+  const m = ST.music, ls = ST.lights || [], cv = ST.covers || [], cl = ST.climate, bits = [];
+  if (m && m.state === 'playing' && m.title) bits.push('<span class="eq"><i></i><i></i><i></i></span>' + esc(m.title));
+  const on = ls.filter(l => l.on);
+  if (on.length) bits.push(on.length === ls.length && ls.length > 1 ? 'All lights on' : on.length + ' light' + (on.length === 1 ? '' : 's') + ' on');
+  if (cv.some(c => (c.position || 0) > 0 || c.state === 'open')) bits.push('Shades open');
+  if (cl && cl.mode && cl.mode !== 'off' && cl.target != null) bits.push(esc(cap(cl.action || cl.mode)) + ' to ' + cl.target + '°');
+  // the header already names the room (the room name is never shown twice): only what's on, large
+  return '<div class="rsum">' + (bits.length ? '<div class="ws">'+bits.join('<br>')+'</div>' : '') + '</div>';
 }
 function paneScenes() {
   const all = (ST.scenes || []).map(s => Object.assign({where: ST.name}, s)).concat((ST.home_scenes || []).map(s => Object.assign({where: 'Whole Home'}, s)));
@@ -281,32 +279,18 @@ S.activities = () => {
 };
 
 S.watching = () => {
+  // 1952 (Dave 12 Dec): what's on and the TV's apps only. The D-pad, OK, Back and Menu drive it, Vol and Mute set its volume
+  // (the level shows for a moment), and Power turns it off — so no touchpad, play/skip, Back/Menu, volume or power on screen.
   const w = ST.watching;
   if (!w) return S.activities();
   const pct = posPct(w), left = minsLeft(w);
   const lead = w.app ? '<div style="width:48px;height:29px;border-radius:7px;flex:none;position:relative;overflow:hidden;background:rgba(255,255,255,.1)">'+img(TILE(w.app))+'</div>' : '';
   const sub = esc([w.app || w.source_name, left != null ? left + ' min left' : ''].filter(Boolean).join(' · '));
-  let mid;
-  if (w.platform === 'apple_tv') {
-    mid = '<div class="tp" id="tp"><div class="ring" style="width:170px;height:170px;margin:-85px 0 0 -85px;border:1px solid rgba(255,255,255,.07)"></div>' +
-      '<div class="ring" style="width:104px;height:104px;margin:-52px 0 0 -52px;border:1px solid rgba(255,255,255,.12)"></div>' +
-      '<div class="ring" id="tdot" style="width:42px;height:42px;margin:-21px 0 0 -21px;background:rgba(255,255,255,.85);box-shadow:0 0 30px rgba(255,255,255,.55);opacity:0;transition:opacity .2s"></div>' +
-      '<div class="tr" style="position:absolute;left:0;right:0;bottom:18px">' +
-      '<button class="rb press" data-ctl="'+esc(w.source)+'|prev" aria-label="Back">'+fic('prev',18,'#fff')+'</button>' +
-      '<button class="pb press" data-ctl="'+esc(w.source)+'|play_pause" aria-label="Play or Pause">'+fic(w.state==='paused'?'play':'pause',22,'#0b0b0e')+'</button>' +
-      '<button class="rb press" data-ctl="'+esc(w.source)+'|next" aria-label="Forward">'+fic('next',18,'#fff')+'</button></div></div>' +
-      '<div class="btns"><div class="press" data-key="back">Back</div><div class="press" data-key="menu">Menu</div></div>';
-  } else {
-    const sc = (ST.shortcuts || []).map((s, i) => [s, i]).filter(x => !x[0].target || x[0].target === w.source || x[0].target === (ST.activity || {}).display);
-    mid = sc.length ? '<div class="fav scr fill">' + sc.map(x => '<div class="fv press" data-sc="'+x[1]+'"><span>'+esc(x[0].name || cap(x[0].app))+'</span>'+img(TILE(x[0].app))+'</div>').join('') + '</div>'
-      : '<div class="tp" style="display:flex;align-items:center;justify-content:center">'+(w.art?img(artUrl(w.source)):'<div style="opacity:.5">'+ic('tv',64,'#fff',1.2)+'</div>')+'</div>';
-    mid += '<div class="tr" style="flex:none">' +
-      '<button class="rb press" data-ctl="'+esc(w.source)+'|prev" aria-label="Back">'+fic('prev',18,'#fff')+'</button>' +
-      '<button class="pb press" style="width:56px;height:56px" data-ctl="'+esc(w.source)+'|play_pause" aria-label="Play or Pause">'+fic('pause',20,'#0b0b0e')+'</button>' +
-      '<button class="rb press" data-ctl="'+esc(w.source)+'|next" aria-label="Forward">'+fic('next',18,'#fff')+'</button></div>';
-  }
-  return hdPage(w.title || w.label || 'Watching', sub, lead, '<button class="cb off press" data-key="power" aria-label="Turn Off">'+ic('pwr',15,null,2.2)+'</button>') +
-    '<div class="body">' + (pct != null ? '<div class="bar" style="flex:none;margin:0 2px"><i style="width:'+pct+'%"></i></div>' : '') + mid + volBar(w.vol_entity, w.vol_name, w.volume, w.muted) + '</div>';
+  const sc = (ST.shortcuts || []).map((s, i) => [s, i]).filter(x => !x[0].target || x[0].target === w.source || x[0].target === (ST.activity || {}).display);
+  const mid = sc.length ? '<div class="fav scr fill">' + sc.map(x => '<div class="fv press" data-sc="'+x[1]+'"><span>'+esc(x[0].name || cap(x[0].app))+'</span>'+img(TILE(x[0].app))+'</div>').join('') + '</div>'
+    : '<div class="fill" style="position:relative;display:flex;align-items:center;justify-content:center">'+(w.art?'<div style="position:relative;width:100%;height:100%;border-radius:20px;overflow:hidden">'+img(artUrl(w.source))+'</div>':'<div style="opacity:.5">'+ic('tv',64,'#fff',1.2)+'</div>')+'</div>';
+  return hdPage(w.title || w.label || 'Watching', sub, lead, '<div class="tm">'+clock()+'</div>') +
+    '<div class="body">' + (pct != null ? '<div class="bar" style="flex:none;margin:0 2px"><i style="width:'+pct+'%"></i></div>' : '') + mid + '</div>';
 };
 function volBar(eid, name, v, muted) {
   if (!eid) return '';
@@ -323,7 +307,7 @@ S.lights = () => {
     return '<div class="row'+(l.on && lvl >= 30 ? ' lit' : '')+'" data-light="'+esc(l.entity)+'" data-kind="'+l.kind+'">' +
       '<div class="lv" style="width:'+lvl+'%'+(col?';background:'+col:'')+'"></div>' + (l.on && l.kind !== 'switch' ? '<div class="hn" style="left:'+lvl+'%"></div>' : '') +
       '<div class="nm"><b>'+esc(shortName(l.name))+'</b><span>'+esc(l.available ? cap(l.kind === 'colour' ? 'Colour' : l.kind) : 'Not Responding')+'</span></div>' +
-      '<div class="vv'+(l.on && l.kind !== 'switch' ? '' : ' o')+'">'+(l.on ? (l.kind === 'switch' ? 'On' : lvl + '%') : 'Off')+'</div></div>';
+      '<div class="vv'+(l.on && l.kind !== 'switch' ? '' : ' o')+'">'+(l.on ? (l.kind === 'switch' ? 'On' : lvl + '%') : '')+'</div></div>';   // 1952: no "Off"
   }).join('');
   return hdPage('Lights', esc(ST.name + ' · ' + on + ' of ' + ls.length + ' On'), '', on ? '<button class="pill press" data-alloff="1">All Off</button>' : '') +
     '<div class="body"><div class="scr fill" style="display:flex;flex-direction:column;gap:8px">' + (rows || '<div class="empty">No lights in this room.</div>') + '</div></div>';
@@ -352,11 +336,8 @@ S.climate = () => {
   const seg = (list, cur, attr, wide) => list && list.length ? '<div class="seg'+(wide?' w':'')+'">' + list.slice(0, 5).map(m => '<div class="press'+(m === cur ? ' on' : '')+'" data-'+attr+'="'+esc(m)+'">'+esc(cap(m))+'</div>').join('') + '</div>' : '';
   return hdPage('Climate', esc(ST.name + ' · ' + cap(c.action || c.mode)), '', '<button class="cb'+(off?'':' off')+' press" data-climpwr="1" aria-label="'+(off?'Turn On':'Turn Off')+'">'+ic('pwr',15,null,2.2)+'</button>') +
     '<div class="body"><div class="fill" style="position:relative;display:flex;align-items:center;justify-content:center;min-height:200px">' +
-    '<div style="position:relative;width:265px;height:265px;max-width:100%;max-height:100%"><svg viewBox="0 0 265 265" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="'+g1+'"/><stop offset="1" stop-color="'+g2+'"/></linearGradient></defs>' +
-    '<circle cx="132.5" cy="132.5" r="'+R+'" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+arc.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 132.5 132.5)"/>' +
-    (off ? '' : '<circle cx="132.5" cy="132.5" r="'+R+'" fill="none" stroke="url(#cg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(arc*frac).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 132.5 132.5)" style="transition:stroke-dasharray .5s"/><circle cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="11" fill="#fff"/>') + '</svg>' +
-    '<div class="cen" style="gap:6px;padding:0"><div style="font-size:80px;font-weight:200;letter-spacing:-3px;line-height:1">'+(off?'Off':(t!=null?t+'°':'—'))+'</div>' +
-    '<div class="t2" style="margin:0">'+(c.current!=null?'Room '+c.current+'°':'')+(c.humidity!=null?' · '+c.humidity+'%':'')+'</div></div></div></div>' +
+    // 1952: the climate Orb (the dashboard's climate look), warm when heating, cool when cooling, dark when off
+    '<div class="corb'+(off?' off':(heat?'':' cool'))+'"><b>'+(off?'Off':(t!=null?t+'°':'—'))+'</b><span>'+esc(off?'':cap(c.action || c.mode))+(c.current!=null?(off?'':' · ')+c.current+'° now':'')+'</span></div></div>' +
     '<div class="big2"><div class="press" data-temp="-1" aria-label="Cooler">'+ic('minus',26,'#fff',1.8)+'</div><div class="press" data-temp="1" aria-label="Warmer">'+ic('plus',26,'#fff',1.8)+'</div></div>' +
     seg(c.modes, c.mode, 'mode') + seg(c.fans, c.fan, 'fan', true) + '</div>';
 };
@@ -376,10 +357,7 @@ S.music = () => {
     '<div style="flex:none;text-align:center"><div style="font-size:21px;font-weight:600;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(m.title || (m.state === 'off' ? 'Nothing Playing' : '—'))+'</div>' +
     '<div class="t2" style="font-size:13px">'+esc([m.artist, m.album].filter(Boolean).join(' · '))+'</div></div>' +
     (pct != null ? '<div style="flex:none;margin-top:14px"><div class="bar" style="height:4px"><i style="width:'+pct+'%"></i></div><div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;font-weight:500;color:var(--ink2)"><span>'+fmt(pos)+'</span><span>'+fmt(m.duration)+'</span></div></div>' : '') +
-    '<div class="tr" style="flex:none;height:76px;gap:34px"><button class="press" data-ctl="'+esc(m.entity)+'|prev" aria-label="Previous">'+fic('prev',24,'#fff')+'</button>' +
-    '<button class="pb press" style="width:68px;height:68px" data-ctl="'+esc(m.entity)+'|play_pause" aria-label="Play or Pause">'+fic(m.state === 'playing' ? 'pause' : 'play', 24, '#1a0d07')+'</button>' +
-    '<button class="press" data-ctl="'+esc(m.entity)+'|next" aria-label="Next">'+fic('next',24,'#fff')+'</button></div>' +
-    '<div style="margin:0 -12px">' + volBar(m.entity, m.name, m.volume, m.muted) + '</div></div>';
+    '</div>';   // 1952: OK plays/pauses, ◀ ▶ skip and Vol sets the level — no buttons for them on screen
 };
 S.rooms = () => {
   const rs = (ME && ME.rooms_list) || [];
@@ -388,7 +366,7 @@ S.rooms = () => {
       '<div class="gl press" data-room="'+esc(r.area)+'" style="flex:1;min-height:84px;border-radius:20px;'+(r.area===AREA?'border:2px solid rgba(255,255,255,.85)':'border-color:rgba(255,255,255,.1)')+'">' +
       (r.photo ? img(roomPhoto(r.area)) : '') + '<div class="shd" style="background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.2) 100%)"></div>' +
       '<div style="position:absolute;left:16px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:3px"><div style="font-size:18px;font-weight:600;letter-spacing:-.2px">'+esc(r.name)+'</div>' +
-      '<div style="font-size:11px;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:6px">'+(r.now?'<span style="width:6px;height:6px;border-radius:3px;background:var(--mint);box-shadow:0 0 8px var(--mint)"></span>'+esc(r.now):'Quiet')+(ME.home_room===r.area?' · Home Room':'')+'</div></div></div>').join('') +
+      '<div style="font-size:11px;color:rgba(255,255,255,.82);display:flex;align-items:center;gap:6px">'+(r.now?'<span style="width:6px;height:6px;border-radius:3px;background:var(--mint);box-shadow:0 0 8px var(--mint)"></span>'+esc(r.now):'')+(ME.home_room===r.area?' · Home Room':'')+'</div></div></div>').join('') +
     '</div></div>';
 };
 S.rest = () => {
@@ -447,6 +425,18 @@ function pager() {
     render();
   });
 }
+function swipeBack() {   // 1952 (Dave 12 Dec 17:21 "you would not need a back button as you could just swipe screens")
+  let sx = null, sy = 0;
+  document.addEventListener('touchstart', e => {
+    if (['main', 'rest', 'voice', 'pair', 'msg'].indexOf(SCREEN) >= 0 || e.target.closest('.row,.vol,#pager')) { sx = null; return; }
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+  }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (sx == null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
+    if (dx > 70 && Math.abs(dy) < 60) { BUSYUI = Date.now(); back(); }
+  }, {passive: true});
+}
+swipeBack();
 function touchpad() {
   const tp = $('#tp'); if (!tp) return;
   const dot = $('#tdot');
