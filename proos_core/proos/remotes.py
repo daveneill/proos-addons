@@ -333,8 +333,8 @@ def resolve(key: str, long: bool, ctx: dict, keyplan) -> dict | None:
             p = keyplan(key, target)
             if p:
                 return {"call": p}
-        if ctx.get("rooms_mode") == "all":
-            return {"nav": "room_next" if key == "ch_down" else "room_prev"}
+        # 1959 (Dave 12 Dec 18:34 "Get rid of up down buttons changeing rooms"): channel never changes the room — the room
+        # name on the screen does that. With nothing on, channel does nothing.
         return None
     if key in ("vol_up", "vol_down", "mute"):
         v = ctx.get("vol_eid") if watching else (ctx.get("music_eid") or ctx.get("vol_eid"))
