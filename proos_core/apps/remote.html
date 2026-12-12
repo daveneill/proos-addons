@@ -629,14 +629,26 @@ function refresh(fresh, delay) {
   if (!AREA || _busy) return Promise.resolve();
   _busy = true;
   return api('/remote/room/' + encodeURIComponent(AREA) + (fresh ? '?fresh=1' : '')).then(s => {
-    const was = ST && ST.activity && ST.activity.key; ST = s;
+    _authFails = 0; const was = ST && ST.activity && ST.activity.key; ST = s;
     const now = s.activity && s.activity.key;
     if (was !== now && (SCREEN === 'main' || SCREEN === 'watching' || SCREEN === 'activities')) { STACK = []; SCREEN = mainScreen(); }
     if (SCREEN === 'watching' && !s.watching) SCREEN = 'main';
     if (Date.now() - LASTKEY > 1500 && Date.now() - BUSYUI > 1200) render();
-  }).catch(e => { if (e.status === 401 || e.status === 403) return unpaired(e); }).then(() => { _busy = false; schedule(); });
+  }).catch(e => { if (e.status === 401 || e.status === 403) return authFail(e); }).then(() => { _busy = false; schedule(); });
 }
 function schedule() { clearTimeout(_refT); _refT = setTimeout(() => refresh(false), AWAKE ? 2500 : 15000); }
+// REGISTER 1953 (Dave 12 Dec 17:34: the remote asked to pair again after an update). One refused answer — Core restarting,
+// the platform not ready — wiped the remote's sign-in. Now the sign-in is forgotten only after three refusals over 20 s or more.
+let _authFails = 0, _authFirst = 0;
+function authFail(e) {
+  const n = Date.now(); if (!_authFails) _authFirst = n; _authFails++;
+  if (_authFails >= 3 && n - _authFirst >= 20000) { _authFails = 0; unpaired(e); return true; }
+  return false;
+}
+// REGISTER 1953: an update reaches the remote by itself — when Core's version changes, the page loads again.
+let _coreVer = null;
+setInterval(() => { fetch('/health', {cache: 'no-store'}).then(r => r.json()).then(j => { const v = j && j.version; if (!v) return;
+  if (_coreVer && v !== _coreVer && ['voice', 'pair'].indexOf(SCREEN) < 0) location.reload(); _coreVer = v; }).catch(() => {}); }, 60000);
 function unpaired(e) {
   if (N && N.forgetToken) { try { N.forgetToken(); } catch (x) {} }
   TOKEN = ''; pair();
@@ -657,7 +669,7 @@ function boot() {
     AREA = rooms.some(r => r.area === me.home_room) ? me.home_room : rooms[0].area;
     PANE = 1; SCREEN = 'main'; render(); refresh(true); wakeBump(); setTimeout(status, 2500); setInterval(status, 30000);
     setInterval(() => api('/remote/me').then(m => { ME = m; if (!(m.rooms_list || []).some(r => r.area === AREA)) boot(); }).catch(() => {}), 30000);
-  }).catch(e => { if (e.status === 401 || e.status === 403) return unpaired(e); VSTATE = {title: 'Can\'t Reach Your Home', text: 'Checking again…', dots: true}; SCREEN = 'msg'; render(); setTimeout(boot, 5000); });
+  }).catch(e => { if ((e.status === 401 || e.status === 403) && authFail(e)) return; VSTATE = {title: 'Can\'t Reach Your Home', text: 'Checking again…', dots: true}; SCREEN = 'msg'; render(); setTimeout(boot, 5000); });
 }
 // ── pairing: say hello, show the code, wait for the installer to accept in Pro ──
 function pair() {

@@ -125,7 +125,18 @@ def accept(serial: str, ws_call, mint_llat) -> dict:
         ws_call("config/auth_provider/homeassistant/create", user_id=user_id, username=username, password=password)
     else:
         user_id = mine.get("id")
-        ws_call("config/auth_provider/homeassistant/admin_change_password", user_id=user_id, password=password)
+        try:
+            ws_call("config/auth_provider/homeassistant/admin_change_password", user_id=user_id, password=password)
+        except Exception as e:                                               # noqa: BLE001
+            # REGISTER 1953 (Dave 12 Dec 17:34, Accept failed "admin_change_password … unauthorized"): resetting a password
+            # needs the OWNER's rights, which Core's connection does not hold. The remote's old login is removed and a
+            # fresh one made — the road a first pairing takes.
+            print("  remote · %s: password reset refused (%s) — making its login afresh" % (serial[-4:], e), flush=True)
+            ws_call("config/auth/delete", user_id=user_id)
+            created = ws_call("config/auth/create", name="ProOS Remote " + serial[-4:], group_ids=["system-users"],
+                              local_only=True) or {}
+            user_id = (created.get("user") or created).get("id")
+            ws_call("config/auth_provider/homeassistant/create", user_id=user_id, username=username, password=password)
     _store_login(serial, user_id, username, password)
     token = mint_llat(username, password, "ProOS Remote %s" % serial[-4:])
     if not token:
