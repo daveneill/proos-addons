@@ -4792,7 +4792,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121030';
+const PROOS_BUILD='2026121301';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -10355,6 +10355,18 @@ function renderSavantPanel(){
       <button class="sw ${on?'on':''}" role="switch" aria-checked="${on}" onclick="setSavantEnabled(${!on})"><span class="sw-knob"></span></button></div></div>`;
   h+=`<div class="sav-card"><div class="sav-row"><span class="sav-dot ${live?'on':(on?'bad':'')}"></span><span class="sav-nm">${!on?'Off':(live?'Savant is connected':'Waiting for the Savant profile to connect')}</span><span class="sav-v">${on&&st.connected?(st.clients+' on the line'):''}</span></div>
       <div class="sav-row"><span class="sav-dot ${st.ping_age!=null&&st.ping_age<90?'on':''}"></span><span class="sav-nm">Last poll from Savant</span><span class="sav-v">${_savAgo(st.ping_age)}</span></div></div>`;
+  // 1974: what the integration does, and the Blueprint steps proven on Dave's host 13 Dec (register 1973)
+  h+=`<div class="sav-card"><div class="sav-t">What it does</div><ol class="sav-steps">
+      <li>Savant remotes and app start ProOS activities.</li>
+      <li>Savant follows what ProOS is doing, so its screens stay right.</li>
+      <li>ProOS drives the devices; Savant shows and selects.</li></ol></div>`;
+  const ids=Object.keys(st.rooms||{}).sort();
+  h+=`<div class="sav-card"><div class="sav-t">Set up in Blueprint (Savant dealer)</div><ol class="sav-steps">
+      <li>${st.profile_shipped?`<a href="${proCoreUrl()}/savant/profile" download="proos_avbridge.xml" style="color:#8fa0ff">Download the profile</a> and import it in Blueprint: Preferences › Libraries › Import. It appears as <b>ProOS AV Bridge</b>.`:'The profile is not in this build of Core yet.'}</li>
+      <li>Place it, and set its IP address to this box: <b>${esc((location.hostname||'').replace(/^\[|\]$/g,''))}</b>, port ${st.port||25804}.</li>
+      <li>Savant → ProOS: in each service's PowerOn add ProOS AV Bridge › <code>ReportZone</code> — Zone the room id, Key <code>service</code>, Value the activity (<code>watch_apple_tv</code>, <code>watch_shield</code>, <code>watch_tv</code>), each in its own row. In PowerOff, Value <code>off</code>.</li>
+      <li>ProOS → Savant: a trigger on <code>Activity_&lt;room&gt;</code> equal to an activity runs that service's PowerOn; equal to <code>off</code> runs PowerOff.</li>
+      <li>Take Savant's own device steps out of those PowerOns, so only ProOS drives the devices.</li></ol>`+(ids.length?`<div class="sav-s sav-ids">Room ids: ${ids.map(i=>'<code>'+esc(i)+'</code>').join(' ')}</div>`:'')+'</div>';
   h+=`<div class="sav-card"><div class="sav-t" style="margin-bottom:4px">What Savant is told</div>`+(rooms.length?rooms.map(slug=>{ const r=st.rooms[slug]||{}; return `<div class="sav-row"><span class="sav-nm">${esc(roomName(slug))}</span><span class="sav-v">${esc(word(r.act))}${r.dsp?' · display '+esc(r.dsp):''}</span></div>`; }).join(''):'<div class="sav-s">Nothing yet</div>')+'</div>';
   const zmap=st.zone_map||{};
   const areaOpts=sel=>'<option value="">— which ProOS room —</option>'+_areas.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(a=>`<option value="${esc(a.area_id)}"${a.area_id===sel?' selected':''}>${esc(a.name)}</option>`).join('');
@@ -10362,12 +10374,6 @@ function renderSavantPanel(){
       let r=`<div class="sav-row"><span class="sav-nm"><b>${esc(z)}</b>${others.length?' <span class="sav-v">· '+esc(others.map(k=>k+' '+d[k]).join(' · '))+'</span>':''}</span><select class="sav-sel" onchange="setSavantMap('${esc(z)}','area',this.value)">${areaOpts(area)}</select></div>`;
       ks.forEach(k=>{ const v=String(d[k]); const cur=(m.services||{})[v]||''; r+=`<div class="sav-row" style="padding-left:14px"><span class="sav-nm">${esc(k)} <span class="sav-v">${esc(v)}</span></span>`+(area?`<select class="sav-sel" onchange="setSavantMap('${esc(z)}','${esc(v)}',this.value)"><option value="">— does nothing —</option>${acts.map(a=>`<option value="${esc(a.script)}"${a.script===cur?' selected':''}>${esc(a.label)}</option>`).join('')}</select>`:'<span class="sav-v">choose the room first</span>')+'</div>'; });
       return r; }).join(''):'<div class="sav-s">Nothing yet.</div>')+'</div>';
-  h+=`<div class="sav-card"><div class="sav-t">Set up in Blueprint (Savant dealer)</div><ol class="sav-steps">
-      <li>${st.profile_shipped?`<a href="${proCoreUrl()}/savant/profile" download="proos_avbridge.xml" style="color:#8fa0ff">Download the profile</a> and import it in Blueprint: Preferences › Libraries › Import. It appears as <b>ProOS AV Bridge</b>.`:'The profile is not in this build of Core yet.'}</li>
-      <li>Place it, and set its IP address to this box: <b>${esc((location.hostname||'').replace(/^\[|\]$/g,''))}</b>, port ${st.port||25804}.</li>
-      <li></li>
-      <li>ProOS → Savant: a state trigger per activity on <code>Activity_&lt;room&gt;</code> runs the zone's Savant service, with device control off so Savant only updates its own model.</li>
-      <li>Savant → ProOS: a state trigger per service on the zone calls <code>ReportZone</code> (Zone, <code>service</code>, the service). Map each one above and ProOS runs the devices.</li></ol></div>`;
   host.innerHTML=h;
 }
 // ── activities: publish / unpublish scenes (the dashboard_scene label) ──
