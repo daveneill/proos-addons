@@ -626,21 +626,24 @@ let _refT, _busy = false;
 function refresh(fresh, delay) {
   clearTimeout(_refT);
   if (delay) { _refT = setTimeout(() => refresh(fresh), delay); return Promise.resolve(); }
+  if (!TOKEN || SCREEN === 'pair') return Promise.resolve();   // 1954: nothing to read while pairing or signed out
   if (!AREA || _busy) return Promise.resolve();
   _busy = true;
+  const sent = TOKEN;
   return api('/remote/room/' + encodeURIComponent(AREA) + (fresh ? '?fresh=1' : '')).then(s => {
     _authFails = 0; const was = ST && ST.activity && ST.activity.key; ST = s;
     const now = s.activity && s.activity.key;
     if (was !== now && (SCREEN === 'main' || SCREEN === 'watching' || SCREEN === 'activities')) { STACK = []; SCREEN = mainScreen(); }
     if (SCREEN === 'watching' && !s.watching) SCREEN = 'main';
     if (Date.now() - LASTKEY > 1500 && Date.now() - BUSYUI > 1200) render();
-  }).catch(e => { if (e.status === 401 || e.status === 403) return authFail(e); }).then(() => { _busy = false; schedule(); });
+  }).catch(e => { if (e.status === 401 || e.status === 403) return authFail(e, sent); }).then(() => { _busy = false; if (TOKEN && SCREEN !== 'pair') schedule(); });
 }
 function schedule() { clearTimeout(_refT); _refT = setTimeout(() => refresh(false), AWAKE ? 2500 : 15000); }
 // REGISTER 1953 (Dave 12 Dec 17:34: the remote asked to pair again after an update). One refused answer — Core restarting,
 // the platform not ready — wiped the remote's sign-in. Now the sign-in is forgotten only after three refusals over 20 s or more.
 let _authFails = 0, _authFirst = 0;
-function authFail(e) {
+function authFail(e, sent) {
+  if (sent !== TOKEN) return false;   // 1954: a refusal of an older sign-in never counts against the new one
   const n = Date.now(); if (!_authFails) _authFirst = n; _authFails++;
   if (_authFails >= 3 && n - _authFirst >= 20000) { _authFails = 0; unpaired(e); return true; }
   return false;
@@ -650,6 +653,7 @@ let _coreVer = null;
 setInterval(() => { fetch('/health', {cache: 'no-store'}).then(r => r.json()).then(j => { const v = j && j.version; if (!v) return;
   if (_coreVer && v !== _coreVer && ['voice', 'pair'].indexOf(SCREEN) < 0) location.reload(); _coreVer = v; }).catch(() => {}); }, 60000);
 function unpaired(e) {
+  if (SCREEN === 'pair') return;   // 1954: never restart pairing while it is showing
   if (N && N.forgetToken) { try { N.forgetToken(); } catch (x) {} }
   TOKEN = ''; pair();
 }
@@ -662,14 +666,14 @@ function status() {
 }
 function boot() {
   if (!TOKEN) return pair();
-  api('/remote/me').then(me => {
+  const sent = TOKEN; api('/remote/me').then(me => {
     ME = me;
     const rooms = me.rooms_list || [];
     if (!rooms.length) { VSTATE = {title: 'Choose a Room', text: 'This remote is paired. In ProOS Pro, set its Home Room in Dashboards › Remotes.', dots: true}; SCREEN = 'msg'; render(); return setTimeout(boot, 8000); }
     AREA = rooms.some(r => r.area === me.home_room) ? me.home_room : rooms[0].area;
     PANE = 1; SCREEN = 'main'; render(); refresh(true); wakeBump(); setTimeout(status, 2500); setInterval(status, 30000);
     setInterval(() => api('/remote/me').then(m => { ME = m; if (!(m.rooms_list || []).some(r => r.area === AREA)) boot(); }).catch(() => {}), 30000);
-  }).catch(e => { if ((e.status === 401 || e.status === 403) && authFail(e)) return; VSTATE = {title: 'Can\'t Reach Your Home', text: 'Checking again…', dots: true}; SCREEN = 'msg'; render(); setTimeout(boot, 5000); });
+  }).catch(e => { if ((e.status === 401 || e.status === 403) && authFail(e, sent)) return; VSTATE = {title: 'Can\'t Reach Your Home', text: 'Checking again…', dots: true}; SCREEN = 'msg'; render(); setTimeout(boot, 5000); });
 }
 // ── pairing: say hello, show the code, wait for the installer to accept in Pro ──
 function pair() {
@@ -678,7 +682,7 @@ function pair() {
   const nonce = nat('nonce', '');
   const tick = () => fetch('/remote/hello?serial=' + encodeURIComponent(SERIAL) + '&model=' + encodeURIComponent(nat('model', 'HA100')) + '&nonce=' + encodeURIComponent(nonce) + '&app=' + encodeURIComponent(nat('version', '')), {cache: 'no-store'})
     .then(r => r.json()).then(j => {
-      if (j.accepted && j.token) { try { N.saveToken(j.token); } catch (e) {} TOKEN = j.token; return boot(); }
+      if (j.accepted && j.token) { try { N.saveToken(j.token); } catch (e) {} TOKEN = j.token; _authFails = 0; return boot(); }
       VSTATE = {code: j.code}; render(); setTimeout(tick, 3000);
     }).catch(() => { VSTATE = {msg: 'Can\'t reach your home yet — checking again…'}; render(); setTimeout(tick, 5000); });
   tick();
