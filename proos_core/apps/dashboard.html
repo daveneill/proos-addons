@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121401';
+const PROOS_BUILD='2026121402';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -28350,7 +28350,7 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
     return M;
   }
   function _on(e){ var s=S(e); return !!s&&(s.state==='on'||s.state==='heat'); }
-  function _word(e){ var s=S(e); if(!s||s.state==='unavailable') return 'Can’t reach it'; var p=pend[e]; if(p&&Date.now()-p.t<6000&&p.on!==_on(e)) return p.on?'Turning on…':'Turning off…'; return _on(e)?(/pump/i.test(nm(e))?'Running':'On'):'Off'; }
+  function _word(e){ var s=S(e); if(!s||s.state==='unavailable') return 'Can’t reach it'; var p=pend[e]; if(p&&Date.now()-p.t<6000&&p.on!==_on(e)) return p.on?'Turning on…':'Turning off…'; return _on(e)?(ISPUMP(nm(e))?'Running':'On'):'Off'; }
   var fmtN=function(v,f){ return v==null?'—':(f?v.toFixed(f):Math.round(v).toLocaleString('en-AU')); };
   function _ring(t, set, live){ var C=2*Math.PI*62, arc=C*.75, f=t==null?0:Math.max(0,Math.min(1,(t-10)/30));
     return '<div class="npl-ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--nx-track)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+arc.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 75 75)"/>'+
@@ -28358,11 +28358,12 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
       '</svg><div class="v"><b>'+(t==null?'—':Math.round(t)+'°')+'</b><small>'+(t==null?'No reading':'Water')+'</small></div></div>'; }
   function _tog(attr, e, on, label){ return '<button type="button" class="nx-tog'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+E(label)+'" '+attr+'="'+E(e)+'"></button>'; }
   function _running(M){ return M.equip.concat(M.bodies.map(function(b){ return b.heater; }).filter(Boolean)).concat(M.lights).filter(_on); }
-  function _sub(M){ var pump=M.equip.filter(function(e){ return /pump/i.test(nm(e))&&_on(e); }), heat=M.bodies.filter(function(b){ return b.heater&&_on(b.heater); });
+  var ISPUMP=function(n){ return /pump/i.test(n)&&!/heat\s*pump/i.test(n); };   // 1984: a heat pump heats
+  function _sub(M){ var pump=M.equip.filter(function(e){ return ISPUMP(nm(e))&&_on(e); }), heat=M.bodies.filter(function(b){ return b.heater&&_on(b.heater); });
     var bits=[]; if(pump.length) bits.push(pump.length===1?nm(pump[0])+' running':pump.length+' pumps running');
     heat.forEach(function(b){ var t=A(b.e).temperature; bits.push(b.name+' heating'+(t!=null?' to '+Math.round(t)+'°':'')); });
     return bits.length?bits.join(' · '):'All off'; }
-  window._nxPoolLine=function(){ try{ var M=_model(), b=M.bodies[0], t=b&&b.temp?num(b.temp):null, pump=M.equip.some(function(e){ return /pump/i.test(nm(e))&&_on(e); });
+  window._nxPoolLine=function(){ try{ var M=_model(), b=M.bodies[0], t=b&&b.temp?num(b.temp):null; if(t==null&&b){ var ct=A(b.e).current_temperature; t=(ct==null||isNaN(+ct))?null:+ct; } var pump=M.equip.some(function(e){ return ISPUMP(nm(e))&&_on(e); });
     return [t!=null?b.name+' '+Math.round(t)+'°':'', pump?'Pump running':''].filter(Boolean).join(' · ')||(_running(M).length?_running(M).length+' on':'All off'); }catch(x){ return ''; } };
   function _draw(){
     var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-pool-pg')) return;
@@ -28372,7 +28373,8 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
       (run.length?'<button type="button" class="nx-chip" data-pall>All Off</button>':'')+'</div>';
     if(!M.bodies.length&&!M.equip.length&&!M.lights.length&&!M.water.length) h+='<div class="nxr-quiet">Nothing placed in a room yet</div>';
     var L='', R='';
-    M.bodies.forEach(function(b){ var t=b.temp?num(b.temp):null, sp=A(b.e).temperature, ph=pend[b.e]&&Date.now()-pend[b.e].t<6000?pend[b.e].sp:null, set=ph!=null?ph:sp, heat=b.heater&&_on(b.heater);
+    M.bodies.forEach(function(b){ var t=b.temp?num(b.temp):null; if(t==null){ var ct=A(b.e).current_temperature; t=(ct==null||isNaN(+ct))?null:+ct; }   /* 1984: no water sensor placed — the set point's own reading */
+      var sp=A(b.e).temperature, ph=pend[b.e]&&Date.now()-pend[b.e].t<6000?pend[b.e].sp:null, set=ph!=null?ph:sp, heat=b.heater&&_on(b.heater);
       L+='<div class="npl-card" data-pbody="'+E(b.e)+'"><div class="npl-ct"><b>'+b.name+'</b><span class="'+(heat?'on':'')+'">'+(heat?'Heating':b.heater?'Heater off':'')+'</span></div><div class="npl-body">'+_ring(t,set,heat)+'<div class="npl-ctl">'+
         '<div class="npl-row"><div class="l"><b>'+(set!=null?Math.round(set)+'°':'—')+'</b><small>Heat to</small></div><div class="npl-pm"><button type="button" aria-label="Lower" data-pset="'+E(b.e)+'" data-d="-1">−</button><button type="button" aria-label="Raise" data-pset="'+E(b.e)+'" data-d="1">+</button></div></div>'+
         (b.heater?'<div class="npl-row"><div class="l"><b>'+E(nm(b.heater))+'</b><small class="'+(heat?'on':'')+'">'+E(_word(b.heater))+'</small></div>'+_tog('data-pheat',b.heater,heat,nm(b.heater))+'</div>':'')+'</div></div></div>'; });
