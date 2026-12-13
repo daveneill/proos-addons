@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121303';
+const PROOS_BUILD='2026121304';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -26903,6 +26903,8 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
 .nxs-row b{display:block;font-size:15px;font-weight:600}.nxs-row small{display:block;font-size:12px;color:rgba(var(--nx-ink),.6);margin-top:2px}
 .nxs-row small.mv{color:var(--nx-blue)}
 .nxs-bt{display:flex;gap:6px;flex:none}
+.nxs-pos{display:flex;align-items:center;gap:8px;padding-right:8px;border-radius:16px;background:var(--nx-row);min-width:0}
+.nxs-pos .nxs-bar{flex:1;min-width:0;background:transparent}
 .nxs-bt button{height:40px;padding:0 13px;border-radius:12px;border:0;background:var(--nx-btn2);color:rgb(var(--nx-ink));font:600 13px Inter,-apple-system,sans-serif;cursor:pointer;transition:transform var(--m-tap) var(--e-spring),background var(--m-tap) var(--e-standard)}
 .nxs-bt button:active{transform:scale(.94)}
 .nxs-bt button.on{background:#4D63FF}
@@ -26982,9 +26984,11 @@ body.nx-scr #nx-avatar{opacity:0;pointer-events:none}
   function _nxsItem(L){
     var S=states[L.e], can=_nxsCan(S), R=_nxsRead(L.e,S,pend);
     if(R.gone) return '<div class="nxs-row nxs-gone"><div><b>'+nxsEsc(L.name)+'</b><small>'+R.word+'</small></div></div>';
-    if(can.pos){ var p=R.pos==null?0:R.pos;
-      return '<div class="nxs-bar'+(p>55?' hi':'')+'" data-sbar="'+nxsEsc(L.e)+'"><i style="width:'+p+'%"></i><span class="nm">'+nxsEsc(L.name)+'</span><span class="v">'+nxsEsc(R.word)+'</span></div>'; }
     var b=[]; if(can.open) b.push(['open','Open']); if(can.stop) b.push(['stop','Stop']); if(can.close) b.push(['close','Close']);
+    /* 1980 (Dave 13 Dec: "Bar plus buttons"): a positioned shade keeps its bar (1380) and carries the buttons it reports beside it */
+    if(can.pos){ var p=R.pos==null?0:R.pos;
+      return '<div class="nxs-pos"><div class="nxs-bar'+(p>55?' hi':'')+'" data-sbar="'+nxsEsc(L.e)+'"><i style="width:'+p+'%"></i><span class="nm">'+nxsEsc(L.name)+'</span><span class="v">'+nxsEsc(R.word)+'</span></div>'+
+        (b.length?'<div class="nxs-bt">'+b.map(function(x){ return '<button type="button" data-scmd="'+x[0]+'" data-se="'+nxsEsc(L.e)+'">'+x[1]+'</button>'; }).join('')+'</div>':'')+'</div>'; }
     return '<div class="nxs-row"><div style="min-width:0"><b>'+nxsEsc(L.name)+'</b><small class="'+(R.moving?'mv':'')+'">'+nxsEsc(R.word)+'</small></div><div class="nxs-bt">'+
       b.map(function(x){ return '<button type="button" data-scmd="'+x[0]+'" data-se="'+nxsEsc(L.e)+'">'+x[1]+'</button>'; }).join('')+'</div></div>';
   }
