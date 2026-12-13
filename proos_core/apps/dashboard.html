@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121305';
+const PROOS_BUILD='2026121401';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -25153,8 +25153,11 @@ html.proos-panel #widget-px-btn{display:none!important}
   }
   // ── 2 · THE KIND ── from the lead entity's domain and class, and what it reports it can do
   function _pxA(st,k){ return st&&st.attributes?st.attributes[k]:undefined; }
+  // 1983: a pool controller's devices are one Pool & Spa system — decided before their platform shape
+  var POOL_PLATFORMS={iaqualink:1,screenlogic:1,omnilogic:1,intellicenter:1,poolsync:1};
   function _pxKindOf(dev, states){
     var e=dev.lead, d=_pxDom(e), st=states[e]||{}, dc=_pxA(st,'device_class')||'';
+    try{ var _pp=(typeof entityPlatformMap!=='undefined'&&entityPlatformMap)||{}; if(dev.ents.some(function(x){ return POOL_PLATFORMS[_pp[x]]; })) return {kind:'pool', sub:d}; }catch(x){}
     var has=function(pred){ return dev.ents.some(function(x){ return pred(x, states[x]||{}); }); };
     if(dev.voice) return {kind:'voice'};
     var R=dev.roles||{};
@@ -25184,7 +25187,7 @@ html.proos-panel #widget-px-btn{display:none!important}
   }
   // ── 3 · THE NAME ── the device's own name; the room's name off the front; a device named after its room is called by its kind
   var KIND_WORD={light:'Light',plug:'Switch',fan:'Fan',shade:'Shade',garage:'Garage Door',climate:'Climate',tv:'TV',receiver:'Receiver',source:'Player',
-    speaker:'Speaker',camera:'Camera',doorbell:'Doorbell',lock:'Lock',alarm:'Alarm',sensor:'Sensor',reading:'Sensor',irrigation:'Irrigation',vacuum:'Vacuum',appliance:'Appliance',other:'Device',voice:'Voice'};
+    speaker:'Speaker',camera:'Camera',doorbell:'Doorbell',lock:'Lock',alarm:'Alarm',sensor:'Sensor',reading:'Sensor',irrigation:'Irrigation',pool:'Pool',vacuum:'Vacuum',appliance:'Appliance',other:'Device',voice:'Voice'};
   function _pxNameOf(dev, k, room, states){
     var n=String(dev.devName||_pxA(states[dev.lead],'friendly_name')||dev.lead.split('.')[1].replace(/_/g,' ')).trim();
     var rn=room&&room.name?String(room.name).trim():''; dev.roomNamed=false;
@@ -25249,7 +25252,7 @@ html.proos-panel #widget-px-btn{display:none!important}
   }
   // the Devices categories, from the kinds a home actually has
   var CAT={light:'Lights',plug:'Switches & Plugs',fan:'Fans',shade:'Shades',garage:'Garage & Gates',climate:'Climate',tv:'TVs & Media',receiver:'TVs & Media',source:'TVs & Media',
-    speaker:'Music',camera:'Cameras',doorbell:'Cameras',lock:'Locks & Access',alarm:'Security',sensor:'Security & Sensors',reading:'Readings',irrigation:'Irrigation',vacuum:'Appliances',appliance:'Appliances',voice:'Voice',other:'Other'};
+    speaker:'Music',camera:'Cameras',doorbell:'Cameras',lock:'Locks & Access',alarm:'Security',sensor:'Security & Sensors',reading:'Readings',irrigation:'Irrigation',pool:'Pool & Spa',vacuum:'Appliances',appliance:'Appliances',voice:'Voice',other:'Other'};
   window._pxShown=function(d){ return d&&d.roomNamed?'':(d&&d.name)||''; };   // 1443: the name a media card shows
   window._pxDevices=_pxDevicesOf; window._pxKind=_pxKindOf; window._pxName=_pxNameOf; window._pxReading=_pxReadingOf; window._pxCat=function(k){ return CAT[k]||'Other'; };
 
@@ -25259,10 +25262,10 @@ html.proos-panel #widget-px-btn{display:none!important}
     garage:'<path d="M3 20V9l9-5 9 5v11M6 20v-8h12v8M6 15h12"/>',climate:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',tv:'<rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8"/>',
     speaker:'<rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="14" r="3.5"/><path d="M12 6.5h.01"/>',camera:'<rect x="3" y="6.5" width="13" height="11" rx="2"/><path d="m16 10.5 5-3v9l-5-3z"/>',
     doorbell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',alarm:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/>',
-    sensor:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',reading:'<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>',irrigation:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    sensor:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',reading:'<path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/>',irrigation:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',pool:'<path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8"/>',
     vacuum:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/>',appliance:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/>',other:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'};
   IC.receiver=IC.tv; IC.source=IC.tv; IC.voice='<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>';
-  var ORDER_KIND=['tv','source','receiver','speaker','voice','light','climate','fan','plug','shade','garage','lock','alarm','camera','doorbell','irrigation','vacuum','appliance','sensor','reading','other'];
+  var ORDER_KIND=['tv','source','receiver','speaker','voice','light','climate','fan','plug','shade','garage','lock','alarm','camera','doorbell','irrigation','pool','vacuum','appliance','sensor','reading','other'];
   function _pxEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function _pxInput(){
     var ents=Object.keys(entityDeviceMap||{}).concat(Object.keys(states||{})).filter(function(e,i,arr){ return arr.indexOf(e)===i; });
@@ -25452,7 +25455,7 @@ body.nx-on #nx-page.open{display:block}
     speaker:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',camera:'<rect x="3" y="6.5" width="13" height="11" rx="2"/><path d="m16 10.5 5-3v9l-5-3z"/>',
     shade:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 8h16M4 12h16M4 16h16"/>',climate:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     garage:'<path d="M3 20V9l9-5 9 5v11M6 20v-8h12v8M6 15h12"/>',alarm:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/>',plug:'<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/>',
-    fan:'<path d="M12 12c0-4 1-8 4-8s2 5-4 8zM12 12c4 0 8 1 8 4s-5 2-8-4zM12 12c0 4-1 8-4 8s-2-5 4-8zM12 12c-4 0-8-1-8-4s5-2 8 4z"/>',irrigation:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    fan:'<path d="M12 12c0-4 1-8 4-8s2 5-4 8zM12 12c4 0 8 1 8 4s-5 2-8-4zM12 12c0 4-1 8-4 8s-2-5 4-8zM12 12c-4 0-8-1-8-4s5-2 8 4z"/>',irrigation:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',pool:'<path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8"/>',
     appliance:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4.5"/>',voice:'<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>',
     other:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',sensor:'<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>'};
   var svgOf=function(k,st){ return '<svg viewBox="0 0 24 24"'+(st?' style="'+st+'"':'')+'>'+(I[k]||I.other)+'</svg>'; };
@@ -25558,7 +25561,7 @@ body.nx-on #nx-page.open{display:block}
   }
   // ── Devices ── the categories this home has, each with a live reading
   var OLD={Lights:'lights',Climate:'climate',Cameras:'cameras',Security:'security','Security & Sensors':'security','Garage & Gates':'security','Locks & Access':'access',Music:'music','TVs & Media':'media',Irrigation:'irrigation'};
-  var CAT_IC={Lights:'light',Climate:'climate',Cameras:'camera',Security:'alarm','Security & Sensors':'sensor','Garage & Gates':'garage','Locks & Access':'lock',Music:'speaker','TVs & Media':'tv',Irrigation:'irrigation',Shades:'shade','Switches & Plugs':'plug',Fans:'fan',Appliances:'appliance',Voice:'voice',Other:'other',Readings:'sensor'};
+  var CAT_IC={Lights:'light',Climate:'climate',Cameras:'camera',Security:'alarm','Security & Sensors':'sensor','Garage & Gates':'garage','Locks & Access':'lock',Music:'speaker','TVs & Media':'tv',Irrigation:'irrigation','Pool & Spa':'pool',Shades:'shade','Switches & Plugs':'plug',Fans:'fan',Appliances:'appliance',Voice:'voice',Other:'other',Readings:'sensor'};
   function catLine(c, L){
     var on=L.filter(function(d){ return d.r.now; }), gone=L.filter(function(d){ return d.r.gone; });
     if(c==='Lights'){ var rs={}; on.forEach(function(d){ rs[d.area||'-']=1; }); return on.length?on.length+' on in '+Object.keys(rs).length+(Object.keys(rs).length===1?' room':' rooms'):'All off'; }
@@ -25568,6 +25571,7 @@ body.nx-on #nx-page.open{display:block}
     if(c==='Security'){ var a=L[0]; return a?a.r.word:''; }
     if(c==='Cameras') return L.length+(L.length===1?' camera':' cameras');
     if(c==='Irrigation'){ var zn=(CONFIG.irrigation||[]).length, wt=(CONFIG.irrigation||[]).filter(function(z){ var v=st(z.entity); return v==='on'||v==='open'||v==='opening'; }).length; return zn?zn+(zn===1?' zone':' zones')+' · '+(wt?wt+' watering':'off'):(on.length?on.length+' on':L.length+(L.length===1?' device':' devices')); }   // 1852: the tile says what the Irrigation page holds
+    if(c==='Pool & Spa'&&typeof window._nxPoolLine==='function'){ var pl=window._nxPoolLine(); if(pl) return pl; }   // 1983
     if(c==='Shades'){ var open=L.filter(function(d){ return /Open|open/.test(d.r.word); }).length; return open?open+' of '+L.length+' open':'All closed'; }
     if(gone.length===L.length) return 'Can’t reach '+(L.length===1?'it':'them');
     return on.length?on.length+' on':L.length+(L.length===1?' device':' devices');
@@ -25586,7 +25590,7 @@ body.nx-on #nx-page.open{display:block}
   function drawDevices(){
     var devs=nxAll().filter(function(d){ return d.cat!=='Readings'; }), cats={};
     devs.forEach(function(d){ (cats[d.cat]=cats[d.cat]||[]).push(d); });
-    var order=['Lights','Climate','Shades','Cameras','Security','Garage & Gates','Locks & Access','Music','TVs & Media','Irrigation','Fans','Switches & Plugs','Appliances','Security & Sensors','Voice','Other'];
+    var order=['Lights','Climate','Shades','Cameras','Security','Garage & Gates','Locks & Access','Music','TVs & Media','Irrigation','Pool & Spa','Fans','Switches & Plugs','Appliances','Security & Sensors','Voice','Other'];
     var keys=Object.keys(cats).filter(function(k){ return k!=='TVs & Media'; }).sort(function(a,b){ return (order.indexOf(a)<0?99:order.indexOf(a))-(order.indexOf(b)<0?99:order.indexOf(b)); });   // 1584: TVs & Media is the On Now tile, first
     var html=_nxBackBtn()+'<div class="nx-hd"><div><h1>Devices</h1><div class="nx-sub"></div></div></div>';
     if(!keys.length&&!devs.length) html+='<div class="nx-card" style="text-align:center;padding:26px"><h3>Nothing yet</h3><div class="nx-sub"></div></div>';
@@ -25624,6 +25628,7 @@ body.nx-on #nx-page.open{display:block}
     if(c==='Music'){ closePage(); window._nxRet=function(){ _nxGo('devices'); }; try{ showPage('music'); }catch(e){} return; }
     if(c==='TVs & Media'&&typeof _nxMusic==='function') return _nxMusic(null);
     if(c==='Irrigation'&&typeof _nxIrrigation==='function') return _nxIrrigation(null);   // 1386
+    if(c==='Pool & Spa'&&typeof _nxPool==='function') return _nxPool(null);   // 1983
     if(typeof _nxSecurity==='function'&&({Security:1,'Garage & Gates':1,'Security & Sensors':1})[c]) return _nxSecurity(c==='Security'?'alarm':c==='Garage & Gates'?'garage':'sensors');   // 1381
     var all=nxAll().filter(function(d){ return d.cat===c; }), rooms=CONFIG.rooms||[], by={};
     all.forEach(function(d){ (by[d.area||'']=by[d.area||'']||[]).push(d); });
@@ -28260,6 +28265,148 @@ body.nx-on #device-chooser{z-index:9420}   /* 1714: the question a widget asks s
   window._nxMediaList=function(back){ _nx6Page('nx-tv-pg'); from=back||null; _nxtDraw(); clearInterval(timer); timer=setInterval(_nxtDraw,1000); };
   window._nxMedia=function(back){ return window._nxMusic(back); };
   window._nxIrrigation=function(back){ _nx6Page('nx-irr-pg'); from=back||null; _nxiDraw(); clearInterval(timer); timer=setInterval(_nxiDraw,1000); };
+})();
+</script>
+<!-- ══ REGISTER 1983 — POOL & SPA (Dave 14 Dec 2026 07:52: "I just added an integration for iaqualink I need you to design another
+     page and device type ... design pages to match the current new look"; mocks 1982 agreed 07:55 "Go"). Every device a pool
+     controller brings in is kind 'pool' (category Pool & Spa). The page reads them from nxAll — so only what is placed in a room
+     (1979) — and sorts them by what they report: a set point per body (Pool, Spa) with its water temperature and its heater;
+     Equipment (pumps, jets, chlorinator, other heaters; an unnamed "Aux 4" relay is left off); Water (pH, ORP, salt against an
+     ideal range, read-only); Pool Lights (on/off and the controller's colour shows); freeze protection and air. All Off turns
+     pumps, heaters, jets and lights off — never the chlorinator. ══ -->
+<style>
+.nx-pool-pg .npl-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.nx-pool-pg .npl-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.npl-card{background:var(--nx-card);border-radius:24px;padding:18px;min-width:0}
+.npl-ct{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.npl-ct b{font:600 17px/1.2 Inter,-apple-system,sans-serif}.npl-ct span{font-size:13px;color:rgba(var(--nx-ink),.6)}
+.npl-ct span.on{color:var(--nx-blue)}
+.npl-body{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.npl-ring{width:140px;height:140px;position:relative;display:grid;place-items:center}
+.npl-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.npl-ring .v{text-align:center;position:relative}.npl-ring .v b{display:block;font:300 38px/1 Inter,-apple-system,sans-serif;letter-spacing:-1px}
+.npl-ring .v small{font-size:12px;color:rgba(var(--nx-ink),.6)}
+.npl-ctl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.npl-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--nx-row);border-radius:16px;padding:8px 8px 8px 14px;min-height:56px;min-width:0}
+.npl-row+.npl-row{margin-top:8px}.npl-ctl .npl-row+.npl-row{margin-top:0}
+.npl-row .l{min-width:0}.npl-row .l b{display:block;font:600 15px/1.25 Inter,-apple-system,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npl-row .l small{display:block;font-size:12px;color:rgba(var(--nx-ink),.6);margin-top:2px}
+.npl-row .l small.on{color:var(--nx-blue)}
+.npl-pm{display:flex;gap:6px;flex:none}
+.npl-pm button{width:42px;height:42px;border-radius:12px;border:0;background:var(--nx-btn2);color:rgb(var(--nx-ink));font:500 22px/1 Inter,-apple-system,sans-serif;cursor:pointer;transition:transform var(--m-tap) var(--e-spring)}
+.npl-pm button:active{transform:scale(.94)}
+.npl-chem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.npl-ch{background:var(--nx-row);border-radius:16px;padding:12px;min-width:0}
+.npl-ch small{font-size:12px;color:rgba(var(--nx-ink),.6)}.npl-ch b{display:block;font:300 24px/1.1 Inter,-apple-system,sans-serif;margin:4px 0 8px}
+.npl-g{height:6px;border-radius:3px;background:var(--nx-track);position:relative}
+.npl-g i{position:absolute;top:0;bottom:0;border-radius:3px;background:rgba(95,211,154,.4)}
+.npl-g u{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:rgb(var(--nx-ink));margin-left:-2px}
+.npl-ch em{font-style:normal;font-size:11px;color:var(--nx-ok);display:block;margin-top:7px}
+.npl-ch.pnx-bad em{color:var(--nx-warn)}.npl-ch.pnx-bad u{background:var(--nx-warn)}
+.npl-fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.npl-fx button{height:34px;padding:0 12px;border-radius:10px;border:0;background:var(--nx-btn2);color:rgb(var(--nx-ink));font:600 12px Inter,-apple-system,sans-serif;cursor:pointer}
+.npl-fx button.on{background:var(--nx-selbg);color:var(--nx-selfg)}
+.npl-st{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.npl-st span{font-size:12px;padding:5px 10px;border-radius:8px;background:var(--nx-row);color:rgba(var(--nx-ink),.7)}
+.npl-st span.g{color:var(--nx-ok)}.npl-st span.w{color:var(--nx-warn)}
+@media (max-width:700px){
+  .nx-pool-pg .npl-grid{grid-template-columns:minmax(0,1fr)}
+  .npl-ring{width:112px;height:112px}.npl-ring .v b{font-size:30px}
+  .npl-card{padding:14px;border-radius:22px}
+}
+@media (prefers-reduced-motion:reduce){.npl-pm button{transition:none}}
+</style>
+<script>
+(function(){
+  var E=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var BACK='<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>';
+  var timer=null, from=null, pend={};
+  var OTHER_PG=['nx-room-pg','nx-home-pg','nx-lights-pg','nx-clim-pg','nx-shade-pg','nx-sec-pg','nx-lock-pg','nx-cam-pg','nx-mus-pg','nx-tv-pg','nx-irr-pg','nx-scn-pg','nx-wx-pg','nx-en-pg'];
+  var S=function(e){ return (typeof states!=='undefined'&&states)?states[e]:null; };
+  var A=function(e){ var s=S(e); return (s&&s.attributes)||{}; };
+  var nm=function(e){ return String(A(e).friendly_name||e.split('.')[1].replace(/_/g,' ')).trim(); };
+  var num=function(e){ var s=S(e); if(!s) return null; var v=parseFloat(s.state); return isNaN(v)?null:v; };
+  // the pool's entities: every entity of every device of kind pool (nxAll — placed devices only, 1979)
+  function _ents(){ var out=[]; ((window._nxAll?window._nxAll():[])||[]).forEach(function(d){ if(d&&d.k&&d.k.kind==='pool') (d.ents||[d.lead]).forEach(function(e){ if(out.indexOf(e)<0) out.push(e); }); }); return out; }
+  var BODY=function(n){ return /spa/i.test(n)?'spa':/pool/i.test(n)?'pool':null; };
+  var UNNAMED=/^aux\s*\d+$/i;
+  function _model(){
+    var ents=_ents(), M={bodies:[], equip:[], water:[], lights:[], freeze:null, air:null};
+    var heaters={}, temps={};
+    ents.forEach(function(e){ var d=e.split('.')[0], n=nm(e), a=A(e);
+      if(d==='switch'&&/heater/i.test(n)&&BODY(n)) heaters[BODY(n)]=heaters[BODY(n)]||e;
+      if(d==='sensor'&&a.device_class==='temperature'){ if(/air/i.test(n)) M.air=e; else if(BODY(n)) temps[BODY(n)]=temps[BODY(n)]||e; } });
+    ents.forEach(function(e){ var d=e.split('.')[0], n=nm(e), a=A(e);
+      if(d==='climate'){ var b=BODY(n)||'pool'; M.bodies.push({e:e, body:b, name:b==='spa'?'Spa':'Pool', temp:temps[b]||null, heater:heaters[b]||null}); return; }
+      if(d==='switch'){ if(UNNAMED.test(n)) return; var hb=/heater/i.test(n)&&BODY(n); if(hb&&heaters[hb]===e&&ents.some(function(x){ return x.split('.')[0]==='climate'&&(BODY(nm(x))||'pool')===hb; })) return; M.equip.push(e); return; }
+      if(d==='light'){ M.lights.push(e); return; }
+      if(d==='binary_sensor'&&(a.device_class==='cold'||/freeze/i.test(n))){ M.freeze=e; return; }
+      if(d==='sensor'){
+        if(/\bph\b/i.test(n)) M.water.push({e:e, k:'pH', lo:7.2, hi:7.6, min:6.8, max:8.2, unit:'', fmt:1});
+        else if(/\borp\b/i.test(n)) M.water.push({e:e, k:'ORP', lo:650, hi:800, min:400, max:950, unit:'mV', fmt:0});
+        else if(/salin/i.test(n)) M.water.push({e:e, k:BODY(n)==='spa'?'Spa Salt':'Salt', lo:3000, hi:4000, min:2000, max:5000, unit:'ppm', fmt:0});
+      } });
+    M.bodies.sort(function(x,y){ return x.body===y.body?0:x.body==='pool'?-1:1; });
+    return M;
+  }
+  function _on(e){ var s=S(e); return !!s&&(s.state==='on'||s.state==='heat'); }
+  function _word(e){ var s=S(e); if(!s||s.state==='unavailable') return 'Can’t reach it'; var p=pend[e]; if(p&&Date.now()-p.t<6000&&p.on!==_on(e)) return p.on?'Turning on…':'Turning off…'; return _on(e)?(/pump/i.test(nm(e))?'Running':'On'):'Off'; }
+  var fmtN=function(v,f){ return v==null?'—':(f?v.toFixed(f):Math.round(v).toLocaleString('en-AU')); };
+  function _ring(t, set, live){ var C=2*Math.PI*62, arc=C*.75, f=t==null?0:Math.max(0,Math.min(1,(t-10)/30));
+    return '<div class="npl-ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--nx-track)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+arc.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 75 75)"/>'+
+      (t==null?'':'<circle cx="75" cy="75" r="62" fill="none" stroke="'+(live?'#4D63FF':'var(--nx-water)')+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(arc*f).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(135 75 75)"/>')+
+      '</svg><div class="v"><b>'+(t==null?'—':Math.round(t)+'°')+'</b><small>'+(t==null?'No reading':'Water')+'</small></div></div>'; }
+  function _tog(attr, e, on, label){ return '<button type="button" class="nx-tog'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="'+E(label)+'" '+attr+'="'+E(e)+'"></button>'; }
+  function _running(M){ return M.equip.concat(M.bodies.map(function(b){ return b.heater; }).filter(Boolean)).concat(M.lights).filter(_on); }
+  function _sub(M){ var pump=M.equip.filter(function(e){ return /pump/i.test(nm(e))&&_on(e); }), heat=M.bodies.filter(function(b){ return b.heater&&_on(b.heater); });
+    var bits=[]; if(pump.length) bits.push(pump.length===1?nm(pump[0])+' running':pump.length+' pumps running');
+    heat.forEach(function(b){ var t=A(b.e).temperature; bits.push(b.name+' heating'+(t!=null?' to '+Math.round(t)+'°':'')); });
+    return bits.length?bits.join(' · '):'All off'; }
+  window._nxPoolLine=function(){ try{ var M=_model(), b=M.bodies[0], t=b&&b.temp?num(b.temp):null, pump=M.equip.some(function(e){ return /pump/i.test(nm(e))&&_on(e); });
+    return [t!=null?b.name+' '+Math.round(t)+'°':'', pump?'Pump running':''].filter(Boolean).join(' · ')||(_running(M).length?_running(M).length+' on':'All off'); }catch(x){ return ''; } };
+  function _draw(){
+    var p=document.getElementById('nx-page'); if(!p||!p.classList.contains('open')||!p.classList.contains('nx-pool-pg')) return;
+    if(OTHER_PG.some(function(c){ return p.classList.contains(c); })){ p.classList.remove('nx-pool-pg'); clearInterval(timer); timer=null; return; }   // another page took the screen
+    var M=_model(), run=_running(M);
+    var h='<div class="nx-in"><button type="button" class="nx-back" data-plb>'+BACK+'</button><div class="nx-hd"><div><h1>Pool &amp; Spa</h1><div class="nx-sub">'+E(_sub(M))+'</div></div>'+
+      (run.length?'<button type="button" class="nx-chip" data-pall>All Off</button>':'')+'</div>';
+    if(!M.bodies.length&&!M.equip.length&&!M.lights.length&&!M.water.length) h+='<div class="nxr-quiet">Nothing placed in a room yet</div>';
+    var L='', R='';
+    M.bodies.forEach(function(b){ var t=b.temp?num(b.temp):null, sp=A(b.e).temperature, ph=pend[b.e]&&Date.now()-pend[b.e].t<6000?pend[b.e].sp:null, set=ph!=null?ph:sp, heat=b.heater&&_on(b.heater);
+      L+='<div class="npl-card" data-pbody="'+E(b.e)+'"><div class="npl-ct"><b>'+b.name+'</b><span class="'+(heat?'on':'')+'">'+(heat?'Heating':b.heater?'Heater off':'')+'</span></div><div class="npl-body">'+_ring(t,set,heat)+'<div class="npl-ctl">'+
+        '<div class="npl-row"><div class="l"><b>'+(set!=null?Math.round(set)+'°':'—')+'</b><small>Heat to</small></div><div class="npl-pm"><button type="button" aria-label="Lower" data-pset="'+E(b.e)+'" data-d="-1">−</button><button type="button" aria-label="Raise" data-pset="'+E(b.e)+'" data-d="1">+</button></div></div>'+
+        (b.heater?'<div class="npl-row"><div class="l"><b>'+E(nm(b.heater))+'</b><small class="'+(heat?'on':'')+'">'+E(_word(b.heater))+'</small></div>'+_tog('data-pheat',b.heater,heat,nm(b.heater))+'</div>':'')+'</div></div></div>'; });
+    if(M.equip.length){ var nOn=M.equip.filter(_on).length;
+      L+='<div class="npl-card"><div class="npl-ct"><b>Equipment</b><span class="'+(nOn?'on':'')+'">'+(nOn?nOn+' running':'All off')+'</span></div>'+M.equip.map(function(e){ var on=_on(e);
+        return '<div class="npl-row"><div class="l"><b>'+E(nm(e))+'</b><small class="'+(on?'on':'')+'">'+E(_word(e))+'</small></div>'+_tog('data-psw',e,on,nm(e))+'</div>'; }).join('')+'</div>'; }
+    if(M.water.length){ var bad=0, cells=M.water.map(function(w){ var v=num(w.e), out=v!=null&&(v<w.lo||v>w.hi); if(out) bad++;
+        var pos=function(x){ return Math.max(0,Math.min(100,(x-w.min)/(w.max-w.min)*100)).toFixed(1); };
+        return '<div class="npl-ch'+(out?' pnx-bad':'')+'"><small>'+E(w.k)+'</small><b>'+fmtN(v,w.fmt)+'</b><div class="npl-g"><i style="left:'+pos(w.lo)+'%;right:'+(100-pos(w.hi))+'%"></i>'+(v!=null?'<u style="left:'+pos(v)+'%"></u>':'')+'</div><em>'+(v==null?'No reading':(out?(v<w.lo?'Low':'High')+' · ':'Ideal ')+fmtN(w.lo,w.fmt)+'–'+fmtN(w.hi,w.fmt)+(w.unit?' '+w.unit:''))+'</em></div>'; }).join('');
+      R+='<div class="npl-card"><div class="npl-ct"><b>Water</b><span>'+(bad?bad+' out of range':(M.water.some(function(w){ return num(w.e)!=null; })?'Within range':'Reads while the pump runs'))+'</span></div><div class="npl-chem">'+cells+'</div></div>'; }
+    M.lights.forEach(function(e){ var on=_on(e), fx=(A(e).effect_list||[]).filter(function(x){ return !/^off$/i.test(x); }), cur=A(e).effect;
+      R+='<div class="npl-card"><div class="npl-ct"><b>'+E(nm(e))+'</b>'+_tog('data-psw',e,on,nm(e))+'</div>'+
+        (fx.length?'<div class="npl-fx">'+fx.map(function(x){ return '<button type="button" '+(on&&x===cur?'class="on" ':'')+'data-pfx="'+E(x)+'" data-pl="'+E(e)+'">'+E(x)+'</button>'; }).join('')+'</div>':'')+'</div>'; });
+    if(M.freeze||M.air){ var fz=M.freeze&&_on(M.freeze), at=M.air?num(M.air):null;
+      R+='<div class="npl-card"><div class="npl-ct"><b>Conditions</b></div><div class="npl-st" style="margin-top:0">'+(M.freeze?'<span class="'+(fz?'w':'g')+'">Freeze protection: '+(fz?'running':'standing by')+'</span>':'')+(at!=null?'<span>Air '+Math.round(at)+'°</span>':'')+'</div></div>'; }
+    h+='<div class="npl-grid"><div class="npl-col">'+L+'</div><div class="npl-col">'+R+'</div></div></div>';
+    if(p._sig===h) return; p._sig=h; var y=p.scrollTop; p.innerHTML=h; p.scrollTop=y;
+    var q=function(s,f){ p.querySelectorAll(s).forEach(function(b){ b.onclick=function(ev){ if(ev&&ev.stopPropagation) ev.stopPropagation(); f(b); p._sig=''; _draw(); }; }); };
+    var bk=p.querySelector('[data-plb]'); if(bk) bk.onclick=function(){ var f=from; _stop(); if(f) f(); else if(window._nxGo) window._nxGo('devices'); };
+    var al=p.querySelector('[data-pall]'); if(al) al.onclick=function(){ window._nxPoolAllOff(); p._sig=''; _draw(); };
+    q('[data-psw]',function(b){ _toggle(b.dataset.psw); }); q('[data-pheat]',function(b){ _toggle(b.dataset.pheat); });
+    q('[data-pset]',function(b){ window._nxPoolSet(b.dataset.pset, +b.dataset.d); });
+    q('[data-pfx]',function(b){ svc('light','turn_on',{entity_id:b.dataset.pl, effect:b.dataset.pfx}); pend[b.dataset.pl]={on:true,t:Date.now()}; });
+  }
+  function _toggle(e){ var on=_on(e); pend[e]={on:!on,t:Date.now()}; svc(e.split('.')[0], on?'turn_off':'turn_on', {entity_id:e}); }
+  window._nxPoolSet=function(e, d){ var a=A(e), p=pend[e]&&Date.now()-pend[e].t<6000?pend[e].sp:null, cur=p!=null?p:a.temperature; if(cur==null) return;
+    var v=Math.max(a.min_temp!=null?a.min_temp:1, Math.min(a.max_temp!=null?a.max_temp:40, Math.round(cur)+d));
+    pend[e]={sp:v,t:Date.now()}; svc('climate','set_temperature',{entity_id:e, temperature:v}); };
+  // All Off: pumps, heaters, jets and lights — never the chlorinator (it keeps the water safe)
+  window._nxPoolAllOff=function(){ var M=_model(); _running(M).filter(function(e){ return !/chlor/i.test(nm(e)); }).forEach(function(e){ pend[e]={on:false,t:Date.now()}; svc(e.split('.')[0],'turn_off',{entity_id:e}); }); };
+  function _stop(){ clearInterval(timer); timer=null; from=null; var p=document.getElementById('nx-page'); if(p) p.classList.remove('nx-pool-pg'); }
+  window._nxPool=function(back){ var p=document.getElementById('nx-page'); if(!p){ p=document.createElement('div'); p.id='nx-page'; document.body.appendChild(p); }
+    OTHER_PG.forEach(function(c){ p.classList.remove(c); }); p.classList.add('open','nx-pool-pg'); p._sig=''; p.scrollTop=0;
+    from=back||null; _draw(); clearInterval(timer); timer=setInterval(_draw,1000); };
 })();
 </script>
 <!-- ══ REGISTER 1387 — STAGE 6, YOUR WIDGETS IN THE NEW LOOK (Dave 16 Nov 21:57 "keep going for all stages"). Every widget a
