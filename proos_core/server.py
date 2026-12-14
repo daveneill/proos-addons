@@ -67,6 +67,10 @@ try:                                    # the Savant feed (register 629/630)
     from proos import savantfeed as _savantfeed_mod
 except Exception:                       # noqa: BLE001
     _savantfeed_mod = None
+try:
+    from proos import knx as _knx_mod                           # register 1988
+except Exception:                                                # noqa: BLE001
+    _knx_mod = None
 
 
 def _savant_start():
@@ -170,6 +174,155 @@ def _savant_fire(zone, value, area, target):
 def _savant_profile_path():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "savant", "proos_avbridge.xml")
+
+
+
+# ── KNX (register 1988) ─────────────────────────────────────────────────────────────────────────────────────────
+# The platform's KNX integration is the bus and the project reader, and from 2026.12.0 it suggests the entities a
+# project describes. Core drives it for Pro (the platform's panel stays hidden) and adds the rooms, Decide and the
+# creation (proos/knx.py). Every write here is one the installer pressed in Pro.
+_KNX_PLAN = {}            # the last suggestions Pro was shown, by id — creation uses exactly what was shown
+
+
+def _knx_entry():
+    try:
+        rows = _client._req("GET", "/api/config/config_entries/entry") or []
+    except Exception:                                            # noqa: BLE001
+        return None
+    for e in rows:
+        if e.get("domain") == "knx":
+            return {"entry_id": e.get("entry_id"), "state": e.get("state"), "title": e.get("title"),
+                    "disabled": bool(e.get("disabled_by"))}
+    return None
+
+
+def _knx_status():
+    out = {"entry": _knx_entry(), "base": None, "error": None}
+    if out["entry"] and out["entry"]["state"] == "loaded":
+        try:
+            out["base"] = _ws_call("knx/get_base_data") or {}
+        except Exception as e:                                   # noqa: BLE001
+            out["error"] = str(e)[:200]
+    try:
+        out["platform"] = (_client._req("GET", "/api/config") or {}).get("version")
+    except Exception:                                            # noqa: BLE001
+        out["platform"] = None
+    return out
+
+
+def _knx_add():
+    """Add the platform's KNX connection for a box with no interface yet (routing; the interface comes later)."""
+    if _knx_entry():
+        return {"ok": True, "words": "KNX is already added."}
+    flow = _client._req("POST", "/api/config/config_entries/flow", {"handler": "knx", "show_advanced_options": False}) or {}
+    fid = flow.get("flow_id")
+    if not fid:
+        return {"ok": False, "words": "The platform did not start the KNX setup."}
+    step = _client._req("POST", "/api/config/config_entries/flow/%s" % fid, {"connection_type": "routing"}) or {}
+    if step.get("step_id") == "routing":
+        step = _client._req("POST", "/api/config/config_entries/flow/%s" % fid, _knx_mod.flow_routing_input()) or {}
+    if step.get("type") != "create_entry":
+        try:
+            _client._req("DELETE", "/api/config/config_entries/flow/%s" % fid)
+        except Exception:                                        # noqa: BLE001
+            pass
+        return {"ok": False, "words": "The KNX setup stopped at %s." % (step.get("step_id") or step.get("type") or "?")}
+    return {"ok": True, "words": "KNX added."}
+
+
+def _platform_upload(filename, data):
+    """One file into the platform's file_upload (multipart), its file_id back."""
+    boundary = "----proos" + os.urandom(8).hex()
+    head = ("--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\n"
+            "Content-Type: application/octet-stream\r\n\r\n" % (boundary, re.sub(r'["\r\n]', "_", filename or "project.knxproj"))).encode()
+    body = head + data + ("\r\n--%s--\r\n" % boundary).encode()
+    req = urllib.request.Request(_cfg["base_url"] + "/api/file_upload", data=body, method="POST")
+    req.add_header("Authorization", "Bearer " + _cfg["token"])
+    req.add_header("Content-Type", "multipart/form-data; boundary=" + boundary)
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        return (json.loads(resp.read().decode() or "{}") or {}).get("file_id")
+
+
+def _knx_import(body):
+    import base64 as _b64
+    st = _knx_entry()
+    if not st or st.get("state") != "loaded":
+        return {"ok": False, "words": "Add KNX first."}
+    try:
+        data = _b64.b64decode(str(body.get("data") or ""), validate=False)
+    except Exception:                                            # noqa: BLE001
+        data = b""
+    if not data:
+        return {"ok": False, "words": "No project file came with the request."}
+    fid = _platform_upload(str(body.get("name") or "project.knxproj"), data)
+    if not fid:
+        return {"ok": False, "words": "The platform did not take the file."}
+    try:
+        _ws_call("knx/project_file_process", timeout=120, file_id=fid, password=str(body.get("password") or ""))
+    except Exception as e:                                       # noqa: BLE001
+        msg = str(e)
+        return {"ok": False, "words": "The project couldn't be read%s." % (" — wrong password?" if "assword" in msg else ": " + msg[:160])}
+    _KNX_PLAN.clear()
+    return {"ok": True, "words": "Project read."}
+
+
+def _knx_plan():
+    sug = _ws_call("knx/get_entity_suggestions", timeout=60) or {}
+    proj = _ws_call("knx/get_knx_project", timeout=60) or {}
+    areas = _ws_call("config/area_registry/list") or []
+    floors = _ws_call("config/floor_registry/list") or []
+    _KNX_PLAN.clear()
+    for s in sug.get("suggestions") or []:
+        _KNX_PLAN[s.get("id")] = s
+    p = _knx_mod.plan(sug, proj, areas, floors)
+    p["project"] = (proj.get("info") or {}).get("name")
+    p["areas"] = [{"area_id": a.get("area_id"), "name": a.get("name")} for a in areas]
+    return p
+
+
+def _knx_create(body):
+    """Create what the installer confirmed: floors, rooms, then a device in its room and its entity per suggestion.
+    body: {rooms: {ets_room_id: {area_id} | {new: name, floor}}, devices: {suggestion_id: platform | "leave"},
+           room_of: {suggestion_id: ets_room_id}}"""
+    if not _KNX_PLAN:
+        return {"ok": False, "words": "Read the plan again first."}
+    floors = {str(f.get("name") or "").casefold(): f.get("floor_id") for f in (_ws_call("config/floor_registry/list") or [])}
+    area_for, made = {}, {"floors": 0, "rooms": 0, "devices": 0, "failed": []}
+    for rid, choice in (body.get("rooms") or {}).items():
+        if choice.get("area_id"):
+            area_for[rid] = choice["area_id"]
+            continue
+        name = str(choice.get("new") or "").strip()
+        if not name:
+            continue
+        fid = None
+        fl = str(choice.get("floor") or "").strip()
+        if fl:
+            fid = floors.get(fl.casefold())
+            if not fid:
+                fid = (_ws_call("config/floor_registry/create", name=fl) or {}).get("floor_id")
+                floors[fl.casefold()] = fid
+                made["floors"] += 1
+        a = _ws_call("config/area_registry/create", name=name, **({"floor_id": fid} if fid else {})) or {}
+        area_for[rid] = a.get("area_id")
+        made["rooms"] += 1
+    room_of = body.get("room_of") or {}
+    for sid, platform in (body.get("devices") or {}).items():
+        s = _KNX_PLAN.get(sid)
+        if not s or not platform or platform == "leave" or platform not in (s.get("suggestions") or {}):
+            continue
+        try:
+            area = area_for.get(room_of.get(sid))
+            dev = _ws_call("knx/create_device", name=str(s.get("suggested_name") or "KNX device"), **({"area_id": area} if area else {})) or {}
+            res = _ws_call("knx/create_entity", **_knx_mod.entity_request({}, s, platform, dev.get("id"))) or {}
+            if res.get("success") is False or res.get("error_base"):
+                made["failed"].append({"id": sid, "words": str(res.get("error_base") or res.get("errors") or "")[:160]})
+                continue
+            made["devices"] += 1
+        except Exception as e:                                   # noqa: BLE001
+            made["failed"].append({"id": sid, "words": str(e)[:160]})
+    made["ok"] = not made["failed"]
+    return made
 
 
 def _savant_status():
@@ -8058,6 +8211,15 @@ class Handler(BaseHTTPRequestHandler):
                 # whether ProOS's sharing automation is in place, what is shared, the logins' usernames only.
                 from proos import share as _share
                 return self._send(200, _share.status(_client, _supervisor_req))
+            if parts == ["knx", "status"]:
+                # register 1988: Pro's KNX page — is the platform's KNX connection there, its project and bus
+                return self._send(200, _knx_status())
+            if parts == ["knx", "plan"]:
+                # register 1988: what an import would create, from the platform's own suggestions
+                try:
+                    return self._send(200, _knx_plan())
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(502, {"error": "the platform's KNX did not answer: %s" % str(e)[:200]})
             if parts == ["savant", "status"]:
                 # Pro's Systems > Savant page (register 630): plain facts —
                 # switched on?, port open?, a profile on the line?, its last
@@ -10047,6 +10209,7 @@ class Handler(BaseHTTPRequestHandler):
         # Both bare forms are named explicitly; the sub-path prefixes stay.
         "push/config", "push", "homekit/", "unifi/", "unifi", "net/witnesses",
         "savant/",               # the Savant bridge switch — commissioning work, reg 630
+        "knx/",                  # adding KNX, importing an ETS project, creating its devices — reg 1988
         "backups/new", "backups/config", "players/area",
         "watchers/rediscover", "music/admin-token",
         "music/install", "music/enabled", "music/connect", "music/setup",
@@ -10162,6 +10325,16 @@ class Handler(BaseHTTPRequestHandler):
                 except _u.ProtectError as e:
                     return self._send(e.status, {"error": "the camera did not open a talk session: %s" % e.message})
                 return self._send(404, {"error": "unknown talk route"})
+            if parts in (["knx", "add"], ["knx", "import"], ["knx", "create"]):
+                # register 1988: each one an installer's press in Pro
+                if _knx_mod is None:
+                    return self._send(503, {"error": "KNX is not in this Core"})
+                body = self._body() or {}
+                try:
+                    out = _knx_add() if parts[1] == "add" else _knx_import(body) if parts[1] == "import" else _knx_create(body)
+                except Exception as e:                           # noqa: BLE001
+                    return self._send(502, {"ok": False, "words": "The platform's KNX did not answer: %s" % str(e)[:200]})
+                return self._send(200, out)
             if parts == ["savant", "map"]:
                 # Pro's picker (register 635): {"zone", "area"?, "value"?, "target"?}
                 body = self._body() or {}
