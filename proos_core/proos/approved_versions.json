@@ -1,6 +1,6 @@
 {
-  "platform": "2026.9.4",
+  "platform": "2026.12.2",
   "os": "18.3",
-  "approved_on": "2026-10-13",
-  "why": "The versions Dave's own box runs, where ProOS was built and seen working (register 813). A new version is approved by testing it on a staging box and shipping this file in a Core update."
+  "approved_on": "2026-12-14",
+  "why": "Register 1987 (Dave 14 Dec 2026 'yes'): platform 2026.12.2 approved so the KNX import can use the platform's own entity and area suggestions (2026.12.0+). Dave's box is the staging box until beta (823). Before: platform 2026.9.4 / OS 18.3, 13 Oct (register 813). A new version is approved by testing it on the staging box and shipping this file in a Core update."
 }
