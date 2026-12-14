@@ -2016,6 +2016,11 @@ body.aws-open .v2tabs{display:none!important}
 .sav-dot.bad{background:#E0564B}
 .sav-sel{flex:0 0 auto;max-width:46%;background:rgba(var(--nx-ink),.06);border:.5px solid rgba(var(--nx-ink),.16);border-radius:10px;color:rgb(var(--nx-ink));font:inherit;font-size:13px;padding:7px 10px;-webkit-appearance:none;appearance:none}
 .sav-col{min-width:0}
+.sav-wide{grid-column:1/-1}
+.knx-stp{display:flex;gap:6px;padding:8px!important}.knx-stp span{flex:1;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:rgba(var(--nx-ink),.45)}.knx-stp span.d{color:var(--pc-5fe07a,#5fe07a)}.knx-stp span.on{color:rgb(var(--nx-ink));box-shadow:inset 0 0 0 1.5px rgba(77,99,255,.8)}
+.knx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.knx-tabs button{height:34px;padding:0 12px;border-radius:10px;border:0;background:rgba(var(--nx-ink),.06);color:rgba(var(--nx-ink),.7);font:600 13px Inter,-apple-system,sans-serif;cursor:pointer}.knx-tabs button.on{background:var(--pro-sel,#fff);color:var(--pro-self111,#111)}.knx-tabs em{font-style:normal;opacity:.6}
+.knx-seg{display:flex;gap:4px;background:rgba(var(--nx-ink),.06);border-radius:11px;padding:3px;margin-left:auto}.knx-seg button{height:30px;padding:0 10px;border-radius:8px;border:0;background:none;color:rgba(var(--nx-ink),.7);font:600 12px Inter,-apple-system,sans-serif;cursor:pointer}.knx-seg button.on{background:var(--pro-sel,#fff);color:var(--pro-self111,#111)}
+.knx-dv{gap:10px}.knx-dv .sav-nm{white-space:normal}
 .sav-steps{margin:8px 0 0;padding-left:18px;font-size:13px;color:rgba(var(--nx-ink),.72);line-height:1.6}
 /* ============ V3 — THE JOSH.AI FLOW (16 Oct 2026, approved page catalogue AR/DV/SC/DG/SS/TB) ============
    One menu down the left (Home · Areas · Devices · Scenes · Diagnostics · System Setup · Toolbox), sliding
@@ -3411,8 +3416,10 @@ html.pnx .mstep-body .section-label{font-size:15px;font-weight:600;color:rgb(var
 /* Savant */
 html.pnx #savant-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 html.pnx #control4-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+html.pnx #knx-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
 html.pnx #savant-body .sav-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 html.pnx #control4-body .sav-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+html.pnx #knx-body .sav-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 /* 1976 (Dave: "we dont need Savant twice ... replace the header one with the logo"): the page title IS the official wordmark */
 html.pnx #app:has(#panel-savant.active) #px-head h1{font-size:0;line-height:0;color:transparent;display:block;height:30px;width:212px;max-width:100%;margin:6px 0 4px;background:rgb(var(--nx-ink));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22.9 60.87 905.74 128.18'%3E%3Cpath d='M792.5,64.85V75.07h49.19v111h37.76v-111h49.19V64.85Zm-72.41,118c1.91,2.43,3.46,3.29,6.93,3.29h36.89V64.85H752.66l.34,100h-.69L678.87,68.14c-1.91-2.42-3.47-3.29-6.93-3.29H625.17v2.6l5.54.52c2.77.17,5,2.77,5,6.76V186.1h11.43l-.35-100.81h.69Zm-164-1.21c1.21,3.12,3.11,4.5,6.06,4.5H607.5v-2.6c-6.75-.86-9-2.25-13.16-11.95L551.21,69.18c-1.22-2.94-3.12-4.33-6.76-4.33H496.82v2.6c8.14,1,10,2.42,10,5.37a15.83,15.83,0,0,1-1.56,5.72L458.88,186.1H471l13-30.48h61.66Zm-14.55-36.2H488.33L515.18,82h.69ZM402.93,186.1,455.42,64.85H443.29L399.12,169h-.69L358.25,69.36c-1.22-3.12-3.12-4.51-6.07-4.51H306.8v2.6c7.1.69,9,2.25,13.16,12l43.13,102.37c1.22,2.95,3.12,4.33,6.76,4.33Zm-142.55-4.5c1.21,3.12,3.12,4.5,6.06,4.5h45.38v-2.6c-6.75-.86-9-2.25-13.16-11.95L255.53,69.18c-1.21-2.94-3.12-4.33-6.76-4.33H201.14v2.6c8.14,1,10.05,2.42,10.05,5.37a16,16,0,0,1-1.56,5.72L163.21,186.1h12.12l13-30.48H250Zm-14.55-36.2H192.65L219.5,82h.69ZM83.53,189.05c41.57,0,63.39-20.27,63.39-41.4,0-18.88-15.24-30.31-53.52-37.94-30.49-6.06-36.72-13.85-36.72-22.86,0-10.39,9.7-18,26.67-18,21,0,37.94,9.36,51.79,27.2h1.39V82.69c0-3.64-.69-5.37-3.81-7.27-13.51-8.15-29.28-14.55-50.41-14.55-36,0-57.51,18.36-57.51,40.7,0,21.66,19.41,30.66,57.51,38.63,24.25,5,32.05,12.3,32.05,23.21,0,11.09-10.92,17.67-30.14,17.67-20.61,0-43-9.18-59.93-31.53H22.9l1.56,16.81c.34,3.63,1.38,5.36,4,6.92a105,105,0,0,0,55.09,15.77'/%3E%3C/svg%3E") left center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='22.9 60.87 905.74 128.18'%3E%3Cpath d='M792.5,64.85V75.07h49.19v111h37.76v-111h49.19V64.85Zm-72.41,118c1.91,2.43,3.46,3.29,6.93,3.29h36.89V64.85H752.66l.34,100h-.69L678.87,68.14c-1.91-2.42-3.47-3.29-6.93-3.29H625.17v2.6l5.54.52c2.77.17,5,2.77,5,6.76V186.1h11.43l-.35-100.81h.69Zm-164-1.21c1.21,3.12,3.11,4.5,6.06,4.5H607.5v-2.6c-6.75-.86-9-2.25-13.16-11.95L551.21,69.18c-1.22-2.94-3.12-4.33-6.76-4.33H496.82v2.6c8.14,1,10,2.42,10,5.37a15.83,15.83,0,0,1-1.56,5.72L458.88,186.1H471l13-30.48h61.66Zm-14.55-36.2H488.33L515.18,82h.69ZM402.93,186.1,455.42,64.85H443.29L399.12,169h-.69L358.25,69.36c-1.22-3.12-3.12-4.51-6.07-4.51H306.8v2.6c7.1.69,9,2.25,13.16,12l43.13,102.37c1.22,2.95,3.12,4.33,6.76,4.33Zm-142.55-4.5c1.21,3.12,3.12,4.5,6.06,4.5h45.38v-2.6c-6.75-.86-9-2.25-13.16-11.95L255.53,69.18c-1.21-2.94-3.12-4.33-6.76-4.33H201.14v2.6c8.14,1,10.05,2.42,10.05,5.37a16,16,0,0,1-1.56,5.72L163.21,186.1h12.12l13-30.48H250Zm-14.55-36.2H192.65L219.5,82h.69ZM83.53,189.05c41.57,0,63.39-20.27,63.39-41.4,0-18.88-15.24-30.31-53.52-37.94-30.49-6.06-36.72-13.85-36.72-22.86,0-10.39,9.7-18,26.67-18,21,0,37.94,9.36,51.79,27.2h1.39V82.69c0-3.64-.69-5.37-3.81-7.27-13.51-8.15-29.28-14.55-50.41-14.55-36,0-57.51,18.36-57.51,40.7,0,21.66,19.41,30.66,57.51,38.63,24.25,5,32.05,12.3,32.05,23.21,0,11.09-10.92,17.67-30.14,17.67-20.61,0-43-9.18-59.93-31.53H22.9l1.56,16.81c.34,3.63,1.38,5.36,4,6.92a105,105,0,0,0,55.09,15.77'/%3E%3C/svg%3E") left center/contain no-repeat}
 @media (max-width:700px){html.pnx #app:has(#panel-savant.active) #px-head h1{height:24px;width:170px}}
@@ -3421,22 +3428,31 @@ html.pnx #app:has(#panel-control4.active) #px-head h1{font-size:0;line-height:0;
 @media (max-width:700px){html.pnx #app:has(#panel-control4.active) #px-head h1{height:30px;width:137px}}
 html.pnx #savant-body .sav-card{background:var(--px-card);border:0;border-radius:20px;padding:8px 18px;margin:0;box-shadow:none}
 html.pnx #control4-body .sav-card{background:var(--px-card);border:0;border-radius:20px;padding:8px 18px;margin:0;box-shadow:none}
+html.pnx #knx-body .sav-card{background:var(--px-card);border:0;border-radius:20px;padding:8px 18px;margin:0;box-shadow:none}
 html.pnx #savant-body .sav-t{font-size:17px;font-weight:600;color:rgb(var(--nx-ink));margin:8px 0 4px}
 html.pnx #control4-body .sav-t{font-size:17px;font-weight:600;color:rgb(var(--nx-ink));margin:8px 0 4px}
+html.pnx #knx-body .sav-t{font-size:17px;font-weight:600;color:rgb(var(--nx-ink));margin:8px 0 4px}
 html.pnx #savant-body .sav-card>.sav-t{text-transform:capitalize}
 html.pnx #control4-body .sav-card>.sav-t{text-transform:capitalize}
+html.pnx #knx-body .sav-card>.sav-t{text-transform:capitalize}
 html.pnx #savant-body .sav-h{padding:8px 0}
 html.pnx #control4-body .sav-h{padding:8px 0}
+html.pnx #knx-body .sav-h{padding:8px 0}
 html.pnx #savant-body .sav-s{font-size:13px;color:var(--px-t3)}
 html.pnx #control4-body .sav-s{font-size:13px;color:var(--px-t3)}
+html.pnx #knx-body .sav-s{font-size:13px;color:var(--px-t3)}
 html.pnx #savant-body .sav-row{min-height:50px;padding:8px 0;border-top:1px solid var(--px-line);align-items:center}
 html.pnx #control4-body .sav-row{min-height:50px;padding:8px 0;border-top:1px solid var(--px-line);align-items:center}
+html.pnx #knx-body .sav-row{min-height:50px;padding:8px 0;border-top:1px solid var(--px-line);align-items:center}
 html.pnx #savant-body .sav-t+.sav-row,html.pnx #savant-body .sav-card>.sav-row:first-child{border-top:0}
 html.pnx #control4-body .sav-t+.sav-row,html.pnx #control4-body .sav-card>.sav-row:first-child{border-top:0}
+html.pnx #knx-body .sav-t+.sav-row,html.pnx #knx-body .sav-card>.sav-row:first-child{border-top:0}
 html.pnx #savant-body .sav-nm{font-size:15px;font-weight:600;color:rgb(var(--nx-ink))}
 html.pnx #control4-body .sav-nm{font-size:15px;font-weight:600;color:rgb(var(--nx-ink))}
+html.pnx #knx-body .sav-nm{font-size:15px;font-weight:600;color:rgb(var(--nx-ink))}
 html.pnx #savant-body .sav-v{font-size:13px;color:var(--px-t3)}
 html.pnx #control4-body .sav-v{font-size:13px;color:var(--px-t3)}
+html.pnx #knx-body .sav-v{font-size:13px;color:var(--px-t3)}
 /* Wall Panel */
 html.pnx #wallpanel-body>.cred-card{background:var(--px-card)!important;border:0!important;border-radius:20px!important;box-shadow:none!important;padding:16px 18px!important;margin:0 0 12px!important}
 html.pnx #wallpanel-body .cred-name{font-size:15px;font-weight:600;color:rgb(var(--nx-ink))}
@@ -3444,6 +3460,7 @@ html.pnx #wallpanel-body select,html.pnx #wallpanel-body input[type=text]{height
 @media (max-width:700px){
   html.pnx #savant-body{grid-template-columns:minmax(0,1fr)}
   html.pnx #control4-body{grid-template-columns:minmax(0,1fr)}
+  html.pnx #knx-body{grid-template-columns:minmax(0,1fr)}
   html.pnx .mstep-body{margin-left:0}
 }
 </style>
@@ -4519,6 +4536,10 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
       <div class="panel-head"><button class="back" onclick="goHome()">‹ Home</button><div class="panel-title">Savant</div></div>
       <div id="savant-body"></div>
     </div>
+    <div class="panel" id="panel-knx">
+      <div class="panel-head"><button class="back" onclick="goHome()">‹ Home</button><div class="panel-title">KNX</div></div>
+      <div id="knx-body"></div>
+    </div>
     <div class="panel" id="panel-control4">
       <div class="panel-head"><button class="back" onclick="goHome()">‹ Home</button><div class="panel-title">Control4</div></div>
       <div id="control4-body"></div>
@@ -4815,7 +4836,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121305';
+const PROOS_BUILD='2026121401';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -6261,7 +6282,7 @@ function filterAddIntegration(){
   // REGISTER 1256 — the one flow (Dave 8 Nov 17:33): a certified integration is offered here until it is added; once
   // added it is a tile in Configured instead. UniFi is ONE entry; Apple Home, Savant and ProOS Music are here too.
   const _cfgNow=supportedConfigured();
-  const _special=[[!uniAdded(),'unifi','UniFi'],[!ahPublished(),'applehome','Apple Home'],[!savAdded(),'savant_ha','Savant'],[!c4Added(),'control4','Control4'],[!maActive(),'proos_music','ProOS Music'],[!(window._pxNestLinked&&window._pxNestLinked()),'proos_nest','Google Nest']]
+  const _special=[[!uniAdded(),'unifi','UniFi'],[!ahPublished(),'applehome','Apple Home'],[!savAdded(),'savant_ha','Savant'],[!c4Added(),'control4','Control4'],[!knxAdded(),'knx','KNX'],[!maActive(),'proos_music','ProOS Music'],[!(window._pxNestLinked&&window._pxNestLinked()),'proos_nest','Google Nest']]
     .filter(x=>x[0]).map(x=>({domain:x[1],name:x[2]}));
   const cert=_special.concat(Object.keys(PROOS_CERTIFIED).filter(dom=>isCertified(dom)&&!_ONE_TILE.has(dom)&&!_cfgNow[dom]).map(dom=>({domain:dom,name:PROOS_CERTIFIED[dom].name})))
     .filter(c=>!q || c.name.toLowerCase().includes(q) || c.domain.includes(q));
@@ -6307,6 +6328,7 @@ const PREFLIGHTS = {};
 // certified integrations that have their own page.
 PREFLIGHTS.unifiprotect = PREFLIGHTS.unifi = async()=>{ try{ await closeAddIntegration(); }catch(e){} openUnifiSuite(); return true; };
 PREFLIGHTS.savant_ha = async()=>{ try{ await closeAddIntegration(); }catch(e){} openSavant(); return true; };
+PREFLIGHTS.knx = async()=>{ try{ await closeAddIntegration(); }catch(e){} openKnx(); return true; };   // 1989: KNX is added from its own page
 PREFLIGHTS.applehome = async()=>{ try{ await closeAddIntegration(); }catch(e){} openAppleHome(); return true; };
 PREFLIGHTS.proos_music = async()=>{ try{ await closeAddIntegration(); }catch(e){} openMusic(); return true; };
 // Samsung needs NO cloud account. Discrete input, Art Mode, power-off and verification
@@ -6528,10 +6550,13 @@ function renderConfigured(){
   if(savAdded()){
     tiles = `<div class="itile" onclick="openSavant()"><div class="itile-ico">${intgLogo('savant_ha')}</div><div class="itile-foot"><div class="itile-body"><div class="itile-nm">Savant<span class="cert-pill">CERTIFIED</span></div><div class="itile-sub">${(_savSt()||{}).connected?'Connected':'Set up'}</div></div><div class="itile-act"><span class="itile-chev">&rsaquo;</span></div></div></div>` + tiles;
   }
+  if(knxAdded()){
+    tiles = `<div class="itile" onclick="openKnx()"><div class="itile-ico">${intgLogo('knx')}</div><div class="itile-foot"><div class="itile-body"><div class="itile-nm">KNX<span class="cert-pill">CERTIFIED</span></div><div class="itile-sub">${_knxDevs().length} devices</div></div><div class="itile-act"><span class="itile-chev">&rsaquo;</span></div></div></div>` + tiles;
+  }
   if(c4Added()){
     tiles = `<div class="itile${_c4Bad()?' att':''}" data-att="${_c4Bad()?1:0}" onclick="openControl4()"><div class="itile-ico">${intgLogo('control4')}</div><div class="itile-foot"><div class="itile-body"><div class="itile-nm">Control4<span class="cert-pill">CERTIFIED</span></div><div class="itile-sub">${_c4Bad()?'<span style="color:#f0aa28">needs setup</span>':(_c4Devs().length+' devices')}</div></div><div class="itile-act"><span class="itile-chev">&rsaquo;</span></div></div></div>` + tiles;
   }
-  lc.innerHTML = (doms.length||maActive()||ahPublished()||uniAdded()||savAdded()||c4Added())
+  lc.innerHTML = (doms.length||maActive()||ahPublished()||uniAdded()||savAdded()||c4Added()||knxAdded())
     ? `<div class="itile-grid">`+tiles+`</div>`
     : '<div class="empty"><div class="et">No supported integrations yet</div><div class="es">Set-up integrations appear here.</div></div>';
   _ilArrange(lc);
@@ -6612,7 +6637,7 @@ let _unifiStatus=null;
 function unifiActive(){ return !!(_unifiStatus && (_unifiStatus.status==='ok' || (_unifiStatus.native&&_unifiStatus.native.configured) || (_unifiStatus.private&&_unifiStatus.private.configured))); }
 // REGISTER 1256 — the one flow for every certified integration (Dave 8 Nov 17:33): not added → under Add Integration
 // (and the Certified list); added → ONE tile in Configured that opens everything for it.
-const _ONE_TILE=new Set(['unifi','unifiprotect','savant_ha','control4']);   // 1977: Control4 is one tile, its own page
+const _ONE_TILE=new Set(['unifi','unifiprotect','savant_ha','control4','knx']);   // 1989: KNX is one tile, its own page   // 1977: Control4 is one tile, its own page
 function c4Added(){ return _liveEntries().some(e=>e.domain==='control4'); }
 function uniAdded(){ return unifiActive() || _liveEntries().some(e=>(e.domain==='unifi'||e.domain==='unifiprotect')); }
 function _savSt(){ try{ return _savStatus; }catch(e){ return null; } }   // declared with the Savant page, further down
@@ -6667,6 +6692,7 @@ async function openIntegration(dom){
   // REGISTER 1256: ONE UniFi, ONE Savant — their pieces open their one page (its devices are listed inside it)
   if(dom==='unifi'||dom==='unifiprotect') return openUnifiSuite();
   if(dom==='control4') return openControl4();   // 1977
+  if(dom==='knx') return openKnx();   // 1989
   if(dom==='savant_ha') return openSavant();
   renderIntegration(dom); show('integration'); try{ await loadConfigEntries(); }catch(e){} if(_curIntegration===dom) renderIntegration(dom); }
 // ── UniFi Network — dedicated panel (config card + device list), part of the UniFi suite ──
@@ -10462,6 +10488,146 @@ function renderControl4Panel(){
   host.innerHTML=h;
 }
 // ── end CONTROL4 ──────────────────────────────────────────────────────────
+// ── KNX (register 1989) ───────────────────────────────────────────────────────────────────────────────────────
+// Dave 14 Dec 2026: the agreed New Look mocks (1985) — the KNX page in the Savant/Control4 layout, and the import as
+// four steps (Project › Floors & Rooms › Devices › Create). The platform reads the project and suggests every device
+// (2026.12.0+); Core turns that into the plan (1988). Pro shows it, the installer confirms rooms and decides the
+// ambiguous devices, Core creates. Nothing is created until Create is pressed.
+let _knxSt=null, _knxPlan=null, _knxStep='main', _knxRooms={}, _knxDev={}, _knxTab='All', _knxBusy='', _knxMsg='', _knxDone=null;
+function knxAdded(){ return _liveEntries().some(e=>e.domain==='knx'); }
+function _knxDevs(){ return (_devices||[]).filter(d=>_devIntg[d.id]==='knx'); }
+async function _knxGet(path){ const r=await _coreFetch(proCoreUrl()+path,{},90000); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||('error '+r.status)); return j; }
+async function _knxPost(path, body){ const r=await _coreFetch(proCoreUrl()+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})},180000); return await r.json().catch(()=>({ok:false,words:'error '+r.status})); }
+function openKnx(){ show('knx'); _knxStep='main'; _knxMsg=''; renderKnxPanel(); knxLoadStatus(); }
+async function knxLoadStatus(){ try{ _knxSt=await _knxGet('/knx/status'); }catch(e){ _knxSt={error:e.message}; } renderKnxPanel(); }
+async function knxAdd(){ _knxBusy='add'; renderKnxPanel(); const r=await _knxPost('/knx/add'); _knxBusy=''; toast(r.words||(r.ok?'KNX added':'KNX not added')); try{ await loadConfigEntries(); }catch(e){} knxLoadStatus(); }
+function knxPick(){ const i=document.getElementById('knx-file'); if(i) i.click(); }
+async function knxImport(){
+  const f=(document.getElementById('knx-file')||{}).files; const file=f&&f[0]; if(!file){ toast('Choose the .knxproj first'); return; }
+  const pw=(document.getElementById('knx-pw')||{}).value||'';
+  _knxBusy='import'; _knxMsg=''; renderKnxPanel();
+  const b64=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]||''); fr.onerror=rej; fr.readAsDataURL(file); }).catch(()=>'');
+  const r=await _knxPost('/knx/import',{name:file.name,data:b64,password:pw});
+  if(!r.ok){ _knxBusy=''; _knxMsg=r.words||'The project couldn’t be read.'; renderKnxPanel(); return; }
+  await knxLoadPlan('rooms');
+}
+async function knxLoadPlan(step){
+  _knxBusy='plan'; renderKnxPanel();
+  try{ _knxPlan=await _knxGet('/knx/plan'); }catch(e){ _knxBusy=''; _knxMsg=e.message; renderKnxPanel(); return; }
+  _knxRooms={}; (_knxPlan.rooms||[]).forEach(r=>{ const m=r.match||{}; _knxRooms[r.id]=m.area_id?{area_id:m.area_id}:{new:r.name,floor:r.floor}; });
+  _knxDev={}; (_knxPlan.devices||[]).forEach(d=>{ _knxDev[d.id]=d.existing&&d.existing.length?'leave':(d.decide?'':d.platform); });
+  _knxBusy=''; _knxStep=step||'rooms'; _knxTab='All'; renderKnxPanel(); knxLoadStatus();
+}
+function knxRoomSet(id, v){ const r=(_knxPlan.rooms||[]).find(x=>x.id===id); if(!r) return;
+  _knxRooms[id]= v==='__new' ? {new:r.name,floor:r.floor} : v==='__none' ? {} : {area_id:v}; renderKnxPanel(); }
+function knxDecide(id, p){ _knxDev[id]=p; renderKnxPanel(); }
+function knxTab(t){ _knxTab=t; renderKnxPanel(); }
+function knxGo(step){ _knxStep=step; renderKnxPanel(); }
+function _knxUndecided(){ return (_knxPlan&&_knxPlan.devices||[]).filter(d=>d.decide&&!_knxDev[d.id]); }
+async function knxCreate(){
+  if(_knxUndecided().length){ toast('Decide each amber device first'); knxGo('devices'); return; }
+  if(!await proAsk('Create the KNX devices in their rooms now?')) return;
+  _knxBusy='create'; renderKnxPanel();
+  const room_of={}; (_knxPlan.devices||[]).forEach(d=>{ if(d.room) room_of[d.id]=d.room; });
+  const r=await _knxPost('/knx/create',{rooms:_knxRooms,devices:_knxDev,room_of});
+  _knxBusy=''; _knxDone=r; _knxStep='done'; renderKnxPanel(); try{ await loadConfigEntries(); }catch(e){} try{ await loadSite(); }catch(e){} knxLoadStatus();
+}
+function renderKnxPanel(){
+  const host=document.getElementById('knx-body'); if(!host) return;
+  const st=_knxSt, e=st&&st.entry, base=st&&st.base||{}, ci=base.connection_info||{}, pi=base.project_info||null;
+  const card=(t,s,inner)=>'<div class="sav-card"><div class="sav-t">'+t+'</div>'+(s?'<div class="sav-s">'+s+'</div>':'')+inner+'</div>';
+  const row=(dot,n,v)=>'<div class="sav-row">'+(dot!=null?'<span class="sav-dot '+dot+'"></span>':'')+'<span class="sav-nm">'+n+'</span><span class="sav-v">'+v+'</span></div>';
+  const btn=(label,act,pri)=>'<button class="'+(pri?'btn-primary':'btn-ghost')+'" style="margin-left:auto" onclick="'+act+'">'+label+'</button>';
+  const busy=w=>_knxBusy===w;
+  const stp=()=>{ const S=[['project','Project'],['rooms','Floors & Rooms'],['devices','Devices'],['create','Create']], i=S.findIndex(x=>x[0]===_knxStep);
+    return '<div class="sav-card sav-wide knx-stp">'+S.map((x,k)=>'<span class="'+(k<i?'d':k===i?'on':'')+'">'+(k<i?'✓ ':(k+1)+' ')+esc(x[1])+'</span>').join('')+'</div>'; };
+  let h='';
+  if(_knxStep==='main'||_knxStep==='project'){
+    const devs=_knxDevs(), byT={};
+    devs.forEach(d=>{ const ents=(_ents||[]).filter(x=>x.device_id===d.id&&!x.disabled_by); const dom=(ents[0]&&ents[0].entity_id||'').split('.')[0];
+      const T={light:'Lighting',cover:'Blinds',climate:'Climate',fan:'Fans & Switches',switch:'Fans & Switches',sensor:'Sensors & Contacts',binary_sensor:'Sensors & Contacts',scene:'Scenes'}[dom]||'Other'; (byT[T]=byT[T]||[]).push(d); });
+    h+='<div class="sav-col sav-feed">';
+    h+=card('Bus Link',e?'Platform KNX connection':'Not added',
+      !e?row('',  'KNX','Not added')+'<div class="sav-row">'+btn(busy('add')?'Adding…':'Add KNX','knxAdd()',true)+'</div>'
+      :row(e.state==='loaded'?'on':'bad','Integration',esc(e.state==='loaded'?'Loaded':e.state||'—'))
+        +row(ci.connected?'on':'','Interface',ci.connected?esc('Connected · '+(ci.current_address||'')):'Not connected — import works without it'));
+    if(e&&e.state==='loaded'){
+      if(_knxStep==='project'){
+        h+=card('Import ETS Project','The export from ETS (Project › Export) — kept on this box only',
+          '<input type="file" id="knx-file" accept=".knxproj" style="display:none" onchange="renderKnxFile()">'
+          +'<div class="sav-row"><span class="sav-nm" id="knx-fname">No file chosen</span>'+btn('Choose File','knxPick()')+'</div>'
+          +'<div class="sav-row"><span class="sav-nm">Project password</span><input id="knx-pw" type="password" autocomplete="off" placeholder="If ETS protected it" style="margin-left:auto;height:38px;border-radius:10px;border:0;background:var(--px-card2,rgba(255,255,255,.06));color:inherit;padding:0 12px;font:inherit;font-size:14px;width:220px"></div>'
+          +(_knxMsg?'<div class="sav-s" style="color:#f0aa28;margin-top:6px">'+esc(_knxMsg)+'</div>':'')
+          +'<div class="sav-row">'+btn('Cancel','knxGo(\'main\')')+'<button class="btn-primary" style="margin-left:8px" onclick="knxImport()">'+(busy('import')?'Reading…':busy('plan')?'Reading suggestions…':'Read Project')+'</button></div>');
+      } else {
+        h+=card('ETS Project',pi?esc(pi.name+' · '+(pi.tool_version||'ETS')+(pi.last_modified?' · '+String(pi.last_modified).slice(0,10):'')):'No project read yet',
+          (pi?row(null,'Imported devices',String(devs.length))+'<div class="sav-row"><span class="sav-nm">Re-read after ETS changes</span>'+btn('Import Again','knxGo(\'project\')')+'</div>'
+             +'<div class="sav-row"><span class="sav-nm">Review what the project suggests</span>'+btn(busy('plan')?'Reading…':'Review','knxLoadPlan(\'rooms\')')+'</div>'
+             :'<div class="sav-row"><span class="sav-nm">Read the integrator’s .knxproj</span>'+btn('Import ETS Project','knxGo(\'project\')',true)+'</div>'));
+      }
+    }
+    h+=card('Imported Devices','By type · Health groups the same way',
+      Object.keys(byT).length?['Lighting','Blinds','Climate','Fans & Switches','Sensors & Contacts','Scenes','Other'].filter(t=>byT[t]).map(t=>{ const L=byT[t], un=L.filter(d=>!d.area_id).length;
+        return row(null,esc(t),L.length+(un?' · <span class="v3chip amber">'+un+' not placed</span>':'')); }).join(''):'<div class="sav-s">None yet</div>');
+    h+='</div><div class="sav-col sav-info">';
+    h+=card('Overview','','<ol class="sav-steps"><li>Reads the integrator’s ETS project; nothing is programmed on the bus.</li><li>The platform suggests each light, blind, heating zone, sensor and scene; ProOS puts them in their rooms.</li><li>Every device shows the evidence it came from; anything unclear waits for you.</li></ol>');
+    h+=card('Setup','','<ol class="sav-steps"><li><b>Import</b> — ETS 4/5/6 <code>.knxproj</code>, password if protected.</li><li><b>Floors &amp; Rooms</b> — ETS floors and rooms matched to ProOS; you confirm each.</li><li><b>Devices</b> — review by type; decide the amber ones.</li><li><b>Create</b> — devices created in their rooms.</li><li><b>Connect &amp; Prove</b> — the interface and each status read (needs the bus; later).</li></ol>');
+    h+=card('Evidence','','<div class="sav-row"><span class="v3chip ok">Function</span><span class="sav-v" style="white-space:normal">ETS Function declared — created as declared</span></div><div class="sav-row"><span class="v3chip blue">Channel</span><span class="sav-v" style="white-space:normal">Actuator channel — created from the channel</span></div><div class="sav-row"><span class="v3chip amber">Decide</span><span class="sav-v" style="white-space:normal">More than one way to read it — you choose</span></div>');
+    h+=card('Limits','','<ol class="sav-steps" style="list-style:disc"><li>Never downloads or changes the KNX project — ETS owns it.</li><li>No status address → Commanded Only; shows what was sent.</li><li>One KNX connection per box.</li></ol>');
+    h+='</div>';
+  } else if(_knxStep==='rooms'&&_knxPlan){
+    const P=_knxPlan, areas=(P.areas||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+    h+=stp(); h+='<div class="sav-col sav-feed">';
+    const byF={}; (P.rooms||[]).forEach(r=>{ (byF[r.floor||'']=byF[r.floor||'']||[]).push(r); });
+    let inner='';
+    Object.keys(byF).forEach(f=>{ const fr=(P.rooms||[]).find(r=>(r.floor||'')===f);
+      if(f) inner+='<div class="sav-s" style="margin-top:12px;font-weight:600">'+esc(f)+' '+(fr&&fr.floor_id?'<span class="v3chip">existing floor</span>':'<span class="v3chip ok">→ new floor</span>')+'</div>';
+      byF[f].forEach(r=>{ const c=_knxRooms[r.id]||{}, m=r.match||{}, val=c.area_id||(c.new?'__new':'__none');
+        inner+='<div class="sav-row"><span class="sav-nm">'+esc(r.name)+' <span class="sav-v">· '+r.devices+(r.devices===1?' device':' devices')+'</span>'+(m.how==='close'&&c.area_id===m.area_id?' <span class="v3chip blue">close match</span>':m.how==='exact'&&c.area_id===m.area_id?' <span class="v3chip ok">exact</span>':'')+'</span>'
+          +'<select class="sav-sel" onchange="knxRoomSet(\''+esc(r.id)+'\',this.value)"><option value="__new"'+(val==='__new'?' selected':'')+'>New room “'+esc(r.name)+'”</option>'
+          +areas.map(a=>'<option value="'+esc(a.area_id)+'"'+(val===a.area_id?' selected':'')+'>'+esc(a.name)+'</option>').join('')
+          +'<option value="__none"'+(val==='__none'?' selected':'')+'>Leave unplaced</option></select></div>'; }); });
+    h+=card('From ETS','Building › Floor › Room · matched by name, you confirm',inner||'<div class="sav-s">ETS places no device in a room — every device lands unplaced.</div>');
+    h+='</div><div class="sav-col sav-info">';
+    const used=Object.values(_knxRooms).filter(c=>c.area_id).length, nw=Object.values(_knxRooms).filter(c=>c.new).length;
+    h+=card('Summary','',row(null,'Existing rooms used',String(used))+row(null,'New rooms',String(nw))+row(null,'New floors',String((P.floors_new||[]).length))+row(null,'Devices ETS never placed',String(P.unplaced||0))
+      +'<div class="sav-row"><span class="sav-v">Nothing is created until step 4</span>'+btn('Next: Devices','knxGo(\'devices\')',true)+'</div>');
+    h+=card('How rooms are matched','','<ol class="sav-steps"><li>Exact name first, then close names (“Living” ≈ Living Room). Blue is a suggestion; nothing is merged without you.</li><li>ETS floors become ProOS floors.</li><li>A device ETS never placed lands unplaced; by your rule it doesn’t show on dashboards until you place it.</li></ol>');
+    h+='</div>';
+  } else if(_knxStep==='devices'&&_knxPlan){
+    const P=_knxPlan, D=P.devices||[], rn=id=>{ const r=(P.rooms||[]).find(x=>x.id===id); if(!r) return 'Unplaced'; const c=_knxRooms[id]||{}; if(c.area_id){ const a=(P.areas||[]).find(x=>x.area_id===c.area_id); return a?a.name:r.name; } return c.new?r.name:'Unplaced'; };
+    const tabs=['All'].concat(Object.keys(P.counts||{})).concat(['Decide']);
+    const cnt=t=>t==='All'?D.length:t==='Decide'?D.filter(d=>d.decide).length:D.filter(d=>d.type===t).length;
+    const L=D.filter(d=>_knxTab==='All'||(_knxTab==='Decide'?d.decide:d.type===_knxTab));
+    h+=stp(); h+='<div class="sav-col sav-wide">';
+    let inner='<div class="knx-tabs">'+tabs.map(t=>'<button class="'+(t===_knxTab?'on':'')+'" onclick="knxTab(\''+esc(t)+'\')">'+esc(t)+' <em>'+cnt(t)+'</em></button>').join('')+'</div>';
+    inner+=L.map(d=>{ const ch=d.source==='Function'?'ok':d.source==='Channel'?'blue':'';
+      const right=d.existing&&d.existing.length?'<span class="v3chip">Already created</span>'
+        :d.decide?'<div class="knx-seg">'+d.options.concat(['leave']).map(p=>'<button class="'+(_knxDev[d.id]===p?'on':'')+'" onclick="knxDecide(\''+esc(d.id)+'\',\''+p+'\')">'+esc({light:'Light',fan:'Fan',switch:'Switch',cover:'Blind',climate:'Climate',sensor:'Sensor',binary_sensor:'Contact',scene:'Scene',leave:'Leave out'}[p]||p)+'</button>').join('')+'</div>'
+        :'<span class="sav-v">'+esc((d.addresses||[]).slice(0,3).join(' · '))+'</span>';
+      return '<div class="sav-row knx-dv"><span class="sav-nm">'+esc(d.name)+'<span class="sav-v" style="display:block;font-weight:400">'+esc(rn(d.room))+(d.detail?' · '+esc(d.detail):'')+'</span></span>'
+        +(d.decide&&!_knxDev[d.id]?'<span class="v3chip amber">Decide</span>':'<span class="v3chip '+ch+'">'+esc(d.source||'')+'</span>')+(d.commanded_only?' <span class="v3chip red">No status</span>':'')+right+'</div>'; }).join('')||'<div class="sav-s">Nothing here</div>';
+    const und=_knxUndecided().length;
+    inner+='<div class="sav-row"><span class="sav-v">'+(und?und+' still to decide':'All decided')+(D.some(d=>d.commanded_only)?' · “No status” devices are created Commanded Only':'')+'</span>'+btn('Back','knxGo(\'rooms\')')+'<button class="btn-primary" style="margin-left:8px'+(und?';opacity:.5':'')+'" onclick="'+(und?'knxTab(\'Decide\')':'knxGo(\'create\')')+'">Next: Create</button></div>';
+    h+=card('Devices',esc((P.project||'Project')+' · '+D.length+' suggested by the platform'),inner)+'</div>';
+  } else if(_knxStep==='create'&&_knxPlan){
+    const P=_knxPlan, D=P.devices||[], take=D.filter(d=>_knxDev[d.id]&&_knxDev[d.id]!=='leave'), byT={};
+    take.forEach(d=>{ const t={light:'Lighting',cover:'Blinds',climate:'Climate',fan:'Fans & Switches',switch:'Fans & Switches',sensor:'Sensors & Contacts',binary_sensor:'Sensors & Contacts',scene:'Scenes'}[_knxDev[d.id]]||'Other'; byT[t]=(byT[t]||0)+1; });
+    h+=stp(); h+='<div class="sav-col sav-feed">';
+    h+=card('Will Create','',row(null,'Floors',String((P.floors_new||[]).filter(f=>Object.values(_knxRooms).some(c=>c.new&&c.floor===f)).length)+' new')
+      +row(null,'Rooms',Object.values(_knxRooms).filter(c=>c.new).length+' new · '+Object.values(_knxRooms).filter(c=>c.area_id).length+' existing')
+      +Object.keys(byT).map(t=>row(null,esc(t),String(byT[t]))).join('')+row(null,'Left out',String(D.length-take.length))
+      +'<div class="sav-row"><span class="sav-v">Nothing on the bus is changed</span>'+btn('Back','knxGo(\'devices\')')+'<button class="btn-primary" style="margin-left:8px" onclick="knxCreate()">'+(busy('create')?'Creating…':'Create '+take.length+' Devices')+'</button></div>');
+    h+='</div><div class="sav-col sav-info">'+card('After Create','','<ol class="sav-steps"><li>Each device appears in its room in Pro and on the dashboard, named as ETS names it.</li><li>Until an interface is connected nothing reports a state; nothing is claimed.</li><li>With the interface: each status address read once and shown — the proof step, with hardware.</li></ol>')+'</div>';
+  } else if(_knxStep==='done'){
+    const r=_knxDone||{};
+    h+='<div class="sav-col sav-feed">'+card(r.ok?'Created':'Created, with problems','',row(r.ok?'on':'bad','Devices',String(r.devices||0))+row(null,'Rooms',String(r.rooms||0)+' new')+row(null,'Floors',String(r.floors||0)+' new')
+      +(r.failed||[]).map(f=>row('bad',esc(f.id),esc(f.words))).join('')+'<div class="sav-row">'+btn('Done','knxGo(\'main\')',true)+'</div>')+'</div>';
+  } else { h+='<div class="sav-col sav-feed">'+card('KNX','',(_knxBusy?'<div class="sav-s">Reading…</div>':'<div class="sav-s">'+esc(_knxMsg||'Reading…')+'</div>'))+'</div>'; }
+  host.innerHTML=h;
+}
+function renderKnxFile(){ const f=((document.getElementById('knx-file')||{}).files||[])[0]; const n=document.getElementById('knx-fname'); if(n) n.textContent=f?f.name+' · '+Math.round(f.size/1024)+' KB':'No file chosen'; }
+// ── end KNX ───────────────────────────────────────────────────────────────────────────────────────────────────
 // ── activities: publish / unpublish scenes (the dashboard_scene label) ──
 async function ensureSceneLabel(){
   if(_hasSceneLabel) return;
@@ -21379,7 +21545,7 @@ function ahRemove(){
     });
 }
 
-const PANELS=['home','library','manage','backups','channels','maintenance','site','credentials','unifi-suite','unifi','unifi-net','unifi-connect','unifi-access','users','room','integration','rooms','activities','automations','scripts','savant','control4','share','rack','helpers','blueprints','labels','tech','music','applehome','dashremote','wallpanel','remotecfg','wpedit','navlayout','hub','assist2','systems','toolbox','device','history'];
+const PANELS=['home','library','manage','backups','channels','maintenance','site','credentials','unifi-suite','unifi','unifi-net','unifi-connect','unifi-access','users','room','integration','rooms','activities','automations','scripts','savant','control4','knx','share','rack','helpers','blueprints','labels','tech','music','applehome','dashremote','wallpanel','remotecfg','wpedit','navlayout','hub','assist2','systems','toolbox','device','history'];
 // REGISTER 1728 (7 Dec 2026) — A CLICK LEAVES NO TEXT CARET ON THE PAGE. Measured on Dave's Mac during 8.7 s and 6.7 s
 // freezes of the Pro app: the page was answering the app's "what is under the pointer?" and each time working out the word
 // around a text caret, by searching backwards through the page's text — seconds of it. A mouse click on Pro's text puts
@@ -24064,7 +24230,7 @@ function v3SecOf(p){
   if(p==='v3devices'||p==='device'||p==='library'||p==='integration') return 'devices';
   // REGISTER 1256 (Dave 8 Nov 17:29: "They are all an integration"; 17:33 the one flow): UniFi, Apple Home, Savant and
   // Irrigation are integrations — their pages live in Devices › Integrations, not a Systems group in System Setup.
-  if(['unifi-suite','unifi','unifi-net','unifi-access','unifi-connect','applehome','savant','control4'].includes(p)) return 'devices';   // 1329: 'share' is System Setup's now
+  if(['unifi-suite','unifi','unifi-net','unifi-access','unifi-connect','applehome','savant','control4','knx'].includes(p)) return 'devices';   // 1329: 'share' is System Setup's now
   if(p==='activities'||p==='scripts'||p==='automations') return 'scenes';
   if(p==='v3diag'||p==='manage') return 'diagnostics';
   // register 1352: Notifications is a Toolbox test page now (tech and developer only); ProOS Connect sits in System Setup
