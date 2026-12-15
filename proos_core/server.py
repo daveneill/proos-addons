@@ -13598,6 +13598,11 @@ class Handler(BaseHTTPRequestHandler):
                         pass
                     if not (uinfo.get("is_owner") or uinfo.get("tech")):
                         _res.pop("provider", None)
+                    # REGISTER 1992 (Dave 16 Dec, CarPlay: the voice "was still reading the asterisk"): a voice session
+                    # (ProOS Assist, "panel-…") hands this reply straight to the platform's speech — so it leaves as
+                    # speech, never markdown. The journal, the room speaker and the panel's screen had it above.
+                    if str(_sess).startswith("panel-") and _res.get("reply"):
+                        _res["reply"] = _speak_plain(_res["reply"])
                     return _res
 
                 def _turn(on_runner=None):
