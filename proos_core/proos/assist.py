@@ -9755,10 +9755,24 @@ def _one_answer(cfg, prompt, max_tokens=40, quick=False, model=None):
         # answer with no words in it — and the track called SOMETHING ELSE played). The one-line answer was allowed 40–60
         # tokens in all; a model that works the question out first can spend them before it writes a word. The same room
         # the other supplier's road already gives (max(400, …) below). And an answer with no words now says WHY in the log.
-        r = _http_json("https://api.anthropic.com/v1/messages",
-                       {"model": model, "max_tokens": max(400, max_tokens),
-                        "messages": [{"role": "user", "content": prompt}]},
-                       {"x-api-key": cfg["api_key"], "anthropic-version": "2023-06-01"})
+        _body = {"model": model, "max_tokens": max(400, max_tokens),
+                 "messages": [{"role": "user", "content": prompt}]}
+        _hdr = {"x-api-key": cfg["api_key"], "anthropic-version": "2023-06-01"}
+        # REGISTER 1991 (Core's log on Dave's box, 14–16 Dec: every quick answer from claude-haiku-5-5 "stopped because
+        # 'max_tokens', parts ['thinking']"): Haiku 5.5 thinks by default and the thinking spends the whole allowance. It
+        # accepts thinking {type: disabled} at its default effort; Opus/Sonnet 5.5 refuse it — so only a Haiku is asked
+        # that way, and one that refuses is asked again without it, once, and remembered.
+        if "haiku" in str(model).lower() and not _QUICK_REFUSED.get(model):
+            try:
+                r = _http_json("https://api.anthropic.com/v1/messages", dict(_body, thinking={"type": "disabled"}), _hdr)
+            except RuntimeError as e:
+                if "thinking" not in str(e).lower():
+                    raise
+                print("  [assist] %s refused answering without thinking — asking it as it is" % model, flush=True)
+                _QUICK_REFUSED[model] = True
+                r = _http_json("https://api.anthropic.com/v1/messages", _body, _hdr)
+        else:
+            r = _http_json("https://api.anthropic.com/v1/messages", _body, _hdr)
         _txt = "".join(c.get("text", "") for c in (r.get("content") or []) if isinstance(c, dict))
         if not _txt.strip():
             print("  [assist] one answer: no words from %s — stopped because %r, parts %r, tokens out %r"
