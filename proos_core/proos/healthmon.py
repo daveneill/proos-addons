@@ -803,12 +803,26 @@ def membership_drift_check(now, seen, project_mod):
             cur = membership.area_of(row, dev_area)
             if cur == room_area:
                 continue
+            # REGISTER 1995 (Dave 17 Dec 18:29: "when something is taken out of a room or integration removed its needs to
+            # be forgotten and not monitored"): a device moved to another room, or out of every room, is the platform's
+            # decision and is never carded. Only a room whose own identity is gone (renamed or rebuilt) still says so.
+            if not dead:
+                continue
             cid = _iid("membership_drift", room_area, eid)
             seen.add(cid)
             first = _first_bad.setdefault(cid, now)
             if now - first < DRIFT_SECS:
                 continue
-            name = row.get("name") or row.get("original_name") or eid
+            # REGISTER 1996 (Dave 17 Dec: "I don't even know what the speaker is"): named the platform's way — an entity
+            # with no name of its own carries its device's name in front ("Main Door - Entry Speaker", never "Speaker").
+            _dv = next((d for d in devices if d.get("id") == row.get("device_id")), None) or {}
+            _dn = _dv.get("name_by_user") or _dv.get("name") or ""
+            if row.get("name"):
+                name = row.get("name")
+            elif _dn:
+                name = (_dn + " " + row["original_name"]) if row.get("original_name") else _dn
+            else:
+                name = row.get("original_name") or eid
             cur_name = area_names.get(cur, cur) if cur else None
             twin = bool(cur_name) and cur_name == room_name
             if dead:
