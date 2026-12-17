@@ -4839,7 +4839,7 @@ try{ window.matchMedia('(prefers-color-scheme: light)').addEventListener('change
 // ── Self-updater (cache-proof): identical mechanism to the dashboard. Bump PROOS_BUILD
 //    when you deploy and every device reloads itself to the new file within a second —
 //    the reload URL carries a UNIQUE token so the HTTP cache can never serve a stale copy.
-const PROOS_BUILD='2026121402';
+const PROOS_BUILD='2026121701';
 
 // IT ONLY EVER LOOKED ONCE, AT LOAD (19 Aug 2026, register 250). Dave copied
 // build 2026081910 into www/ with Pro already open, and Pro went on running
@@ -5889,7 +5889,7 @@ function renderManageRooms(){
   const sysAreas=_areas.filter(a=>_systemAreas.has(a.area_id)).slice().sort(byName);
   const rows=homeAreas.map(a=>{ const c=_perAreaDev[a.area_id]||0; return roomRow(a.name||'Unnamed', `${c} device${c===1?'':'s'}`, a.area_id, !roomShows(a.area_id)); }).join('');
   const un=_unassignedCount();
-  let html = rows + (un ? roomRow('Unassigned', `${un} to place`, '__none__', false) : '');
+  let html = rows;   // 1998: no Unassigned row — the platform's way
   if(sysAreas.length){
     html += `<div class="disc-head" style="margin-top:18px">Excluded from dashboard</div>`
       + sysAreas.map(a=>{ const c=_perAreaDev[a.area_id]||0; return roomRow(a.name||'Unnamed', `${c} device${c===1?'':'s'}`, a.area_id, false); }).join('');
@@ -7130,7 +7130,7 @@ function intgMirrorHTML(dom, opts){
   // A panel that already lists these devices its own way asks for the mirror
   // WITHOUT them, and gets only the parts it does not already have.
   let out = (opts&&opts.noDevices) ? banner : devs.length
-    ? banner + `<div class="wiz-hint">Tap a device to open its settings — configure, reconnect, rename, or set its room (the full set of device options, whether or not it's in a room).${nUn?` ${nUn} unplaced device${nUn===1?'':'s'} also show a quick <b>Add to room</b>.`:''}</div>`
+    ? banner + `<div class="wiz-hint">Tap a device to open its settings — configure, reconnect, rename, or set its room (the full set of device options, whether or not it's in a room).</div>`
       + devs.map(d=>{ const cur=deviceRoomId(d)||''; const cn=cur?deviceRoomName(d):'';
           // Attention badge — needs reconnect / re-pair / config — for ANY integration.
           const att=_deviceAttention(d); const badge=att?` <span class="dev-att ${att.cls}">${esc(att.label)}</span>`:'';
@@ -10470,12 +10470,12 @@ function renderControl4Panel(){
       <div class="sav-row"><span class="sav-dot ${live?'on':(e?'bad':'')}"></span><span class="sav-nm">Integration</span><span class="sav-v">${e?esc(STW[st]||st||'—'):'Not added'}</span></div>
       <div class="sav-row"><span class="sav-dot ${live?'on':''}"></span><span class="sav-nm">Controller</span><span class="sav-v">${e?esc(e.title||'—'):'—'}</span></div>
       <div class="sav-row"><span class="sav-dot ${newest&&(Date.now()-newest)<3600e3?'on':''}"></span><span class="sav-nm">Last Update</span><span class="sav-v">${ago}</span></div></div>`;
-  h+=`<div class="sav-card"><div class="sav-t">Imported Devices</div><div class="sav-s">${devs.length} device${devs.length===1?'':'s'}${unplaced?' · '+unplaced+' not placed':''}</div>`;
+  h+=`<div class="sav-card"><div class="sav-t">Imported Devices</div><div class="sav-s">${devs.length} device${devs.length===1?'':'s'}</div>`;
   if(!devs.length) h+='<div class="sav-s">No devices from the Director</div>';
   TYPES.map(t=>t[1]).concat(['Other']).forEach(T=>{ const g=devs.filter(d=>typeOf(d)===T).sort((a,b)=>devName(a).localeCompare(devName(b))); if(!g.length) return;
     h+=`<div class="sav-s" style="margin-top:12px;font-weight:600">${T} · ${g.length}</div>`;
     g.forEach(d=>{ const x=entsOf(d)[0]; const v=x&&sOf(x.entity_id); const room=areaName(d.area_id);
-      h+=`<div class="sav-row" style="cursor:pointer" onclick="openDeviceManage('${esc(d.id)}')"><span class="sav-nm">${esc(devName(d))}</span><span class="sav-v">${room?esc(room):'<span class="v3chip amber">Not placed</span>'}${v?' · '+esc(v.state):''}</span></div>`; }); });
+      h+=`<div class="sav-row" style="cursor:pointer" onclick="openDeviceManage('${esc(d.id)}')"><span class="sav-nm">${esc(devName(d))}</span><span class="sav-v">${room?esc(room):''}${v?' · '+esc(v.state):''}</span></div>`; }); });
   h+='</div></div><div class="sav-col sav-info">';
   h+=`<div class="sav-card"><div class="sav-t">Overview</div><ol class="sav-steps">
       <li>Control4 Director devices imported into ProOS over the LAN (local polling).</li>
@@ -10483,7 +10483,7 @@ function renderControl4Panel(){
       <li>One-way for now: Control4 is not told ProOS activity state — the Control4 driver side is pending.</li></ol></div>`;
   h+=`<div class="sav-card"><div class="sav-t">Setup</div><ol class="sav-steps">
       <li><b>Add</b> — Integrations › Add › Control4: Director IP and the Control4 account.</li>
-      <li><b>Place</b> — put each imported device in its ProOS room (Not placed is flagged on the left).</li>
+      <li><b>Place</b> — put each imported device in its ProOS room.</li>
       <li><b>Name</b> — rename to ProOS naming before voice use.</li>
       <li><b>Build</b> — add the devices to room activities.</li>
       <li><b>Driver (pending)</b> — ProOS → Control4 activity state needs the Control4 driver side.</li></ol></div>`;
@@ -24422,7 +24422,6 @@ function v3Side(sec){
     const un=_unassignedCount();
     h='<div class="v3sh"><span>Devices</span></div><div class="v3sl">'
       +_v3item('all',p==='v3devices'&&_v3dev==='all',_v3ic('list'),'All Devices','<span class="v3ct">'+(_devices||[]).length+'</span>',"v3Devices('all')")
-      +_v3item('__none__',p==='v3devices'&&_v3dev==='__none__',_v3ic('grid'),'Unassigned','<span class="v3ct">'+un+'</span>',"v3Devices('__none__')")
       +_v3item('library',p==='library'||p==='integration'||v3SecOf(p)==='devices'&&!/^(v3devices|device)$/.test(p||''),_v3ic('plug'),'Integrations','',"openBay('library')")
       // 1256: on a UniFi page its sections sit under Integrations, as they sat under System Setup › UniFi (1245)
       +(/^unifi/.test(p||'')?_v3item('unifi-suite',p==='unifi-suite',_v3ic('map'),'UniFi','',"openUnifiSuite()",'l1')+_uniMenuSections(p):'')
@@ -24602,7 +24601,6 @@ function v3HomeTop(){
   const inc=(_hltInc||[]).filter(i=>!i.acknowledged), un=_unassignedCount();   // 926 item 5: acknowledged cards don't ask
   let rows='';
   inc.slice(0,4).forEach(i=>{ rows+='<div class="v3row" onclick="v3Diag(\'incidents\')"><div class="ri">'+V3ICONS.bolt+'</div><div class="rt"><div class="t1">'+esc(i.title||'')+'</div><div class="t2">'+esc(i.cause||'')+'</div></div><div class="rr"><span class="v3chip '+(i.severity==='critical'?'red':'amber')+'">'+(i.severity==='critical'?'Needs a Fix':'Check')+'</span>'+V3ICONS.chev.replace('<svg','<svg class="cv"')+'</div></div>'; });
-  if(un) rows+='<div class="v3row" onclick="v3Devices(\'__none__\')"><div class="ri">'+V3ICONS.plug+'</div><div class="rt"><div class="t1">'+un+' device'+(un===1?'':'s')+' not in a room</div><div class="t2">Assist can\'t use them until they\'re in a room</div></div><div class="rr"><span class="v3chip btn">Place Them</span>'+V3ICONS.chev.replace('<svg','<svg class="cv"')+'</div></div>';
   setHTML(na,'<div class="v3sec"><div class="h"><span>Needs Attention</span><button onclick="v3Diag(\'incidents\')">Open Diagnostics</button></div>'
     +(rows?'<div class="v3rows">'+rows+'</div>':'<div class="v3rows"><div class="v3row static"><div class="ri">'+V3ICONS.check+'</div><div class="rt"><div class="t1">Nothing needs a hand</div><div class="t2">Every alarm ProOS Core holds is clear</div></div></div></div>')+'</div>');
 }
