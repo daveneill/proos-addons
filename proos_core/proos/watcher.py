@@ -1470,6 +1470,10 @@ def discover_watches(storage_dir=None, client=None):
     for did, ents in by_dev.items():
         # A device assigned to a room is a member (the platform's own area, not a service entry, not disabled).
         _member = bool(areas.get(dev_area.get(did))) and did not in dev_skip
+        # REGISTER 1997 (Dave 17 Dec: "why is it confirming Cleo Cam when it's not in a room"): the platform's way — a
+        # device with no room is not shown and not flagged, so ProOS does not watch, restore or report it.
+        if not _member:
+            continue
         w = _classify_device(ents, dev_name.get(did), entry_domain, member=_member)
         if w and w["entity"] not in seen:
             # Camera wedge signal = the controller/NVR (HTTPS). NVR answers but the
