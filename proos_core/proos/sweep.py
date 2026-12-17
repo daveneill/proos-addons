@@ -162,6 +162,18 @@ def _committed_members(r):
     return out
 
 
+def _in_platform_room(members, devs, ents):
+    """REGISTER 1999 (Dave 17 Dec 2026: "why is it confirming Cleo Cam when it's not in a room"): a member saved in a room
+    is checked only while the platform holds it in THAT room — its own area, else its device's (membership.area_of).
+    Taken out of the room, it is forgotten here. Registries unreadable: nothing is dropped (blind is not broken)."""
+    if not ents:
+        return list(members)
+    from . import membership
+    dev_area = {d.get("id"): d.get("area_id") for d in devs or []}
+    by_eid = {e.get("entity_id"): e for e in ents}
+    return [m for m in members if by_eid.get(m[2]) is not None and membership.area_of(by_eid[m[2]], dev_area) == m[1]]
+
+
 def check_integrations(r, now, members, ent_dev, dev_entries):
     try:
         entries = {e.get("entry_id"): e for e in (r.config_entries() or [])}
@@ -549,7 +561,7 @@ def run(r, now=None, trigger="manual"):
             reg_entries, devs, ents = [], [], []
         ent_dev = {e.get("entity_id"): e.get("device_id") for e in ents if e.get("device_id")}
         dev_entries = {d.get("id"): list(d.get("config_entries") or []) for d in devs}
-        members = _committed_members(r)
+        members = _in_platform_room(_committed_members(r), devs, ents)   # 1999: the platform's room is the truth
         items = []
         items += check_proos(r, now)
         items += check_integrations(r, now, members, ent_dev, dev_entries)
