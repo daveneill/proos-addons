@@ -8980,6 +8980,42 @@ def _plan_reply(runner, user, session, text, where, t0, reply, how, ai_ms):
 
 
 
+# ── REGISTER 1994: "ANY ISSUES?" IS ANSWERED AT ONCE ─────────────────────────────────────────────────────────────────
+# Dave 17 Dec 2026 16:46 (CarPlay): "assist still takes over 30 secs to get a response back asking any issues"; 16:50 "Yes".
+# Read on the box: the main model took 4 rounds, 9.4 s, to read health_incidents and say it. The Health page already names
+# each issue, so a health question — the WHOLE sentence, nothing more — is read out by Core. Health that can't be read is
+# never "nothing": the turn goes to Assist as before.
+_HEALTH_Q = re.compile(
+    r"^(?:hey |ok |okay )?(?:(?:are there|is there|do (?:we|i) have|got) )?"
+    r"(?:any (?:issues|problems|faults|alarms|errors)(?: (?:at (?:the house|home)|right now|today))?"
+    r"|anything wrong|what(?:'s| is) wrong|what needs attention|anything need(?:s)? attention"
+    r"|is everything (?:ok|okay|alright|all right|working|fine)|everything (?:ok|okay|alright|all right))"
+    r"(?: please)?$")
+
+
+def _health_turn(runner, user, text, where, session, t0):
+    q = re.sub(r"[?.!,]+", " ", str(text or "").lower().replace("\u2019", "'"))
+    q = re.sub(r"\s+", " ", q).strip()
+    if not _HEALTH_Q.match(q):
+        return None
+    got = runner.t_health_incidents({}) or {}
+    if got.get("error"):
+        return None
+    inc = [i for i in (got.get("incidents") or []) if isinstance(i, dict)]
+    clean = lambda s: re.sub(r"[*_`#]+", "", str(s or "")).strip()
+    if not inc:
+        say = "Nothing needs attention right now."
+    elif len(inc) == 1:
+        say = "One thing needs attention: %s." % clean(inc[0].get("title")).rstrip(".")
+        if clean(inc[0].get("cause")):
+            say += " " + clean(inc[0].get("cause")).rstrip(".") + "."
+    else:
+        names = [clean(i.get("title")).rstrip(".") for i in inc[:5]]
+        say = "%d things need attention: %s and %s" % (len(inc), ", ".join(names[:-1]), names[-1])
+        say += (", and %d more on the Health page." % (len(inc) - 5)) if len(inc) > 5 else "."
+    return _plan_reply(runner, user, session, text, where, t0, say, "health", 0)
+
+
 # ── REGISTER 1082: READ THE DEVICES BACK BEFORE SAYING IT HAPPENED ────────────────────────────────────────────────────
 # Device Truth Review F1–F4 (Dave 30 Oct 06:56 "3. yes"). Returns True when the devices themselves now show the act,
 # False when they were read and do not, None when there is nothing to read. Patience: up to READBACK_S, read every
@@ -9299,6 +9335,14 @@ def chat(client, ws_call, project_mod, user: dict, text: str,
             _apped = None
         if _apped is not None:
             return _apped
+        # REGISTER 1994: "any issues?" — answered from the Health page in one step, no model (Dave 17 Dec, 9.4 s on the box)
+        try:
+            _healthed = _health_turn(runner, user, text, where, session, _t0)
+        except Exception as e:                                   # noqa: BLE001
+            print("  [assist] health road declined (%s)" % e, flush=True)
+            _healthed = None
+        if _healthed is not None:
+            return _healthed
         # REGISTER 1139: THE PLAN ROAD (858) IS RETIRED FROM THE TURN. Read on Dave's box, 1 Nov: it guessed "No 100%" as
         # Bedroom volume 100 %, asked "Which room is Beck's Lamp in?" on the Bedroom page, spent ~2.2 s before every AI
         # answer it handed on (1135), and SAVED its guesses as instant sentences ("All of them" → every light in the house
