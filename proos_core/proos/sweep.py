@@ -200,7 +200,7 @@ def check_integrations(r, now, members, ent_dev, dev_entries):
                              "or watched through it until it is." % (title, st, (" (%s)" % why) if why else "", rl),
                              _iso(now), card=True))
     if not out:
-        out.append(_item("2", "Integrations", UNKNOWN, "no integration could be matched to a committed device"))
+        out.append(_item("2", "Integrations", UNKNOWN, "no integration could be matched to a saved device"))
     return out
 
 
@@ -245,13 +245,13 @@ def check_devices(r, now, members, ent_dev, since):
             continue
         ws = (w or {}).get("witness_sensor")
         if not ws:
-            out.append(_item("3", subj, UNKNOWN, "%s has no network witness bound, so ProOS cannot confirm it is "
-                                                 "there — bind one in Pro › Room" % name))
+            out.append(_item("3", subj, UNKNOWN, "%s has no network check set up, so ProOS cannot confirm it is "
+                                                 "there — add one in Pro › Room" % name))
             continue
         row = states.get(ws) or {}
         wst, wat = row.get("state"), _ts(row.get("last_changed"))
         if wst in (None, "unavailable", "unknown"):
-            out.append(_item("3", subj, UNKNOWN, "%s's network witness (%s) itself is not answering" % (name, ws)))
+            out.append(_item("3", subj, UNKNOWN, "%s's network check (%s) itself is not answering" % (name, ws)))
         elif wst in ("home", "on", "connected"):
             out.append(_item("3", subj, CONFIRMED, "%s is on the network (%s, since %s)" % (name, ws, _when(wat, now)),
                              row.get("last_changed")))
@@ -399,7 +399,7 @@ def check_witnesses(r, now):
     try:
         incs = [i for i in (r.incidents() or []) if i.get("kind") in ("witness_broken", "missing_witness", "witness_blackout")]
     except Exception as e:                                       # noqa: BLE001
-        return [_item("5", "Witness coverage", UNKNOWN, "could not read Health: %s" % e)]
+        return [_item("5", "Network Check", UNKNOWN, "could not read Health: %s" % e)]
     if not incs:
         # REGISTER 931a (audit, Dave 22:45 "Okay go"): "every bound witness has testified" was CONFIRMED with NO
         # witness bound at all — a home with no network controller passed only because nothing could fail. The
@@ -407,22 +407,22 @@ def check_witnesses(r, now):
         try:
             items = (r.watchers() or {}).get("items") or []
         except Exception as e:                                   # noqa: BLE001
-            return [_item("5", "Witness coverage", UNKNOWN, "could not read the device watch: %s" % e)]
+            return [_item("5", "Network Check", UNKNOWN, "could not read the device watch: %s" % e)]
         bound = [i for i in items if i.get("witness_sensor")]
         if not items:
-            return [_item("5", "Witness coverage", UNKNOWN, "no devices are watched yet, so nothing can testify")]
+            return [_item("5", "Network Check", UNKNOWN, "no devices are watched yet, so there is nothing to check")]
         if not bound:
-            return [_item("5", "Witness coverage", UNKNOWN,
-                          "none of the %d watched devices has a second signal bound (no network controller, or none "
-                          "of them seen by it), so ProOS can only go by what each device says about itself"
+            return [_item("5", "Network Check", UNKNOWN,
+                          "none of the %d watched devices has a network check (no network controller, or none "
+                          "of them seen by it), so ProOS can only go by each device's own status"
                           % len(items))]
         alone = len(items) - len(bound)
-        words = "every bound witness has testified (no binding fault on Health) — %d of %d devices have a second signal" % (
+        words = "every network check has reported (no fault on Repairs) — %d of %d devices have a network check" % (
             len(bound), len(items))
         if alone:
-            words += "; %d on state alone" % alone
-        return [_item("5", "Witness coverage", CONFIRMED, words, _iso(now))]
-    return [_item("5", i.get("subject") or "witness", PROBLEM, "already on Health: %s" % i.get("title"),
+            words += "; %d on status only" % alone
+        return [_item("5", "Network Check", CONFIRMED, words, _iso(now))]
+    return [_item("5", i.get("subject") or "Network Check", PROBLEM, "already on Health: %s" % i.get("title"),
                   _iso(now), ref=i.get("kind")) for i in incs]
 
 
@@ -468,7 +468,7 @@ def check_activities(r, now):
             out.append(_item("7", room, PROBLEM, "already on Health: %s" % bad[0].get("title"), _iso(now),
                              ref=bad[0].get("kind")))
         elif not acts:
-            out.append(_item("7", room, PROBLEM, "%s is committed but has no activities on the box" % room,
+            out.append(_item("7", room, PROBLEM, "%s is saved but has no activities on the box" % room,
                              _iso(now), card=True))
         else:
             out.append(_item("7", room, CONFIRMED, "%s has %d activit%s on the box: %s" % (

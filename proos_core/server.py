@@ -1112,7 +1112,7 @@ def _assist_speak(where, reply, whole=True):
         return out
     spk = next((e for e in (rec.get("audio") or []) if e), None)
     if not spk:
-        out["why"] = "no committed speaker in this room"
+        out["why"] = "no saved speaker in this room"
         return out
     eng = _tts_engine()
     if not eng:
@@ -2329,7 +2329,7 @@ def _commit_project(body, overwrite=False):
     _dups = project.duplicate_members(_proj_body)
     if _dups:
         return 409, ({
-            "error": "entity committed to more than one room",
+            "error": "device saved in more than one room",
             "duplicates": _dups})
     # ONE BOX SEEN TWICE (register 315): a saved room never
     # keeps the folded half of a device as a member — it is
@@ -11020,7 +11020,7 @@ class Handler(BaseHTTPRequestHandler):
                                              "tv_off")]
                 if not plan:
                     return self._send(400, {"error": "no stored activities — "
-                                                     "commit the room first"})
+                                                     "save the room first"})
                 rec = project._resolve_rec(project.load(), room) or {}
                 slug = rec.get("area_id") or room.lower().replace(" ", "_")
                 sensor = "sensor.proos_activity_%s" % slug

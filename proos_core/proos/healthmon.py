@@ -830,12 +830,12 @@ def membership_drift_check(now, seen, project_mod):
                     "kind": "membership_drift", "room": room_name,
                     "slug": room_area, "severity": "warning",
                     "title": ("%s's room was renamed or rebuilt — "
-                              "re-commit %s" % (name, room_name)),
-                    "cause": ("%s is committed to '%s', but that room's "
+                              "re-save %s" % (name, room_name)),
+                    "cause": ("%s is saved in '%s', but that room's "
                               "stored identity no longer exists in the "
                               "home%s. The device did not move; the room's "
                               "identity did. Tap Adopt Its New Home below — "
-                              "or re-commit the room in Pro (Rooms); both "
+                              "or save the room again in Pro (Rooms); both "
                               "run the same repair."
                               % (name, room_name,
                                  (" — the room it sits in now wears the "
@@ -855,14 +855,14 @@ def membership_drift_check(now, seen, project_mod):
                 "kind": "membership_drift", "room": room_name,
                 "slug": room_area, "severity": "warning",
                 "title": "%s has drifted out of %s" % (name, room_name),
-                "cause": ("%s is part of %s's committed setup, but the "
+                "cause": ("%s is part of %s's saved setup, but the "
                           "home's registry now files it %s. The room's "
-                          "activities still run exactly as committed; room "
+                          "activities still run exactly as saved; room "
                           "views and monitoring group by the registry's "
                           "area, so this device "
                           "shows in the wrong place. ProOS never moves it "
                           "back on its own — re-assign it in Pro (Rooms), or "
-                          "re-commit the room if the device genuinely moved."
+                          "save the room again if the device genuinely moved."
                           % (name, room_name, where)),
                 "subject": eid,
                 "actions": []})
@@ -1988,7 +1988,7 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                     "title": "%s — the room's record can't be read" % room,
                     "cause": "%s is %s. Its devices and roles are still in the "
                              "home's registry, so ProOS can rebuild the record "
-                             "from them — or open the room and commit it again."
+                             "from them — or open the room and save it again."
                              % (room, _rf),
                     "subject": "rec",
                     "actions": [{"kind": "heal_record", "room": slug,
@@ -2025,7 +2025,7 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                     _ensure(mid, {
                         "kind": "committed_missing", "room": room, "slug": slug,
                         "severity": "critical",
-                        "title": "%s — a committed device is not on the platform" % room,
+                        "title": "%s — a saved device is not on the platform" % room,
                         "cause": "%s is in this room's record but the platform has "
                                  "no entity by that id. It was renamed, removed, or "
                                  "re-added under a new id — the device itself may be "
@@ -2058,7 +2058,7 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                         _ensure(cid, {
                             "kind": "committed_unavailable", "room": room,
                             "slug": slug, "severity": "critical",
-                            "title": "%s — committed device unreachable" % room,
+                            "title": "%s — saved device unreachable" % room,
                             "cause": (_w.get("guidance")
                                       or "%s is %s and ProOS's device watch has "
                                          "judged it faulted (%s)."
@@ -2079,7 +2079,7 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                         _ensure(cid, {
                             "kind": "committed_unavailable", "room": room,
                             "slug": slug, "severity": "critical",
-                            "title": "%s — committed device unreachable" % room,
+                            "title": "%s — saved device unreachable" % room,
                             "cause": "%s has been %s for %s, confirmed over a "
                                      "%d-second window. If it was re-added "
                                      "it may have a NEW entity id while the room "
@@ -2141,7 +2141,7 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                                     _iso = _uni.vlan_isolation(_uni_clients, ip=_ip)
                                     if _iso:
                                         _cause += (
-                                            " Evidence (UniFi): this device is on "
+                                            " UniFi shows this device is on "
                                             "network '%s' (VLAN %s) while the home "
                                             "is on '%s' (VLAN %s) — mDNS/Bonjour "
                                             "does not cross VLANs, so enable "
@@ -2221,9 +2221,9 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                 _ensure(cid, {
                     "kind": "provisional_room", "room": room, "slug": slug,
                     "severity": "warning",
-                    "title": "%s — commit didn't fully apply" % room,
+                    "title": "%s — save didn't fully apply" % room,
                     "cause": "Activities still provisional: %s. The runtime is "
-                             "guessing where it should be reading committed facts."
+                             "guessing where it should be reading saved facts."
                              % ", ".join(sorted(_unexplained)),
                     "subject": "prov",
                     "actions": [{"kind": "recommit", "room": slug,
@@ -2263,8 +2263,8 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                             "kind": "off_with_traffic", "room": room,
                             "slug": slug, "severity": "warning",
                             "title": "%s — readings disagree" % room,
-                            "cause": "%s reports off, but its network witness "
-                                     "shows %.2f MB/s of traffic (witness "
+                            "cause": "%s reports off, but its traffic check "
+                                     "shows %.2f MB/s of traffic (check "
                                      "threshold %.2f). That is either a "
                                      "background update in standby, or a session "
                                      "lost mid-use reporting a phantom off — "
@@ -2285,7 +2285,7 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                             "kind": "frozen_session", "room": room, "slug": slug,
                             "severity": "critical",
                             "title": "%s — integration session frozen" % room,
-                            "cause": "%s reports %s but its network witness shows "
+                            "cause": "%s reports %s but its traffic check shows "
                                      "%.2f MB/s of traffic. The device is alive; "
                                      "the integration's session is dead."
                                      % (se, st or "missing", rate),
@@ -2331,13 +2331,13 @@ def _scan(snapall, project_mod, get_controller, witnesses):
                     _ensure(cid, {
                         "kind": "missing_witness", "room": room, "slug": slug,
                         "severity": "info",
-                        "title": "%s — source has no network witness" % room,
-                        "cause": "%s has no traffic witness bound. When its "
+                        "title": "%s — source has no traffic check" % room,
+                        "cause": "%s has no traffic check set up. When its "
                                  "integration lies, ProOS has one less way to "
                                  "catch it." % se,
                         "subject": se,
                         "actions": [{"kind": "witness", "room": slug,
-                                     "label": "Bind witness"}]},
+                                     "label": "Add Traffic Check"}]},
                         quiet=True)
         except Exception as _rexc:                           # noqa: BLE001
             _rfail = _rexc
@@ -2433,14 +2433,14 @@ def _witness_integrity(seen, snapall, witnesses, src_eids):
                      "longer exist." % _name_list(gone))
     if wrong:
         parts.append("%s: bound to a device that is not a source in any "
-                     "committed room, so it can never testify."
+                     "saved room, so it can never report."
                      % _name_list(wrong))
     cid = _iid("witness_broken", "site", "witness")
     seen.add(cid)
     _ensure(cid, {
         "kind": "witness_broken", "room": "site", "slug": "site",
         "severity": "warning",
-        "title": "Traffic witnesses are not working",
+        "title": "Traffic checks are not working",
         # No instruction to a control that does not exist (register 147): the
         # card states the fault and stops. ProOS turns the provider's traffic
         # sensors on ITSELF at commissioning; if this card is showing, that
@@ -2453,9 +2453,9 @@ def _witness_integrity(seen, snapall, witnesses, src_eids):
         #   "confirmed two ways" = is the device ALIVE on the network (watcher)
         #   "witnessed"          = is it actually STREAMING (traffic witness)
         # This card is the second one. It says so.
-        "cause": " ".join(parts) + " Until they can testify, ProOS has only "
+        "cause": " ".join(parts) + " Until they can report, ProOS has only "
                  "each integration's own word for what those devices are "
-                 "doing — so they are no longer counted as witnessed.",
+                 "doing — so their streaming is no longer checked.",
         "subject": "witness",
         # No repair button: the sensors live in another integration's options,
         # and ProOS does not reach into someone else's settings. Naming the
@@ -2671,10 +2671,10 @@ def verify_after_reload(client, inc):
     return {"cleared": False, "note": (
         "Didn't clear — the device is still not reporting %d seconds after "
         "the reload. Reloading didn't bring it back: check its power and "
-        "network path, or re-commit the room if it was re-added with a new "
+        "network path, or save the room again if it was re-added with a new "
         "id." % VERIFY_WAIT if kind == "committed_unavailable" else
         "Didn't clear — the session still reads dead %d seconds after the "
-        "reload while the network witness says the device is alive. Check "
+        "reload while the network check says the device is alive. Check "
         "the integration's connection to it, or power-cycle the device."
         % VERIFY_WAIT)}
 

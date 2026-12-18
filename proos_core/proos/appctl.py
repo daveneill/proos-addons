@@ -291,7 +291,7 @@ def launch(client, project, area_id: str, app: str, device: str = None,
     rec = _rec_for_area(project, area_id)
     disp = rec.get("display")
     if not (isinstance(disp, str) and disp.startswith("media_player.")):
-        return {"error": "this room has no committed display — set one in the AV activity setup"}
+        return {"error": "this room has no saved display — set one in AV Setup"}
     hits = find(client, project, area_id, app)
     if not hits:
         allapps = sorted({s for c in candidates(client, project, area_id) for s in c["apps"]})

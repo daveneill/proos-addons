@@ -3587,7 +3587,7 @@ class ToolRunner:
             aid = ((cfg.get("variables") or {}).get("proos_area_id") or "")
             disp = self._room_display(aid) if aid else None
             if not disp:
-                return {"error": "this room has no committed display to read back"}
+                return {"error": "this room has no saved display to read back"}
             out = _at.run(self.client, eid, disp)
         except Exception as e:  # noqa: BLE001
             return {"error": str(e)}
@@ -3949,7 +3949,7 @@ class ToolRunner:
         if domain == "media_player" and not _pf:
             proj = self.project.load()
             if eid not in self._members(proj):
-                return {"error": "%s is not a committed member of any room — not controllable" % eid}
+                return {"error": "%s is not saved in any room — not controllable" % eid}
         # REGISTER 450: a switch port that feeds other gear, carries several
         # devices or carries this box is REFUSED at the source, whoever asks —
         # the controller's own tables say which. Not a warning: not possible.
@@ -4266,7 +4266,7 @@ class ToolRunner:
             "context": ctx,                       # 'video' | 'audio' | None
             "active_endpoint": tgts[0] if tgts else None,
             "endpoints": endpoints,
-            "note": ("no volume endpoint is committed in this room — tell the user "
+            "note": ("no volume device is saved in this room — tell the user "
                      "there's nothing to control here" if not tgts else
                      "these are the room's ACTIVE volume endpoint(s); volume is a "
                      "percent and muted is the real mute state — answer from these, "
@@ -4483,7 +4483,7 @@ class ToolRunner:
             return {"error": "host (a room name or area_id) required"}
         host_t, _ctx = _room_vol_targets(self, host_area)
         if not host_t:
-            return {"message": "There is no speaker committed in that room, so "
+            return {"message": "There is no speaker saved in that room, so "
                                "there is nothing to group."}
         host = host_t[0]
 
@@ -4838,7 +4838,7 @@ class ToolRunner:
             return {"error": "area_id and media_uri required"}
         eid = self._room_ma_speaker(area)
         if not eid:
-            return {"error": "no committed music speaker in that room — commission one in Pro first"}
+            return {"error": "no saved music speaker in that room — add one in Pro first"}
         mode = (args.get("mode") or "play").lower()
         enqueue = {"play": "play", "next": "next", "add": "add"}.get(mode, "play")
         if enqueue == "play" and self._music_busy(eid):
@@ -9607,7 +9607,7 @@ def _proof_summary(tool, out):
             return "%s — %s" % (out.get("overall") or "?", wc)
         if tool == "health_incidents":
             inc = out.get("incidents") or []
-            return ("%d open incident(s)" % len(inc)) + (
+            return ("%d open repair(s)" % len(inc)) + (
                 ": " + "; ".join(i.get("title") or "?" for i in inc[:3]) if inc else "")
         if tool == "device_liveness":
             ds = out.get("devices") or []

@@ -453,8 +453,8 @@ def inspect(client, project_mod) -> dict:
         "broken": _cl["broken"],
         "coverage": {"covered": covered, "total": len(sources)},
         "degraded": (not any_traffic),
-        "degraded_note": ("No network evidence provider detected — verdicts rest "
-                          "on integration state + verdict memory. Certified "
+        "degraded_note": ("No network check provider found — room status rests "
+                          "on each integration's own state. Certified "
                           "providers: " + ", ".join(
                               p["label"] for p in PROVIDERS.values())
                           ) if not any_traffic else "",

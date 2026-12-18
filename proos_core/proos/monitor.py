@@ -252,7 +252,7 @@ def check_room(ctrl) -> RoomHealth:
                     # next question — which of the three is it, and what would
                     # settle it. Naming the limit is part of the reading.
                     detail=(f"{d.name} reports '{st}', but it has also dropped off "
-                            f"the network — its independent witness cannot see it. "
+                            f"the network — its network check cannot see it. "
                             f"A switched-off device normally stays on the network; "
                             f"this looks like power, a cable or the network path. "
                             f"Nothing ProOS can read from here tells those three "
@@ -314,7 +314,7 @@ def check_room(ctrl) -> RoomHealth:
         issues.insert(0, Issue(
             kind="room_offline",
             headline=f"All of {getattr(ctrl, 'area', 'this room')}'s devices are off the network",
-            detail=(f"All {len(lost)} witnessed devices in the room stopped answering "
+            detail=(f"All {len(lost)} network-checked devices in the room stopped answering "
                     f"the network together. That pattern is a network switch, access "
                     f"point or cable feeding the room — not {len(lost)} devices "
                     f"failing at once."),

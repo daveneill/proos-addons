@@ -206,7 +206,7 @@ class RoomController:
                 _committed = False
             if _committed:
                 self._record_fault = (
-                    "committed, but its record could not be read — the room "
+                    "saved, but its record could not be read — the room "
                     "is not running until this is repaired")
                 self.cluster = None
                 self.activities = {}

@@ -1077,11 +1077,11 @@ class Watcher:
                 _sub = "%d device%s watched" % (
                     len(items), "" if len(items) == 1 else "s")
                 if _two:
-                    _sub += " · %d confirmed two ways" % _two
+                    _sub += " · %d status + network" % _two
                 if _alone:
-                    _sub += " · %d on state alone" % _alone
+                    _sub += " · %d status only" % _alone
             else:
-                _sub = "commit a room to start watching"
+                _sub = "save a room to start watching"
             _pin = None
             if _working is not None:
                 _pin = {"kind": "restoring",
