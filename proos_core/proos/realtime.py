@@ -34,6 +34,14 @@ import json
 import time
 
 CLIENT_SECRETS = "https://api.openai.com/v1/realtime/client_secrets"
+# REGISTER MIC-2054 (20 Dec 2026) — THE LIVE VOICE THROUGH PROOS CONNECT. Dave 13:32: "its hard to test anything it cant see
+# my system"; 14:26 "yes". When ProOS Connect holds the live voice (Inworld, MIC-2051), Talk Live uses it: Core asks
+# Connect for a short-lived token with the box's own Connect credential (no key on the box, 1347), and hands the screen
+# Assist's own session settings to send — the brain Claude Haiku 5.5 (Dave 07:41). Everything else is Talk Live as built.
+LIVE_TOKEN_PATH = "/v1/voice/live/token"
+LIVE_MODEL = "anthropic/claude-haiku-5-5"           # read on Inworld 20 Dec 08:14 (MIC-2052): answered
+LIVE_TRANSCRIBER = "inworld/inworld-stt-1"
+LIVE_VOICE_MODEL = "inworld-tts-2"
 DEFAULT_MODEL = "gpt-realtime-2"     # the provider's current realtime model (May 2026); assist.json "realtime_model"
 DEFAULT_VOICE = "marin"              # assist.json "realtime_voice"
 
@@ -193,14 +201,79 @@ def turn_detection(threshold: float) -> dict:
             "create_response": False, "interrupt_response": True}
 
 
+def live_held(pol=None) -> bool:
+    """MIC-2054: does ProOS Connect hold the live voice? Only what Connect itself said (connectkeys' cached policy)."""
+    try:
+        from . import connectkeys
+        return connectkeys.holds("live_voice", pol)
+    except Exception:                                            # noqa: BLE001
+        return False
+
+
+def engine(cfg: dict | None = None) -> str:
+    """Which voice service Talk Live uses now: 'inworld' (through Connect) or 'openai' (the box's own key)."""
+    return "inworld" if live_held() else "openai"
+
+
+def _connect_live_token():
+    """POST Connect's live-voice door with this box's Connect credential → {token, expires, ice_servers, calls_url}."""
+    import urllib.error
+    import urllib.request
+    from . import connectkeys, connectvoice
+    req = urllib.request.Request(connectvoice.CONNECT_URL + LIVE_TOKEN_PATH, data=b"{}", method="POST",
+                                 headers=dict(connectkeys._creds(), **{"Content-Type": "application/json",
+                                                                       "User-Agent": "proos-core"}))
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read() or b"{}")
+    except urllib.error.HTTPError as e:
+        try:
+            return {"error": (json.loads(e.read() or b"{}").get("error") or "ProOS Connect answered %s" % e.code)}
+        except Exception:                                        # noqa: BLE001
+            return {"error": "ProOS Connect answered %s" % e.code}
+
+
+def live_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, where: dict | None, voice: str = "ryan",
+                 mint=None) -> dict:
+    """MIC-2054. A Talk Live session on the live voice: Connect's short-lived token for the screen, and the session
+    settings the screen sends once connected — Assist's own instructions and tools, on Claude Haiku."""
+    t0 = time.time()
+    try:
+        got = (mint or _connect_live_token)() or {}
+    except Exception as e:                                       # noqa: BLE001
+        return {"error": "ProOS Connect could not be reached for the live voice: %s" % str(e)[:160]}
+    if not got.get("token"):
+        return {"error": got.get("error") or "ProOS Connect gave no live voice token"}
+    tl = tools(assist_mod, runner)
+    sess = {"type": "realtime", "model": LIVE_MODEL,
+            "instructions": instructions(assist_mod, user, home_name, where),
+            "tools": tl, "tool_choice": "auto",
+            # 1203 stands: the service hears the turn but does not answer by itself; the page hands the caption over
+            "audio": {"input": {"transcription": {"model": LIVE_TRANSCRIBER, "language": "en"},
+                                "turn_detection": turn_detection(VAD_NORMAL)}}}
+    if voice == "provider":
+        sess["output_modalities"] = ["audio", "text"]
+        sess["audio"]["output"] = {"model": LIVE_VOICE_MODEL}
+    else:
+        sess["output_modalities"] = ["text"]                     # 1150: the home's own voice speaks the words
+    return {"ok": True, "engine": "inworld", "value": got["token"], "expires_at": got.get("expires"),
+            "ice_servers": list(got.get("ice_servers") or []),
+            "calls_url": got.get("calls_url") or "https://api.inworld.ai/v1/realtime/calls",
+            "model": LIVE_MODEL, "session": sess, "tools": len(tl), "ms": int((time.time() - t0) * 1000),
+            "voice": "provider" if voice == "provider" else "ryan",
+            "vad": {"normal": turn_detection(VAD_NORMAL), "speaking": turn_detection(VAD_WHILE_SPEAKING)}}
+
+
 def new_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, where: dict | None, post=None,
-                voice: str = "ryan", hints=None) -> dict:
+                voice: str = "ryan", hints=None, mint=None) -> dict:
     """Ask the provider for a short-lived key for ONE realtime session configured as ProOS Assist.
 
     REGISTER 1150 — voice "ryan" (the default, Dave 1 Nov 17:16 "okay go"): the model answers in TEXT and the page speaks
     each sentence in the HOME'S OWN voice through Core (/assist/speak — the ProOS voice pipeline's en_GB-ryan, the same
     voice as every room), so the product keeps one voice; the provider's spoken output is not used (and not paid for).
     voice "provider": the provider speaks with its own voice, the fastest road."""
+    if live_held():                                              # MIC-2054: Connect holds the live voice — it is used
+        return live_session(assist_mod, cfg, runner, user, home_name, where, voice=voice, mint=mint)
     if (cfg or {}).get("provider") != "openai" or not cfg.get("api_key"):
         return {"error": "the realtime voice needs Assist on OpenAI with its key set (Pro › Tech Tools)"}
     model = cfg.get("realtime_model") or DEFAULT_MODEL
@@ -246,7 +319,7 @@ def available_for(cfg: dict, user: dict) -> tuple:
     cfg = cfg or {}
     if not (user or {}).get("id"):
         return False, "sign in first"
-    if cfg.get("provider") != "openai" or not cfg.get("api_key"):
+    if not live_held() and (cfg.get("provider") != "openai" or not cfg.get("api_key")):     # MIC-2054
         return False, "Talk Live needs Assist on OpenAI with its key set (Pro › Tech Tools)"
     if cfg.get("realtime_enabled", True) is False:
         return False, "Talk Live is turned off for this home"

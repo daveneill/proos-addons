@@ -9803,7 +9803,8 @@ class Handler(BaseHTTPRequestHandler):
                 _ok, _why = (_rts.available_for(_assist.load_config(), u) if _assist else (False, "assist not loaded"))
                 # 1288: and whether the microphone holds a conversation instead (Assist AI is Claude)
                 _cv, _cvwhy = (_rts.conversation_for(_assist.load_config(), u) if _assist else (False, ""))
-                return self._send(200, {"available": bool(_ok), "reason": _why, "conversation": bool(_cv)})
+                return self._send(200, {"available": bool(_ok), "reason": _why, "conversation": bool(_cv),
+                                        "engine": _rts.engine(_assist.load_config() if _assist else None)})   # MIC-2054
             if parts == ["assist", "realtime", "usage"]:
                 # REGISTER 1151: the realtime voice's last seven days — sessions, minutes, tokens, estimated cost.
                 u = getattr(self, "_user", None)

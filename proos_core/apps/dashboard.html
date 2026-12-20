@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026121402';
+const PROOS_BUILD='2026122001';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -22293,8 +22293,8 @@ async function toggleDictation(from, opts){
 var _lv=null, _lvStat=null;
 async function lvAvailable(){
   if(_lvStat && (Date.now()-_lvStat.at)<60000) return _lvStat.ok;
-  var ok=false, cv=false; try{ var r=await fetch(proosCoreBase()+'/assist/realtime/status'); var d=r.ok?await r.json():null; ok=!!(d&&d.available); cv=!!(d&&d.conversation); }catch(e){ ok=false; }
-  _lvStat={ok:ok, cv:cv, at:Date.now()}; return ok;
+  var ok=false, cv=false, en=''; try{ var r=await fetch(proosCoreBase()+'/assist/realtime/status'); var d=r.ok?await r.json():null; ok=!!(d&&d.available); cv=!!(d&&d.conversation); en=(d&&d.engine)||''; }catch(e){ ok=false; }
+  _lvStat={ok:ok, cv:cv, engine:en, at:Date.now()}; return ok;      // MIC-2054: which voice service Core uses
 }
 function lvProbe(){ try{ lvAvailable(); }catch(e){} }      // warmed when Assist opens, so the first press is instant
 function lvRoute(){
@@ -22338,6 +22338,7 @@ function _lvWakes(){
   if(!_lvStat){ lvProbe(); return false; }
   if((Date.now()-_lvStat.at)>=60000) lvProbe();
   if(!_lvStat.ok) return false;
+  if(_lvStat.engine==='inworld') return false;                 // MIC-2054: the apps' Live comes in their own update
   try{ if(typeof _jvOn==='function' && _jvOn()) jvOpen(); }catch(e){}
   lvStart('wake'); return true;
 }
@@ -22349,6 +22350,8 @@ async function lvTakesPress(from){
   if(!lvRoute()) return false;
   if(lvRoute()!=='native') lvWarmAudio();                      // inside the tap, before any wait (1154)
   if(!(await lvAvailable())) return false;
+  // MIC-2054: the live voice through Connect is the browser's until the apps' own update — an app keeps its microphone
+  if(_lvStat && _lvStat.engine==='inworld' && lvRoute()!=='browser') return false;
   lvStart(from); return true;
 }
 function lvUsage(body){ try{ fetch(proosCoreBase()+'/assist/realtime/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); }catch(e){} }
@@ -22370,7 +22373,8 @@ function lvConsent(on, from){
 function lvAsk(from){
   lvShowChat();
   var f=JSON.stringify(String(from||'panel')).replace(/"/g,'&quot;');
-  addMsg('assistant','To talk with you live, ProOS streams your voice to OpenAI’s voice service while the microphone is on, and answers as you speak. '
+  // MIC-2054: the asking names the service the voice actually goes to
+  addMsg('assistant','To talk with you live, ProOS streams your voice to '+((_lvStat&&_lvStat.engine==='inworld')?'its live voice service (Inworld, with Anthropic’s Claude)':'OpenAI’s voice service')+' while the microphone is on, and answers as you speak. '
     +'Your home is still controlled only by ProOS. Nothing you say is kept by ProOS.'
     +'<div class="assist-action">'
     +'<button class="assist-action-btn confirm" onclick="lvConsent(true,'+f+')">Use my voice</button>'
@@ -22412,7 +22416,9 @@ async function lvStart(from){
     s=await r.json().catch(function(){ return null; }); if(!r.ok && s && !s.error) s.error='HTTP '+r.status; }catch(e){ s=null; }
   if(_lv!==lv){ note.remove(); return; }
   if(!s||!s.value){ lvTrace(lv,'no session: '+((s&&s.error)||'no answer')); lvTraceFlush(lv); note.remove(); _lvStat=null; return lvFallback(lv, (s&&s.error)||'Live voice is not available'); }
-  lvTrace(lv, 'session ok model='+s.model+' tools='+s.tools);
+  lvTrace(lv, 'session ok model='+s.model+' tools='+s.tools+(s.engine?' engine='+s.engine:''));
+  // MIC-2054: the live voice through ProOS Connect reaches the browser road first; the apps' own Live comes in their update
+  if(s.engine==='inworld' && route!=='browser'){ note.remove(); return lvFallback(lv, 'The live voice comes to this app in its next update'); }
   lv.vad=s.vad||null; lv.vadMode='normal';   // 1174: how sure the provider must be that someone is speaking
   if(route==='native'){
     lv.opened=new Promise(function(res){ lv.openRes=res; });
@@ -22421,7 +22427,7 @@ async function lvStart(from){
     if(_lv!==lv){ note.remove(); return; }
     if(okOpen!==true){ note.remove(); return lvFallback(lv, 'Could not reach the voice service'); }
   } else {
-    var pc=lv.pc=new RTCPeerConnection();
+    var pc=lv.pc=new RTCPeerConnection(s.ice_servers&&s.ice_servers.length?{iceServers:s.ice_servers}:undefined);   // MIC-2054
     var dst=lv.ac.createMediaStreamDestination(); var track=dst.stream.getAudioTracks()[0]; lv.dst=dst; lv.next=0;
     if(route==='pcm'){
       if(!_proosAppPost('talk:start {"rate":24000}')){ note.remove(); return lvFallback(lv, 'The app could not start the microphone'); }
@@ -22436,10 +22442,12 @@ async function lvStart(from){
     var opened=new Promise(function(res){ dc.onopen=res; });
     try{
       var offer=await pc.createOffer(); await pc.setLocalDescription(offer);
-      var rr=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{'Authorization':'Bearer '+s.value,'Content-Type':'application/sdp'},body:offer.sdp});
+      var rr=await fetch(s.calls_url||'https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{'Authorization':'Bearer '+s.value,'Content-Type':'application/sdp'},body:offer.sdp});
       if(!rr.ok) throw new Error('HTTP '+rr.status);
       await pc.setRemoteDescription({type:'answer',sdp:await rr.text()});
       await opened;
+      // MIC-2054: the live voice's settings come from Core and are sent once connected (OpenAI's came inside its key)
+      if(s.session){ lvSend({type:'session.update', session:s.session}); lvTrace(lv, 'session settings sent'); }
     }catch(e){ note.remove(); return lvFallback(lv, 'Could not reach the voice service'); }
     if(_lv!==lv){ note.remove(); return; }
   }
