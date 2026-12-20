@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026122004';
+const PROOS_BUILD='2026122005';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -22586,6 +22586,9 @@ async function lvPump(lv){
 }
 function lvHush(lv){
   lv.q=[]; lv.buf=''; lvVad(lv, 'normal');
+  // MIC-2054q: the person cut in — the service stops its answer too (not only the phone's player); an answer already
+  // finished gives response_cancel_not_active, which is ignored below
+  if(lv.open) lvSend({type:'response.cancel'});
   if(lv.route==='native'){ _proosAppPost('live:hush'); lv.playing=null; return; }
   try{ lv.playing&&lv.playing.pause&&lv.playing.pause(); }catch(e){} lv.playing=null; if(lv.gate) lv.gate.gain.value=1;
 }
@@ -22645,7 +22648,9 @@ async function lvEvent(lv, ev){
       break; }
     case 'response.output_text.delta': lvDelta(lv, ev.delta); break;
     case 'response.output_text.done': { var rest=lv.buf; lv.buf=''; if(rest.trim()) lvSpeak(lv, rest);
-      var said=(ev.text||'').trim(); if(said){ lv.said=said; addMsg('assistant', said); window._assistLast=said; lvSayInRoom(lv, said); } break; }
+      // MIC-2054q (Dave 21 Dec, "Phone only"): Talk Live answers on the device being talked to — no longer repeated
+      // through the room speaker (1157), which made the phone deaf for the words' length so nobody could cut in.
+      var said=(ev.text||'').trim(); if(said){ lv.said=said; addMsg('assistant', said); window._assistLast=said; } break; }
     case 'response.function_call_arguments.done': {
       lv.pending++; lv.need=true; var out=null;
       try{ var r=await fetch(proosCoreBase()+'/assist/realtime/tool',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:ev.name,arguments:ev.arguments,area_id:lv.area,asked:(lv.ask||'').slice(-600),heard:(lv.heard||'').slice(0,300)})}); out=await r.json(); }catch(e){ out={error:String(e)}; }

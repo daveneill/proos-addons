@@ -898,3 +898,152 @@ def selftest_voice(opened: dict, run_call, speak_pcm, speak_time, questions=VOIC
         ws.close()
     return out
 
+
+# MIC-2054q — TALK-OVER, MEASURED ON THE BOX. A question with a long answer; once the voice has started answering, a
+# second question is spoken over it — as the page does: the hearing goes strict while the voice speaks (1174), and when
+# the person is heard the page stops the phone's player, cancels the answer and goes back to normal hearing. Measured:
+# when the cut-in was heard, whether the service's answer stopped (and any audio still sent after), the second caption,
+# and the second answer's first audio after the person stops.
+CUT_FIRST = "Tell me about the weather for the next few days."
+CUT_SECOND = "Actually, what's playing in the office?"
+
+
+def selftest_cut_in(opened: dict, run_call, speak_pcm, first_q=CUT_FIRST, cut_q=CUT_SECOND, socket_factory=None,
+                    log=print, pace=0.1) -> dict:
+    import base64 as _b64
+    import socket as _socket
+    r = {"first_audio_s": None, "cut_heard_s": None, "stopped": None, "audio_after_cut": 0, "late_audio_s": None,
+         "cut_caption": None, "second_first_audio_s": None, "error": None}
+    if not (opened or {}).get("ok"):
+        log("  [assist] TALK LIVE CUT-IN TEST: no session — %s" % ((opened or {}).get("error") or "no answer"))
+        return r
+    sess = json.loads(json.dumps(opened["session"]))
+    vad = (opened.get("vad") or {})
+    ws = (socket_factory or LiveSocket)(opened["ws_url"], {"Authorization": "Bearer " + opened["value"]})
+    quiet = (TimeoutError, _socket.timeout)
+    chunk = 4800
+    silence = _b64.b64encode(b"\x00" * chunk).decode()
+
+    def poll(t):
+        try:
+            return ws.recv(t)
+        except quiet:
+            return None
+
+    def answer_tools(ev, heard):
+        res = run_call(ev.get("name"), ev.get("arguments") or "{}", heard) or {}
+        ws.send({"type": "conversation.item.create", "item": {"type": "function_call_output", "call_id": ev.get("call_id"),
+                                                              "output": json.dumps(res, default=str)[:12000]}})
+    try:
+        ws.recv(20)
+        ws.send({"type": "session.update", "session": sess})
+        while True:
+            ev = ws.recv(20)
+            if ev.get("type") in ("session.updated", "error"):
+                break
+        # 1 — the first question, then silence until its caption
+        pcm = speak_pcm(first_q) or b""
+        for i in range(0, len(pcm), chunk):
+            ws.send({"type": "input_audio_buffer.append", "audio": _b64.b64encode(pcm[i:i + chunk]).decode()})
+            if pace:
+                time.sleep(pace)
+        t_end, heard = time.time(), None
+        while heard is None and time.time() - t_end < 8:
+            ws.send({"type": "input_audio_buffer.append", "audio": silence})
+            ev = poll(pace or 0.01)
+            while ev is not None:
+                if ev.get("type") == "conversation.item.input_audio_transcription.completed":
+                    heard = (ev.get("transcript") or "").strip()
+                    break
+                ev = poll(0.005)
+        if heard is None:
+            r["error"] = "the first question was not heard"
+            return r
+        ws.send({"type": "response.create"})
+        # 2 — wait for the voice to start answering (tools answered as Core does)
+        pending = 0
+        while r["first_audio_s"] is None and time.time() - t_end < 30:
+            ev = ws.recv(30)
+            t = ev.get("type")
+            if t == "response.output_audio.delta":
+                r["first_audio_s"] = round(time.time() - t_end, 2)
+            elif t == "response.function_call_arguments.done":
+                answer_tools(ev, heard)
+                pending += 1
+            elif t == "response.done" and pending:
+                pending = 0
+                ws.send({"type": "response.create"})
+        if r["first_audio_s"] is None:
+            r["error"] = "the voice never started answering"
+            return r
+        if vad.get("speaking"):                                      # 1174: strict hearing while the voice speaks
+            ws.send({"type": "session.update", "session": {"type": "realtime",
+                                                           "audio": {"input": {"turn_detection": vad["speaking"]}}}})
+        time.sleep(0.6 if pace else 0)                               # the voice has been speaking a moment
+        # 3 — talk over it
+        cut = speak_pcm(cut_q) or b""
+        t_cut, t_heard = time.time(), None
+
+        def take(ev):
+            nonlocal t_heard
+            t = ev.get("type")
+            if t == "input_audio_buffer.speech_started" and t_heard is None:
+                t_heard = time.time()
+                r["cut_heard_s"] = round(t_heard - t_cut, 2)
+                ws.send({"type": "response.cancel"})                 # the page, as built: stop the answer
+                if vad.get("normal"):
+                    ws.send({"type": "session.update", "session": {"type": "realtime",
+                                                                   "audio": {"input": {"turn_detection": vad["normal"]}}}})
+            elif t == "response.output_audio.delta" and t_heard is not None:
+                r["audio_after_cut"] += 1
+                r["late_audio_s"] = round(time.time() - t_heard, 2)
+            elif t == "response.done" and t_heard is not None and r["stopped"] is None:
+                r["stopped"] = (ev.get("response") or {}).get("status")
+            elif t == "conversation.item.input_audio_transcription.completed" and t_heard is not None:
+                r["cut_caption"] = (ev.get("transcript") or "").strip()
+        for i in range(0, len(cut), chunk):
+            ws.send({"type": "input_audio_buffer.append", "audio": _b64.b64encode(cut[i:i + chunk]).decode()})
+            if pace:
+                time.sleep(pace)
+            ev = poll(0.005)
+            while ev is not None:
+                take(ev)
+                ev = poll(0.005)
+        t_end2 = time.time()
+        while r["cut_caption"] is None and time.time() - t_end2 < 8:
+            ws.send({"type": "input_audio_buffer.append", "audio": silence})
+            ev = poll(pace or 0.01)
+            while ev is not None:
+                take(ev)
+                ev = poll(0.005)
+        if r["cut_caption"] is None:
+            r["error"] = "the cut-in was not captioned" + ("" if t_heard else " (not even heard)")
+        else:
+            # 4 — the new question answered
+            ws.send({"type": "response.create"})
+            pending = 0
+            while time.time() - t_end2 < 30:
+                ev = ws.recv(30)
+                t = ev.get("type")
+                if t == "response.output_audio.delta" and r["second_first_audio_s"] is None:
+                    r["second_first_audio_s"] = round(time.time() - t_end2, 2)
+                elif t == "response.function_call_arguments.done":
+                    answer_tools(ev, r["cut_caption"])
+                    pending += 1
+                elif t == "response.done":
+                    if pending:
+                        pending = 0
+                        ws.send({"type": "response.create"})
+                    elif r["second_first_audio_s"] is not None:
+                        break
+    except Exception as e:                                           # noqa: BLE001
+        r["error"] = str(e)[:200]
+    finally:
+        ws.close()
+        log("  [assist] TALK LIVE CUT-IN TEST: voice started %ss after the first question; talked over → heard in %ss, "
+            "the answer %s, %d audio chunk(s) still came after (last %ss after); new question \"%s\" → its first sound "
+            "%ss after you stop%s"
+            % (r["first_audio_s"], r["cut_heard_s"], r["stopped"] or "NOT stopped", r["audio_after_cut"], r["late_audio_s"],
+               r["cut_caption"], r["second_first_audio_s"], " ERROR " + r["error"] if r["error"] else ""))
+    return r
+

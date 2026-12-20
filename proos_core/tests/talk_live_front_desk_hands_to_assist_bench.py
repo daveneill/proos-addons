@@ -355,5 +355,55 @@ ok("lvAsk(from)" not in st, "31 · Talk Live starts without a prompt naming the 
 ok("showToast('Voice service: '" not in DASH and "Assist couldn" in DASH[DASH.find("case 'error':", k):DASH.find("case 'error':", k) + 400],
    "32 · a voice-service error shows a plain ProOS sentence; the supplier's own text goes to the trace only")
 
+# MIC-2054q — TALK-OVER. Dave 21 Dec 06:51 "continue"; ruled "Phone only": Talk Live answers on the device being talked to,
+# never repeated through the room speaker (which deafened the phone for the words' length, 1157). And the box measures a
+# cut-in: a long answer is talked over by a second question; does the service stop its voice, and how fast.
+k2 = DASH.find("case 'response.output_text.done':", DASH.find("async function lvEvent(lv, ev){"))
+ok(k2 > 0 and "lvSayInRoom(lv, said)" not in DASH[k2:k2 + 600],
+   "33 · Talk Live answers on the device only — the room speaker does not repeat it (so the phone never goes deaf)")
+ok("lvSend({type:'response.cancel'})" in DASH[DASH.find("function lvHush(lv){"):DASH.find("function lvHush(lv){") + 600],
+   "34 · when the person cuts in, the page also tells the service to stop its answer (not only the phone's player)")
+
+
+class CutSock(VoiceSock):
+    def __init__(self, url, headers):
+        VoiceSock.__init__(self, url, headers)
+        self.n_append = 0
+        self.after_create = [{"type": "response.output_audio.delta", "delta": "AAAA"},
+                             {"type": "response.output_audio_transcript.delta", "delta": "The week looks warm. "}]
+
+    def send(self, o):
+        self.sent.append(o)
+        t = o.get("type")
+        if t == "input_audio_buffer.append":
+            self.n_append += 1
+            if self.n_append == 1:
+                self.q.extend(self.after_audio)
+            if getattr(self, "cutting", False) and self.n_append == self.cut_at + 1:
+                self.q.extend([{"type": "input_audio_buffer.speech_started"},
+                               {"type": "response.done", "response": {"status": "cancelled"}},
+                               {"type": "input_audio_buffer.speech_stopped"},
+                               {"type": "conversation.item.input_audio_transcription.completed",
+                                "transcript": "What's playing in the office?"}])
+        if t == "response.create":
+            if not getattr(self, "cutting", False):
+                self.cutting, self.cut_at = True, self.n_append
+                self.q.extend(self.after_create)
+            else:
+                self.q.extend([{"type": "response.output_audio.delta", "delta": "AAAA"},
+                               {"type": "response.done", "response": {"status": "completed"}}])
+
+
+clines = []
+cres = RT.selftest_cut_in({"ok": True, "session": {"tools": [], "output_modalities": ["audio", "text"],
+                                                   "audio": {"input": {"turn_detection": {"type": "server_vad"}}}},
+                           "ws_url": "wss://x/y", "value": "t", "vad": {"speaking": {"type": "server_vad", "threshold": 0.9}}},
+                          lambda n, a, h: {}, lambda text: b"\x00\x00" * 4800,
+                          socket_factory=CutSock, log=clines.append, pace=0) if hasattr(RT, "selftest_cut_in") else {}
+ok(cres.get("cut_heard_s") is not None and cres.get("stopped") == "cancelled" and cres.get("cut_caption") == "What's playing in the office?"
+   and cres.get("second_first_audio_s") is not None and any("TALK LIVE CUT-IN TEST" in l for l in clines),
+   "35 · the box's cut-in test: talked over mid-answer — heard, the answer cancelled, the new question captioned and answered")
+ok("_rt.selftest_cut_in(" in src, "35 · …and the box's test button runs it")
+
 print("%d checks passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

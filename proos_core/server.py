@@ -2901,6 +2901,10 @@ def _talklive_test(area_id="office"):
         snd = [r["first_sound_s"] for r in sres if r.get("first_sound_s") is not None]
         print("  [assist] TALK LIVE VOICE TEST (streaming voice): done — first sound %s s after you stop"
               % (", ".join(str(x) for x in snd) or "never"), flush=True)
+        # MIC-2054q: talk-over — a long answer talked over by a second question, on a fresh streaming-voice session
+        opened4 = _rt.new_session(_assist, cfg, rnr, uinfo, globals().get("_ASSIST_HOME_NAME") or "", where,
+                                  voice="provider")
+        _rt.selftest_cut_in(opened4, _call, _talklive_question_audio, log=lambda line: print(line, flush=True))
     except Exception as e:                                       # noqa: BLE001
         print("  [assist] TALK LIVE TEST failed: %s" % str(e)[:300], flush=True)
     finally:
