@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026122003';
+const PROOS_BUILD='2026122004';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -22405,7 +22405,8 @@ function lvFallback(lv, why){
 async function lvStart(from){
   if(_lv) return;
   var route=lvRoute(); if(!route) return toggleDictation(from, {noLive:true});
-  if(!lvConsentGiven()) return lvAsk(from);
+  // MIC-2054o (Dave 21 Dec 06:30): no prompt — the homeowner bought ProOS and is not shown the services behind it; the
+  // disclosure belongs in ProOS's own terms and privacy policy, not on this screen. (lvAsk is kept, unused.)
   if(typeof _paTalk!=='undefined' && _paTalk){ showToast('A camera is using the microphone'); return; }
   var lv=_lv={route:route, from:from||'panel', buf:'', q:[], pumping:false, playing:null, need:false, open:false, pending:0,
               area:(assistWhere().area_id||''), app:route==='pcm', saidAny:false, streams:_lvStreams()};
@@ -22653,7 +22654,9 @@ async function lvEvent(lv, ev){
       lv.pending=Math.max(0,lv.pending-1); lvMaybeReply(lv); break; }
     case 'response.created': lv.open=true; break;
     case 'response.done': lv.open=false; if(ev.response&&ev.response.usage) lvUsage({usage:ev.response.usage}); lvMaybeReply(lv); break;
-    case 'error': if(ev.error&&ev.error.code==='response_cancel_not_active') break; showToast('Voice service: '+String((ev.error&&ev.error.message)||'error').slice(0,120)); break;
+    case 'error': if(ev.error&&ev.error.code==='response_cancel_not_active') break;
+      // MIC-2054o: the supplier's own words (model names, providers) go to the trace above, never on the screen
+      showToast('Assist couldn’t answer that just now — please try again.'); break;
   }
 }
 document.addEventListener('visibilitychange',function(){ if(document.hidden && _lv) lvStop(); });   // never a live mic on a hidden screen

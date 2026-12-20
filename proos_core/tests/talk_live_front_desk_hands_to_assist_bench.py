@@ -347,5 +347,13 @@ ok("window._proosAppCaps=['live','live2','live3'];" in SW and 'type == "response
    and "func playPCM(" in SW and '"response.output_audio_transcript.delta"' in SW,
    "30 · the app plays the streaming voice's audio on its one engine and passes the spoken words to the page")
 
+# MIC-2054o — Dave 21 Dec 06:30: "I was hoping to not have a prompt at the start as I would prefer a home owner not know
+# the services behind it as it is our product they purchased". Talk Live starts without asking, and nothing on screen
+# names a supplier: the service's own error text goes to the trace, the person reads a plain ProOS sentence.
+st = DASH[DASH.find("async function lvStart("):][:1500] if "async function lvStart(" in DASH else DASH[DASH.find("function lvStart("):][:1500]
+ok("lvAsk(from)" not in st, "31 · Talk Live starts without a prompt naming the services behind it")
+ok("showToast('Voice service: '" not in DASH and "Assist couldn" in DASH[DASH.find("case 'error':", k):DASH.find("case 'error':", k) + 400],
+   "32 · a voice-service error shows a plain ProOS sentence; the supplier's own text goes to the trace only")
+
 print("%d checks passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)
