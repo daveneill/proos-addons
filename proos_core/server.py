@@ -13397,6 +13397,35 @@ class Handler(BaseHTTPRequestHandler):
                                                                voice=(b.get("voice") or "ryan"), hints=_hints))
                     except Exception as e:                       # noqa: BLE001
                         return self._send(502, {"error": str(e)[:300]})
+                # REGISTER MIC-2054f — THE FRONT DESK HANDS OVER. The live voice's ask_assist is answered by a typed
+                # Assist turn — the same chat(), the whole of Assist, every rule — in this person's own Talk Live
+                # session, so a follow-up ("yes, fix it") lands in the same conversation. The answer goes back as
+                # plain speech for the voice to say.
+                if b.get("name") == "ask_assist":
+                    _args = b.get("arguments") or {}
+                    if isinstance(_args, str):
+                        try:
+                            _args = json.loads(_args or "{}")
+                        except Exception:                        # noqa: BLE001
+                            _args = {}
+                    _req = " ".join(str((_args or {}).get("request") or b.get("heard") or "").split())[:2000]
+                    _t0 = time.time()
+                    if not _req:
+                        out = {"error": "nothing was asked"}
+                    else:
+                        try:
+                            _r = _assist.chat(_client, _ws_call, project, uinfo, _req,
+                                              session="talklive-%s" % (uinfo.get("id") or "anon"),
+                                              home_name=globals().get("_ASSIST_HOME_NAME") or "", ma=_ma, where=where,
+                                              awareness=_assist_awareness(), mcp=_mcp_client()) or {}
+                            out = ({"reply": _speak_plain(_r["reply"])} if _r.get("reply")
+                                   else {"error": str(_r.get("error") or "Assist gave no answer")[:300]})
+                        except Exception as e:                   # noqa: BLE001
+                            out = {"error": "Assist could not answer: %s" % str(e)[:200]}
+                    out["_ms"] = int((time.time() - _t0) * 1000)
+                    print("  [assist] REALTIME ask_assist(%s) → %s in %s ms" % (_req[:80], "error" if out.get("error")
+                          else "answered", out["_ms"]), flush=True)
+                    return self._send(200, out)
                 rnr.consent_ok = _rt.consent_from(_assist, b.get("asked"), b.get("heard"))   # register 1213: the yes, proven
                 out = _rt.run_tool(rnr, b.get("name") or "", b.get("arguments") or {},
                                    allowed=_rt.allowed_names(_assist, rnr),   # register 1153: this person's tools only

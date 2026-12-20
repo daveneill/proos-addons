@@ -109,11 +109,13 @@ ok(r.get("calls_url") == "https://api.inworld.ai/v1/realtime/calls" and r.get("i
 ok(CK.CONNECT not in json.dumps(r) and "sk-" not in json.dumps(r), "2 · no key in what the screen gets")
 s = r.get("session") or {}
 ok(s.get("type") == "realtime" and s.get("model") == "anthropic/claude-haiku-5-5", "3 · on Claude Haiku 5.5 (%s)" % s.get("model"))
-ok(s.get("instructions") == RT.instructions(A, Runner.user, "Home", where)
-   and "DOCTRINE for Dave in Office" in s["instructions"] and s["instructions"].startswith("YOU ARE SPEAKING OUT LOUD"),
+# RE-PINNED with cause MIC-2054f (20 Dec): the live voice is Assist's front desk — the front-desk line, then Assist's own
+ok(s.get("instructions") == RT.FRONT_DESK_LINE + RT.instructions(A, Runner.user, "Home", where)
+   and "DOCTRINE for Dave in Office" in s["instructions"] and s["instructions"].startswith("YOU ARE THE FRONT DESK"),
    "3 · Assist's OWN instructions for this person and room, under the voice preface")
 names = [t["name"] for t in s.get("tools") or []]
-ok(names == [t["name"] for t in RT.tools(A, Runner())] and "area_control" in names
+# RE-PINNED with cause MIC-2054f (20 Dec): the front desk's tools (this person's own, the kit) + ask_assist
+ok(names == [t["name"] for t in RT.front_desk_tools(A, Runner())] and "area_control" in names
    and A._MORE_TOOLS["name"] not in names, "3 · Assist's OWN tools for this person (the deferred door left out) (%s)" % names)
 inp = ((s.get("audio") or {}).get("input") or {})
 ok((inp.get("transcription") or {}).get("model") == "inworld/inworld-stt-1", "3 · Inworld's own transcriber")

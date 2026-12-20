@@ -167,6 +167,36 @@ def tools(assist_mod, runner) -> list:
     return out
 
 
+# REGISTER MIC-2054f — THE FRONT DESK (Dave 20 Dec 16:53 "how is it suppoesed to work ?", 16:54 "yes … needs to work like
+# your app does"). Seen 16:51: the live voice refused "Is there any issues?" at 128,240 tokens — Talk Live was handed the
+# whole of Assist (1256). The standard design (OpenAI's Chat-Supervisor, read 20 Dec): the voice model does everyday
+# things itself and hands the rest to the text agent. On the live voice the session holds this kit, web_search and
+# ask_assist; Core answers ask_assist with a typed Assist turn (server.py). ChatGPT's road keeps the whole of Assist.
+FRONT_DESK = ("area_control", "device_control", "room_on", "room_off", "room_activity", "room_activities", "room_volume",
+              "room_media", "room_status", "rooms_overview", "home_status", "scene_apply", "scenes_list",
+              "music_search_play", "music_play", "lock_control", "locks_status", "security_status", "cameras_status",
+              "weather", "web_search")
+ASK_TOOL = {"type": "function", "name": "ask_assist",
+            "description": ("Hand the person's request to ProOS Assist, which holds everything about this house. Use it for "
+                            "faults and issues, fixing or testing anything, the platform, automations, creating or "
+                            "changing scenes, what ProOS knows or remembers, history and health, and anything your own "
+                            "tools cannot do or that needs thought. Returns Assist's answer: say it in a sentence or two."),
+            "parameters": {"type": "object", "properties": {"request": {
+                "type": "string", "description": "the person's request, in their own words, with anything said before "
+                                                  "that it depends on"}}, "required": ["request"]}}
+FRONT_DESK_LINE = ("YOU ARE THE FRONT DESK FOR PROOS ASSIST. Your own tools cover everyday control. For anything else — "
+                   "issues, faults, fixing, the platform, automations, changing scenes, knowledge, history — call "
+                   "ask_assist with the request; before it, say only 'Let me check.' Then say its answer briefly. "
+                   "Never say you cannot do something until ask_assist has said so.\n\n")
+
+
+def front_desk_tools(assist_mod, runner) -> list:
+    """MIC-2054f: the live voice's own tools — the everyday kit (as this person holds it), web_search and ask_assist."""
+    out = [t for t in tools(assist_mod, runner) if t.get("name") in FRONT_DESK]
+    out.append(dict(ASK_TOOL))
+    return out
+
+
 def transcription(hints=None) -> dict:
     """REGISTER 1158 — THE CAPTION. Dave 20:48, screenshot: he said "turn the bedroom TV off", the TV went off and
     Assist confirmed it — but the chat showed his words as "Gym TV呀". The realtime model hears the audio itself (it
@@ -248,9 +278,9 @@ def live_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, wher
         return {"error": "ProOS Connect could not be reached for the live voice: %s" % str(e)[:160]}
     if not got.get("token"):
         return {"error": got.get("error") or "ProOS Connect gave no live voice token"}
-    tl = tools(assist_mod, runner)
+    tl = front_desk_tools(assist_mod, runner)                    # MIC-2054f: the front desk, not the whole of Assist
     sess = {"type": "realtime", "model": LIVE_MODEL,
-            "instructions": instructions(assist_mod, user, home_name, where),
+            "instructions": FRONT_DESK_LINE + instructions(assist_mod, user, home_name, where),
             "tools": tl, "tool_choice": "auto",
             # 1203 stands: the service hears the turn but does not answer by itself; the page hands the caption over
             "audio": {"input": {"transcription": {"model": LIVE_TRANSCRIBER, "language": "en"},
