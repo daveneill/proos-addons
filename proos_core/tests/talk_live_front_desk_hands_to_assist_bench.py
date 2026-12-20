@@ -91,10 +91,40 @@ ins = (got.get("session") or {}).get("instructions") or ""
 ok("ask_assist" in ins and "Let me check" in ins and "ASSIST'S OWN INSTRUCTIONS" in ins,
    "7 · the live voice is told when to hand over, to say 'Let me check' first, and keeps Assist's instructions")
 
+# MIC-2054g — Inworld's providerData.auto_tool_response defaults to true (Inworld starts the reply after a tool answer;
+# the client must NOT send response.create). The app and page answer the OpenAI way (they send response.create), so the
+# rig saw every reply cancelled "superseded" (20 Dec 17:45). The live session turns it off: the OpenAI behaviour.
+ok(((got.get("session") or {}).get("providerData") or {}).get("auto_tool_response") is False,
+   "11 · the live session asks for OpenAI's tool behaviour (auto_tool_response false) — the app sends response.create")
+
+# MIC-2054g — rig 18:03: "Is there any issues?" was answered from home_status (which sees no faults) instead of Assist.
+ok("issues" in RT.FRONT_DESK_LINE and "never home_status" in RT.FRONT_DESK_LINE
+   and "issues" in RT.ASK_TOOL["description"] and "faults" in RT.ASK_TOOL["description"],
+   "12 · any question about issues, faults or something wrong goes to Assist, never to the house summary")
+
+# MIC-2054h — rig 18:04: Assist asked "Want me to try reconnecting the Bedroom TV?" and the VOICE answered it itself
+# ("Yes, go ahead and try reconnecting the Bedroom TV.") — a yes the person never said. Only the person's own words may
+# carry a yes into Assist: Core checks the words it heard (the caption the app sends), and the voice is told to ask.
+from proos import assist as REAL_A   # noqa: E402
+ok(hasattr(RT, "handover_text"), "13 · Core has one gate for what the voice hands to Assist")
+if hasattr(RT, "handover_text"):
+    t, e = RT.handover_text(REAL_A, "Yes, go ahead and try reconnecting the Bedroom TV.", "Can you try and fix the bedroom TV?")
+    ok(e and not t, "13 · a yes the person did not say is refused (%s)" % (e or t))
+    t, e = RT.handover_text(REAL_A, "Yes, go ahead and reconnect it.", "yes please")
+    ok(t and not e, "13 · the person's own yes goes through")
+    # rig 18:05: the person said "Yes please." and the voice handed over "Dave said yes: please try reconnecting…" —
+    # not a plain yes, so Assist would ask again (the 1213 loop). The person's own yes goes over in their own words.
+    t, e = RT.handover_text(REAL_A, "Dave said yes: please try reconnecting the Bedroom TV.", "Yes please.")
+    ok(t == "Yes please." and not e, "13 · the person's own yes is handed over in their own words (%s)" % t)
+    t, e = RT.handover_text(REAL_A, "Is there any issues?", "Is there any issues?")
+    ok(t == "Is there any issues?" and not e, "13 · an ordinary request goes through as asked")
+ok("never answer" in RT.FRONT_DESK_LINE and "ask the person" in RT.FRONT_DESK_LINE,
+   "14 · the voice puts Assist's questions to the person and never answers them itself")
+
 src = open(os.path.join(HERE, "..", "server.py"), encoding="utf-8").read()
 i = src.find('if b.get("name") == "ask_assist"')
 seg = src[i:i + 2500]
-ok(i > 0 and "_assist.chat(" in seg and "talklive-" in seg and "_speak_plain(" in seg,
+ok(i > 0 and "_assist.chat(" in seg and "talklive-" in seg and "_speak_plain(" in seg and "handover_text(" in seg,
    "8 · Core answers ask_assist with a typed Assist turn (its own session per person), spoken plain")
 j = src.find('if parts in (["assist", "realtime", "session"], ["assist", "realtime", "tool"]):')
 ok(0 < j < i, "9 · ask_assist is answered inside the Talk Live tool route (same sign-in, same person)")

@@ -13408,10 +13408,12 @@ class Handler(BaseHTTPRequestHandler):
                             _args = json.loads(_args or "{}")
                         except Exception:                        # noqa: BLE001
                             _args = {}
-                    _req = " ".join(str((_args or {}).get("request") or b.get("heard") or "").split())[:2000]
+                    # MIC-2054h: a yes reaches Assist only if the person said it (the caption the app sends as heard)
+                    _req, _why = _rt.handover_text(_assist, (_args or {}).get("request"), b.get("heard"))
+                    _req = _req or ""
                     _t0 = time.time()
-                    if not _req:
-                        out = {"error": "nothing was asked"}
+                    if _why:
+                        out = {"error": _why}
                     else:
                         try:
                             _r = _assist.chat(_client, _ws_call, project, uinfo, _req,

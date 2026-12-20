@@ -187,7 +187,36 @@ ASK_TOOL = {"type": "function", "name": "ask_assist",
 FRONT_DESK_LINE = ("YOU ARE THE FRONT DESK FOR PROOS ASSIST. Your own tools cover everyday control. For anything else — "
                    "issues, faults, fixing, the platform, automations, changing scenes, knowledge, history — call "
                    "ask_assist with the request; before it, say only 'Let me check.' Then say its answer briefly. "
+                   "ANY question about issues, problems, faults, something not working or whether anything is wrong "
+                   "goes to ask_assist — never home_status or room_status, which cannot see faults. "
+                   "When Assist's answer asks a question, ask the person that question and wait for their answer — "
+                   "never answer it yourself, and never pass on a yes they did not say. "
                    "Never say you cannot do something until ask_assist has said so.\n\n")
+
+
+_ASKED = [{"role": "assistant", "content": "Shall I go ahead?"}]
+
+
+def handover_text(assist_mod, request, heard):
+    """MIC-2054h — what the voice hands to Assist. Rig 20 Dec 18:04: the voice answered Assist's question itself
+    ("Yes, go ahead…"). Assist proves a yes from the words of the turn (_consent_proven), so a yes may only come from the
+    person: when the request reads as a plain yes, the words the app heard from the person must be a yes too.
+    Returns (text, None) to hand over, or (None, why) to refuse."""
+    req = " ".join(str(request or "").split())[:2000]
+    said = " ".join(str(heard or "").split())[:600]
+    if not req:
+        req = said
+    if not req:
+        return None, "nothing was asked"
+    try:
+        if said and assist_mod._consent_proven(_ASKED, said):
+            return said, None          # the person's own yes, in their own words — Assist proves it from these (1213)
+        if assist_mod._consent_proven(_ASKED, req):
+            return None, ("Only the person can say yes. Ask them Assist's question and wait for their answer — "
+                          "do not answer it for them.")
+    except Exception:                                            # noqa: BLE001
+        pass
+    return req, None
 
 
 def front_desk_tools(assist_mod, runner) -> list:
@@ -282,6 +311,10 @@ def live_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, wher
     sess = {"type": "realtime", "model": LIVE_MODEL,
             "instructions": FRONT_DESK_LINE + instructions(assist_mod, user, home_name, where),
             "tools": tl, "tool_choice": "auto",
+            # MIC-2054g: Inworld's default (auto_tool_response true) starts the reply itself after a tool answer, and the
+            # app's own response.create then cancels it ("superseded", rig 20 Dec 17:45). Inworld's doc: false is
+            # OpenAI's behaviour — the client sends response.create — which is what the app and page do.
+            "providerData": {"auto_tool_response": False},
             # 1203 stands: the service hears the turn but does not answer by itself; the page hands the caption over
             "audio": {"input": {"transcription": {"model": LIVE_TRANSCRIBER, "language": "en"},
                                 "turn_detection": turn_detection(VAD_NORMAL)}}}
