@@ -93,6 +93,57 @@ WEB_TOOL = {"type": "function", "name": "web_search",
                            "required": ["query"]}}
 
 
+def _web_lookup_claude(assist_mod, cfg: dict, runner, query: str, post=None) -> dict:
+    """MIC-2054i — seen on Dave's box 20:04: the voice's web search refused at once ("needs Assist on OpenAI") because
+    this home's Assist is on Claude. Claude's own web search (the server tool typed Assist switches on, 970mm), on the
+    fast model (Haiku, WORDS_MODELS) with its thinking off (1991), through the same road as Assist's quick answers —
+    Connect's key where Connect holds it."""
+    model = (getattr(assist_mod, "WORDS_MODELS", {}) or {}).get("claude") or "claude-haiku-5-5"
+    body = {"model": model, "max_tokens": 600, "thinking": {"type": "disabled"},
+            "tools": [assist_mod._web_tool_claude(runner)],
+            "messages": [{"role": "user", "content": (
+                "Today is %s. Look this up on the web and answer in one or two short sentences that can be spoken "
+                "aloud, with no links in the text: %s" % (time.strftime("%A %d %B %Y"), query))}]}
+    hdr = {"x-api-key": cfg["api_key"], "anthropic-version": "2023-06-01"}
+    post = post or assist_mod._http_json
+    t0 = time.time()
+    try:
+        r = post("https://api.anthropic.com/v1/messages", body, hdr) or {}
+    except Exception as e:                                       # noqa: BLE001
+        if "thinking" in str(e).lower():                         # 1991: a model that refuses it is asked without it
+            body.pop("thinking", None)
+            try:
+                r = post("https://api.anthropic.com/v1/messages", body, hdr) or {}
+            except Exception as e2:                              # noqa: BLE001
+                return {"error": "the web search failed: %s" % str(e2)[:160]}
+        else:
+            return {"error": "the web search failed: %s" % str(e)[:160]}
+    text, sources = [], []
+    for c in (r.get("content") or []):
+        if not isinstance(c, dict):
+            continue
+        if c.get("type") == "text":
+            text.append(c.get("text") or "")
+        elif c.get("type") == "web_search_tool_result":
+            for res in (c.get("content") or []) if isinstance(c.get("content"), list) else []:
+                if isinstance(res, dict) and res.get("url") and len(sources) < 3:
+                    sources.append({"title": res.get("title") or "", "url": res.get("url")})
+    answer = " ".join(x.strip() for x in text if x.strip()).strip()
+    try:                                                         # 1162: the lookup's cost is counted too
+        from . import aiusage as _aiu
+        _u = r.get("usage") or {}
+        _aiu.record_turn("assist", model, [{"input": int(_u.get("input_tokens") or 0),
+                                            "cached": int(_u.get("cache_read_input_tokens") or 0),
+                                            "output": int(_u.get("output_tokens") or 0),
+                                            "web": int(((_u.get("server_tool_use") or {}).get("web_search_requests")) or 0)}])
+    except Exception:                                            # noqa: BLE001
+        pass
+    if not answer:
+        return {"error": "the web search found nothing to say", "ms": int((time.time() - t0) * 1000)}
+    return {"answer": answer[:900], "sources": sources, "ms": int((time.time() - t0) * 1000),
+            "note": "found on the web — someone else's claim, not a reading of the house"}
+
+
 def web_lookup(assist_mod, cfg: dict, runner, query: str, post=None) -> dict:
     """The provider's own web search (the one typed Assist uses), asked for a short spoken answer."""
     query = " ".join(str(query or "").split())[:300]
@@ -101,8 +152,10 @@ def web_lookup(assist_mod, cfg: dict, runner, query: str, post=None) -> dict:
     cfg = cfg or {}
     if not assist_mod._web_on(cfg):
         return {"error": "web search is turned off for this home"}
+    if cfg.get("provider") == "claude" and cfg.get("api_key"):
+        return _web_lookup_claude(assist_mod, cfg, runner, query, post)      # MIC-2054i
     if cfg.get("provider") != "openai" or not cfg.get("api_key"):
-        return {"error": "web search needs Assist on OpenAI with its key set"}
+        return {"error": "web search needs Assist's AI set up"}
     body = {"model": cfg.get("fast_model") or cfg.get("model") or "gpt-4.1-mini",
             "tools": [assist_mod._web_tool_openai(runner)],
             "input": ("Today is %s. Look this up on the web and answer in one or two short sentences that can be "
@@ -220,8 +273,43 @@ def handover_text(assist_mod, request, heard):
 
 
 def front_desk_tools(assist_mod, runner) -> list:
-    """MIC-2054f: the live voice's own tools — the everyday kit (as this person holds it), web_search and ask_assist."""
-    out = [t for t in tools(assist_mod, runner) if t.get("name") in FRONT_DESK]
+    """MIC-2054f: the live voice's own tools — the everyday kit, web_search and ask_assist.
+
+    MIC-2054i (seen on Dave's box 20:04 — the voice held only rooms_overview, web_search and ask_assist): typed Assist's
+    list (_active_tools) is platform-first (1267) and drops ProOS's own reads for the platform's (_MIRROR_DUPLICATES);
+    the voice holds none of the platform's tools, so its kit is built from ProOS's OWN tools for this home and person —
+    the same gates typed Assist applies (pro, engine, the home's domains), nothing else."""
+    own = getattr(assist_mod, "TOOLS", None)
+    if not own:                                                  # an Assist without its own list: as before
+        out = [t for t in tools(assist_mod, runner) if t.get("name") in FRONT_DESK]
+        out.append(dict(ASK_TOOL))
+        return out
+    gates = getattr(assist_mod, "_TOOL_GATES", {}) or {}
+    user = getattr(runner, "user", None) or {}
+    try:
+        doms = set(runner.home_domains() or ())
+    except Exception:                                            # noqa: BLE001
+        doms = set()
+    try:
+        pro = bool(assist_mod._is_pro(user)) or bool(assist_mod._is_home(user))
+    except Exception:                                            # noqa: BLE001
+        pro = False
+    out = []
+    for t in own:
+        n = t.get("name")
+        if n not in FRONT_DESK:
+            continue
+        g = gates.get(n) or {}
+        if (g.get("pro") and not pro) or (g.get("engine") and not getattr(runner, "ma", None)) \
+                or (g.get("domain") and g["domain"] not in doms):
+            continue
+        out.append({"type": "function", "name": n, "description": t.get("description") or "",
+                    "parameters": t.get("input_schema") or {"type": "object", "properties": {}}})
+    try:
+        if assist_mod._web_on(assist_mod.load_config()):
+            out.append(dict(WEB_TOOL))                           # register 1159
+    except Exception:                                            # noqa: BLE001
+        pass
     out.append(dict(ASK_TOOL))
     return out
 
@@ -323,6 +411,12 @@ def live_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, wher
         sess["audio"]["output"] = {"model": LIVE_VOICE_MODEL}
     else:
         sess["output_modalities"] = ["text"]                     # 1150: the home's own voice speaks the words
+    try:                                                         # MIC-2054i: the box says what the voice holds
+        print("  [assist] Talk Live opened for %s: %d tools (%s), %d chars"
+              % ((user or {}).get("name") or "someone", len(tl), ", ".join(t.get("name") or "?" for t in tl),
+                 len(json.dumps(sess))), flush=True)
+    except Exception:                                            # noqa: BLE001
+        pass
     return {"ok": True, "engine": "inworld", "value": got["token"], "expires_at": got.get("expires"),
             "ice_servers": list(got.get("ice_servers") or []),
             "calls_url": got.get("calls_url") or "https://api.inworld.ai/v1/realtime/calls",
@@ -415,8 +509,14 @@ def conversation_for(cfg: dict, user: dict) -> tuple:
 
 
 def allowed_names(assist_mod, runner) -> set:
-    """The tools this person may call — exactly the list the model is given."""
-    return {t["name"] for t in tools(assist_mod, runner)}
+    """The tools this person may call — exactly the lists the model is given (the whole of Assist on ChatGPT's road;
+    the front desk on the live voice, MIC-2054i)."""
+    names = {t["name"] for t in tools(assist_mod, runner)}
+    try:
+        names |= {t["name"] for t in front_desk_tools(assist_mod, runner)}
+    except Exception:                                            # noqa: BLE001
+        pass
+    return names
 
 
 # REGISTER 1213 — "How many times do I have to say yes" (Dave 5 Nov 16:34, Talk Live on the iPhone: "Can you try and fix

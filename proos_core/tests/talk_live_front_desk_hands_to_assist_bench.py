@@ -121,6 +121,77 @@ if hasattr(RT, "handover_text"):
 ok("never answer" in RT.FRONT_DESK_LINE and "ask the person" in RT.FRONT_DESK_LINE,
    "14 · the voice puts Assist's questions to the person and never answers them itself")
 
+# MIC-2054i — SEEN on Dave's box 20:04: "the weather" went web_search (OpenAI only → error) then ask_assist (14.8 s).
+# On his box Assist is platform-first (1267): _active_tools keeps only a handful of ProOS's tools and drops weather,
+# locks, cameras, alarm (_MIRROR_DUPLICATES) for the platform's own — which the voice does not hold. The front desk is
+# now built from ProOS's own tools for THIS home and person (the gates only: pro, engine, domain).
+class PlatformFirst(FakeAssist):
+    TOOLS = [{"name": n, "description": "d", "input_schema": {"type": "object", "properties": {}}} for n in KIT]
+    _TOOL_GATES = {"weather": {"domain": "weather"}, "lock_control": {"domain": "lock"},
+                   "locks_status": {"domain": "lock"}, "incident_fix": {"pro": True}}
+
+    @staticmethod
+    def _active_tools(runner):
+        return [{"name": "rooms_overview", "description": "d", "input_schema": {}},
+                {"name": "ha_tool_1", "description": "platform", "input_schema": BIG}]
+
+    @staticmethod
+    def _is_pro(user):
+        return False
+
+    @staticmethod
+    def _is_home(user):
+        return True
+
+
+class HomeRunner:
+    user = {"id": "u", "name": "Dave"}
+    ma = None
+
+    @staticmethod
+    def home_domains():
+        return {"weather", "light", "media_player"}
+
+
+pf = {t["name"] for t in RT.front_desk_tools(PlatformFirst, HomeRunner())}
+ok({"weather", "room_status", "device_control", "room_media", "music_search_play"} <= pf,
+   "15 · on a platform-first box the voice still holds ProOS's own everyday tools, weather included (%s)" % sorted(pf))
+ok(not ({"lock_control", "locks_status"} & pf) and not any(n.startswith("ha_tool") for n in pf),
+   "16 · a home with no locks gets no lock tools; the platform's tools stay with Assist")
+ok("weather" in RT.allowed_names(PlatformFirst, HomeRunner()),
+   "17 · Core's tool route lets the voice run what it was given (weather)")
+
+
+class ClaudeAssist(FakeAssist):
+    @staticmethod
+    def _web_tool_claude(runner):
+        return {"type": "web_search_20250305", "name": "web_search", "max_uses": 3}
+
+
+sent = {}
+
+
+def fake_post(url, body, hdr):
+    sent.update(url=url, body=body)
+    return {"content": [{"type": "server_tool_use", "name": "web_search"},
+                        {"type": "web_search_tool_result", "content": [{"type": "web_search_result",
+                                                                         "url": "https://bom.gov.au", "title": "BOM"}]},
+                        {"type": "text", "text": "Tomorrow in Melbourne: 27 degrees and sunny."}]}
+
+
+w = RT.web_lookup(ClaudeAssist, {"provider": "claude", "api_key": "k"}, HomeRunner(), "weather tomorrow", post=fake_post)
+ok("anthropic.com" in sent.get("url", "") and "haiku" in str((sent.get("body") or {}).get("model"))
+   and any(t.get("type") == "web_search_20250305" for t in (sent.get("body") or {}).get("tools") or []),
+   "18 · on a Claude home the voice's web search is Claude's own search, on the fast model")
+ok(w.get("answer") == "Tomorrow in Melbourne: 27 degrees and sunny." and w.get("sources"),
+   "18 · …and it answers with what was found (%s)" % (w.get("answer") or w.get("error")))
+
+# MIC-2054i — the box says what the voice holds: my rig built its own list and missed the box's (owned). Every live
+# session opened is logged with its tools and size, so it is read on the box, not assumed.
+rsrc = open(os.path.join(HERE, "..", "proos", "realtime.py"), encoding="utf-8").read()
+ok("[assist] Talk Live opened for %s: %d tools (%s), %d chars" in rsrc,
+   "19 · each live session logs, on the box, the tools the voice holds and the session's size")
+
 src = open(os.path.join(HERE, "..", "server.py"), encoding="utf-8").read()
 i = src.find('if b.get("name") == "ask_assist"')
 seg = src[i:i + 2500]
