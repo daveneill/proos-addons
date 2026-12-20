@@ -2893,6 +2893,14 @@ def _talklive_test(area_id="office"):
         snd = [r["first_sound_s"] for r in vres if r.get("first_sound_s") is not None]
         print("  [assist] TALK LIVE VOICE TEST: done — %d of %d spoken back; first sound %s s after you stop"
               % (len(snd), len(vres), ", ".join(str(x) for x in snd) or "never"), flush=True)
+        # MIC-2054l (Dave 21:55: "Inworld streaming voice"): the same questions with the service's own streaming voice
+        opened3 = _rt.new_session(_assist, cfg, rnr, uinfo, globals().get("_ASSIST_HOME_NAME") or "", where,
+                                  voice="provider")
+        sres = _rt.selftest_voice(opened3, _call, _talklive_question_audio, _speak_time,
+                                  log=lambda line: print(line, flush=True))
+        snd = [r["first_sound_s"] for r in sres if r.get("first_sound_s") is not None]
+        print("  [assist] TALK LIVE VOICE TEST (streaming voice): done — first sound %s s after you stop"
+              % (", ".join(str(x) for x in snd) or "never"), flush=True)
     except Exception as e:                                       # noqa: BLE001
         print("  [assist] TALK LIVE TEST failed: %s" % str(e)[:300], flush=True)
     finally:

@@ -43,6 +43,10 @@ LIVE_TOKEN_PATH = "/v1/voice/live/token"
 LIVE_MODEL = "anthropic/claude-haiku-5-5"           # read on Inworld 20 Dec 08:14 (MIC-2052): answered
 LIVE_TRANSCRIBER = "inworld/inworld-stt-1"
 LIVE_VOICE_MODEL = "inworld-tts-2"
+# MIC-2054l (Dave 21:55: "Inworld streaming voice"): the voice the service speaks in; Inworld's WebSocket page's own
+# example voice until Dave picks one from Inworld's voice library. 24 kHz PCM, what the app's player takes.
+LIVE_VOICE_NAME = "Dennis"
+LIVE_VOICE_FORMAT = {"type": "audio/pcm", "rate": 24000}
 # MIC-2054d (Dave 16:06: "all the IOS apps"): an app connects to Inworld's WebSocket (Inworld's doc: key = the app's own
 # session id, protocol=realtime; the token as Bearer) and sends these settings itself. Android takes the same.
 LIVE_WS = "wss://api.inworld.ai/api/v1/realtime/session?key=%s&protocol=realtime"
@@ -408,7 +412,8 @@ def live_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, wher
                                 "turn_detection": turn_detection(VAD_NORMAL)}}}
     if voice == "provider":
         sess["output_modalities"] = ["audio", "text"]
-        sess["audio"]["output"] = {"model": LIVE_VOICE_MODEL}
+        sess["audio"]["output"] = {"model": LIVE_VOICE_MODEL, "voice": LIVE_VOICE_NAME,
+                                   "format": dict(LIVE_VOICE_FORMAT)}               # MIC-2054l
     else:
         sess["output_modalities"] = ["text"]                     # 1150: the home's own voice speaks the words
     try:                                                         # MIC-2054i: the box says what the voice holds
@@ -792,7 +797,8 @@ def selftest_voice(opened: dict, run_call, speak_pcm, speak_time, questions=VOIC
                 break
         for q in questions:
             r = {"asked": q, "heard": None, "stopped_s": None, "heard_s": None, "first_sentence": None,
-                 "first_sentence_s": None, "speak_s": None, "first_sound_s": None, "tools": [], "error": None}
+                 "first_sentence_s": None, "speak_s": None, "first_sound_s": None, "tools": [], "error": None,
+                 "first_audio_s": None, "events": {}}
             try:
                 pcm = speak_pcm(q) or b""
             except Exception as e:                               # noqa: BLE001
@@ -836,6 +842,13 @@ def selftest_voice(opened: dict, run_call, speak_pcm, speak_time, questions=VOIC
                     while True:
                         ev = ws.recv(120)
                         t = ev.get("type")
+                        r["events"][t] = r["events"].get(t, 0) + 1          # MIC-2054l: what the service sends
+                        if t and t.endswith("audio.delta") and "backchannel" not in t and r["first_audio_s"] is None:
+                            r["first_audio_s"] = round(time.time() - t_end, 2)
+                        if t == "response.output_audio_transcript.delta":   # the streaming voice's words
+                            t, ev = "response.output_text.delta", {"delta": ev.get("delta")}
+                        elif t == "response.output_audio_transcript.done":
+                            t, ev = "response.output_text.done", {"text": ev.get("transcript")}
                         if t == "response.output_text.delta":
                             text += ev.get("delta") or ""
                             if r["first_sentence"] is None:
@@ -863,7 +876,9 @@ def selftest_voice(opened: dict, run_call, speak_pcm, speak_time, questions=VOIC
                             "type": "function_call_output", "call_id": c.get("call_id"),
                             "output": json.dumps(res, default=str)[:12000]}})
                     ws.send({"type": "response.create"})
-                if r["first_sentence"]:
+                if r["first_audio_s"] is not None:
+                    r["first_sound_s"] = r["first_audio_s"]                 # the service speaks as it writes
+                elif r["first_sentence"]:
                     try:
                         r["speak_s"] = round(float(speak_time(r["first_sentence"])), 2)
                         r["first_sound_s"] = round(r["first_sentence_s"] + r["speak_s"], 2)
@@ -874,6 +889,9 @@ def selftest_voice(opened: dict, run_call, speak_pcm, speak_time, questions=VOIC
                 % (q, r["heard"], r["stopped_s"], r["heard_s"], ", ".join(r["tools"]) or "no tool",
                    r["first_sentence_s"], r["speak_s"], r["first_sound_s"],
                    " ERROR " + r["error"] if r["error"] else "", (r["first_sentence"] or "")[:160]))
+            if r["first_audio_s"] is not None or "audio" in (sess.get("output_modalities") or []):
+                log("  [assist] TALK LIVE VOICE TEST (streaming voice): first audio %ss — events %s"
+                    % (r["first_audio_s"], json.dumps(r["events"], sort_keys=True)[:600]))
             out.append(r)
             time.sleep(pace * 5 if pace else 0)
     finally:

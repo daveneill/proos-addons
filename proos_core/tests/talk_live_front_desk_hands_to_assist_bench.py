@@ -287,11 +287,43 @@ ok(vres and vres[0].get("heard") == "What's the weather tomorrow?" and vres[0].g
    and vres[0].get("first_sentence") == "Sunny and 27." and spoken == ["Sunny and 27."]
    and vres[0].get("first_sound_s") is not None and any("TALK LIVE VOICE TEST" in l for l in vlines),
    "23 · …and measures what it heard, when it knew you stopped, the first sentence and the first sound")
+# MIC-2054l — Dave 21:55 chose "Inworld streaming voice": the service speaks as it writes. Inworld's WebSocket page sets
+# the voice under audio.output (model, voice — its example "Dennis"; format {type, rate}) but documents no per-chunk event
+# for the main answer's audio, so the box's test RECORDS what arrives (every event type) and when the first audio came.
+ps = RT.live_session(FakeAssist, {}, Runner(), {"id": "u", "name": "Dave"}, "Home", {}, voice="provider",
+                     mint=lambda: {"token": "t", "expires": "e"})
+pa = ((ps.get("session") or {}).get("audio") or {}).get("output") or {}
+ok("audio" in ((ps.get("session") or {}).get("output_modalities") or []) and pa.get("model") == "inworld-tts-2"
+   and pa.get("voice") and (pa.get("format") or {}).get("rate") == 24000,
+   "25 · the streaming voice: audio out, Inworld's voice model and a named voice, 24 kHz")
+
+
+class AudioSock(VoiceSock):
+    def __init__(self, url, headers):
+        VoiceSock.__init__(self, url, headers)
+        self.after_create = [{"type": "response.output_audio.delta", "delta": "AAAA"},
+                             {"type": "response.output_audio_transcript.delta", "delta": "Sunny and 27. "},
+                             {"type": "response.output_audio_transcript.done", "transcript": "Sunny and 27."},
+                             {"type": "response.done", "response": {"status": "completed"}}]
+
+
+AudioSock.last = None
+alines = []
+ares = RT.selftest_voice({"ok": True, "session": {"tools": [], "output_modalities": ["audio", "text"],
+                                                  "audio": {"input": {"turn_detection": {"type": "server_vad"}}}},
+                          "ws_url": "wss://x/y", "value": "t"},
+                         lambda n, a, h: {}, lambda text: b"\x00\x00" * 4800, lambda text: 9.9,
+                         questions=("What's the weather tomorrow?",), socket_factory=AudioSock, log=alines.append, pace=0)
+ok(ares and ares[0].get("first_audio_s") is not None and ares[0].get("first_sound_s") == ares[0].get("first_audio_s")
+   and "response.output_audio.delta" in (ares[0].get("events") or {}) and ares[0].get("first_sentence") == "Sunny and 27.",
+   "26 · with the streaming voice the first sound is the first audio the service sends; every event type is recorded")
 ok("def _talklive_test(" in src and '"input_button.proos_talk_live_test"' in src
    and "if eid == _TALKLIVE_TEST_BUTTON:" in src and "_rt.selftest(" in src,
    "22 · the platform's button input_button.proos_talk_live_test runs the test on the box")
 ok("_rt.selftest_voice(" in src and "preferred_sample_rate" in src and "_glass_voice_audio(" in src[src.find("def _talklive_test("):],
    "24 · the box's test also runs the voice test: the home's voice speaks the question at 24 kHz, and the answer's speech is timed")
+ok('voice="provider"' in src[src.find("def _talklive_test("):],
+   "27 · the box's test also runs the streaming voice, so the two are compared on the same box")
 
 rs = open(os.path.join(HERE, "..", "proos", "realtime.py"), encoding="utf-8").read()
 ns = rs[rs.find("def new_session"):]
