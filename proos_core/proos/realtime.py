@@ -622,27 +622,48 @@ class LiveSocket:
     def send(self, obj):
         self.s.sendall(self.frame(json.dumps(obj)))
 
-    def recv(self, timeout=60):
+    def _frame_ready(self):
+        """(header length, payload length) when a whole frame is in the buffer, else None — nothing is consumed."""
         import struct as _st
+        b = self.buf
+        if len(b) < 2:
+            return None
+        n, h = b[1] & 0x7F, 2
+        if n == 126:
+            if len(b) < 4:
+                return None
+            n, h = _st.unpack(">H", b[2:4])[0], 4
+        elif n == 127:
+            if len(b) < 10:
+                return None
+            n, h = _st.unpack(">Q", b[2:10])[0], 10
+        if b[1] & 0x80:
+            h += 4
+        return (h, n) if len(b) >= h + n else None
+
+    def recv(self, timeout=60):
+        """The next whole message. A timeout leaves every byte read so far in the buffer (MIC-2054k: the voice test
+        polls while it streams audio), so a later call carries on where this one stopped."""
         self.s.settimeout(timeout)
-        msg = b""
         while True:
-            b1, b2 = self._read(2)
-            n = b2 & 0x7F
-            if n == 126:
-                n = _st.unpack(">H", self._read(2))[0]
-            elif n == 127:
-                n = _st.unpack(">Q", self._read(8))[0]
-            if b2 & 0x80:
-                self._read(4)                                    # a server never masks; read past it if it does
-            payload = self._read(n)
+            got = self._frame_ready()
+            if got is None:
+                d = self.s.recv(65536)                           # a timeout here consumes nothing
+                if not d:
+                    raise RuntimeError("the live voice closed the connection")
+                self.buf += d
+                continue
+            h, n = got
+            b1 = self.buf[0]
+            payload, self.buf = self.buf[h:h + n], self.buf[h + n:]
             op = b1 & 0x0F
             if op == 8:
                 raise RuntimeError("the live voice closed: %r" % payload[:120])
             if op in (9, 10):
                 continue
-            msg += payload
+            self._part = getattr(self, "_part", b"") + payload
             if b1 & 0x80 and op in (0, 1):
+                msg, self._part = self._part, b""
                 return json.loads(msg.decode())
 
     def close(self):
@@ -718,6 +739,143 @@ def selftest(opened: dict, run_call, questions=TEST_QUESTIONS, socket_factory=No
                                 for x in r["tools"]) or "no tool", r["first_word_s"], r["total_s"],
                    " ERROR " + r["error"] if r["error"] else "", r["said"][:240]))
             out.append(r)
+    finally:
+        ws.close()
+    return out
+
+
+# MIC-2054k — THE HEARING AND THE SPEAKING, MEASURED ON THE BOX. The question is spoken by the home's own voice as 24 kHz
+# audio (speak_pcm) and streamed in real time into the live voice with the app's own turn detection; the clock starts
+# when the speech ends. Then as the app does (1203): the caption is answered (response.create), tools run through Core,
+# and the first whole sentence is made into the home's voice (speak_time) — "you stop talking → first sound".
+VOICE_QUESTIONS = ("What's the weather tomorrow?", "What's playing in the office?")
+_SENTENCE_END = (". ", "? ", "! ", ".\n", "?\n", "!\n")
+
+
+def _first_sentence(text):
+    t = text.strip()
+    for i, ch in enumerate(t):
+        if ch in ".?!" and (i + 1 == len(t) or t[i + 1] in " \n"):
+            if i + 1 < len(t) or text.endswith((" ", "\n")):
+                return t[:i + 1]
+    return None
+
+
+def selftest_voice(opened: dict, run_call, speak_pcm, speak_time, questions=VOICE_QUESTIONS, socket_factory=None,
+                   log=print, pace=0.1) -> list:
+    """Returns one reading per question: heard, stopped_s, heard_s, first_sentence, first_sentence_s, speak_s,
+    first_sound_s, tools, error. Times are seconds after the spoken question ended."""
+    import base64 as _b64
+    import socket as _socket
+    if not (opened or {}).get("ok"):
+        log("  [assist] TALK LIVE VOICE TEST: no session — %s" % ((opened or {}).get("error") or "no answer"))
+        return []
+    sess = json.loads(json.dumps(opened["session"]))
+    ws = (socket_factory or LiveSocket)(opened["ws_url"], {"Authorization": "Bearer " + opened["value"]})
+    quiet = (TimeoutError, _socket.timeout)
+    out = []
+
+    def poll(t):
+        try:
+            return ws.recv(t)
+        except quiet:
+            return None
+    try:
+        ws.recv(20)
+        ws.send({"type": "session.update", "session": sess})
+        while True:
+            ev = ws.recv(20)
+            if ev.get("type") == "error":
+                log("  [assist] TALK LIVE VOICE TEST: settings refused — %s" % json.dumps(ev.get("error"))[:300])
+                return out
+            if ev.get("type") == "session.updated":
+                break
+        for q in questions:
+            r = {"asked": q, "heard": None, "stopped_s": None, "heard_s": None, "first_sentence": None,
+                 "first_sentence_s": None, "speak_s": None, "first_sound_s": None, "tools": [], "error": None}
+            try:
+                pcm = speak_pcm(q) or b""
+            except Exception as e:                               # noqa: BLE001
+                r["error"] = "the home's voice could not say it: %s" % str(e)[:120]
+                log("  [assist] TALK LIVE VOICE TEST: \"%s\" — %s" % (q, r["error"]))
+                out.append(r)
+                continue
+            chunk = 4800                                         # 100 ms of 24 kHz 16-bit mono
+            for i in range(0, len(pcm), chunk):
+                ws.send({"type": "input_audio_buffer.append", "audio": _b64.b64encode(pcm[i:i + chunk]).decode()})
+                if pace:
+                    time.sleep(pace)
+            t_end = time.time()
+            silence = _b64.b64encode(b"\x00" * chunk).decode()
+            # the person has stopped: the line carries silence, as a real microphone does, until the caption is in
+            while r["heard"] is None and time.time() - t_end < 8:
+                ws.send({"type": "input_audio_buffer.append", "audio": silence})
+                deadline = time.time() + (pace or 0.01)
+                while True:
+                    ev = poll(max(0.005, deadline - time.time()))
+                    if ev is None:
+                        break
+                    t = ev.get("type")
+                    if t == "input_audio_buffer.speech_stopped" and r["stopped_s"] is None:
+                        r["stopped_s"] = round(time.time() - t_end, 2)
+                    elif t == "conversation.item.input_audio_transcription.completed":
+                        r["heard"] = (ev.get("transcript") or "").strip()
+                        r["heard_s"] = round(time.time() - t_end, 2)
+                        break
+                    elif t == "error":
+                        r["error"] = json.dumps(ev.get("error"))[:200]
+                    if time.time() >= deadline:
+                        break
+            if r["heard"] is None:
+                r["error"] = r["error"] or "nothing was heard within 8 s of the end of speech"
+            else:
+                ws.send({"type": "response.create"})              # 1203: the app hands the caption over
+                text = ""
+                for _round in range(4):
+                    calls = []
+                    while True:
+                        ev = ws.recv(120)
+                        t = ev.get("type")
+                        if t == "response.output_text.delta":
+                            text += ev.get("delta") or ""
+                            if r["first_sentence"] is None:
+                                fs = _first_sentence(text)
+                                if fs:
+                                    r["first_sentence"], r["first_sentence_s"] = fs, round(time.time() - t_end, 2)
+                        elif t == "response.output_text.done":
+                            if r["first_sentence"] is None and (ev.get("text") or "").strip():
+                                fs = _first_sentence((ev.get("text") or "").strip() + " ") or ev["text"].strip()
+                                r["first_sentence"], r["first_sentence_s"] = fs, round(time.time() - t_end, 2)
+                            text += " "
+                        elif t == "response.function_call_arguments.done":
+                            calls.append(ev)
+                        elif t == "error":
+                            r["error"] = json.dumps(ev.get("error"))[:200]
+                        elif t == "response.done":
+                            break
+                    if not calls:
+                        break
+                    for c in calls:
+                        b = time.time()
+                        res = run_call(c.get("name"), c.get("arguments") or "{}", r["heard"]) or {}
+                        r["tools"].append("%s %dms" % (c.get("name"), (time.time() - b) * 1000))
+                        ws.send({"type": "conversation.item.create", "item": {
+                            "type": "function_call_output", "call_id": c.get("call_id"),
+                            "output": json.dumps(res, default=str)[:12000]}})
+                    ws.send({"type": "response.create"})
+                if r["first_sentence"]:
+                    try:
+                        r["speak_s"] = round(float(speak_time(r["first_sentence"])), 2)
+                        r["first_sound_s"] = round(r["first_sentence_s"] + r["speak_s"], 2)
+                    except Exception as e:                       # noqa: BLE001
+                        r["error"] = "the home's voice could not say the answer: %s" % str(e)[:120]
+            log("  [assist] TALK LIVE VOICE TEST: \"%s\" heard \"%s\" — after you stop: knew %ss, caption %ss, "
+                "%s, first sentence %ss, voice made it in %ss → FIRST SOUND %ss%s — \"%s\""
+                % (q, r["heard"], r["stopped_s"], r["heard_s"], ", ".join(r["tools"]) or "no tool",
+                   r["first_sentence_s"], r["speak_s"], r["first_sound_s"],
+                   " ERROR " + r["error"] if r["error"] else "", (r["first_sentence"] or "")[:160]))
+            out.append(r)
+            time.sleep(pace * 5 if pace else 0)
     finally:
         ws.close()
     return out

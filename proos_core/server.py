@@ -2791,6 +2791,49 @@ def _talklive_ask(uinfo, where, args, heard):
     return out
 
 
+def _talklive_question_audio(text):
+    """MIC-2054k: the question in the home's own voice as 24 kHz 16-bit mono PCM — what the app's microphone sends.
+    The platform's TTS takes preferred_format / preferred_sample_rate / preferred_sample_channels in its options and
+    transcodes with FFmpeg when the engine cannot (home-assistant.io/integrations/tts, read 20 Dec)."""
+    import struct as _st
+    eng, voice, lang = _voice_choice()
+    if not eng:
+        raise ConnectionError("no speech engine on the box")
+    body = {"engine_id": eng, "message": str(text or ""),
+            "options": {"preferred_format": "wav", "preferred_sample_rate": 24000, "preferred_sample_channels": 1}}
+    if voice and lang:
+        body["language"] = lang
+        body["options"]["voice"] = voice
+    got = _client._req("POST", "/api/tts_get_url", body) or {}
+    if not got.get("path"):
+        raise ConnectionError("the home's voice engine made no audio")
+    req = urllib.request.Request(_cfg["base_url"] + got["path"], method="GET")
+    req.add_header("Authorization", "Bearer " + _cfg["token"])
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = resp.read()
+    if data[:4] != b"RIFF":
+        raise ConnectionError("the home's voice did not give WAV audio")
+    rate, chans, bits, pos, pcm = 0, 0, 0, 12, b""
+    while pos + 8 <= len(data):
+        cid, size = data[pos:pos + 4], _st.unpack("<I", data[pos + 4:pos + 8])[0]
+        if cid == b"fmt ":
+            chans, rate = _st.unpack("<HI", data[pos + 10:pos + 16])
+            bits = _st.unpack("<H", data[pos + 22:pos + 24])[0]
+        elif cid == b"data":
+            pcm = data[pos + 8:pos + 8 + size]
+            break
+        pos += 8 + size + (size & 1)
+    if bits != 16 or not rate or not pcm:
+        raise ConnectionError("the home's voice gave %s-bit %s Hz audio" % (bits, rate))
+    samples = _st.unpack("<%dh" % (len(pcm) // 2), pcm[:len(pcm) // 2 * 2])
+    if chans > 1:
+        samples = samples[::chans]
+    if rate != 24000:                                            # the engine ignored the rate: resampled here, linearly
+        n = int(len(samples) * 24000 / rate)
+        samples = [samples[min(len(samples) - 1, int(i * rate / 24000))] for i in range(n)]
+    return _st.pack("<%dh" % len(samples), *samples)
+
+
 _TALKLIVE_TEST_BUTTON = "input_button.proos_talk_live_test"
 _talklive_test_lock = threading.Lock()
 
@@ -2835,6 +2878,21 @@ def _talklive_test(area_id="office"):
         res = _rt.selftest(opened, _call, log=lambda line: print(line, flush=True))
         ok_n = sum(1 for r in res if r.get("said") and not r.get("error"))
         print("  [assist] TALK LIVE TEST: done — %d of %d answered" % (ok_n, len(res)), flush=True)
+        # MIC-2054k: the hearing and the speaking — the home's voice says each question as 24 kHz audio (the platform's
+        # TTS preferred-format options, FFmpeg transcoding where the engine cannot), streamed into a fresh live session
+        # with the app's own turn detection; the answer's first sentence is made by the home's voice as /assist/speak does.
+        opened2 = _rt.new_session(_assist, cfg, rnr, uinfo, globals().get("_ASSIST_HOME_NAME") or "", where)
+
+        def _speak_time(text):
+            t1 = time.time()
+            _glass_voice_audio(text)
+            return time.time() - t1
+
+        vres = _rt.selftest_voice(opened2, _call, _talklive_question_audio, _speak_time,
+                                  log=lambda line: print(line, flush=True))
+        snd = [r["first_sound_s"] for r in vres if r.get("first_sound_s") is not None]
+        print("  [assist] TALK LIVE VOICE TEST: done — %d of %d spoken back; first sound %s s after you stop"
+              % (len(snd), len(vres), ", ".join(str(x) for x in snd) or "never"), flush=True)
     except Exception as e:                                       # noqa: BLE001
         print("  [assist] TALK LIVE TEST failed: %s" % str(e)[:300], flush=True)
     finally:

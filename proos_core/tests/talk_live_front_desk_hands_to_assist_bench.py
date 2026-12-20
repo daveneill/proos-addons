@@ -243,9 +243,55 @@ ok(res and res[0]["said"] == "Sunny and 27 tomorrow." and res[0]["first_word_s"]
 fr = RT.LiveSocket.frame("hi")
 ok(fr[0] == 0x81 and fr[1] == 0x82 and bytes(b ^ fr[2:6][i % 4] for i, b in enumerate(fr[6:])) == b"hi",
    "21 · the box's own WebSocket client frames text as the standard asks (masked)")
+# MIC-2054k — THE HEARING AND THE SPEAKING, MEASURED ON THE BOX: the question is spoken by the home's own voice as 24 kHz
+# audio and streamed in real time into the live voice with the app's own turn detection; the clock starts when the
+# speech ends. Measured: the service's "you stopped" (speech_stopped), the caption, the first sentence, and the home's
+# voice making that sentence — "you stop talking → first sound".
+class VoiceSock(FakeSock):
+    def __init__(self, url, headers):
+        FakeSock.__init__(self, url, headers)
+        self.q = [{"type": "session.created"}, {"type": "session.updated"}]
+        self.after_audio = [{"type": "input_audio_buffer.speech_started"}, {"type": "input_audio_buffer.speech_stopped"},
+                            {"type": "conversation.item.input_audio_transcription.completed",
+                             "transcript": "What's the weather tomorrow?"}]
+        self.after_create = [{"type": "response.output_text.delta", "delta": "Sunny and 27. "},
+                             {"type": "response.output_text.done", "text": "Sunny and 27. Light wind."},
+                             {"type": "response.done", "response": {"status": "completed"}}]
+
+    def send(self, o):
+        self.sent.append(o)
+        if o.get("type") == "input_audio_buffer.append" and self.after_audio:
+            self.q.extend(self.after_audio)
+            self.after_audio = []
+        if o.get("type") == "response.create":
+            self.q.extend(self.after_create)
+
+    def recv(self, timeout=60):
+        if not self.q:
+            raise TimeoutError("quiet")
+        return self.q.pop(0)
+
+
+spoken = []
+vlines = []
+vres = RT.selftest_voice({"ok": True, "session": {"tools": [], "audio": {"input": {"turn_detection": {"type": "server_vad"}}}},
+                          "ws_url": "wss://x/y", "value": "t"},
+                         lambda n, a, h: {}, lambda text: b"\x00\x00" * 4800,
+                         lambda text: spoken.append(text) or 0.4, questions=("What's the weather tomorrow?",),
+                         socket_factory=VoiceSock, log=vlines.append, pace=0) if hasattr(RT, "selftest_voice") else []
+vs = VoiceSock.last.sent if hasattr(VoiceSock, "last") else []
+ok(vs and vs[0]["type"] == "session.update" and vs[0]["session"]["audio"]["input"]["turn_detection"] == {"type": "server_vad"}
+   and any(o.get("type") == "input_audio_buffer.append" for o in vs),
+   "23 · the voice test streams the spoken question with the app's own turn detection")
+ok(vres and vres[0].get("heard") == "What's the weather tomorrow?" and vres[0].get("stopped_s") is not None
+   and vres[0].get("first_sentence") == "Sunny and 27." and spoken == ["Sunny and 27."]
+   and vres[0].get("first_sound_s") is not None and any("TALK LIVE VOICE TEST" in l for l in vlines),
+   "23 · …and measures what it heard, when it knew you stopped, the first sentence and the first sound")
 ok("def _talklive_test(" in src and '"input_button.proos_talk_live_test"' in src
    and "if eid == _TALKLIVE_TEST_BUTTON:" in src and "_rt.selftest(" in src,
    "22 · the platform's button input_button.proos_talk_live_test runs the test on the box")
+ok("_rt.selftest_voice(" in src and "preferred_sample_rate" in src and "_glass_voice_audio(" in src[src.find("def _talklive_test("):],
+   "24 · the box's test also runs the voice test: the home's voice speaks the question at 24 kHz, and the answer's speech is timed")
 
 rs = open(os.path.join(HERE, "..", "proos", "realtime.py"), encoding="utf-8").read()
 ns = rs[rs.find("def new_session"):]
