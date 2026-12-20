@@ -558,3 +558,167 @@ def run_tool(runner, name: str, arguments, allowed=None, assist_mod=None, cfg=No
         out = {"result": out}
     out.setdefault("_ms", int((time.time() - t0) * 1000))
     return out
+
+
+# ── MIC-2054j — TALK LIVE TESTS ITSELF ON THE BOX (Dave 20 Dec 20:31: "Just get it finished you do all the testing and
+# test, test and test and if you think it's done test again"). Core opens Talk Live exactly as the app does — its own
+# session (new_session), the live voice's WebSocket, the same tools through the same ToolRunner, ask_assist through
+# the same typed Assist — asks read-only questions as text, and logs every timing. Started by the platform's button
+# input_button.proos_talk_live_test (server.py). The words go in as text: the hearing is the service's own.
+TEST_QUESTIONS = ("What's playing in the office?", "What's the weather tomorrow?", "Is there any issues?",
+                  "Who won the cricket today?")
+
+
+class LiveSocket:
+    """A minimal WebSocket client (the standard library only): masked text frames out, text frames in."""
+
+    def __init__(self, url, headers, timeout=30, connect=None):
+        import base64 as _b64
+        import os as _os
+        import socket as _socket
+        import ssl as _ssl
+        host, rest = url[len("wss://"):].split("/", 1)
+        raw = (connect or _socket.create_connection)((host, 443), timeout=timeout)
+        self.s = _ssl.create_default_context().wrap_socket(raw, server_hostname=host) if connect is None else raw
+        key = _b64.b64encode(_os.urandom(16)).decode()
+        req = ("GET /%s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+               "Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n" % (rest, host, key))
+        req += "".join("%s: %s\r\n" % kv for kv in headers.items()) + "\r\n"
+        self.s.sendall(req.encode())
+        resp = b""
+        while b"\r\n\r\n" not in resp:
+            d = self.s.recv(4096)
+            if not d:
+                raise RuntimeError("the live voice closed the connection")
+            resp += d
+        head, self.buf = resp.split(b"\r\n\r\n", 1)
+        if b" 101 " not in head.split(b"\r\n")[0]:
+            raise RuntimeError("the live voice refused: %s" % head.split(b"\r\n")[0].decode(errors="replace"))
+
+    @staticmethod
+    def frame(text):
+        import os as _os
+        import struct as _st
+        data = text.encode()
+        mask = _os.urandom(4)
+        n = len(data)
+        if n < 126:
+            hdr = bytes([0x81, 0x80 | n])
+        elif n < 65536:
+            hdr = bytes([0x81, 0x80 | 126]) + _st.pack(">H", n)
+        else:
+            hdr = bytes([0x81, 0x80 | 127]) + _st.pack(">Q", n)
+        return hdr + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+
+    def _read(self, n):
+        while len(self.buf) < n:
+            d = self.s.recv(65536)
+            if not d:
+                raise RuntimeError("the live voice closed the connection")
+            self.buf += d
+        out, self.buf = self.buf[:n], self.buf[n:]
+        return out
+
+    def send(self, obj):
+        self.s.sendall(self.frame(json.dumps(obj)))
+
+    def recv(self, timeout=60):
+        import struct as _st
+        self.s.settimeout(timeout)
+        msg = b""
+        while True:
+            b1, b2 = self._read(2)
+            n = b2 & 0x7F
+            if n == 126:
+                n = _st.unpack(">H", self._read(2))[0]
+            elif n == 127:
+                n = _st.unpack(">Q", self._read(8))[0]
+            if b2 & 0x80:
+                self._read(4)                                    # a server never masks; read past it if it does
+            payload = self._read(n)
+            op = b1 & 0x0F
+            if op == 8:
+                raise RuntimeError("the live voice closed: %r" % payload[:120])
+            if op in (9, 10):
+                continue
+            msg += payload
+            if b1 & 0x80 and op in (0, 1):
+                return json.loads(msg.decode())
+
+    def close(self):
+        try:
+            self.s.close()
+        except Exception:                                        # noqa: BLE001
+            pass
+
+
+def selftest(opened: dict, run_call, questions=TEST_QUESTIONS, socket_factory=None, log=print) -> list:
+    """Talk Live as the app runs it, with the words given as text. `opened` is new_session's answer; run_call(name,
+    arguments, heard) runs one tool exactly as Core's tool route does. Returns one reading per question."""
+    if not (opened or {}).get("ok"):
+        log("  [assist] TALK LIVE TEST: no session — %s" % ((opened or {}).get("error") or "no answer"))
+        return []
+    sess = json.loads(json.dumps(opened["session"]))
+    sess.setdefault("audio", {}).setdefault("input", {})["turn_detection"] = None   # text in: no turn to detect
+    t0 = time.time()
+    ws = (socket_factory or LiveSocket)(opened["ws_url"], {"Authorization": "Bearer " + opened["value"]})
+    out = []
+    try:
+        ev = ws.recv(20)
+        log("  [assist] TALK LIVE TEST: connected (%s) in %d ms — %d tools, %d chars"
+            % (ev.get("type"), (time.time() - t0) * 1000, len(sess.get("tools") or []), len(json.dumps(sess))))
+        ws.send({"type": "session.update", "session": sess})
+        while True:
+            ev = ws.recv(20)
+            if ev.get("type") == "error":
+                log("  [assist] TALK LIVE TEST: settings refused — %s" % json.dumps(ev.get("error"))[:300])
+                return out
+            if ev.get("type") == "session.updated":
+                break
+        for q in questions:
+            r = {"asked": q, "tools": [], "said": "", "first_word_s": None, "error": None}
+            a = time.time()
+            ws.send({"type": "conversation.item.create", "item": {
+                "type": "message", "role": "user", "content": [{"type": "input_text", "text": q}]}})
+            ws.send({"type": "response.create"})
+            for _round in range(4):
+                calls, text = [], ""
+                while True:
+                    ev = ws.recv(120)
+                    t = ev.get("type")
+                    if t == "response.output_text.delta" and r["first_word_s"] is None:
+                        r["first_word_s"] = round(time.time() - a, 2)
+                    elif t == "response.function_call_arguments.done":
+                        calls.append(ev)
+                    elif t == "response.output_text.done":
+                        text += ev.get("text") or ""
+                    elif t == "error":
+                        r["error"] = json.dumps(ev.get("error"))[:300]
+                    elif t == "response.done":
+                        resp = ev.get("response") or {}
+                        if resp.get("status") not in (None, "completed"):
+                            r["error"] = "%s %s" % (resp.get("status"), json.dumps(resp.get("status_details"))[:200])
+                        break
+                if text.strip():
+                    r["said"] = (r["said"] + " " + text.strip()).strip()
+                if not calls:
+                    break
+                for c in calls:
+                    b = time.time()
+                    res = run_call(c.get("name"), c.get("arguments") or "{}", q) or {}
+                    r["tools"].append({"name": c.get("name"), "ms": int((time.time() - b) * 1000),
+                                       "error": (str(res.get("error"))[:160] if res.get("error") else None)})
+                    ws.send({"type": "conversation.item.create", "item": {
+                        "type": "function_call_output", "call_id": c.get("call_id"),
+                        "output": json.dumps(res, default=str)[:12000]}})
+                ws.send({"type": "response.create"})
+            r["total_s"] = round(time.time() - a, 2)
+            log("  [assist] TALK LIVE TEST: \"%s\" → %s → first words %ss, done %ss%s — said: %s"
+                % (q, ", ".join("%s %dms%s" % (x["name"], x["ms"], " ERROR " + x["error"] if x["error"] else "")
+                                for x in r["tools"]) or "no tool", r["first_word_s"], r["total_s"],
+                   " ERROR " + r["error"] if r["error"] else "", r["said"][:240]))
+            out.append(r)
+    finally:
+        ws.close()
+    return out
+

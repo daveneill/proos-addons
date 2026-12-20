@@ -194,11 +194,58 @@ ok("[assist] Talk Live opened for %s: %d tools (%s), %d chars" in rsrc,
 
 src = open(os.path.join(HERE, "..", "server.py"), encoding="utf-8").read()
 i = src.find('if b.get("name") == "ask_assist"')
-seg = src[i:i + 2500]
-ok(i > 0 and "_assist.chat(" in seg and "talklive-" in seg and "_speak_plain(" in seg and "handover_text(" in seg,
+# RE-PINNED with cause MIC-2054j (20 Dec): the hand-off moved into _talklive_ask so the box's own test runs the same one
+k = src.find("def _talklive_ask(")
+seg = src[k:k + 2500]
+ok(i > 0 and k > 0 and "_talklive_ask(uinfo" in src[i:i + 400] and "_assist.chat(" in seg and "talklive-" in seg
+   and "_speak_plain(" in seg and "handover_text(" in seg,
    "8 · Core answers ask_assist with a typed Assist turn (its own session per person), spoken plain")
 j = src.find('if parts in (["assist", "realtime", "session"], ["assist", "realtime", "tool"]):')
 ok(0 < j < i, "9 · ask_assist is answered inside the Talk Live tool route (same sign-in, same person)")
+
+# MIC-2054j — TALK LIVE TESTS ITSELF ON THE BOX (Dave 20:31 "you do all the testing"). A scripted live voice:
+class FakeSock:
+    def __init__(self, url, headers):
+        self.sent = []
+        self.q = [{"type": "session.created"}, {"type": "session.updated"},
+                  {"type": "response.function_call_arguments.delta"},
+                  {"type": "response.function_call_arguments.done", "name": "weather", "arguments": "{}", "call_id": "c1"},
+                  {"type": "response.done", "response": {"status": "completed"}},
+                  {"type": "response.output_text.delta", "delta": "Sunny"},
+                  {"type": "response.output_text.done", "text": "Sunny and 27 tomorrow."},
+                  {"type": "response.done", "response": {"status": "completed"}}]
+        FakeSock.last = self
+
+    def send(self, o):
+        self.sent.append(o)
+
+    def recv(self, timeout=60):
+        return self.q.pop(0)
+
+    def close(self):
+        pass
+
+
+ran = []
+lines = []
+res = RT.selftest({"ok": True, "session": {"tools": [{"name": "weather"}], "audio": {"input": {"turn_detection": {"x": 1}}}},
+                   "ws_url": "wss://x/y", "value": "t"},
+                  lambda n, a, h: ran.append((n, h)) or {"tomorrow": "sunny 27"}, questions=("What's the weather?",),
+                  socket_factory=FakeSock, log=lines.append)
+sent = FakeSock.last.sent
+ok(sent and sent[0]["type"] == "session.update" and sent[0]["session"]["audio"]["input"]["turn_detection"] is None,
+   "20 · the box's test opens Talk Live with Core's own session settings (words as text, so no turn detection)")
+ok(ran == [("weather", "What's the weather?")] and any(o.get("item", {}).get("type") == "function_call_output" for o in sent),
+   "20 · …runs the tool the voice chose through Core's own road and hands the answer back")
+ok(res and res[0]["said"] == "Sunny and 27 tomorrow." and res[0]["first_word_s"] is not None
+   and any("TALK LIVE TEST" in l and "weather" in l for l in lines),
+   "20 · …and logs what was asked, the tool, the times and what was said")
+fr = RT.LiveSocket.frame("hi")
+ok(fr[0] == 0x81 and fr[1] == 0x82 and bytes(b ^ fr[2:6][i % 4] for i, b in enumerate(fr[6:])) == b"hi",
+   "21 · the box's own WebSocket client frames text as the standard asks (masked)")
+ok("def _talklive_test(" in src and '"input_button.proos_talk_live_test"' in src
+   and "if eid == _TALKLIVE_TEST_BUTTON:" in src and "_rt.selftest(" in src,
+   "22 · the platform's button input_button.proos_talk_live_test runs the test on the box")
 
 rs = open(os.path.join(HERE, "..", "proos", "realtime.py"), encoding="utf-8").read()
 ns = rs[rs.find("def new_session"):]

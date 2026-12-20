@@ -2760,6 +2760,87 @@ _unilink_state = {"at": None, "last": None, "state": None}       # register 1255
 _rt_last_heard = {}                                               # register 1256: the last Talk Live words kept, per person
 
 
+def _talklive_ask(uinfo, where, args, heard):
+    """REGISTER MIC-2054f/h — the live voice's ask_assist, answered by a typed Assist turn (the same chat(), the whole
+    of Assist, every rule) in this person's own Talk Live session, so a follow-up lands in the same conversation; a yes
+    reaches Assist only if the person said it (handover_text). The answer goes back as plain speech."""
+    from proos import realtime as _rt
+    if isinstance(args, str):
+        try:
+            args = json.loads(args or "{}")
+        except Exception:                                        # noqa: BLE001
+            args = {}
+    _req, _why = _rt.handover_text(_assist, (args or {}).get("request"), heard)
+    _req = _req or ""
+    _t0 = time.time()
+    if _why:
+        out = {"error": _why}
+    else:
+        try:
+            _r = _assist.chat(_client, _ws_call, project, uinfo, _req,
+                              session="talklive-%s" % (uinfo.get("id") or "anon"),
+                              home_name=globals().get("_ASSIST_HOME_NAME") or "", ma=_ma, where=where,
+                              awareness=_assist_awareness(), mcp=_mcp_client()) or {}
+            out = ({"reply": _speak_plain(_r["reply"])} if _r.get("reply")
+                   else {"error": str(_r.get("error") or "Assist gave no answer")[:300]})
+        except Exception as e:                                   # noqa: BLE001
+            out = {"error": "Assist could not answer: %s" % str(e)[:200]}
+    out["_ms"] = int((time.time() - _t0) * 1000)
+    print("  [assist] REALTIME ask_assist(%s) → %s in %s ms" % (_req[:80], "error" if out.get("error")
+          else "answered", out["_ms"]), flush=True)
+    return out
+
+
+_TALKLIVE_TEST_BUTTON = "input_button.proos_talk_live_test"
+_talklive_test_lock = threading.Lock()
+
+
+def _talklive_test(area_id="office"):
+    """REGISTER MIC-2054j (Dave 20:31: "you do all the testing"). Talk Live run on the box by Core itself, as the owner,
+    in a room: Core's own session, the live voice, the same tool route and the same Assist hand-off the app uses.
+    Read-only questions; every timing to the log ("[assist] TALK LIVE TEST")."""
+    if not _talklive_test_lock.acquire(blocking=False):
+        print("  [assist] TALK LIVE TEST: one is already running", flush=True)
+        return
+    try:
+        from proos import realtime as _rt
+        owner = next((u for u in (users.list_users(_ws_call) if users else []) if u.get("is_owner")), None)
+        if not (owner and _assist):
+            print("  [assist] TALK LIVE TEST: no owner or no Assist — not run", flush=True)
+            return
+        uinfo = {"id": owner.get("id"), "name": owner.get("name"), "is_admin": True, "is_owner": True,
+                 "tech": bool(users.is_tech(owner.get("id")))}
+        where = {}
+        for a in (_client.area_registry() or []):
+            if a.get("area_id") == area_id:
+                where = {"area_id": area_id, "confidence": "certain", "area_name": a.get("name") or area_id}
+                _c = _assist._room_contents(_client, project, area_id)
+                if _c is not None:
+                    where["contents"] = _c
+        cfg = _assist.load_config()
+        rnr = _assist.ToolRunner(_client, _ws_call, project, uinfo, ma=_ma, awareness=_assist_awareness(),
+                                 mcp=_mcp_client())
+        t0 = time.time()
+        opened = _rt.new_session(_assist, cfg, rnr, uinfo, globals().get("_ASSIST_HOME_NAME") or "", where)
+        print("  [assist] TALK LIVE TEST: session from Connect in %d ms (%s)"
+              % ((time.time() - t0) * 1000, opened.get("engine") or opened.get("error")), flush=True)
+        allowed = _rt.allowed_names(_assist, rnr)
+
+        def _call(name, arguments, heard):
+            if name == "ask_assist":
+                return _talklive_ask(uinfo, where, arguments, heard)
+            rnr.consent_ok = False                               # the test asks nothing that needs a yes
+            return _rt.run_tool(rnr, name or "", arguments or {}, allowed=allowed, assist_mod=_assist, cfg=cfg)
+
+        res = _rt.selftest(opened, _call, log=lambda line: print(line, flush=True))
+        ok_n = sum(1 for r in res if r.get("said") and not r.get("error"))
+        print("  [assist] TALK LIVE TEST: done — %d of %d answered" % (ok_n, len(res)), flush=True)
+    except Exception as e:                                       # noqa: BLE001
+        print("  [assist] TALK LIVE TEST failed: %s" % str(e)[:300], flush=True)
+    finally:
+        _talklive_test_lock.release()
+
+
 def _unifi_link(replace=False, app=None):
     """REGISTER 1255/1256 — THE PLATFORM'S UNIFI CONNECTIONS COME FROM THE ONE UNIFI CARD (proos/unilink.py). `app`
     None = every app the console runs (Network, Protect), never replacing; `app` + `replace` = the installer's press for
@@ -13402,32 +13483,8 @@ class Handler(BaseHTTPRequestHandler):
                 # session, so a follow-up ("yes, fix it") lands in the same conversation. The answer goes back as
                 # plain speech for the voice to say.
                 if b.get("name") == "ask_assist":
-                    _args = b.get("arguments") or {}
-                    if isinstance(_args, str):
-                        try:
-                            _args = json.loads(_args or "{}")
-                        except Exception:                        # noqa: BLE001
-                            _args = {}
                     # MIC-2054h: a yes reaches Assist only if the person said it (the caption the app sends as heard)
-                    _req, _why = _rt.handover_text(_assist, (_args or {}).get("request"), b.get("heard"))
-                    _req = _req or ""
-                    _t0 = time.time()
-                    if _why:
-                        out = {"error": _why}
-                    else:
-                        try:
-                            _r = _assist.chat(_client, _ws_call, project, uinfo, _req,
-                                              session="talklive-%s" % (uinfo.get("id") or "anon"),
-                                              home_name=globals().get("_ASSIST_HOME_NAME") or "", ma=_ma, where=where,
-                                              awareness=_assist_awareness(), mcp=_mcp_client()) or {}
-                            out = ({"reply": _speak_plain(_r["reply"])} if _r.get("reply")
-                                   else {"error": str(_r.get("error") or "Assist gave no answer")[:300]})
-                        except Exception as e:                   # noqa: BLE001
-                            out = {"error": "Assist could not answer: %s" % str(e)[:200]}
-                    out["_ms"] = int((time.time() - _t0) * 1000)
-                    print("  [assist] REALTIME ask_assist(%s) → %s in %s ms" % (_req[:80], "error" if out.get("error")
-                          else "answered", out["_ms"]), flush=True)
-                    return self._send(200, out)
+                    return self._send(200, _talklive_ask(uinfo, where, b.get("arguments") or {}, b.get("heard")))
                 rnr.consent_ok = _rt.consent_from(_assist, b.get("asked"), b.get("heard"))   # register 1213: the yes, proven
                 out = _rt.run_tool(rnr, b.get("name") or "", b.get("arguments") or {},
                                    allowed=_rt.allowed_names(_assist, rnr),   # register 1153: this person's tools only
@@ -14421,6 +14478,8 @@ def main():
                 _w.poke_if_watched(eid)
             except Exception:                                    # noqa: BLE001
                 pass
+            if eid == _TALKLIVE_TEST_BUTTON:                     # MIC-2054j: the platform's button runs the Talk Live test
+                threading.Thread(target=_talklive_test, daemon=True).start()
             try:
                 _activity_record(eid)
             except Exception:                                    # noqa: BLE001
