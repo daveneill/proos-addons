@@ -9803,6 +9803,23 @@ class Handler(BaseHTTPRequestHandler):
                 _ok, _why = (_rts.available_for(_assist.load_config(), u) if _assist else (False, "assist not loaded"))
                 # 1288: and whether the microphone holds a conversation instead (Assist AI is Claude)
                 _cv, _cvwhy = (_rts.conversation_for(_assist.load_config(), u) if _assist else (False, ""))
+                # MIC-2054d: never a silent microphone — when Talk Live is not on, the reason goes to the log (once a
+                # minute per person at most; the page asks whenever Assist opens)
+                if not _ok:
+                    _k = str(u.get("id"))
+                    _nowl = time.time()
+                    _lastl = globals().setdefault("_RT_WHY_LOGGED", {})
+                    if _nowl - _lastl.get(_k, 0) > 60:
+                        _lastl[_k] = _nowl
+                        try:
+                            from proos import connectkeys as _ckw
+                            _pol = _ckw.policy()
+                            _age = int(_nowl - float(_pol.get("read_at") or 0))
+                            _held = sorted(k for k, v in (_pol.get("ready") or {}).items() if v)
+                        except Exception:                        # noqa: BLE001
+                            _age, _held = -1, []
+                        print("  [assist] Talk Live did not start for %s: %s (Connect's settings read %s s ago; holds %s)"
+                              % (str(u.get("name") or _k)[:24], _why, _age, ",".join(_held) or "nothing"), flush=True)
                 return self._send(200, {"available": bool(_ok), "reason": _why, "conversation": bool(_cv),
                                         "engine": _rts.engine(_assist.load_config() if _assist else None)})   # MIC-2054
             if parts == ["assist", "realtime", "usage"]:

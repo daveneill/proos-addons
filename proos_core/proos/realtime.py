@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import json
 import time
+import uuid
 
 CLIENT_SECRETS = "https://api.openai.com/v1/realtime/client_secrets"
 # REGISTER MIC-2054 (20 Dec 2026) — THE LIVE VOICE THROUGH PROOS CONNECT. Dave 13:32: "its hard to test anything it cant see
@@ -42,6 +43,9 @@ LIVE_TOKEN_PATH = "/v1/voice/live/token"
 LIVE_MODEL = "anthropic/claude-haiku-5-5"           # read on Inworld 20 Dec 08:14 (MIC-2052): answered
 LIVE_TRANSCRIBER = "inworld/inworld-stt-1"
 LIVE_VOICE_MODEL = "inworld-tts-2"
+# MIC-2054d (Dave 16:06: "all the IOS apps"): an app connects to Inworld's WebSocket (Inworld's doc: key = the app's own
+# session id, protocol=realtime; the token as Bearer) and sends these settings itself. Android takes the same.
+LIVE_WS = "wss://api.inworld.ai/api/v1/realtime/session?key=%s&protocol=realtime"
 DEFAULT_MODEL = "gpt-realtime-2"     # the provider's current realtime model (May 2026); assist.json "realtime_model"
 DEFAULT_VOICE = "marin"              # assist.json "realtime_voice"
 
@@ -259,6 +263,7 @@ def live_session(assist_mod, cfg: dict, runner, user: dict, home_name: str, wher
     return {"ok": True, "engine": "inworld", "value": got["token"], "expires_at": got.get("expires"),
             "ice_servers": list(got.get("ice_servers") or []),
             "calls_url": got.get("calls_url") or "https://api.inworld.ai/v1/realtime/calls",
+            "ws_url": LIVE_WS % ("proos-" + uuid.uuid4().hex),         # MIC-2054d: a fresh session id each time
             "model": LIVE_MODEL, "session": sess, "tools": len(tl), "ms": int((time.time() - t0) * 1000),
             "voice": "provider" if voice == "provider" else "ryan",
             "vad": {"normal": turn_detection(VAD_NORMAL), "speaking": turn_detection(VAD_WHILE_SPEAKING)}}

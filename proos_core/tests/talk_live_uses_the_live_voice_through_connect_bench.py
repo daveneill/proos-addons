@@ -17,9 +17,13 @@ DRIVEN — the real proos/realtime.py; Connect's policy is the box's own cached 
     answer by itself (1203); by default the answer comes back as words for the home's own voice (1150)
  4. Connect refuses or cannot be reached → the reason in words, no token
  5. a home whose Assist holds its OWN OpenAI key and whose Connect does not hold the live voice keeps the old road
- 6. WIRING (source): the dashboard's browser road connects where Core says with the connection servers Core gives, sends
-    Core's session settings once connected; the app roads (Apple, Android) are told the live voice comes to them in their
-    next update and fall back to the ordinary microphone; Core's status route says which voice service it is
+ 6. WIRING (source): the dashboard's browser road connects where Core says, with the connection servers Core gives, sends
+    Core's session settings once connected; Core's status route says which voice service it is
+ 7. (MIC-2054d, Dave 16:06: "all the IOS apps") the APP road: Core also gives the address an app connects to (Inworld's
+    WebSocket with a fresh session id); the page hands the app that address and Core's settings, and offers the live voice
+    only to an app build that says it can take them ('live2') — an older build keeps its microphone; the Apple app connects
+    there with the token, sends the settings on "session created" and opens only once they are confirmed
+ 8. (MIC-2054d) when Talk Live is not on, Core says why in its log — never a silent microphone
 """
 import json
 import os
@@ -147,9 +151,27 @@ dep = open(os.path.join(ROOT, "..", "deploy", "dashboard.html"), encoding="utf-8
 ok(dash == dep, "6 · core/apps and deploy dashboards are the same file")
 ok("s.calls_url" in dash and "iceServers:s.ice_servers" in dash, "6 · the browser road connects where Core says, with its connection servers")
 ok("type:'session.update', session:s.session" in dash, "6 · and sends Core's session settings once connected")
-ok("s.engine==='inworld' && route!=='browser'" in dash, "6 · the app roads fall back until their own update")
 srv = open(os.path.join(ROOT, "server.py"), encoding="utf-8").read()
 ok('"engine": _rts.engine(' in srv, "6 · Core's status route says which voice service it is")
+
+# 7 · the app road
+connect_says({"anthropic": True, "live_voice": True})
+r7 = RT.new_session(A, CLAUDE, Runner(), Runner.user, "Home", where, post=post, mint=mint)
+r8 = RT.new_session(A, CLAUDE, Runner(), Runner.user, "Home", where, post=post, mint=mint)
+ws = r7.get("ws_url") or ""
+ok(ws.startswith("wss://api.inworld.ai/api/v1/realtime/session?key=") and ws.endswith("&protocol=realtime"),
+   "7 · Core gives the app Inworld's WebSocket address (%s)" % ws[:70])
+ok(ws != (r8.get("ws_url") or ""), "7 · a fresh session id each time")
+ok("url:s.ws_url" in dash and "session:s.session" in dash, "7 · the page hands the app the address and Core's settings")
+ok("_lvTakesLive2()" in dash and "indexOf('live2')" in dash, "7 · the live voice is offered only to an app build that can take it ('live2')")
+app = open(os.path.join(ROOT, "..", "appshell", "src", "ContainerView.swift"), encoding="utf-8").read()
+ok("window._proosAppCaps=['live','live2'];" in app, "7 · the Apple app says it can take it")
+ok('o["url"] as? String' in app and 'o["session"]' in app, "7 · the Apple app reads the address and the settings")
+ok('"session.update"' in app, "7 · the Apple app sends the settings itself")
+ok("sessionJSON" in app and 'type == "session.created"' in app and "configured" in app,
+   "7 · it sends them on 'session created' and opens only once they are confirmed")
+# 8 · the reason, logged
+ok("[assist] Talk Live did not start for %s: %s" in srv, "8 · Core logs why Talk Live did not start")
 
 print("\n%d checks passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

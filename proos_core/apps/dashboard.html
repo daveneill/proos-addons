@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026122001';
+const PROOS_BUILD='2026122002';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -22305,6 +22305,13 @@ function lvRoute(){
   if(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext||window.webkitAudioContext) && window.RTCPeerConnection) return 'browser';
   return null;
 }
+// MIC-2054d (Dave 16:06: "all the IOS apps"): the live voice through ProOS Connect goes to a screen that can take Core's
+// settings — the browser, or an app build that says so ('live2'). An older app build keeps its microphone.
+function _lvTakesLive2(){
+  var r=lvRoute(); if(r==='browser') return true;
+  if(r==='native' && _proosApp()){ var c=window._proosAppCaps||[]; return !!(c.indexOf && c.indexOf('live2')>=0); }
+  return false;
+}
 // The ordinary mic asks this first: true when this press is Live's (it has then been handled).
 // REGISTER 1154 — THE SOUND WAS NEVER STARTED. Dave 19:32, two screenshots: "keeps saying connecting then says talk and.
 // Nothing happens". The box's ledger read 0 audio tokens for every phone session. On the web roads (an older app's PCM, a
@@ -22338,7 +22345,7 @@ function _lvWakes(){
   if(!_lvStat){ lvProbe(); return false; }
   if((Date.now()-_lvStat.at)>=60000) lvProbe();
   if(!_lvStat.ok) return false;
-  if(_lvStat.engine==='inworld') return false;                 // MIC-2054: the apps' Live comes in their own update
+  if(_lvStat.engine==='inworld' && !_lvTakesLive2()) return false;   // MIC-2054d: only an app build that can take it
   try{ if(typeof _jvOn==='function' && _jvOn()) jvOpen(); }catch(e){}
   lvStart('wake'); return true;
 }
@@ -22351,7 +22358,7 @@ async function lvTakesPress(from){
   if(lvRoute()!=='native') lvWarmAudio();                      // inside the tap, before any wait (1154)
   if(!(await lvAvailable())) return false;
   // MIC-2054: the live voice through Connect is the browser's until the apps' own update — an app keeps its microphone
-  if(_lvStat && _lvStat.engine==='inworld' && lvRoute()!=='browser') return false;
+  if(_lvStat && _lvStat.engine==='inworld' && !_lvTakesLive2()) return false;
   lvStart(from); return true;
 }
 function lvUsage(body){ try{ fetch(proosCoreBase()+'/assist/realtime/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); }catch(e){} }
@@ -22418,11 +22425,12 @@ async function lvStart(from){
   if(!s||!s.value){ lvTrace(lv,'no session: '+((s&&s.error)||'no answer')); lvTraceFlush(lv); note.remove(); _lvStat=null; return lvFallback(lv, (s&&s.error)||'Live voice is not available'); }
   lvTrace(lv, 'session ok model='+s.model+' tools='+s.tools+(s.engine?' engine='+s.engine:''));
   // MIC-2054: the live voice through ProOS Connect reaches the browser road first; the apps' own Live comes in their update
-  if(s.engine==='inworld' && route!=='browser'){ note.remove(); return lvFallback(lv, 'The live voice comes to this app in its next update'); }
+  if(s.engine==='inworld' && !_lvTakesLive2()){ note.remove(); return lvFallback(lv, 'The live voice comes to this app in its next update'); }
   lv.vad=s.vad||null; lv.vadMode='normal';   // 1174: how sure the provider must be that someone is speaking
   if(route==='native'){
     lv.opened=new Promise(function(res){ lv.openRes=res; });
-    if(!_proosAppPost('live:start '+JSON.stringify({key:s.value, model:s.model||'gpt-realtime-2'}))){ note.remove(); return lvFallback(lv, 'The app could not start Live'); }
+    // MIC-2054d: on the live voice the app connects to Core's address and sends Core's settings itself
+    if(!_proosAppPost('live:start '+JSON.stringify({key:s.value, model:s.model||'gpt-realtime-2', url:s.ws_url||null, session:s.session||null}))){ note.remove(); return lvFallback(lv, 'The app could not start Live'); }
     var okOpen=await Promise.race([lv.opened, new Promise(function(res){ setTimeout(function(){ res(false); }, 12000); })]);
     if(_lv!==lv){ note.remove(); return; }
     if(okOpen!==true){ note.remove(); return lvFallback(lv, 'Could not reach the voice service'); }

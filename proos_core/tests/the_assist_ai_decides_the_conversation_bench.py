@@ -63,7 +63,7 @@ ok(RT.conversation_for(A.load_config(), {})[0] is False, "5 · nobody signed in 
 
 src = open(os.path.join(HERE, "..", "server.py"), encoding="utf-8").read()
 i = src.find('if parts == ["assist", "realtime", "status"]:')
-seg = src[i:i + 1200]
+seg = src[i:i + 3200]       # RE-PINNED with cause MIC-2054d (20 Dec): the route now logs why Talk Live did not start
 ok(i > 0 and "conversation_for(" in seg and '"conversation": bool(_cv)' in seg,
    "6 · the status route reports conversation beside available")
 
