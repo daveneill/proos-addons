@@ -5359,7 +5359,7 @@ window.__pr=window.__pr||{replay:null,live:false,booted:false,waiters:[],rec:{ws
 //    (HA serves over HTTP with no service worker, so this JS is the whole mechanism.)
 //    The 'seen' guard only stops a same-session reload loop and clears the moment we're
 //    in sync, so it can never permanently pin a device to an old build.
-const PROOS_BUILD='2026122002';
+const PROOS_BUILD='2026122003';
 // 1116 — A DIAGNOSTIC (Dave 31 Oct 13:48: in the Mac app "clicks are unresponsive for maybe 10 seconds and it does not
 // show the hand pointer"). The page notes any moment its own 100 ms clock stood still for over half a second, with what
 // was last clicked, and posts the notes to Core (/ui/stall, proos/uistall.py) every 15 s. It changes nothing on the
@@ -22307,6 +22307,12 @@ function lvRoute(){
 }
 // MIC-2054d (Dave 16:06: "all the IOS apps"): the live voice through ProOS Connect goes to a screen that can take Core's
 // settings — the browser, or an app build that says so ('live2'). An older app build keeps its microphone.
+// MIC-2054m (Dave 20 Dec 21:55: "Inworld streaming voice"): an app that can play the live voice's own streaming audio
+// says 'live3'; then the service speaks as it writes (measured on the box: first sound 1.6–2.4 s, Ryan 3.1–3.9 s).
+function _lvStreams(){
+  if(lvRoute()!=='native' || !_proosApp()) return false;
+  var c=window._proosAppCaps||[]; return !!(c.indexOf && c.indexOf('live3')>=0);
+}
 function _lvTakesLive2(){
   var r=lvRoute(); if(r==='browser') return true;
   if(r==='native' && _proosApp()){ var c=window._proosAppCaps||[]; return !!(c.indexOf && c.indexOf('live2')>=0); }
@@ -22402,7 +22408,7 @@ async function lvStart(from){
   if(!lvConsentGiven()) return lvAsk(from);
   if(typeof _paTalk!=='undefined' && _paTalk){ showToast('A camera is using the microphone'); return; }
   var lv=_lv={route:route, from:from||'panel', buf:'', q:[], pumping:false, playing:null, need:false, open:false, pending:0,
-              area:(assistWhere().area_id||''), app:route==='pcm', saidAny:false};
+              area:(assistWhere().area_id||''), app:route==='pcm', saidAny:false, streams:_lvStreams()};
   lv.t0=performance.now(); lv.ev={}; lv.slices=0; lv.played=0;
   lvTrace(lv, 'start road='+route+' from='+lv.from+' caps='+JSON.stringify(window._proosAppCaps||null)+' ua='+navigator.userAgent);
   if(route!=='native'){ lvWarmAudio(); lv.ac=window._lvAC; window._lvAC=null; }        // made inside the tap (1154)
@@ -22419,7 +22425,7 @@ async function lvStart(from){
     : addMsg('assistant', route==='native' ? 'Listening — go ahead.' : 'Connecting…');
   lv.note=note;
   var s=null;
-  try{ var r=await fetch(proosCoreBase()+'/assist/realtime/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({area_id:lv.area,voice:'ryan'})});
+  try{ var r=await fetch(proosCoreBase()+'/assist/realtime/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({area_id:lv.area,voice:(_lvStreams()?'provider':'ryan')})});
     s=await r.json().catch(function(){ return null; }); if(!r.ok && s && !s.error) s.error='HTTP '+r.status; }catch(e){ s=null; }
   if(_lv!==lv){ note.remove(); return; }
   if(!s||!s.value){ lvTrace(lv,'no session: '+((s&&s.error)||'no answer')); lvTraceFlush(lv); note.remove(); _lvStat=null; return lvFallback(lv, (s&&s.error)||'Live voice is not available'); }
@@ -22551,6 +22557,7 @@ var LV_NOT_EN=/[¿¡ñÑãõçßøåæœ]|[\u0400-\u04FF\u0590-\u06FF\u0900-\u0D
 function lvForeign(t){ return LV_NOT_EN.test(String(t||'')); }
 function lvSpeak(lv, text){
   text=(text||'').trim(); if(!text) return;
+  if(lv.streams){ lvVad(lv, 'speaking'); return; }              // MIC-2054m: the service is already speaking it
   // REGISTER 1158: "Speak Answers" (the app's Settings) decides whether the PHONE says the answer; off = on screen only.
   // The room's speaker is the installer's, in Pro (the room's voice replies), and is not touched by this.
   if(typeof speakAnswersOn==='function' && !speakAnswersOn()) return;
@@ -22609,6 +22616,13 @@ async function lvEvent(lv, ev){
   try{ lv.ev=lv.ev||{}; var k=String(ev.type||'?').replace(/^(conversation\.item\.|input_audio_buffer\.|response\.)/,''); lv.ev[k]=(lv.ev[k]||0)+1;
     if(/^(input_audio_buffer\.speech_|response\.|conversation\.item\.input_audio_transcription)/.test(String(ev.type||''))) lv.lastAct=performance.now();
     if(ev.type==='error') lvTrace(lv, 'provider error '+JSON.stringify(ev.error||ev).slice(0,240)); }catch(e){}
+  // MIC-2054m: with the streaming voice its words come as the audio's transcript; they take the text road (shown, never
+  // fetched as Ryan), and the service's separate text events are not shown twice.
+  if(lv.streams){
+    if(ev.type==='response.output_text.delta' || ev.type==='response.output_text.done') return;
+    if(ev.type==='response.output_audio_transcript.delta') ev={type:'response.output_text.delta', delta:ev.delta};
+    else if(ev.type==='response.output_audio_transcript.done') ev={type:'response.output_text.done', text:ev.transcript};
+  }
   switch(ev.type){
     case 'input_audio_buffer.speech_started': lvHush(lv); break;
     case 'conversation.item.input_audio_transcription.completed': {

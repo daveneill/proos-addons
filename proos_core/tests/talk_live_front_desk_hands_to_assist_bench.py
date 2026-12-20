@@ -329,5 +329,23 @@ rs = open(os.path.join(HERE, "..", "proos", "realtime.py"), encoding="utf-8").re
 ns = rs[rs.find("def new_session"):]
 ok("tl = tools(assist_mod, runner)" in ns, "10 · ChatGPT's road is unchanged (still the whole of Assist)")
 
+# MIC-2054m — THE APP SPEAKS WITH THE STREAMING VOICE. Seen on Dave's box 22:32 (1.0.1967): with the streaming voice the
+# first sound came 1.64 / 2.38 s after he stopped (Ryan: 3.1 / 3.88 s), and the service sent its voice as
+# response.output_audio.delta (9–20 a turn) with its words as response.output_audio_transcript.delta / .done, and one
+# response.output_text.done. The app plays the audio chunks on its one engine (the echo canceller and "stop when they
+# talk" unchanged); the page asks for the streaming voice only from an app that says it can ('live3'), shows the
+# spoken words, and fetches no Ryan.
+DASH = open(os.path.join(HERE, "..", "apps", "dashboard.html"), encoding="utf-8").read()
+SW = open(os.path.join(HERE, "..", "..", "appshell", "src", "ContainerView.swift"), encoding="utf-8").read()
+ok("function _lvStreams(" in DASH and "indexOf('live3')" in DASH and "voice:(_lvStreams()?'provider':'ryan')" in DASH,
+   "28 · the page asks Core for the streaming voice only from an app that can play it ('live3')")
+k = DASH.find("async function lvEvent(lv, ev){")
+ok(k > 0 and "response.output_audio_transcript.delta" in DASH[k:k + 1800] and "lv.streams" in DASH[k:k + 1800]
+   and "if(lv.streams){ lvVad(lv, 'speaking'); return; }" in DASH,
+   "29 · with the streaming voice the page shows the spoken words and fetches no Ryan")
+ok("window._proosAppCaps=['live','live2','live3'];" in SW and 'type == "response.output_audio.delta"' in SW
+   and "func playPCM(" in SW and '"response.output_audio_transcript.delta"' in SW,
+   "30 · the app plays the streaming voice's audio on its one engine and passes the spoken words to the page")
+
 print("%d checks passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

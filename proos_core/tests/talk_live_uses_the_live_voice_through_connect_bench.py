@@ -167,7 +167,8 @@ ok(ws != (r8.get("ws_url") or ""), "7 · a fresh session id each time")
 ok("url:s.ws_url" in dash and "session:s.session" in dash, "7 · the page hands the app the address and Core's settings")
 ok("_lvTakesLive2()" in dash and "indexOf('live2')" in dash, "7 · the live voice is offered only to an app build that can take it ('live2')")
 app = open(os.path.join(ROOT, "..", "appshell", "src", "ContainerView.swift"), encoding="utf-8").read()
-ok("window._proosAppCaps=['live','live2'];" in app, "7 · the Apple app says it can take it")
+# RE-PINNED with cause MIC-2054m (20 Dec): the app also says 'live3' (it plays the streaming voice); 'live2' stays
+ok("window._proosAppCaps=['live','live2','live3'];" in app, "7 · the Apple app says it can take it")
 ok('o["url"] as? String' in app and 'o["session"]' in app, "7 · the Apple app reads the address and the settings")
 ok('"session.update"' in app, "7 · the Apple app sends the settings itself")
 ok("sessionJSON" in app and 'type == "session.created"' in app and "configured" in app,
